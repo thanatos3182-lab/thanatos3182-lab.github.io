@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thanatos Entertainment Universe — Build. Learn. Create. Recover.</title>
+<style>
+  :root { --bg:#000; --green:#2bff6a; --dim:#9dffb8; --card:#0a0f0a; --line:#1d4d2a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--green); font-family:system-ui, sans-serif; }
+  header { padding:28px 20px 8px; text-align:center; }
+  h1 { margin:0; font-size:28px; letter-spacing:2px; }
+  .logo { width:100%; max-width:720px; height:auto; border-radius:12px; display:block; margin:0 auto; }
+  p.tag { color:var(--dim); margin:8px 0 0; }
+  nav { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding:16px; }
+  nav button { background:var(--card); color:var(--green); border:1px solid var(--line); padding:10px 16px; border-radius:999px; cursor:pointer; font-size:15px; }
+  nav button.active { background:var(--green); color:#000; font-weight:700; }
+  main { max-width:900px; margin:0 auto; padding:0 16px 40px; }
+  .tab { display:none; }
+  .tab.active { display:block; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .card img { width:100%; border-radius:8px; display:block; }
+  .card h3 { margin:12px 0 4px; }
+  .card p { color:var(--dim); margin:4px 0; line-height:1.5; }
+  .pill { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:2px 10px; font-size:12px; color:var(--dim); margin:2px 4px 2px 0; }
+  a { color:var(--green); }
+  .note { border:1px dashed var(--line); border-radius:12px; padding:14px; color:var(--dim); line-height:1.6; }
+  footer { text-align:center; color:var(--dim); padding:20px; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Thanatos Entertainment Universe — Stories · Games · Comics · Animation · And Beyond" class="logo">
+  <p class="tag">Build. Learn. Create. Recover. — An independent publishing, educational and software development ecosystem.</p>
+</header>
+<nav id="tabs">
+  <button data-tab="home" class="active">Home</button>
+  <button data-tab="comics">Comics</button>
+  <button data-tab="music">Music</button>
+  <button data-tab="publishing">Publishing</button>
+  <button data-tab="learning">Learning Lab</button>
+  <button data-tab="recovery">Recovery Tech</button>
+  <button data-tab="dev">Development</button>
+</nav>
+<main>
+  <section class="tab active" id="tab-home">
+    <div class="grid">
+      <div class="card"><h3>📚 Publishing</h3><p>Books &amp; stories — Wattpad horror, recovery stories, Maximus stories.</p></div>
+      <div class="card"><h3>🐾 Comics</h3><p>Maximus universe + Welcome Back. Tap the Comics tab.</p></div>
+      <div class="card"><h3>🎓 Learning Lab</h3><p>Courses &amp; manuals — Recovery Learning Laboratory, The Science of Rebuilding Yourself, SOC SIM.</p></div>
+      <div class="card"><h3>🎬 Productions</h3><p>Creative projects — Flintstones-style cartoon shorts.</p></div>
+      <div class="card"><h3>🌱 Recovery Tech</h3><p>Chrysalis &amp; tools — one day at a time.</p></div>
+      <div class="card"><h3>💻 Development</h3><p>Games &amp; software — Welcome Back game, Maximus Adventures, Thanatos OS.</p></div>
+      <div class="card"><h3>🎵 Music — Shattered Cycle</h3><p>Self-titled debut, a recovery journey in 12 songs. Tap the Music tab.</p></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-comics">
+    <h2>Comics</h2>
+    <p>Read on the site, download the full PDF from GitHub Releases. Big PDFs live in Releases, not in the site repo, so the site stays fast.</p>
+    <div class="grid">
+      <div class="card">
+        <img src="cover-phantom.webp" alt="The Phantom of the Funhouse cover">
+        <h3>The Phantom of the Funhouse</h3>
+        <p>Maximus and the Kung Fu Pigeon, comic 2. Boffo the ghost clown, the funhouse, Chuck vs. his fear of clowns.</p>
+        <span class="pill">52 pages</span><span class="pill">PDF ~29 MB</span><span class="pill">Releases download</span>
+      </div>
+      <div class="card">
+        <img src="cover-page47.webp" alt="The Book of Page 47 cover">
+        <h3>The Book of Page 47</h3>
+        <p>Maximus and the Kung Fu Pigeon, comic 1. Sucked into a book — Barnacle Bart, Gizmo in the basement, the bulldog fight.</p>
+        <span class="pill">46 pages + cover</span><span class="pill">PDF ~31 MB</span><span class="pill">Releases download</span>
+      </div>
+      <div class="card">
+        <h3>Welcome Back</h3>
+        <p>Mature horror comic in 4 parts. Nora, Subject 7, the Doctor, and the Brute. 69 story pages + 4 covers.</p>
+        <span class="pill">73 pages total</span><span class="pill">PDF ~35 MB</span><span class="pill">Parts 1–4 also separate</span>
+        <p>Cover art to be confirmed — Part 1 cover v2 (cracked porcelain mask, glowing pink eyes).</p>
+      </div>
+    </div>
+    <p class="note">DRAFT ONLY — nothing here is published yet. When Fred says go: each comic gets its own repo, its PDF goes in a Release, and this page links to it. No dead links, no placeholders.</p>
+  </section>
+
+  <section class="tab" id="tab-music">
+    <h2>Music — Shattered Cycle</h2>
+    <p>Self-titled debut. A recovery journey in 12 songs — every song another step.</p>
+    <div class="card">
+      <h3>Finished audio so far — 4 tracks</h3>
+      <p>02 The Concrete Kingdom (2:41) · 04 Pulling Oxygen from Fire (2:59) · 07 Stitching Nerve (2:46) · 12 King of the Ruined Ground (2:59)</p>
+      <p>Total filed: 16.5 MB, 11:26. MP3s play on this site. WAV masters live in Releases, not in git.</p>
+      <p>Lyrics: 12 of 12 main tracks filed, plus 3 bonus tracks — “3:14 AM (Unmixed Demo)”, “Stillness After Rain (Acoustic Version)”, “Ash &amp; Sovereign (Heavy Industrial Rework)”.</p>
+      <p>Art: not done yet — cover drops in here when it’s ready.</p>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-publishing"><h2>Publishing</h2><p>Keep Me (Vesper), The Photos You Didn’t Take, The Shadow That Gets There First, The Voicemail From Tomorrow, The Mountain, The Empty Chair — links to Wattpad, coming in the full build.</p></section>
+  <section class="tab" id="tab-learning"><h2>Learning Lab</h2><p>The Recovery Learning Laboratory (90-day), The Science of Rebuilding Yourself, SOC SIM — coming in the full build.</p></section>
+  <section class="tab" id="tab-recovery"><h2>Recovery Tech</h2><p><a href="https://thanatos3182-lab.github.io/chrysalis/">Try Chrysalis →</a> — one day at a time. Sobriety counter, Daily letter, Learn, Journal, Craving SOS, 988.</p></section>
+  <section class="tab" id="tab-dev"><h2>Development</h2><p>SOC SIM, Welcome Back game, Maximus Adventures, Offline Music Player, Thanatos OS, specter-lab — coming in the full build.</p></section>
+</main>
+<footer>Thanatos Entertainment Universe — Stories · Games · Comics · Animation · Music · And Beyond</footer>
+<script>
+  document.querySelectorAll('#tabs button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.remove('active'); });
+      document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
