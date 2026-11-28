@@ -20,6 +20,8 @@
   .tab.active { display:block; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .card.tap { cursor:pointer; }
+  .card.tap:hover, .card.tap:focus { border-color:var(--green); outline:none; }
   .card img { width:100%; border-radius:8px; display:block; }
   .card h3 { margin:12px 0 4px; }
   .card p { color:var(--dim); margin:4px 0; line-height:1.5; }
@@ -46,13 +48,13 @@
 <main>
   <section class="tab active" id="tab-home">
     <div class="grid">
-      <div class="card"><h3>📚 Publishing</h3><p>Books &amp; stories — Wattpad horror, recovery stories, Maximus stories.</p></div>
-      <div class="card"><h3>🐾 Comics</h3><p>Maximus universe + Welcome Back. Tap the Comics tab.</p></div>
-      <div class="card"><h3>🎓 Learning Lab</h3><p>Courses &amp; manuals — Recovery Learning Laboratory, The Science of Rebuilding Yourself, SOC SIM.</p></div>
+      <div class="card tap" data-tab="publishing" tabindex="0"><h3>📚 Publishing</h3><p>Books &amp; stories — Wattpad horror, recovery stories, Maximus stories.</p></div>
+      <div class="card tap" data-tab="comics" tabindex="0"><h3>🐾 Comics</h3><p>Maximus universe + Welcome Back. Tap to open Comics.</p></div>
+      <div class="card tap" data-tab="learning" tabindex="0"><h3>🎓 Learning Lab</h3><p>Courses &amp; manuals — Recovery Learning Laboratory, The Science of Rebuilding Yourself, SOC SIM.</p></div>
       <div class="card"><h3>🎬 Productions</h3><p>Creative projects — Flintstones-style cartoon shorts.</p></div>
-      <div class="card"><h3>🌱 Recovery Tech</h3><p>Chrysalis &amp; tools — one day at a time.</p></div>
-      <div class="card"><h3>💻 Development</h3><p>Games &amp; software — Welcome Back game, Maximus Adventures, Thanatos OS.</p></div>
-      <div class="card"><h3>🎵 Music — Shattered Cycle</h3><p>Self-titled debut, a recovery journey in 12 songs. Tap the Music tab.</p></div>
+      <div class="card tap" data-tab="recovery" tabindex="0"><h3>🌱 Recovery Tech</h3><p>Chrysalis &amp; tools — one day at a time.</p></div>
+      <div class="card tap" data-tab="dev" tabindex="0"><h3>💻 Development</h3><p>Games &amp; software — Welcome Back game, Maximus Adventures, Thanatos OS.</p></div>
+      <div class="card tap" data-tab="music" tabindex="0"><h3>🎵 Music — Shattered Cycle</h3><p>Self-titled debut, a recovery journey in 12 songs. Tap to open Music.</p></div>
     </div>
   </section>
 
@@ -72,7 +74,7 @@
         <p>Maximus and the Kung Fu Pigeon, comic 1. Sucked into a book — Barnacle Bart, Gizmo in the basement, the bulldog fight.</p>
         <span class="pill">46 pages + cover</span><span class="pill">PDF ~31 MB</span><span class="pill">Releases download</span>
       </div>
-      <div class="card">
+      <div class="card tap" data-href="https://github.com/thanatos3182-lab/welcome-back-comic" tabindex="0">
         <h3>Welcome Back</h3>
         <p>Mature horror comic in 4 parts. Nora, Subject 7, the Doctor, and the Brute. 69 story pages + 4 covers.</p>
         <span class="pill">73 pages total</span><span class="pill">PDF ~35 MB</span><span class="pill">Complete edition only</span>
@@ -80,7 +82,7 @@
         <p><a href="https://github.com/thanatos3182-lab/welcome-back-comic">View on GitHub →</a></p>
       </div>
     </div>
-    <p class="note">DRAFT ONLY — nothing here is published yet. When Fred says go: each comic gets its own repo, its PDF goes in a Release, and this page links to it. No dead links, no placeholders.</p>
+    <p class="note">Welcome Back is live — tap its card to open the repo, or the download link for the complete PDF. The Phantom of the Funhouse and The Book of Page 47 get their own repos and Release downloads next.</p>
   </section>
 
   <section class="tab" id="tab-music">
@@ -117,13 +119,27 @@
 </main>
 <footer>Thanatos Entertainment Universe — Stories · Games · Comics · Animation · Music · And Beyond</footer>
 <script>
+  function showTab(name){
+    document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === name); });
+    document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+    document.getElementById('tab-' + name).classList.add('active');
+    window.scrollTo(0, 0);
+  }
   document.querySelectorAll('#tabs button').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.remove('active'); });
-      document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
-      btn.classList.add('active');
-      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    btn.addEventListener('click', function(){ showTab(btn.dataset.tab); });
+  });
+  // Home cards: tap a card to open its tab
+  document.querySelectorAll('.card.tap[data-tab]').forEach(function(card){
+    card.addEventListener('click', function(){ showTab(card.dataset.tab); });
+    card.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); showTab(card.dataset.tab); } });
+  });
+  // Section cards: tap anywhere except a link to open the repo page
+  document.querySelectorAll('.card.tap[data-href]').forEach(function(card){
+    card.addEventListener('click', function(e){
+      if(e.target.closest('a')) return; // a link inside the card was tapped — let it do its own thing
+      window.location.href = card.dataset.href;
     });
+    card.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); window.location.href = card.dataset.href; } });
   });
 </script>
 </body>
