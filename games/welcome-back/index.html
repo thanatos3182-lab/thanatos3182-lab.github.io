@@ -121,7 +121,18 @@ body {
 			bytes.set(new Uint8Array(b), offset);
 			offset += b.byteLength;
 		});
-		window.Module = { wasmBinary: bytes };
+		// The engine fetches index.wasm itself, but the file is split in two
+		// (GitHub web upload caps at 25 MB). Serve the reassembled engine
+		// whenever the engine asks for it; every other request goes to the
+		// network untouched.
+		var realFetch = window.fetch.bind(window);
+		window.fetch = function (url, opts) {
+			var u = String(url).split('?')[0];
+			if (u.endsWith('index.wasm')) {
+				return Promise.resolve(new Response(bytes, { headers: { 'Content-Type': 'application/wasm' } }));
+			}
+			return realFetch(url, opts);
+		};
 		var s = document.createElement('script');
 		s.src = 'index.js';
 		s.onload = function () { startEngine(); };
@@ -131,7 +142,7 @@ body {
 })();
 function startEngine() {
 
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":4928352},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":4928352,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
