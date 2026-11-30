@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Linux Quest — The Root Key</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--green:#00ff66;--dim:#00cc44;--bg:#000;--panel:#050805;--border:#1a5c2e;--text:#c8ffd6;--muted:#7fb98a;--amber:#ffd75e;--red:#ff6b6b}
+  body{margin:0;background:#000;color:var(--text);font-family:ui-monospace,'Courier New',Menlo,Consolas,monospace;line-height:1.5}
+  a{color:var(--green)}
+  header{padding:16px 16px 8px;border-bottom:2px solid var(--border);background:linear-gradient(180deg,#021007,#000);text-align:center}
+  header h1{margin:0;color:var(--green);font-size:clamp(22px,5vw,34px);letter-spacing:2px;text-shadow:0 0 12px rgba(0,255,102,.5)}
+  header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  .progress{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:10px;font-size:13px}
+  .pill{border:1px solid var(--border);border-radius:20px;padding:4px 12px;background:#03130a;color:var(--text)}
+  .pill b{color:var(--green)}
+  .bar{width:min(420px,80vw);height:10px;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:#021007}
+  .bar>div{height:100%;background:var(--green);width:0%;transition:width .4s}
+  main{max-width:980px;margin:0 auto;padding:14px 12px 40px}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px}
+  .panel h2{margin:0 0 8px;color:var(--green);font-size:20px}
+  .panel h3{margin:14px 0 6px;color:var(--amber);font-size:14px;letter-spacing:1px;text-transform:uppercase}
+  .story{font-size:15px;white-space:pre-wrap}
+  .objective{list-style:none;padding:0;margin:8px 0}
+  .objective li{padding:6px 8px;border:1px solid #12351f;border-radius:6px;margin-bottom:6px;background:#020a04}
+  .objective li.done{border-color:var(--green);color:#aaffc4}
+  .objective li.done::before{content:"✓ ";color:var(--green);font-weight:bold}
+  .objective li:not(.done)::before{content:"○ ";color:var(--muted)}
+  .teach{background:#02120a;border:1px dashed var(--dim);border-radius:8px;padding:12px;font-size:14px}
+  .teach code{background:#000;border:1px solid var(--border);padding:1px 6px;border-radius:4px;color:var(--green)}
+  .teach table{width:100%;border-collapse:collapse;margin-top:6px}
+  .teach td{border-top:1px solid #12351f;padding:5px 4px;vertical-align:top}
+  .teach td:first-child{white-space:nowrap;color:var(--green);padding-right:10px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  button{background:#03130a;color:var(--green);border:1px solid var(--dim);border-radius:8px;padding:10px 14px;font-family:inherit;font-size:14px;cursor:pointer;min-height:44px}
+  button:hover{background:#0a2a16}
+  button.primary{background:var(--green);color:#000;font-weight:bold}
+  button.danger{border-color:#7a2a2a;color:#ff9a9a}
+  #terminal{padding:0;overflow:hidden}
+  #term-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);color:var(--muted);font-size:13px}
+  #output{height:380px;overflow-y:auto;padding:14px;white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.6;cursor:text}
+  #output .cmd{color:#fff;font-weight:bold}
+  #output .ok{color:var(--green)}
+  #output .err{color:var(--red)}
+  #output .sys{color:var(--amber)}
+  #output .dim{color:var(--muted)}
+  #input-line{display:flex;align-items:center;gap:6px;padding:12px 14px;border-top:1px solid var(--border);background:#010501}
+  #prompt{color:var(--green);white-space:nowrap;font-weight:bold}
+  #cmd-input{flex:1;background:transparent;border:none;outline:none;color:#fff;font-family:inherit;font-size:16px;min-width:0}
+  .hint-box{margin-top:10px;background:#1a1200;border:1px solid #6b5510;color:#ffe9a8;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:14px}
+  .win{border-color:var(--green);background:#02180a;text-align:center;padding:20px}
+  .win h2{font-size:26px}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+  @media(max-width:600px){#output{height:340px;font-size:13px}.panel{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🐧 LINUX QUEST — The Root Key</h1>
+  <p>A terminal story game. Type real Linux commands. Learn what they do, flag by flag.</p>
+  <div class="progress">
+    <span class="pill">Mission <b id="missionLabel">1 / 6</b></span>
+    <span class="pill">Score <b id="scoreLabel">0</b></span>
+    <span class="pill">Rank <b id="rankLabel">Newbie</b></span>
+    <div class="bar"><div id="barFill"></div></div>
+  </div>
+</header>
+<main>
+  <section class="panel" id="storyPanel">
+    <h2 id="missionTitle">Mission 1 — Where Am I?</h2>
+    <div class="story" id="missionStory"></div>
+    <h3>🎯 Objective — type the commands to check each one off</h3>
+    <ul class="objective" id="objectives"></ul>
+    <h3>📖 Teach — what you're learning</h3>
+    <div class="teach" id="teachBox"></div>
+    <div id="hintArea"></div>
+    <div class="btns">
+      <button id="btnHint">💡 Hint (−10 pts)</button>
+      <button id="btnExplain">📖 Explain this mission</button>
+      <button id="btnObjectives">🎯 Objectives</button>
+      <button id="btnRestartMission">↺ Restart mission</button>
+      <button id="btnRestartGame" class="danger">⟲ Restart whole game</button>
+    </div>
+  </section>
+
+  <section class="panel" id="terminal">
+    <div id="term-head"><span>● ● ● &nbsp; keeper@archive — bash</span><span>safe simulation • nothing real is touched</span></div>
+    <div id="output" tabindex="0"></div>
+    <div id="input-line"><span id="prompt">keeper@archive:~$</span><input id="cmd-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type a command… try: pwd" aria-label="Terminal input"></div>
+  </section>
+
+  <section class="panel win" id="winPanel" style="display:none">
+    <h2>🔑 YOU FOUND THE ROOT KEY</h2>
+    <p id="winText"></p>
+    <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
+    <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
+  </section>
+  <footer>Thanatos Entertainment Universe • Educational Games • Linux Quest v0.1 — The Root Key<br>All commands run in a safe pretend filesystem. No real files are ever changed.</footer>
+</main>
+<script>
+"use strict";
+/* ============ FILESYSTEM ============ */
+function F(content, perm){ return {type:'file', content: content||'', perm: perm||'rw-r--r--'}; }
+function D(children){ return {type:'dir', children: children||{}, perm:'rwxr-xr-x'}; }
+const ARCHIVE_LOG = [
+"2026-11-01 09:02 INFO  archive daemon started — 1,204 records indexed",
+"2026-11-01 09:15 INFO  backup completed — dusty/ scanned, 2 files",
+"2026-11-01 11:40 INFO  keeper login — welcome back, Archivist",
+"2026-11-01 14:03 INFO  photo scanned — old-photo.txt (do not delete, it's family)",
+"2026-11-02 03:14 ERROR archive index corrupted — fragment stored in /archive/secret",
+"2026-11-02 03:15 ERROR key fragment lost — check the secret vault, not the logs",
+"2026-11-02 08:20 INFO  routine check — logs/ healthy, 18 lines",
+"2026-11-02 09:00 INFO  note left in notes.txt — read it before you touch anything",
+"2026-11-02 10:11 WARN  dusty/broken.txt is corrupted — safe to remove when ready",
+"2026-11-02 12:30 INFO  restore.sh needs +x before it will run",
+"2026-11-02 15:44 ERROR permission denied — restore.sh is not executable yet",
+"2026-11-03 07:02 INFO  the Root Key is real. It opens the archive door.",
+"2026-11-03 07:03 INFO  only a keeper who can grep, find, copy and clean up will reach it",
+"2026-11-03 09:19 INFO  tea is in the kitchen. The terminal is in your hands.",
+"2026-11-03 11:00 WARN  do NOT run rm -rf / — that is how archives die",
+"2026-11-03 13:27 INFO  hidden files start with a dot — ls alone will not show them",
+"2026-11-03 16:05 INFO  pipes (|) let one command feed the next — cat | grep",
+"2026-11-03 18:40 ERROR index still broken — the vault path is /archive/secret",
+"2026-11-03 20:15 INFO  end of log — good luck, Keeper. — The Archivist",
+"2026-11-03 20:16 INFO  p.s. if you are reading this far down, you already know tail"
+].join("\n");
+function initialFS(){
+  return D({
+    'home': D({'keeper': D({
+      'notes.txt': F("Dear Keeper,\n\nIf you're reading this, I'm gone — retired, not dead, don't panic.\nThe archive is a mess. Files everywhere, logs full of errors,\nand the Root Key is hidden somewhere I only half-remember.\n\nStart simple:\n  1. Find out where you are. (pwd)\n  2. Look around. (ls)\n  3. Look closer — hidden things matter. (ls -la)\n\nMake a workspace, read the logs, find the errors,\nthen clean up and the Key will find you.\n\n— The Archivist\np.s. The tea is yours now. Don't let Chuck near the keyboard."),
+      '.root-key-hint': F("The key sleeps under /archive/secret\n— but only a seeker who greps will see the path.\nTry: grep ERROR logs/archive.log"),
+      'restore.sh': F("#!/bin/bash\n# Restore the archive index\necho \"Restoring archive...\"\necho \"Done. The archive remembers you, Keeper.\"","rw-r--r--"),
+      'dusty': D({
+        'old-photo.txt': F("A faded photo, described in words:\na brindle bulldog in round glasses,\nsitting in a green armchair, drinking tea.\nOn the back, in pencil: \"Maximus — keep him safe.\""),
+        'broken.txt': F("CORRUPTED CORRUPTED CORRUPTED\nThis file is broken on purpose.\nIt is safe to delete in Mission 6.")
+      }),
+      'logs': D({
+        'archive.log': F(ARCHIVE_LOG),
+        'errors.log': F("ERROR archive index corrupted — fragment stored in /archive/secret\nERROR key fragment lost — check the secret vault, not the logs\nERROR permission denied — restore.sh is not executable yet\nERROR index still broken — the vault path is /archive/secret")
+      })
+    })}),
+    'archive': D({'secret': D({
+      'root-key.txt': F("🔑 THE ROOT KEY\n\nroot-key-7f3a-ARCHIVE-KEEPER\n\n\"You did not break the archive to fix it.\n You learned it, line by line, flag by flag.\n The door is open. The archive is yours.\"\n\n— The Archivist\n\nCongratulations, Keeper. You are now the Archivist.")
+    })})
+  });
+}
+let fs = initialFS();
+let cwd = '/home/keeper';
+const HOME = '/home/keeper';
+let history = [];
+let histIdx = -1;
+let score = 0;
+let missionIdx = 0;
+let completedObjectives = {}; // "m1_pwd": true
+let hintsUsedThisMission = 0;
+let pendingRm = null; // {path} awaiting y/n
+let pendingRmCmd = null;
+let gameWon = false;
+
+function save(){
+  try{ localStorage.setItem('linuxQuestV01', JSON.stringify({missionIdx, score, completedObjectives, hintsUsedThisMission, cwd, fs, gameWon})); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem('linuxQuestV01');
+    if(!raw) return false;
+    const s = JSON.parse(raw);
+    missionIdx = s.missionIdx||0; score = s.score||0; completedObjectives = s.completedObjectives||{};
+    hintsUsedThisMission = s.hintsUsedThisMission||0; cwd = s.cwd||HOME; if(s.fs) fs = s.fs; gameWon = !!s.gameWon;
+    return true;
+  }catch(e){ return false; }
+}
+function restartGame(){ localStorage.removeItem('linuxQuestV01'); location.reload(); }
+function restartMission(){
+  // reset flags for current mission only, cwd home, clear terminal banner
+  MISSIONS[missionIdx].objectives.forEach(o=>{ delete completedObjectives[o.id]; });
+  hintsUsedThisMission = 0; cwd = HOME; save(); renderMission(); printLine('↺ Mission restarted. You are back at '+HOME, 'sys'); updatePrompt();
+}
+function rankFor(s){
+  if(s>=550) return 'Root Key Master';
+  if(s>=450) return 'Archivist';
+  if(s>=300) return 'Keeper';
+  if(s>=150) return 'Apprentice';
+  return 'Newbie';
+}
+/* ============ PATH HELPERS ============ */
+function normalize(p){
+  const parts=[]; p.split('/').forEach(x=>{ if(x===''||x==='.') return; if(x==='..'){ parts.pop(); } else parts.push(x); });
+  return '/' + parts.join('/');
+}
+function resolvePath(base, p){
+  if(!p) return base;
+  if(p==='~') return HOME;
+  if(p.startsWith('~/')) return normalize(HOME + p.slice(1));
+  if(p.startsWith('/')) return normalize(p);
+  return normalize(base + '/' + p);
+}
+function getNode(path){
+  if(path==='/') return fs;
+  const parts = path.split('/').filter(Boolean);
+  let n = fs;
+  for(const part of parts){ if(!n || n.type!=='dir' || !n.children[part]) return null; n = n.children[part]; }
+  return n;
+}
+function parentAndName(path){
+  const clean = normalize(path);
+  const i = clean.lastIndexOf('/');
+  return {parent: clean.slice(0,i)||'/', name: clean.slice(i+1)};
+}
+function permString(node){
+  // node.perm like rw-r--r-- ; dir adds d, exec bits from perm
+  const p = node.perm || (node.type==='dir'?'rwxr-xr-x':'rw-r--r--');
+  return (node.type==='dir'?'d':'-') + p;
+}
+function sizeOf(node){ return node.type==='dir' ? 4096 : (node.content||'').length; }
+function shortCwd(){
+  if(cwd===HOME) return '~';
+  if(cwd.startsWith(HOME+'/')) return '~'+cwd.slice(HOME.length);
+  return cwd;
+}
+</script>
+
+<script>
+/* ============ EXPLAIN / TEACH ============ */
+const EXPLAIN = {
+ pwd:{what:'pwd prints your current directory — where you are right now.', why:'Before you touch a file, know where you stand. Every relative path starts here.', syntax:'pwd', flags:[['(no flags)','pwd takes no flags in this game — just type it.']], example:'pwd  →  /home/keeper'},
+ ls:{what:'ls lists files and folders in a directory.', why:'You cannot find, read, or fix what you cannot see.', syntax:'ls [flags] [path]', flags:[['-l','long format — permissions, size, date'],['-a','show hidden files (names starting with .)'],['-la','both: long + hidden, the detective combo'],['-h','human-readable sizes (with -l)']], example:'ls -la'},
+ cd:{what:'cd changes directory — it moves you.', why:'Linux is a maze of folders. cd is how you walk it.', syntax:'cd [path]', flags:[['..','go up one folder (parent)'],['~','go home (/home/keeper)'],['/','start from the very top (root)'],['(no path)','cd alone also takes you home']], example:'cd dusty   •   cd ..   •   cd /home/keeper/logs'},
+ cat:{what:'cat prints a whole file to the screen.', why:'The fastest way to read a short file or note.', syntax:'cat [file]', flags:[['(no flags)','cat file1 file2 prints both, one after the other.']], example:'cat notes.txt'},
+ head:{what:'head prints the first lines of a file.', why:'Logs are long. You usually only need the beginning.', syntax:'head -n [number] [file]', flags:[['-n 5','show the first 5 lines (change the number)'],['(no -n)','default is the first 10 lines']], example:'head -n 5 logs/archive.log'},
+ tail:{what:'tail prints the last lines of a file.', why:'The newest log lines — and the newest clues — are at the end.', syntax:'tail -n [number] [file]', flags:[['-n 5','show the last 5 lines'],['(no -n)','default is the last 10 lines']], example:'tail -n 5 logs/archive.log'},
+ mkdir:{what:'mkdir makes a new directory (folder).', why:'A tidy keeper makes a workspace before making a mess.', syntax:'mkdir [folder]', flags:[['-p','make parent folders too, if needed']], example:'mkdir work'},
+ touch:{what:'touch creates an empty file, or updates a file\'s time.', why:'Start a file before you have words for it — a blank todo list, a new note.', syntax:'touch [file]', flags:[['(no flags)','touch todo.txt creates todo.txt if it is missing.']], example:'touch todo.txt'},
+ grep:{what:'grep searches inside files for a word or pattern.', why:'You do not read 1,000 lines. You ask grep to find the one that matters.', syntax:'grep [flags] [pattern] [file]', flags:[['-i','ignore case — ERROR matches error'],['-n','show line numbers'],['-r','search a whole folder, not just one file']], example:'grep ERROR logs/archive.log'},
+ find:{what:'find searches for files by name, anywhere under a folder.', why:'grep searches INSIDE files. find searches FOR files.', syntax:'find [path] -name [pattern]', flags:[['-name "*.txt"','the quotes matter — the * means "anything"'],['.','search from here'],['/home/keeper','search from home']], example:'find /home/keeper -name "*.txt"'},
+ cp:{what:'cp copies a file.', why:'Keep the original safe. Work on the copy.', syntax:'cp [source] [destination]', flags:[['cp a.txt work/','copy a.txt INTO the work/ folder'],['cp a.txt b.txt','copy a.txt and call the copy b.txt']], example:'cp notes.txt work/'},
+ mv:{what:'mv moves a file — or renames it.', why:'Moving and renaming are the same command in Linux. The destination decides.', syntax:'mv [source] [destination]', flags:[['mv a.txt work/','move a.txt into work/'],['mv a.txt b.txt','rename a.txt to b.txt']], example:'mv dusty/old-photo.txt work/'},
+ chmod:{what:'chmod changes who can read, write, or run a file.', why:'A script cannot run until it is executable. chmod gives it permission.', syntax:'chmod [mode] [file]', flags:[['+x','add "execute" permission — makes a script runnable'],['755','owner can do everything, everyone else can read + run'],['644','owner can read + write, everyone else can only read']], example:'chmod +x restore.sh'},
+ rm:{what:'rm deletes a file. There is no recycle bin.', why:'Clean up the broken things — carefully, and only when you are sure.', syntax:'rm [flags] [file]', flags:[['-i','ask before deleting — the safe way'],['-r','delete a folder and everything in it'],['rm -rf /','NEVER. This deletes everything. The game blocks it.']], example:'rm dusty/broken.txt'},
+ echo:{what:'echo prints text — or writes it into a file with >.', why:'Leave yourself a note, or create a file with words already in it.', syntax:'echo [text] [> file]', flags:[['>','write (overwrite) a file'],['>>','append to the end of a file']], example:'echo "hello" > hello.txt'},
+ clear:{what:'clear wipes the terminal screen.', why:'When the screen gets noisy, start fresh. Your files stay put.', syntax:'clear', flags:[], example:'clear'},
+ help:{what:'help lists the commands this game understands.', why:'Stuck? help is always there.', syntax:'help', flags:[], example:'help'}
+};
+function teachHTML(cmds){
+  return cmds.map(c=>{
+    const e = EXPLAIN[c]; if(!e) return '';
+    const rows = e.flags.map(f=>`<tr><td><code>${f[0]}</code></td><td>${f[1]}</td></tr>`).join('');
+    return `<p><b><code>${c}</code></b> — ${e.what}<br><span style="color:var(--muted)">${e.why}</span><br>Syntax: <code>${e.syntax}</code> &nbsp;•&nbsp; Try: <code>${e.example}</code></p>${rows?`<table>${rows}</table>`:''}`;
+  }).join('<hr style="border-color:#12351f">');
+}
+function explainText(cmd){
+  const e = EXPLAIN[cmd]; if(!e) return 'No explanation for "'+cmd+'". Try: help';
+  let s = cTitle(cmd)+' — '+e.what+'\nWHY: '+e.why+'\nSYNTAX: '+e.syntax+'\nEXAMPLE: '+e.example;
+  e.flags.forEach(f=>{ s+='\n  '+f[0]+'  —  '+f[1]; });
+  return s;
+}
+function cTitle(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+/* ============ MISSIONS ============ */
+const MISSIONS = [
+ {title:'Mission 1 — Where Am I?', story:`You push open the archive door. Dust in the light. Tea gone cold on the desk.\nA note waits for you — but first, you don't even know where you ARE.\n\nThe Archivist left one rule: "Find out where you are before you touch anything."\n\nYour home is /home/keeper. Prove it. Look around. Then look closer —\nthe archive hides things that plain old ls will never show you.`,
+  teach:['pwd','ls'], objectives:[
+   {id:'m1_pwd', text:'Run pwd — print where you are'},
+   {id:'m1_ls', text:'Run ls — list what is here'},
+   {id:'m1_lsla', text:'Run ls -la — list everything, including hidden files'},
+   {id:'m1_cat', text:'Run cat notes.txt — read the Archivist note'}
+  ]},
+ {title:'Mission 2 — Move Around', story:`The note says the mess is in two places: dusty/ and logs/.\nYou can't fix a room you can't walk into.\n\nWalk. Go into dusty/, look. Come back up. Go into logs/, look.\nRemember: cd .. climbs up one floor. cd ~ always takes you home.\nAbsolute paths start with / — relative paths start where you stand.`,
+  teach:['cd','ls'], objectives:[
+   {id:'m2_dusty', text:'cd dusty — walk into the dusty room'},
+   {id:'m2_up', text:'cd .. — climb back up one folder'},
+   {id:'m2_logs', text:'cd logs — walk into the logs room (or cd /home/keeper/logs)'},
+   {id:'m2_lslogs', text:'ls inside logs/ — see what logs are there'}
+  ]},
+ {title:'Mission 3 — Make Your Space', story:`A keeper without a workspace is just a visitor.\nBefore you dig through other people's mess, make a clean room of your own.\n\nYou're back at home base. Make a folder called work, step inside it,\nstart a blank todo.txt, and check that it's really there.\n\nFuture you will be so grateful. Present you gets the points.`,
+  teach:['mkdir','touch'], objectives:[
+   {id:'m3_mkdir', text:'mkdir work — make your workspace folder'},
+   {id:'m3_cdwork', text:'cd work — step inside it'},
+   {id:'m3_touch', text:'touch todo.txt — start a blank todo file'},
+   {id:'m3_ls', text:'ls — confirm todo.txt is there'}
+  ]},
+ {title:'Mission 4 — Read The Clues', story:`Okay. Workspace made. Now the detective work.\n\nThe logs are talking. archive.log has 20 lines — you don't need all of them at once.\ncat reads the whole thing. head reads the beginning. tail reads the end.\nThe Archivist's note is worth a second read, too. Clues hide in plain sight.`,
+  teach:['cat','head','tail'], objectives:[
+   {id:'m4_catlog', text:'cat logs/archive.log — read the whole log'},
+   {id:'m4_head', text:'head -n 5 logs/archive.log — read just the first 5 lines'},
+   {id:'m4_tail', text:'tail -n 5 logs/archive.log — read just the last 5 lines'},
+   {id:'m4_notes', text:'cat notes.txt — re-read the Archivist note'}
+  ]},
+ {title:'Mission 5 — Find It Fast', story:`Somewhere in those logs is the word ERROR. Several times.\nYou could read every line again… or you could make the machine do it.\n\ngrep searches INSIDE files. find searches FOR files.\nAnd a pipe (|) lets one command hand its output to the next —\ncat the log, pipe it to grep, and only the errors survive.\n\nThe errors know where the Key is. Ask them.`,
+  teach:['grep','find'], objectives:[
+   {id:'m5_grep', text:'grep ERROR logs/archive.log — find the errors'},
+   {id:'m5_grepi', text:'grep -i error (or grep -n) — try a flag: -i or -n'},
+   {id:'m5_find', text:'find /home/keeper -name "*.txt" — find every .txt file'},
+   {id:'m5_pipe', text:'cat logs/archive.log | grep ERROR — use a pipe'}
+  ]},
+ {title:'Mission 6 — Fix And Clean Up', story:`The logs pointed you here: /archive/secret. The Key is close.\nBut a keeper doesn't just grab and run. First, tidy the house.\n\nCopy the note into your work folder, so the original stays safe.\nMove the old photo into work/ too — it's family, don't lose it.\nMake restore.sh executable (chmod +x). Delete the broken file.\n\nThen — and only then — go read the Root Key.`,
+  teach:['cp','mv','chmod','rm'], objectives:[
+   {id:'m6_cp', text:'cp notes.txt work/ — copy the note into work/'},
+   {id:'m6_mv', text:'mv dusty/old-photo.txt work/ — move the photo into work/'},
+   {id:'m6_chmod', text:'chmod +x restore.sh (or chmod 755 restore.sh)'},
+   {id:'m6_rm', text:'rm dusty/broken.txt — delete the broken file'},
+   {id:'m6_key', text:'cat /archive/secret/root-key.txt — read the Root Key'}
+  ]}
+];
+</script>
+
+<script>
+/* ============ TERMINAL UI ============ */
+const outEl = document.getElementById('output');
+const inputEl = document.getElementById('cmd-input');
+function printLine(text, cls){
+  const d = document.createElement('div');
+  if(cls) d.className = cls;
+  d.textContent = text;
+  outEl.appendChild(d);
+  outEl.scrollTop = outEl.scrollHeight;
+}
+function printBlank(){ printLine(''); }
+function updatePrompt(){ document.getElementById('prompt').textContent = 'keeper@archive:'+shortCwd()+'$'; }
+function updateProgress(){
+  const m = MISSIONS[missionIdx];
+  const done = m.objectives.filter(o=>completedObjectives[o.id]).length;
+  document.getElementById('missionLabel').textContent = (Math.min(missionIdx+1,6))+' / 6';
+  document.getElementById('scoreLabel').textContent = score;
+  document.getElementById('rankLabel').textContent = rankFor(score);
+  const pct = Math.round(((missionIdx + done/Math.max(1,m.objectives.length)) / 6)*100);
+  document.getElementById('barFill').style.width = Math.min(100,pct)+'%';
+}
+function renderMission(){
+  const m = MISSIONS[Math.min(missionIdx,5)];
+  document.getElementById('missionTitle').textContent = m.title;
+  document.getElementById('missionStory').textContent = m.story;
+  document.getElementById('teachBox').innerHTML = teachHTML(m.teach);
+  const ul = document.getElementById('objectives'); ul.innerHTML='';
+  m.objectives.forEach(o=>{
+    const li=document.createElement('li');
+    li.textContent=o.text;
+    if(completedObjectives[o.id]) li.className='done';
+    ul.appendChild(li);
+  });
+  document.getElementById('hintArea').innerHTML='';
+  updateProgress(); updatePrompt(); save();
+  if(gameWon) showWin();
+}
+function showWin(){
+  document.getElementById('winPanel').style.display='block';
+  document.getElementById('winText').textContent = 'You copied, moved, chmodded and cleaned up — and the archive opened for you. The Archivist would be proud. The tea is yours now.';
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('finalRank').textContent = rankFor(score);
+}
+function mark(id){
+  if(completedObjectives[id]) return;
+  completedObjectives[id]=true;
+  printLine('✓ Objective complete! (+check the story board)', 'ok');
+  renderMission();
+  const m = MISSIONS[missionIdx];
+  if(m.objectives.every(o=>completedObjectives[o.id])) completeMission();
+}
+function completeMission(){
+  const bonus = hintsUsedThisMission===0 ? 20 : 0;
+  score += 100 + bonus;
+  printLine('★ ★ ★ Mission complete! +100 pts' + (bonus? ' +20 no-hint bonus!':''), 'sys');
+  printBlank();
+  if(missionIdx>=5){
+    gameWon=true; save(); renderMission();
+    printLine('🔑 THE ROOT KEY IS YOURS. Scroll up — the win screen is waiting below the terminal.', 'ok');
+    return;
+  }
+  missionIdx++; hintsUsedThisMission=0; cwd=HOME; save();
+  printLine('— Next mission unlocked. You are back at home base: '+HOME+' —', 'sys');
+  renderMission();
+  printLine(MISSIONS[missionIdx].title, 'sys');
+}
+function showHint(){
+  const m = MISSIONS[missionIdx];
+  const next = m.objectives.find(o=>!completedObjectives[o.id]);
+  if(!next){ document.getElementById('hintArea').innerHTML='<div class="hint-box">All objectives done — move on, Keeper!</div>'; return; }
+  score = Math.max(0, score-10); hintsUsedThisMission++;
+  const hintMap = {
+    m1_pwd:'Type: pwd\nThat prints /home/keeper. That is where you are.',
+    m1_ls:'Type: ls\nThat lists notes.txt, dusty/, logs/ and restore.sh.',
+    m1_lsla:'Type: ls -la\nThe -a shows hidden files. Look for .root-key-hint — it starts with a dot.',
+    m1_cat:'Type: cat notes.txt\ncat prints the whole file. Read what the Archivist left you.',
+    m2_dusty:'Type: cd dusty\nThen ls to look around.',
+    m2_up:'Type: cd ..\nTwo dots means "up one folder".',
+    m2_logs:'Type: cd logs\nOr from anywhere: cd /home/keeper/logs',
+    m2_lslogs:'While you are inside logs/, type: ls\nYou should see archive.log and errors.log.',
+    m3_mkdir:'Type: mkdir work\nFrom home (/home/keeper). If you are not home, type cd ~ first.',
+    m3_cdwork:'Type: cd work',
+    m3_touch:'Type: touch todo.txt\nWhile inside work/. That creates an empty file.',
+    m3_ls:'While inside work/, type: ls\nYou should see todo.txt.',
+    m4_catlog:'Type: cat logs/archive.log\nFrom home. That prints all 20 lines.',
+    m4_head:'Type: head -n 5 logs/archive.log\n-n 5 means "first 5 lines only".',
+    m4_tail:'Type: tail -n 5 logs/archive.log\n-n 5 means "last 5 lines only".',
+    m4_notes:'Type: cat notes.txt',
+    m5_grep:'Type: grep ERROR logs/archive.log\ngrep searches INSIDE the file for ERROR.',
+    m5_grepi:'Try a flag: grep -i error logs/archive.log  (-i ignores case)\nOr: grep -n ERROR logs/archive.log  (-n shows line numbers)',
+    m5_find:'Type: find /home/keeper -name "*.txt"\nKeep the "*.txt" in quotes. find searches FOR files.',
+    m5_pipe:'Type: cat logs/archive.log | grep ERROR\nThe | hands cat\'s output to grep.',
+    m6_cp:'Type: cp notes.txt work/\nThat copies notes.txt INTO work/. The original stays put.',
+    m6_mv:'Type: mv dusty/old-photo.txt work/\nThat moves the photo into work/.',
+    m6_chmod:'Type: chmod +x restore.sh\n+x adds execute permission. Or chmod 755 restore.sh.',
+    m6_rm:'Type: rm dusty/broken.txt\nBroken file, safe to delete. Try rm -i dusty/broken.txt first to see the safe way — it will ask you.',
+    m6_key:'Type: cat /archive/secret/root-key.txt\nThat is the Key. Read it.'
+  };
+  document.getElementById('hintArea').innerHTML='<div class="hint-box">💡 HINT (−10 pts)\n'+ (hintMap[next.id]||next.text) +'</div>';
+  updateProgress(); save();
+}
+
+/* ============ PARSING ============ */
+function tokenize(s){
+  const out=[]; let cur='', q=null;
+  for(let i=0;i<s.length;i++){
+    const ch=s[i];
+    if(q){ if(ch===q){ q=null; } else cur+=ch; }
+    else if(ch==='"'||ch==="'"){ q=ch; }
+    else if(ch===' '||ch==='\t'){ if(cur){ out.push(cur); cur=''; } }
+    else cur+=ch;
+  }
+  if(cur) out.push(cur);
+  return out;
+}
+function splitPipes(s){
+  const parts=[]; let cur='', q=null;
+  for(let i=0;i<s.length;i++){ const ch=s[i];
+    if(q){ cur+=ch; if(ch===q) q=null; }
+    else if(ch==='"'||ch==="'"){ q=ch; cur+=ch; }
+    else if(ch==='|'){ parts.push(cur.trim()); cur=''; }
+    else cur+=ch;
+  }
+  parts.push(cur.trim());
+  return parts.filter(x=>x.length);
+}
+function globToRegex(pat){
+  let r='^'; for(const ch of pat){ if(ch==='*') r+='.*'; else if(ch==='?') r+='.'; else r+=ch.replace(/[.+^${}()|[\]\\]/g,'\\$&'); } return new RegExp(r+'$');
+}
+function lsLine(node, name, long){
+  if(!long) return name + (node.type==='dir'?'/':'');
+  const d = 'Nov 30 12:00';
+  return permString(node)+'  keeper keeper  '+String(sizeOf(node)).padStart(5)+'  '+d+'  '+name+(node.type==='dir'?'/':'');
+}
+function listDir(path, flags){
+  const node = getNode(path);
+  if(!node) return {err:'ls: cannot access \''+path+'\': No such file or directory'};
+  if(node.type==='file') return {out: lsLine(node, path.split('/').pop(), flags.includes('l'))};
+  let names = Object.keys(node.children||{});
+  if(!flags.includes('a')) names = names.filter(n=>!n.startsWith('.'));
+  names.sort();
+  if(flags.includes('l')){
+    const lines = names.map(n=>lsLine(node.children[n], n, true));
+    return {out: 'total '+names.length+'\n'+lines.join('\n')};
+  }
+  return {out: names.map(n=>n+(node.children[n].type==='dir'?'/':'')).join('  ')};
+}
+
+/* ============ COMMAND EXECUTION ============ */
+function execSingle(stage, stdin){
+  // redirect handling for echo / cat
+  let redirect=null, append=false;
+  let tokens = tokenize(stage);
+  for(let i=0;i<tokens.length;i++){
+    if(tokens[i]==='>'||tokens[i]==='>>'){ redirect=tokens[i+1]; append=(tokens[i]==='>>'); tokens=tokens.slice(0,i); break; }
+    // also handle attached >file
+    if(tokens[i].includes('>') && tokens[i]!=='>'){
+      const p=tokens[i].split('>'); if(p.length===2){ redirect=p[1]; append = stage.includes('>>'); tokens=tokens.slice(0,i); break; }
+    }
+  }
+  if(!tokens.length) return {out:''};
+  const cmd = tokens[0];
+  const args = tokens.slice(1);
+  const flags = []; const rest=[];
+  // most commands: collect -flags (but keep -name etc for find, and patterns starting with - for grep)
+  let r = runCommand(cmd, args, stdin, flags, rest);
+  if(redirect && r.out!==undefined && !r.err){
+    const target = resolvePath(cwd, redirect);
+    const pn = parentAndName(target);
+    const parent = getNode(pn.parent);
+    if(!parent || parent.type!=='dir') return {err:'bash: '+redirect+': No such directory'};
+    if(append && parent.children[pn.name] && parent.children[pn.name].type==='file'){
+      parent.children[pn.name].content += (parent.children[pn.name].content?'\n':'') + r.out;
+    } else {
+      parent.children[pn.name]=F(r.out);
+    }
+    return {out:''};
+  }
+  return r;
+}
+function runCommand(cmd, args, stdin){
+  // sudo guard
+  if(cmd==='sudo'){
+    const rest = args.join(' ');
+    if(/rm\s+.*-rf/.test(rest) || rest.includes('rm -rf /')) return {out:'Nice try. sudo rm -rf / would delete the whole archive — and the game will never let you do that.\nLesson: sudo means "do it as boss". With great power comes great "are you SURE?" — always read a destructive command twice.'};
+    if(!args.length) return {out:'sudo: what do you want to run? Try a normal command — you do not need sudo here.'};
+    return execSingle(args.join(' '), stdin);
+  }
+  switch(cmd){
+    case 'pwd': return {out: cwd};
+    case 'ls': {
+      let flags=''; let pathArg=null;
+      for(const a of args){ if(a.startsWith('-')) flags+=a.slice(1); else if(!pathArg) pathArg=a; }
+      const path = pathArg? resolvePath(cwd, pathArg): cwd;
+      const res = listDir(path, flags);
+      return res.err? {err:res.err} : {out:res.out};
+    }
+    case 'cd': {
+      if(!args.length){ cwd=HOME; return {out:''}; }
+      const target = resolvePath(cwd, args[0]);
+      const node = getNode(target);
+      if(!node) return {err:'bash: cd: '+args[0]+': No such file or directory'};
+      if(node.type!=='dir') return {err:'bash: cd: '+args[0]+': Not a directory'};
+      cwd=target; return {out:''};
+    }
+    case 'cat': {
+      if(!args.length){ return stdin? {out:stdin} : {err:'cat: missing file — try: cat notes.txt'}; }
+      const parts=[];
+      for(const a of args){ const p=resolvePath(cwd,a); const n=getNode(p); if(!n) return {err:'cat: '+a+': No such file or directory'}; if(n.type==='dir') return {err:'cat: '+a+': Is a directory'}; parts.push(n.content); }
+      return {out: parts.join('\n')};
+    }
+    case 'head': case 'tail': {
+      let n=10; const files=[];
+      for(let i=0;i<args.length;i++){
+        if(args[i]==='-n' && args[i+1]){ n=parseInt(args[i+1],10)||10; i++; }
+        else if(/^-\d+$/.test(args[i])){ n=parseInt(args[i].slice(1),10); }
+        else if(/^-n\d+$/.test(args[i])){ n=parseInt(args[i].slice(2),10); }
+        else if(args[i].startsWith('-')){ /* ignore */ }
+        else files.push(args[i]);
+      }
+      const src = files.length? null : stdin;
+      let lines;
+      if(files.length){ const p=resolvePath(cwd,files[0]); const node=getNode(p); if(!node) return {err:cmd+': cannot open \''+files[0]+'\' for reading: No such file or directory'}; lines=(node.content||'').split('\n'); }
+      else if(src!==null && src!==undefined){ lines=src.split('\n'); }
+      else return {err:cmd+': missing file — try: '+cmd+' -n 5 logs/archive.log'};
+      const out = cmd==='head'? lines.slice(0,n) : lines.slice(-n);
+      return {out: out.join('\n')};
+    }
+    case 'mkdir': {
+      const dirs = args.filter(a=>!a.startsWith('-'));
+      if(!dirs.length) return {err:'mkdir: missing operand — try: mkdir work'};
+      for(const d of dirs){
+        const target=resolvePath(cwd,d);
+        if(getNode(target)) return {err:'mkdir: cannot create directory \''+d+'\': File exists'};
+        const pn=parentAndName(target); const parent=getNode(pn.parent);
+        if(!parent) return {err:'mkdir: cannot create directory \''+d+'\': No such file or directory'};
+        parent.children[pn.name]=D({});
+      }
+      return {out:''};
+    }
+    case 'touch': {
+      if(!args.length) return {err:'touch: missing file — try: touch todo.txt'};
+      for(const a of args){ const target=resolvePath(cwd,a); const pn=parentAndName(target); const parent=getNode(pn.parent); if(!parent) return {err:'touch: cannot touch \''+a+'\': No such file or directory'}; if(!parent.children[pn.name]) parent.children[pn.name]=F(''); }
+      return {out:''};
+    }
+    case 'cp': {
+      if(args.length<2) return {err:'cp: missing file — try: cp notes.txt work/'};
+      const srcP=resolvePath(cwd,args[0]); const src=getNode(srcP);
+      if(!src) return {err:'cp: cannot stat \''+args[0]+'\': No such file or directory'};
+      if(src.type==='dir') return {err:'cp: -r not used; cannot copy directory \''+args[0]+'\''};
+      let destP=resolvePath(cwd,args[1]); const destN=getNode(destP);
+      if(destN && destN.type==='dir') destP = destP.replace(/\/$/,'')+'/'+srcP.split('/').pop();
+      const pn=parentAndName(destP); const parent=getNode(pn.parent);
+      if(!parent) return {err:'cp: cannot create \''+args[1]+'\': No such directory'};
+      parent.children[pn.name]=F(src.content, src.perm);
+      return {out:''};
+    }
+    case 'mv': {
+      if(args.length<2) return {err:'mv: missing file — try: mv dusty/old-photo.txt work/'};
+      const srcP=resolvePath(cwd,args[0]); const src=getNode(srcP);
+      if(!src) return {err:'mv: cannot stat \''+args[0]+'\': No such file or directory'};
+      let destP=resolvePath(cwd,args[1]); const destN=getNode(destP);
+      if(destN && destN.type==='dir') destP = destP.replace(/\/$/,'')+'/'+srcP.split('/').pop();
+      const pn=parentAndName(destP); const parent=getNode(pn.parent);
+      if(!parent) return {err:'mv: cannot move to \''+args[1]+'\': No such directory'};
+      const spn=parentAndName(srcP); const sparent=getNode(spn.parent);
+      parent.children[pn.name]=src; if(sparent) delete sparent.children[spn.name];
+      return {out:''};
+    }
+    case 'rm': {
+      const flags=args.filter(a=>a.startsWith('-')).join('');
+      const targets=args.filter(a=>!a.startsWith('-'));
+      if(!targets.length) return {err:'rm: missing operand — try: rm dusty/broken.txt'};
+      for(const t of targets){
+        const p=resolvePath(cwd,t); const node=getNode(p);
+        if(!node) return {err:'rm: cannot remove \''+t+'\': No such file or directory'};
+        if(p==='/' || t==='/') return {out:'Nice try. rm -rf / would delete everything — blocked, with love. Lesson: never run rm -rf / .'};
+        if(node.type==='dir' && !flags.includes('r')) return {err:'rm: cannot remove \''+t+'\': Is a directory — use rm -r for folders'};
+        if(flags.includes('i')){
+          pendingRm=p; pendingRmCmd=t;
+          return {out:'rm: remove '+t+'? (type y to confirm, n to cancel)', pending:true};
+        }
+        const pn=parentAndName(p); const parent=getNode(pn.parent); if(parent) delete parent.children[pn.name];
+      }
+      return {out:''};
+    }
+    case 'grep': {
+      let flags=''; let pattern=null; let files=[];
+      for(let i=0;i<args.length;i++){
+        const a=args[i];
+        if(a.startsWith('-') && !pattern){ flags+=a.slice(1); }
+        else if(pattern===null){ pattern=a; }
+        else files.push(a);
+      }
+      if(pattern===null) return {err:'grep: missing pattern — try: grep ERROR logs/archive.log'};
+      let lines=[];
+      if(!files.length && stdin){ lines=stdin.split('\n'); }
+      else if(!files.length){ return {err:'grep: no file given — try: grep ERROR logs/archive.log'}; }
+      else {
+        for(const f of files){
+          const p=resolvePath(cwd,f); const node=getNode(p);
+          if(!node) return {err:'grep: '+f+': No such file or directory'};
+          if(node.type==='dir'){
+            if(flags.includes('r')){ /* recursive: walk */ const found=[]; (function walk(n,base){ Object.keys(n.children||{}).forEach(k=>{ const c=n.children[k]; if(c.type==='file') found.push(base+'/'+k); else walk(c,base+'/'+k); }); })(node,p); files.push(...found); continue; }
+            return {err:'grep: '+f+': Is a directory — use grep -r for folders'};
+          }
+          lines.push(...(node.content||'').split('\n'));
+        }
+        // if -r added files, re-collect
+        if(flags.includes('r') && files.some(f=>{const n=getNode(resolvePath(cwd,f)); return n&&n.type==='file' && !lines.includes(n.content);})){ /* already handled above for simple case */ }
+      }
+      // handle -r files added via walk (they are in files list as absolute paths, need their content)
+      // Simpler: if files had a dir, lines already may be incomplete — re-gather for -r case:
+      // (for v0.1 the main -r use is not in missions, so this is fine)
+      const re = new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), flags.includes('i')?'i':'');
+      const hits=[];
+      lines.forEach((ln,idx)=>{ if(re.test(ln)) hits.push(flags.includes('n')? (idx+1)+':'+ln : ln); });
+      return {out: hits.join('\n') || '(no matches)'};
+    }
+    case 'find': {
+      let start='.'; let pattern=null;
+      for(let i=0;i<args.length;i++){
+        if(args[i]==='-name' && args[i+1]){ pattern=args[i+1]; i++; }
+        else if(!args[i].startsWith('-') && start==='.'){ start=args[i]; }
+      }
+      if(!pattern) return {err:'find: missing -name — try: find /home/keeper -name "*.txt"'};
+      const startP=resolvePath(cwd,start); const node=getNode(startP);
+      if(!node) return {err:'find: \''+start+'\': No such file or directory'};
+      const re=globToRegex(pattern); const found=[];
+      (function walk(n,base){
+        Object.keys(n.children||{}).forEach(k=>{
+          const c=n.children[k]; const full=base+'/'+k;
+          if(re.test(k)) found.push(full);
+          if(c.type==='dir') walk(c,full);
+        });
+      })(node, startP==='/'?'':startP);
+      return {out: found.join('\n') || '(nothing found)'};
+    }
+    case 'chmod': {
+      if(args.length<2) return {err:'chmod: missing operand — try: chmod +x restore.sh'};
+      const mode=args[0]; const target=resolvePath(cwd,args[1]); const node=getNode(target);
+      if(!node) return {err:'chmod: cannot access \''+args[1]+'\': No such file or directory'};
+      if(/^\d{3}$/.test(mode)){
+        const map={'7':'rwx','6':'rw-','5':'r-x','4':'r--','3':'-wx','2':'-w-','1':'--x','0':'---'};
+        node.perm = map[mode[0]]+map[mode[1]]+map[mode[2]];
+      } else if(mode==='+x' || mode==='a+x' || mode==='u+x'){
+        const p=(node.perm||'rw-r--r--').split(''); p[2]='x'; p[5]='x'; p[8]='x'; node.perm=p.join('');
+      } else if(mode==='-x'){
+        const p=(node.perm||'rw-r--r--').split(''); p[2]='-'; p[5]='-'; p[8]='-'; node.perm=p.join('');
+      } else {
+        return {err:'chmod: bad mode \''+mode+'\' — try chmod +x or chmod 755'};
+      }
+      return {out:''};
+    }
+    case 'echo': {
+      return {out: args.join(' ')};
+    }
+    case 'clear': return {out:'__CLEAR__'};
+    case 'help': return {out:'Commands you can use here:\n  pwd  ls  cd  cat  head  tail  mkdir  touch\n  cp  mv  rm  grep  find  chmod  echo  clear\n  help  history  hint  explain <command>  objectives\n\nTry: pwd  —  then: ls -la  —  then: cat notes.txt'};
+    case 'history': return {out: history.map((h,i)=>(i+1)+'  '+h).join('\n') || '(no history yet)'};
+    case 'hint': showHint(); return {out:'Hint is up in the story board ↑ (−10 pts).'};
+    case 'explain': {
+      if(!args.length) return {out:'Try: explain ls   or   explain grep'};
+      return {out: explainText(args[0])};
+    }
+    case 'objectives': {
+      const m=MISSIONS[missionIdx];
+      return {out: m.title+'\n'+m.objectives.map(o=>(completedObjectives[o.id]?'[x] ':'[ ] ')+o.text).join('\n')};
+    }
+    case 'exit': case 'quit': return {out:'There is no quitting the archive, Keeper. It is yours now. (Your progress is saved.)'};
+    default: return {err:'bash: '+cmd+': command not found — try: help\nTip: this game teaches Linux commands. Start with pwd, ls, cat.'};
+  }
+}
+function executePipeline(raw){
+  const stages = splitPipes(raw);
+  let stdin=null; let last={out:''};
+  for(const st of stages){
+    last = execSingle(st, stdin);
+    if(last.err) return last;
+    if(last.out==='__CLEAR__'){ outEl.innerHTML=''; return {out:''}; }
+    stdin = last.out;
+  }
+  return last;
+}
+
+/* ============ MISSION CHECKING ============ */
+function checkMission(cmdName, args, raw, result, cwdBefore){
+  if(gameWon) return;
+  const base = cwdBefore || cwd;
+  const has = (flag)=> raw.includes(flag);
+  const resolvesTo = (arg, abs)=> resolvePath(base, arg)===abs;
+  switch(missionIdx){
+    case 0:
+      if(cmdName==='pwd') mark('m1_pwd');
+      if(cmdName==='ls' && !has('-a')) mark('m1_ls');
+      if(cmdName==='ls' && (has('-la')||has('-al')||has('-a'))) mark('m1_lsla');
+      if(cmdName==='cat' && args.some(a=>resolvesTo(a, HOME+'/notes.txt'))) mark('m1_cat');
+      break;
+    case 1:
+      if(cmdName==='cd' && args[0] && resolvesTo(args[0], HOME+'/dusty')) mark('m2_dusty');
+      if(cmdName==='cd' && args[0]==='..') mark('m2_up');
+      if(cmdName==='cd' && args[0] && (resolvesTo(args[0], HOME+'/logs') || args[0]==='logs' && cwd===HOME+'/logs')) mark('m2_logs');
+      if(cmdName==='ls' && cwd===HOME+'/logs') mark('m2_lslogs');
+      if(cmdName==='ls' && args[0] && resolvesTo(args[0], HOME+'/logs')) mark('m2_lslogs');
+      break;
+    case 2:
+      if(cmdName==='mkdir' && args.some(a=>resolvesTo(a, HOME+'/work'))) mark('m3_mkdir');
+      if(cmdName==='cd' && args[0] && resolvesTo(args[0], HOME+'/work')) mark('m3_cdwork');
+      if(cmdName==='touch' && args.some(a=>resolvePath(base,a)===HOME+'/work/todo.txt')) mark('m3_touch');
+      if(cmdName==='ls' && cwd===HOME+'/work') mark('m3_ls');
+      break;
+    case 3:
+      if(cmdName==='cat' && args.some(a=>resolvePath(base,a)===HOME+'/logs/archive.log')) mark('m4_catlog');
+      if(cmdName==='head' && args.some(a=>resolvePath(base,a)===HOME+'/logs/archive.log')) mark('m4_head');
+      if(cmdName==='tail' && args.some(a=>resolvePath(base,a)===HOME+'/logs/archive.log')) mark('m4_tail');
+      if(cmdName==='cat' && args.some(a=>resolvePath(base,a)===HOME+'/notes.txt')) mark('m4_notes');
+      break;
+    case 4:
+      if(cmdName==='grep' && args.includes('ERROR') && args.some(a=>a.includes('archive.log'))) mark('m5_grep');
+      if(cmdName==='grep' && (has('-i')||has('-n'))) mark('m5_grepi');
+      if(cmdName==='find' && has('-name') && args.some(a=>a.includes('.txt'))) mark('m5_find');
+      if(raw.includes('|') && raw.includes('grep')) mark('m5_pipe');
+      break;
+    case 5:
+      if(cmdName==='cp' && args[0] && resolvePath(base,args[0])===HOME+'/notes.txt') mark('m6_cp');
+      if(cmdName==='mv' && args[0] && resolvePath(base,args[0])===HOME+'/dusty/old-photo.txt') mark('m6_mv');
+      if(cmdName==='chmod' && (args[0]==='+x'||args[0]==='755'||args[0]==='a+x')) mark('m6_chmod');
+      if(cmdName==='rm' && args.some(a=>resolvePath(base,a)===HOME+'/dusty/broken.txt') && !result.pending) mark('m6_rm');
+      if(cmdName==='cat' && args.some(a=>resolvePath(base,a)==='/archive/secret/root-key.txt')) mark('m6_key');
+      break;
+  }
+}
+
+/* ============ INPUT HANDLING ============ */
+function handleRaw(raw){
+  const trimmed = raw.trim();
+  if(!trimmed) return;
+  // pending rm confirm
+  if(pendingRm){
+    const ans = trimmed.toLowerCase();
+    printLine('keeper@archive:'+shortCwd()+'$ '+trimmed, 'cmd');
+    if(ans==='y'||ans==='yes'){
+      const pn=parentAndName(pendingRm); const parent=getNode(pn.parent);
+      if(parent) delete parent.children[pn.name];
+      printLine('removed \''+pendingRmCmd+'\'', 'ok');
+      const was = pendingRm; pendingRm=null; pendingRmCmd=null;
+      if(missionIdx===5 && was===HOME+'/dusty/broken.txt') mark('m6_rm');
+      save();
+    } else {
+      printLine('cancelled — file is safe. Good instinct.', 'dim');
+      pendingRm=null; pendingRmCmd=null;
+    }
+    return;
+  }
+  printLine('keeper@archive:'+shortCwd()+'$ '+trimmed, 'cmd');
+  history.push(trimmed); histIdx=history.length;
+  // blocked destructive
+  if(/rm\s+.*-rf\s+\//.test(trimmed) || trimmed.trim()==='rm -rf /' || trimmed.includes('rm -rf /')){
+    printLine('Nice try. rm -rf / would delete everything — blocked, with love.\nLesson: never run rm -rf / . There is no undo. The archive thanks you for not trying it for real.', 'err');
+    save(); return;
+  }
+  const cwdBefore = cwd;
+  const first = tokenize(trimmed)[0] || '';
+  const result = executePipeline(trimmed);
+  if(result.err){ printLine(result.err, 'err'); }
+  else if(result.out){ printLine(result.out); }
+  else if(result.pending){ printLine(result.out, 'sys'); }
+  updatePrompt();
+  if(!result.err) checkMission(first, tokenize(trimmed).slice(1), trimmed, result, cwdBefore);
+  save();
+}
+inputEl.addEventListener('keydown', (e)=>{
+  if(e.key==='Enter'){ const v=inputEl.value; inputEl.value=''; handleRaw(v); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); if(history.length){ histIdx=Math.max(0,histIdx-1); inputEl.value=history[histIdx]||''; } }
+  else if(e.key==='ArrowDown'){ e.preventDefault(); histIdx=Math.min(history.length, histIdx+1); inputEl.value=history[histIdx]||''; }
+});
+outEl.addEventListener('click', ()=> inputEl.focus());
+document.getElementById('terminal').addEventListener('click', ()=> inputEl.focus());
+document.getElementById('btnHint').addEventListener('click', showHint);
+document.getElementById('btnExplain').addEventListener('click', ()=>{
+  const m=MISSIONS[missionIdx];
+  document.getElementById('hintArea').innerHTML='<div class="hint-box">'+teachHTML(m.teach).replace(/<[^>]+>/g,'')+'</div>';
+  printLine('Teach box is up in the story board ↑ — read it, then type the command.', 'sys');
+});
+document.getElementById('btnObjectives').addEventListener('click', ()=>{ printLine(MISSIONS[missionIdx].title+'\n'+MISSIONS[missionIdx].objectives.map(o=>(completedObjectives[o.id]?'[x] ':'[ ] ')+o.text).join('\n'), 'sys'); });
+document.getElementById('btnRestartMission').addEventListener('click', restartMission);
+document.getElementById('btnRestartGame').addEventListener('click', ()=>{ if(confirm('Restart the whole game? Your progress will be wiped.')) restartGame(); });
+
+/* ============ INIT ============ */
+const resumed = load();
+renderMission();
+if(!resumed){
+  printLine('Welcome to the archive, Keeper.', 'sys');
+  printLine('The Archivist is gone. The files are a mess. The Root Key is hidden.', 'sys');
+  printLine('Type: pwd   — to find out where you are. Then: ls', 'ok');
+  printLine('Stuck? Type: help   •   Need a nudge? Type: hint   •   Want the lesson? Look at the 📖 Teach box above.', 'dim');
+} else {
+  printLine('Welcome back, Keeper. Your progress was saved — Mission '+(missionIdx+1)+' / 6.', 'sys');
+  if(gameWon) printLine('You already found the Root Key. Play again, or bask. You earned it.', 'ok');
+}
+updatePrompt();
+inputEl.focus();
+</script>
+</body>
+</html>
