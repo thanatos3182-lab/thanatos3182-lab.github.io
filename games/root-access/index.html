@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#020a05">
+<title>ROOT ACCESS - learn Linux by breaking in</title>
+<meta name="description" content="A browser terminal game that teaches real Linux commands. Everything is simulated and safe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#020a05;
+  --ink:#7dffa0;
+  --dim:#3f9a5a;
+  --hot:#e4ffec;
+  --warn:#ffcf5a;
+  --bad:#ff5a6e;
+  --dir:#6fd3ff;
+  --line:#0f3320;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
+body{
+  font-family:'VT323',ui-monospace,Menlo,Consolas,monospace;
+  font-size:21px;line-height:1.25;
+  -webkit-text-size-adjust:100%;
+}
+#crt{
+  position:relative;display:flex;flex-direction:column;
+  height:100vh;height:100dvh;max-width:980px;margin:0 auto;
+  text-shadow:0 0 6px rgba(125,255,160,.35);
+}
+#crt::after{ /* scanlines + vignette */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:20;
+  background:
+    repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.16) 3px),
+    radial-gradient(ellipse at center,rgba(0,0,0,0) 60%,rgba(0,0,0,.55) 100%);
+}
+#hud{
+  display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;
+  padding:8px 14px;border-bottom:1px solid var(--line);color:var(--dim);
+}
+#hud .logo{color:var(--hot);font-size:26px;margin-right:auto;letter-spacing:.03em}
+#hud b{color:var(--ink);font-weight:normal}
+#term{
+  flex:1;overflow-y:auto;padding:12px 14px 6px;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+}
+.ln{white-space:pre-wrap;word-break:break-word;min-height:1.25em}
+.ln.h{color:var(--hot);font-size:27px;margin-top:4px}
+.ln.story{color:var(--hot)}
+.ln.goal{color:var(--warn);text-shadow:0 0 6px rgba(255,207,90,.3)}
+.ln.dim{color:var(--dim)}
+.ln.learn{color:var(--hot)}
+.ln.err{color:var(--bad);text-shadow:0 0 6px rgba(255,90,110,.3)}
+.ln .d{color:var(--dir);text-shadow:0 0 6px rgba(111,211,255,.3)}
+.ln .pr{color:var(--dim)}
+#chips{
+  display:flex;gap:8px;overflow-x:auto;padding:8px 12px;
+  border-top:1px solid var(--line);scrollbar-width:none;
+}
+#chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;font:inherit;color:var(--ink);background:transparent;
+  border:1px solid var(--dim);padding:2px 12px;border-radius:3px;cursor:pointer;
+}
+.chip:hover,.chip:focus-visible{background:var(--ink);color:var(--bg);outline:none;text-shadow:none}
+.chip.go{border-color:var(--warn);color:var(--warn)}
+#row{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 14px calc(10px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);
+}
+#prompt{flex:none;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}
+#cmd{
+  flex:1;min-width:0;background:transparent;border:0;outline:none;
+  color:var(--hot);font:inherit;font-size:22px;caret-color:var(--ink);
+  caret-shape:block;
+}
+#cmd:focus-visible{outline:none}
+#breach{
+  position:fixed;inset:0;display:none;place-items:center;z-index:50;text-align:center;
+  background:rgba(2,10,5,.95);padding:20px;
+}
+#breach.on{display:grid}
+.b-title{
+  position:relative;font-size:clamp(44px,13vw,110px);color:var(--hot);
+  letter-spacing:.05em;text-shadow:0 0 22px var(--ink);
+}
+.b-title::before,.b-title::after{content:attr(data-t);position:absolute;inset:0;pointer-events:none}
+.b-title::before{color:#ff4d6d;clip-path:inset(0 0 55% 0);transform:translate(-3px,0);animation:gl1 .45s steps(2) 4}
+.b-title::after{color:#4dd2ff;clip-path:inset(55% 0 0 0);transform:translate(3px,0);animation:gl2 .45s steps(2) 4}
+@keyframes gl1{50%{transform:translate(5px,-2px);clip-path:inset(12% 0 58% 0)}}
+@keyframes gl2{50%{transform:translate(-5px,2px);clip-path:inset(58% 0 12% 0)}}
+.b-sub{margin-top:14px;color:var(--warn);font-size:28px}
+.b-bar{height:3px;width:0;margin:18px auto 0;background:var(--ink);box-shadow:0 0 12px var(--ink);animation:sweep 1.5s ease-out forwards}
+@keyframes sweep{to{width:min(420px,70vw)}}
+@media (prefers-reduced-motion:reduce){
+  .b-title::before,.b-title::after{animation:none}
+  .b-bar{animation:none;width:min(420px,70vw)}
+}
+@media (max-width:480px){ body{font-size:19px} #cmd{font-size:20px} }
+</style>
+</head>
+<body>
+<div id="crt">
+  <div id="hud"></div>
+  <div id="term" aria-live="polite"></div>
+  <div id="chips" role="toolbar" aria-label="quick commands"></div>
+  <form id="f" autocomplete="off">
+    <div id="row">
+      <span id="prompt"></span>
+      <input id="cmd" type="text" enterkeyhint="go" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="terminal input">
+    </div>
+  </form>
+</div>
+<div id="breach" role="status" aria-live="assertive">
+  <div>
+    <div class="b-title" data-t="ACCESS GRANTED">ACCESS GRANTED</div>
+    <div class="b-bar"></div>
+    <div class="b-sub" id="bsub"></div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   ROOT ACCESS - a Linux learning game. Single file, no dependencies.
+   Add a level: push an object onto LEVELS (see the examples below).
+   Everything runs in a fake filesystem in JS, nothing touches your machine.
+   ===================================================================== */
+'use strict';
+const $=s=>document.querySelector(s);
+const term=$('#term'), inp=$('#cmd'), promptEl=$('#prompt'), chipsEl=$('#chips');
+const HOME='/home/ghost';
+
+/* ---------- fake filesystem ---------- */
+const F=(d,m='644')=>({t:'f',d,m});
+function mk(v){ if(typeof v==='string') return F(v); if(v&&v.t) return v; return D(v); }
+function D(o,m='755'){ return {t:'d',m,c:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,mk(v)]))}; }
+function merge(a,b){
+  const o={...a};
+  for(const k in b){
+    const v=b[k], cur=o[k];
+    o[k]=(cur&&typeof cur==='object'&&!cur.t&&typeof v==='object'&&!v.t)?merge(cur,v):v;
+  }
+  return o;
+}
+const BASE={
+  etc:{
+    hostname:'node7',
+    motd:'NODE-7 :: authorized use only',
+    passwd:'root:x:0:0:root:/root:/bin/bash\nghost:x:1000:1000::/home/ghost:/bin/bash\nwww-data:x:33:33::/var/www:/usr/sbin/nologin'
+  },
+  tmp:{},
+  var:{log:{syslog:'Dec 01 02:00:01 node7 CRON[991]: (root) CMD (run-parts /etc/cron.hourly)'}},
+  home:{ghost:{}}
+};
+const build=spec=>D(merge(BASE,spec));
+
+/* ---------- levels ---------- */
+function authLog(){
+  let n=0;
+  const sshd=m=>`sshd[${2200+n}]: ${m} port ${40000+(n++)*13} ssh2`;
+  const att=['root','admin','test','root','admin','test','root','admin','test'].map(u=>sshd(`Failed password for ${u} from 203.0.113.66`));
+  const pools=[
+    att,
+    ['ghost','ghost','ghost'].map(u=>sshd(`Failed password for ${u} from 198.51.100.23`)),
+    ['root','root'].map(u=>sshd(`Failed password for ${u} from 192.0.2.77`)),
+    [0,1,2].map(()=>sshd('Accepted publickey for ghost from 10.13.37.15')),
+    [0,1,2,3].map(i=>`CRON[${610+i}]: pam_unix(cron:session): session opened for user root`)
+  ];
+  const out=[]; while(pools.some(p=>p.length)) for(const p of pools) if(p.length) out.push(p.shift());
+  let s=1000;
+  return out.map((l,i)=>{ s+=41+(i*7)%23; const mm=String(Math.floor(s/60)%60).padStart(2,'0'), ss=String(s%60).padStart(2,'0'); return `Dec 01 02:${mm}:${ss} node7 ${l}`; }).join('\n');
+}
+
+const baseProcs=()=>[
+  {pid:1,user:'root',cpu:0.0,mem:0.1,cmd:'/sbin/init',keep:1},
+  {pid:412,user:'root',cpu:0.0,mem:0.2,cmd:'/usr/sbin/sshd -D',keep:1},
+  {pid:733,user:'www-data',cpu:0.4,mem:1.8,cmd:'nginx: worker process',keep:1},
+  {pid:1204,user:'ghost',cpu:0.0,mem:0.3,cmd:'-bash',keep:1}
+];
+
+const LEVELS=[
+{
+  title:'first contact', xp:30, flag:'welcome_to_the_shell',
+  story:[
+    'You are ghost. Somebody left a door open on NODE-7, a server that brokers satellite uplink time.',
+    'Your shell just landed inside. Nobody knows you are here yet.'
+  ],
+  goal:'Find the access code. Look around first: where are you, and what is here?',
+  cmds:'pwd  ls  cd  cat',
+  hints:[
+    'pwd shows where you are. ls lists what is in the folder. Try both.',
+    'cat readme.txt prints a file. The readme points you at a folder. cd into it.',
+    'cd documents, then ls, then cat access.txt. Submit the code you find.'
+  ],
+  learned:['pwd = where am I.  ls = what is here.  cd = move.  cat = read a file.','Every break-in starts with looking around.'],
+  fs:()=>build({home:{ghost:{
+    'readme.txt':'welcome back, J.\nthe access code for the uplink panel lives in the documents folder.\ndo not share it.',
+    documents:{
+      'todo.txt':'- renew the TLS cert\n- stop using the same password everywhere\n- rotate the access code (again)',
+      'access.txt':'ACCESS CODE: FLAG{welcome_to_the_shell}\n(rotate monthly - TODO)'
+    }
+  }}})
+},
+{
+  title:'nothing to see here', xp:40, flag:'dotfiles_are_not_invisible',
+  story:[
+    'This is the sysadmin account. The home folder looks empty. Suspiciously empty.',
+    'Files whose names start with a dot are hidden from a plain ls.'
+  ],
+  goal:'Find what the admin hid in the vault and submit the flag inside it.',
+  cmds:'ls -a  ls -la  cat  cd',
+  hints:[
+    'A plain ls hides dotfiles. ls -a shows everything.',
+    '.bash_history is a log of commands the admin typed. Read it with cat .bash_history.',
+    'The history shows the admin did cd ~/.stash and read vault.txt. Do the same.'
+  ],
+  learned:['ls -a shows hidden files.  ls -l shows permissions, owner and size.','.bash_history is a goldmine: it records what people typed.'],
+  fs:()=>build({home:{ghost:{
+    'notes.txt':'nothing here. honest.',
+    '.bash_history':'ls\ncd ~/.stash\ncat vault.txt\nclear\nexit',
+    '.stash':{'vault.txt':'VAULT: FLAG{dotfiles_are_not_invisible}'}
+  }}})
+},
+{
+  title:'lost keys', xp:50, flag:'find_it_before_they_do',
+  story:[
+    'The admin stashed the uplink key somewhere on this disk, then forgot where.',
+    'You are not going to cd through every folder. There is a tool for that.'
+  ],
+  goal:'Locate the real uplink key on the filesystem and read it. Beware of decoys.',
+  cmds:'find  find -name  find -type',
+  hints:[
+    'find PATH -name PATTERN searches a folder tree by filename. Start from / to search everything.',
+    'Try: find / -name "*.key"  (quotes stop the shell from expanding the star).',
+    'Several .key files show up. Only one is called uplink.key. cat it.'
+  ],
+  learned:['find / -name "pattern" searches the whole disk by name.','Add -type f for files only, or -type d for directories.'],
+  fs:()=>build({
+    home:{ghost:{'note.txt':'the admin hid the uplink key on this machine. the file is called uplink.key.\nhe forgot where he put it. of course he did.'}},
+    srv:{
+      backups:{
+        '2025':{'db.sql.gz':'(binary data)'},
+        '2026':{
+          'jan.tar':'(binary data)',
+          old:{'.archive':{'uplink.key':'-----BEGIN UPLINK KEY-----\nFLAG{find_it_before_they_do}\n-----END UPLINK KEY-----'}}
+        }
+      },
+      www:{'index.html':'<h1>node7</h1>','old.key':'EXPIRED. do not use.'}
+    },
+    opt:{tools:{'test.key':'EXPIRED. test only.','run.sh':'#!/bin/bash\necho hi'}}
+  })
+},
+{
+  title:'who is knocking', xp:60, flag:'203.0.113.66',
+  story:[
+    'The SSH log shows someone hammering the front door with guessed passwords.',
+    'Find out which IP address is the attacker so the team can block it.'
+  ],
+  goal:'In /var/log/auth.log, find the IP with the most failed logins. Submit it as FLAG{ip}.',
+  cmds:'grep  |  cut  sort  uniq -c  wc -l',
+  hints:[
+    'grep Failed /var/log/auth.log shows only the failed attempts. Count them with | wc -l.',
+    'Each line has the IP in field 11. cut -d" " -f11 pulls out just that field.',
+    'grep Failed /var/log/auth.log | cut -d" " -f11 | sort | uniq -c | sort -rn   ...the top row wins.'
+  ],
+  learned:['Pipes (|) chain commands: the output of one becomes the input of the next.','grep | cut | sort | uniq -c | sort -rn is the classic log-counting pipeline.'],
+  fs:()=>build({
+    var:{log:{'auth.log':authLog()}},
+    home:{ghost:{'ticket.txt':'TICKET #4471\nSomeone is brute-forcing SSH.\nFind the attacker IP (the address with the most failed logins) and submit it as FLAG{ip}.'}}
+  })
+},
+{
+  title:'the key that wouldn\'t work', xp:70, flag:'600_or_nothing',
+  story:[
+    'You have the attacker\'s trail and you have a private key. The uplink gateway wants key auth.',
+    'But ssh keeps rejecting your key. Linux is picky about who is allowed to read a private key.'
+  ],
+  goal:'Get ssh uplink to accept your key. Read the error carefully.',
+  cmds:'ls -l  chmod  ssh uplink',
+  hints:[
+    'Run ssh uplink and read the warning. Then ls -la ~/.ssh to see the key permissions.',
+    'The key is 644: readable by everyone. Private keys must be readable by the owner only.',
+    'chmod 600 ~/.ssh/id_rsa   then ssh uplink again.'
+  ],
+  learned:['chmod 600 = owner can read and write, nobody else gets anything.','Permissions are three digits: owner, group, others. r=4 w=2 x=1.'],
+  fs:()=>build({home:{ghost:{
+    'plan.txt':'the uplink gateway takes key auth only: ssh uplink\nmy key is in ~/.ssh but ssh keeps refusing it. weird.',
+    '.ssh':D({
+      id_rsa:F('-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gt\n-----END OPENSSH PRIVATE KEY-----','644'),
+      known_hosts:'uplink ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFakeHostKeyForTheGame'
+    },'700')
+  }}}),
+  extra:{
+    ssh:(a)=>{
+      if(!a.slice(1).includes('uplink')) return E('usage: ssh uplink');
+      const k=get('/home/ghost/.ssh/id_rsa');
+      if(k.m[1]!=='0'||k.m[2]!=='0') return [
+        '@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@',
+        '@     WARNING: UNPROTECTED PRIVATE KEY FILE!               @',
+        '@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@',
+        `Permissions ${k.m.padStart(4,'0')} for '/home/ghost/.ssh/id_rsa' are too open.`,
+        'It is required that your private key files are NOT accessible by others.',
+        'This private key will be ignored.',
+        E('ghost@uplink: Permission denied (publickey).')
+      ].join('\n');
+      if(+k.m[0]<4) return E('Load key "/home/ghost/.ssh/id_rsa": Permission denied');
+      return 'Authenticated to uplink as ghost.\nUPLINK-7 gateway online.\nmotd: FLAG{600_or_nothing}';
+    }
+  }
+},
+{
+  title:'hot server', xp:80, flag:'kill_the_miner',
+  story:[
+    'Plot twist: another crew is already on NODE-7, mining crypto and burning the CPU.',
+    'The fans are screaming. If the sysadmins notice, they lock the box and you lose your way in.'
+  ],
+  goal:'Find the rogue process and kill it. Do not kill real services.',
+  cmds:'ps  kill',
+  hints:[
+    'ps lists running processes. Look at the CPU column.',
+    'One process sits at 99% CPU and runs from a hidden folder: ./.cache/sysd with a mining pool address.',
+    'kill 3377'
+  ],
+  learned:['ps shows what is running. kill PID stops it. kill -9 PID forces it.','Defending is just attacking in reverse: you read the same evidence.'],
+  procs:()=>[
+    ...baseProcs(),
+    {pid:2210,user:'postgres',cpu:1.2,mem:3.4,cmd:'postgres: checkpointer',keep:1},
+    {pid:3377,user:'root',cpu:99.7,mem:41.2,cmd:'./.cache/sysd --donate-level 1 -o pool.minexmr.com:4444',rogue:1}
+  ],
+  killMsg:'Process 3377 terminated.\nCPU load dropping: 62%... 18%... 3%.\nThe fans spin down. A last message is left in /tmp/gg:\nFLAG{kill_the_miner}',
+  fs:()=>build({home:{ghost:{
+    'incident.txt':'ALERT: node7 CPU pinned at 100%, fans screaming.\nSomething is mining crypto. Find it and kill it.\nDo NOT kill real services.',
+    '.cache':{sysd:'(binary data)'}
+  }}})
+}
+];
+const RANKS=[[0,'noob'],[30,'script kiddie'],[100,'packet rat'],[200,'shell wizard'],[330,'root']];
+const rankOf=xp=>{let r=RANKS[0];for(const x of RANKS) if(xp>=x[0]) r=x; return r[1];};
+
+/* ---------- save / state ---------- */
+const KEY='rootaccess.v1';
+function load(){
+  try{ const o=JSON.parse(localStorage.getItem(KEY)); if(o&&o.done) return o; }catch(e){}
+  return {unlocked:0,done:[],xp:0,hints:{},cur:0};
+}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(P)); }catch(e){} }
+let P=load();
+let S={fs:null,cwd:HOME,procs:[],li:0,extra:null,cleared:false};
+let busy=false, skip=false, hist=[], hi=0, resetArm=false;
+
+/* ---------- path helpers ---------- */
+function norm(p){
+  if(p==='~'||p.startsWith('~/')) p=HOME+p.slice(1);
+  if(!p.startsWith('/')) p=S.cwd+'/'+p;
+  const out=[];
+  for(const s of p.split('/')){ if(!s||s==='.') continue; if(s==='..'){out.pop();continue;} out.push(s); }
+  return '/'+out.join('/');
+}
+function get(abs){
+  let n=S.fs; if(abs==='/') return n;
+  for(const s of abs.slice(1).split('/')){ if(n.t!=='d'||!n.c[s]) return null; n=n.c[s]; }
+  return n;
+}
+function globRe(g,f=''){ return new RegExp('^'+g.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$',f); }
+function expand(tok){
+  if(tok.q||!/[*?]/.test(tok.s)) return [tok.s];
+  const i=tok.s.lastIndexOf('/'), dirp=i>=0?tok.s.slice(0,i+1):'', pat=tok.s.slice(i+1);
+  const d=get(norm(dirp||'.')); if(!d||d.t!=='d') return [tok.s];
+  const re=globRe(pat);
+  const hit=Object.keys(d.c).filter(n=>re.test(n)&&(pat.startsWith('.')||!n.startsWith('.'))).sort();
+  return hit.length?hit.map(n=>dirp+n):[tok.s];
+}
+const E=m=>'\x03'+m;
+const strip=s=>s.replace(/[\x01\x02\x03]/g,'');
+
+/* ---------- parsing ---------- */
+function tokenize(line){
+  const t=[]; let cur='',q=false,inq=null,has=false;
+  const flush=()=>{ if(has){t.push({s:cur,q});} cur='';q=false;has=false; };
+  for(let i=0;i<line.length;i++){
+    const c=line[i];
+    if(inq){ if(c===inq) inq=null; else cur+=c; continue; }
+    if(c==='"'||c==="'"){ inq=c; q=true; has=true; continue; }
+    if(c===' '||c==='\t'){ flush(); continue; }
+    if(c==='|'){ flush(); t.push({s:'|',q:false,op:true}); continue; }
+    if(c==='>'){ flush(); let op='>'; if(line[i+1]==='>'){op='>>';i++;} t.push({s:op,q:false,op:true}); continue; }
+    cur+=c; has=true;
+  }
+  if(inq) return null;
+  flush();
+  return t;
+}
+function runLine(line){
+  const toks=tokenize(line);
+  if(!toks) return E('syntax error: unterminated quote');
+  const segs=[[]];
+  for(const t of toks){ if(t.op&&t.s==='|') segs.push([]); else segs[segs.length-1].push(t); }
+  let redirect=null;
+  const last=segs[segs.length-1], ri=last.findIndex(t=>t.op);
+  if(ri>=0){
+    const target=last[ri+1];
+    if(!target) return E("syntax error near unexpected token `newline'");
+    redirect={op:last[ri].s,path:target.s};
+    segs[segs.length-1]=last.slice(0,ri);
+  }
+  let stdin=null,out='';
+  for(const seg of segs){
+    if(!seg.length) return E("syntax error near unexpected token `|'");
+    const args=[]; seg.forEach((t,i)=>{ if(i===0) args.push(t.s); else args.push(...expand(t)); });
+    out=exec(args,stdin);
+    if(out.startsWith('\x03')) break;
+    stdin=strip(out);
+  }
+  if(redirect&&!out.startsWith('\x03')){
+    const abs=norm(redirect.path), dir=get(abs.replace(/\/[^/]*$/,'')||'/');
+    if(!dir||dir.t!=='d') return E(`${redirect.path}: No such file or directory`);
+    const name=abs.split('/').pop(), ex=dir.c[name];
+    if(ex&&ex.t==='d') return E(`${redirect.path}: Is a directory`);
+    const txt=strip(out);
+    if(ex&&redirect.op==='>>') ex.d+='\n'+txt; else dir.c[name]=F(txt);
+    return '';
+  }
+  return out;
+}
+function exec(a,stdin){
+  const name=a[0];
+  const fn=(S.extra&&S.extra[name])||C[name];
+  if(!fn) return E(`${name}: command not found  (try 'help')`);
+  try{ return String(fn(a,stdin)??''); }catch(e){ return E(`${name}: something broke (${e.message})`); }
+}
+
+/* ---------- output ---------- */
+function lineEl(t,cls){
+  const d=document.createElement('div'); d.className='ln'+(cls?' '+cls:'');
+  let s=t;
+  if(s.startsWith('\x03')){ d.classList.add('err'); s=s.slice(1); }
+  const re=/\x01(.*?)\x02/g; let last=0,m;
+  while((m=re.exec(s))){
+    if(m.index>last) d.append(s.slice(last,m.index));
+    const sp=document.createElement('span'); sp.className='d'; sp.textContent=m[1]; d.append(sp);
+    last=re.lastIndex;
+  }
+  if(last<s.length) d.append(s.slice(last));
+  if(!s) d.innerHTML='&nbsp;';
+  return d;
+}
+function print(text,cls){ for(const l of String(text).split('\n')) term.append(lineEl(l,cls)); term.scrollTop=term.scrollHeight; }
+function echo(cmd){
+  const d=document.createElement('div'); d.className='ln';
+  const p=document.createElement('span'); p.className='pr'; p.textContent=promptText()+' ';
+  d.append(p, document.createTextNode(cmd)); term.append(d); term.scrollTop=term.scrollHeight;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,skip?0:ms));
+async function say(lines,cls,ms=90){
+  busy=true; skip=false;
+  for(const l of lines){ const [t,c]=Array.isArray(l)?l:[l,cls]; print(t,c); await sleep(ms); }
+  busy=false;
+}
+function promptText(){ return 'ghost@node7:'+(S.cwd===HOME?'~':S.cwd.startsWith(HOME+'/')?'~'+S.cwd.slice(HOME.length):S.cwd)+'$'; }
+function updatePrompt(){ promptEl.textContent=promptText(); }
+function hud(){
+  $('#hud').innerHTML=`<span class="logo">root_access</span><span>lvl <b>${S.li+1}/${LEVELS.length}</b></span><span>xp <b>${P.xp}</b></span><span><b>${rankOf(P.xp)}</b></span>`;
+}
+
+/* ---------- unix-ish commands ---------- */
+const C={};
+const modeStr=n=>{ const m=n.m.padStart(3,'0'), r=['---','--x','-w-','-wx','r--','r-x','rw-','rwx']; return (n.t==='d'?'d':'-')+[...m].map(d=>r[+d]).join(''); };
+function parseFlags(a){
+  const flags=new Set(), rest=[];
+  for(const x of a.slice(1)){ if(/^-[a-zA-Z]+$/.test(x)) [...x.slice(1)].forEach(c=>flags.add(c)); else rest.push(x); }
+  return {flags,rest};
+}
+function readFile(p){
+  const n=get(norm(p));
+  if(!n) return {e:`${p}: No such file or directory`};
+  if(n.t==='d') return {e:`${p}: Is a directory`};
+  return {d:n.d};
+}
+function textOf(files,inp,cmd){
+  if(!files.length) return {t:inp??''};
+  const parts=[];
+  for(const f of files){ const r=readFile(f); if(r.e) return {e:E(`${cmd}: ${r.e}`)}; parts.push(r.d); }
+  return {t:parts.join('\n')};
+}
+
+C.pwd=()=>S.cwd;
+C.whoami=()=>'ghost';
+C.id=()=>'uid=1000(ghost) gid=1000(ghost) groups=1000(ghost),27(sudo)';
+C.uname=()=>'Linux node7 6.8.0-kali #1 SMP x86_64 GNU/Linux';
+C.date=()=>new Date().toString();
+C.echo=a=>a.slice(1).join(' ');
+C.clear=()=>{ term.innerHTML=''; return ''; };
+C.cd=a=>{
+  const p=a[1]||'~', abs=norm(p), n=get(abs);
+  if(!n) return E(`cd: ${p}: No such file or directory`);
+  if(n.t!=='d') return E(`cd: ${p}: Not a directory`);
+  S.cwd=abs; updatePrompt(); return '';
+};
+C.ls=a=>{
+  const {flags,rest}=parseFlags(a), long=flags.has('l'), all=flags.has('a');
+  const targets=rest.length?rest:['.'], out=[];
+  const one=(name,n)=>{
+    const label=n.t==='d'?'\x01'+name+'\x02':name;
+    if(!long) return label;
+    const size=n.t==='d'?4096:n.d.length;
+    return `${modeStr(n)} 1 ghost ghost ${String(size).padStart(5)} Dec 01 03:14 ${label}`;
+  };
+  targets.forEach((p,i)=>{
+    const n=get(norm(p));
+    if(!n){ out.push(E(`ls: cannot access '${p}': No such file or directory`)); return; }
+    if(n.t==='f'){ out.push(one(p,n)); return; }
+    if(targets.length>1) out.push((i?'\n':'')+p+':');
+    let names=Object.keys(n.c).sort(); if(!all) names=names.filter(x=>!x.startsWith('.'));
+    if(all) names=['.','..',...names];
+    const items=names.map(nm=>one(nm,(nm==='.'||nm==='..')?D({}):n.c[nm]));
+    if(long) out.push(`total ${items.length*4}`,...items); else if(items.length) out.push(items.join('  '));
+  });
+  return out.join('\n');
+};
+C.cat=(a,i)=>{
+  const files=a.slice(1);
+  if(!files.length) return i??'';
+  return files.map(f=>{ const r=readFile(f); return r.e?E('cat: '+r.e):r.d; }).join('\n');
+};
+function nArg(a){
+  let n=10; const files=[], r=a.slice(1);
+  for(let i=0;i<r.length;i++){
+    if(r[i]==='-n') n=parseInt(r[++i]);
+    else if(/^-\d+$/.test(r[i])) n=Math.abs(parseInt(r[i]));
+    else files.push(r[i]);
+  }
+  return {n:isNaN(n)?10:n,files};
+}
+C.head=(a,i)=>{ const {n,files}=nArg(a), t=textOf(files,i,'head'); return t.e||t.t.split('\n').slice(0,n).join('\n'); };
+C.tail=(a,i)=>{ const {n,files}=nArg(a), t=textOf(files,i,'tail'); return t.e||t.t.split('\n').slice(-n).join('\n'); };
+C.wc=(a,i)=>{
+  const {flags,rest}=parseFlags(a), t=textOf(rest,i,'wc'); if(t.e) return t.e;
+  const s=t.t, l=s===''?0:s.split('\n').length, w=s.split(/\s+/).filter(Boolean).length, c=s.length;
+  const suf=rest.length===1?' '+rest[0]:'';
+  if(flags.has('l')) return l+suf; if(flags.has('w')) return w+suf; if(flags.has('c')) return c+suf;
+  return `${l} ${w} ${c}`+suf;
+};
+C.sort=(a,i)=>{
+  const {flags,rest}=parseFlags(a), t=textOf(rest,i,'sort'); if(t.e) return t.e;
+  const l=t.t.split('\n').filter(x=>x!=='');
+  if(flags.has('n')) l.sort((x,y)=>parseFloat(x)-parseFloat(y)); else l.sort();
+  if(flags.has('r')) l.reverse();
+  return l.join('\n');
+};
+C.uniq=(a,i)=>{
+  const {flags,rest}=parseFlags(a), t=textOf(rest,i,'uniq'); if(t.e) return t.e;
+  const out=[];
+  for(const ln of t.t.split('\n')){ if(out.length&&out[out.length-1][0]===ln) out[out.length-1][1]++; else out.push([ln,1]); }
+  return out.map(([l,c])=>flags.has('c')?String(c).padStart(7)+' '+l:l).join('\n');
+};
+C.cut=(a,i)=>{
+  let d='\t',f=null; const files=[], r=a.slice(1);
+  for(let k=0;k<r.length;k++){
+    const x=r[k];
+    if(x==='-d') d=r[++k]; else if(x.startsWith('-d')) d=x.slice(2);
+    else if(x==='-f') f=r[++k]; else if(x.startsWith('-f')) f=x.slice(2);
+    else files.push(x);
+  }
+  if(f==null) return E('cut: you must specify a list of fields (-f). usage: cut -d" " -f3');
+  const t=textOf(files,i,'cut'); if(t.e) return t.e;
+  const idx=f.split(',').map(n=>parseInt(n)-1);
+  return t.t.split('\n').map(l=>{ const p=l.split(d); return idx.map(k=>p[k]??'').join(d); }).join('\n');
+};
+C.grep=(a,i)=>{
+  const flags=new Set(), pos=[];
+  for(const x of a.slice(1)){ if(/^-[a-zA-Z]+$/.test(x)) [...x.slice(1)].forEach(c=>flags.add(c)); else pos.push(x); }
+  if(!pos.length) return E('grep: missing pattern.  usage: grep [-irnvc] PATTERN [FILE...]');
+  const fl=flags.has('i')?'i':'';
+  let re; try{ re=new RegExp(pos[0],fl); }catch(e){ re=new RegExp(pos[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),fl); }
+  const rec=flags.has('r')||flags.has('R'), inv=flags.has('v'), cnt=flags.has('c'), num=flags.has('n');
+  let files=pos.slice(1);
+  const multi=rec||files.length>1, hits=[];
+  const scan=(text,name)=>{
+    let c=0;
+    text.split('\n').forEach((ln,k)=>{
+      if(re.test(ln)!==inv){ c++; if(!cnt) hits.push((multi?name+':':'')+(num?(k+1)+':':'')+ln); }
+    });
+    if(cnt) hits.push((multi?name+':':'')+c);
+  };
+  const walk=(abs,disp)=>{
+    const n=get(abs);
+    if(!n){ hits.push(E(`grep: ${disp}: No such file or directory`)); return; }
+    if(n.t==='f'){ scan(n.d,disp); return; }
+    if(!rec){ hits.push(E(`grep: ${disp}: Is a directory`)); return; }
+    for(const k of Object.keys(n.c).sort()) walk(abs==='/'?'/'+k:abs+'/'+k, disp===''?k:disp.replace(/\/$/,'')+'/'+k);
+  };
+  if(!files.length){
+    if(rec) walk(S.cwd,''); else scan(i??'','(standard input)');
+  } else for(const f of files) walk(norm(f),f);
+  return hits.join('\n');
+};
+C.find=a=>{
+  const r=a.slice(1); let start='.',name=null,ci=false,type=null,k=0;
+  if(r[0]&&!r[0].startsWith('-')){ start=r[0]; k=1; }
+  for(;k<r.length;k++){
+    if(r[k]==='-name') name=r[++k]; else if(r[k]==='-iname'){ name=r[++k]; ci=true; }
+    else if(r[k]==='-type') type=r[++k];
+  }
+  const n0=get(norm(start));
+  if(!n0) return E(`find: '${start}': No such file or directory`);
+  const re=name?globRe(name,ci?'i':''):null, out=[];
+  const walk=(n,p)=>{
+    const base=p.split('/').pop()||p;
+    if((!re||re.test(base))&&(!type||(type==='f'&&n.t==='f')||(type==='d'&&n.t==='d'))) out.push(p);
+    if(n.t==='d') for(const c of Object.keys(n.c).sort()) walk(n.c[c],p.replace(/\/$/,'')+'/'+c);
+  };
+  walk(n0,start);
+  return out.join('\n');
+};
+function applyMode(cur,m){
+  if(/^[0-7]{3}$/.test(m)) return m;
+  const mt=m.match(/^([ugoa]*)([+\-=])([rwx]+)$/); if(!mt) return null;
+  let [,who,op,perm]=mt; if(!who||who.includes('a')) who='ugo';
+  const bits=[...perm].reduce((s,c)=>s|({r:4,w:2,x:1}[c]),0), d=[...cur.padStart(3,'0')].map(Number), idx={u:0,g:1,o:2};
+  for(const w of who){ const i=idx[w]; if(op==='+') d[i]|=bits; else if(op==='-') d[i]&=~bits; else d[i]=bits; }
+  return d.join('');
+}
+C.chmod=a=>{
+  const r=a.slice(1);
+  if(r.length<2) return E('chmod: missing operand.  usage: chmod MODE FILE   (example: chmod 600 key)');
+  const [mode,...files]=r;
+  for(const f of files){
+    const n=get(norm(f));
+    if(!n) return E(`chmod: cannot access '${f}': No such file or directory`);
+    const nm=applyMode(n.m,mode);
+    if(nm===null) return E(`chmod: invalid mode: '${mode}'`);
+    n.m=nm;
+  }
+  return '';
+};
+C.ps=()=>{
+  const rows=['  PID USER       %CPU %MEM COMMAND'];
+  S.procs.forEach(p=>rows.push(`${String(p.pid).padStart(5)} ${p.user.padEnd(10)} ${p.cpu.toFixed(1).padStart(4)} ${p.mem.toFixed(1).padStart(4)} ${p.cmd}`));
+  return rows.join('\n');
+};
+C.kill=a=>{
+  const r=a.slice(1).filter(x=>!x.startsWith('-'));
+  if(!r.length) return E('kill: usage: kill [-9] PID');
+  const pid=parseInt(r[0]), i=S.procs.findIndex(p=>p.pid===pid);
+  if(i<0) return E(`kill: (${r[0]}) - No such process`);
+  const p=S.procs[i];
+  if(p.rogue){ S.procs.splice(i,1); return LEVELS[S.li].killMsg||`Process ${pid} terminated.`; }
+  return E(`kill: (${pid}) - Operation not permitted. That is a legitimate process. Check ps for the one eating the CPU.`);
+};
+
+const MAN={
+  ls:'ls [-la] [PATH]\nList files. -l = long format (permissions, owner, size). -a = include hidden files (names starting with a dot).',
+  cd:'cd [PATH]\nChange directory. cd .. goes up one level. cd ~ or plain cd goes home.',
+  pwd:'pwd\nPrint the folder you are in.',
+  cat:'cat FILE...\nPrint the contents of files.',
+  head:'head [-n N] FILE\nShow the first N lines (default 10).',
+  tail:'tail [-n N] FILE\nShow the last N lines (default 10).',
+  grep:'grep [-irnvc] PATTERN [FILE...]\nPrint lines matching PATTERN. -i ignore case, -r search folders recursively, -n show line numbers, -v invert match, -c count matches.',
+  find:'find [PATH] [-name PATTERN] [-type f|d]\nSearch a folder tree. Quote patterns with a star: find / -name "*.key"',
+  wc:'wc [-lwc] [FILE]\nCount lines, words, characters. wc -l counts lines.',
+  sort:'sort [-rn] [FILE]\nSort lines. -r reverse, -n numeric.',
+  uniq:'uniq [-c]\nCollapse repeated adjacent lines. -c prefixes each line with a count. Usually used after sort.',
+  cut:'cut -d DELIM -f FIELDS\nPull columns out of text. cut -d" " -f11 takes the 11th space-separated field.',
+  chmod:'chmod MODE FILE\nChange permissions. Numeric: 600 = owner rw, others nothing. r=4 w=2 x=1, digits are owner/group/others. Symbolic works too: chmod u+x script.sh',
+  ps:'ps\nList running processes with CPU and memory use.',
+  kill:'kill [-9] PID\nStop a process by its PID.',
+  echo:'echo TEXT\nPrint text. Combine with > to write a file: echo hi > file.txt',
+  clear:'clear\nClear the screen. Ctrl+L does the same.'
+};
+C.man=a=>{
+  if(!a[1]) return E('man: what manual page do you want?  try: man ls');
+  return MAN[a[1]]||E(`No manual entry for ${a[1]}`);
+};
+
+/* ---------- game commands ---------- */
+C.help=()=>[
+  'game:',
+  '  hint            get a hint (costs 10 xp)',
+  '  submit FLAG{x}  turn in the flag you found',
+  '  next            continue after a cleared level',
+  '  levels  goto N  status  reset',
+  'linux:',
+  '  ls cd pwd cat head tail grep find',
+  '  wc sort uniq cut chmod ps kill echo man clear',
+  'pipes:  cmd1 | cmd2        redirect:  cmd > file',
+  "stuck on a command? try:  man <command>",
+  'tab completes names. arrow up repeats commands.'
+].join('\n');
+C.hint=()=>{
+  const L=LEVELS[S.li], n=P.hints[S.li]||0;
+  if(n>=L.hints.length) return 'no more hints. re-read the mission and check man pages for the tools listed.';
+  P.hints[S.li]=n+1; save();
+  return `hint ${n+1}/${L.hints.length} (-10 xp on first clear)\n${L.hints[n]}`;
+};
+C.submit=a=>{
+  const s=a.slice(1).join(' ').trim();
+  if(!s) return E('usage: submit FLAG{...}');
+  const nz=x=>x.replace(/^flag\{|\}$/gi,'').trim().toLowerCase();
+  if(nz(s)===nz('FLAG{'+LEVELS[S.li].flag+'}')){ complete(); return ''; }
+  return E('ACCESS DENIED. That is not the flag. Keep digging.');
+};
+C.next=()=>{
+  if(!S.cleared) return E('Clear this level first: find the flag and submit it.');
+  if(S.li+1>=LEVELS.length){ finale(); return ''; }
+  startLevel(S.li+1); return '';
+};
+C.levels=()=>LEVELS.map((L,i)=>{
+  const tag=P.done.includes(i)?'[x]':(i<=P.unlocked?'[>]':'[ ]');
+  return `${tag} ${i+1}. ${i<=P.unlocked?L.title:'????'}`;
+}).join('\n')+'\n\ngoto N to jump to an unlocked level.';
+C.goto=a=>{
+  const n=parseInt(a[1])-1;
+  if(isNaN(n)||n<0||n>=LEVELS.length) return E('usage: goto N   (see levels)');
+  if(n>P.unlocked) return E('That level is still locked.');
+  startLevel(n); return '';
+};
+C.status=()=>{
+  const nxt=RANKS.find(r=>r[0]>P.xp);
+  return `rank: ${rankOf(P.xp)}\nxp: ${P.xp}${nxt?` (${nxt[0]-P.xp} to ${nxt[1]})`:' (max)'}\ncleared: ${P.done.length}/${LEVELS.length}`;
+};
+C.reset=a=>{
+  if(a[1]==='confirm'){ P={unlocked:0,done:[],xp:0,hints:{},cur:0}; save(); startLevel(0); return ''; }
+  return 'this wipes all progress. type: reset confirm';
+};
+C.objective=()=>'mission: '+LEVELS[S.li].goal;
+
+/* ---------- level flow ---------- */
+async function startLevel(i){
+  S.li=i; const L=LEVELS[i];
+  S.fs=L.fs(); S.cwd=HOME; S.procs=(L.procs||baseProcs)(); S.extra=L.extra||null; S.cleared=false;
+  P.cur=i; save(); term.innerHTML=''; updatePrompt(); hud(); renderChips();
+  await say([
+    [`level ${i+1}/${LEVELS.length}: ${L.title}`,'h'], '',
+    ...L.story.map(s=>[s,'story']), '',
+    ['mission: '+L.goal,'goal'],
+    ['tools: '+L.cmds,'dim'],
+    ['hint = nudge.  man <cmd> = manual.  submit FLAG{...} when you have it.','dim'], ''
+  ],null,110);
+}
+async function complete(){
+  busy=true;
+  const i=S.li, L=LEVELS[i], first=!P.done.includes(i), used=P.hints[i]||0;
+  const gain=first?Math.max(10,L.xp-used*10):0, before=rankOf(P.xp);
+  if(first){ P.done.push(i); P.xp+=gain; }
+  P.unlocked=Math.max(P.unlocked,Math.min(i+1,LEVELS.length-1));
+  S.cleared=true; save(); hud(); renderChips();
+  const after=rankOf(P.xp);
+  $('#bsub').textContent=(first?`+${gain} xp`:'already cleared')+(after!==before?`   rank up: ${after}`:'');
+  const b=$('#breach'); b.classList.add('on');
+  await new Promise(r=>{ const done=()=>{ b.removeEventListener('click',done); r(); }; b.addEventListener('click',done); setTimeout(done,2200); });
+  b.classList.remove('on');
+  busy=false;
+  await say([
+    ['flag accepted.','story'], '',
+    ...L.learned.map(s=>[s,'learn']), '',
+    [i+1<LEVELS.length?'type next to continue.':'type next.','goal'], ''
+  ],null,120);
+  inp.focus();
+}
+async function finale(){
+  await say([
+    '', ['UPLINK-7 is almost in reach.','h'],
+    ['You have broken in, tracked an attacker, fixed your keys and cleaned the box.','story'],
+    ['More levels are on the way: web exploits, privilege escalation, and the satellite itself.','story'],
+    ['type levels to replay anything, or goto 1 to start over.','dim'], ''
+  ],null,130);
+}
+
+/* ---------- quick chips (phone friendly) ---------- */
+function renderChips(){
+  const list=[['hint',1],['ls',1],['ls -la',1],['pwd',1],['cat ',0],['cd ',0],['cd ..',1],['grep ',0],['find ',0],['|',0],['man ',0],['tab',2],['clear',1]];
+  if(S.cleared) list.unshift(['next',1,'go']);
+  chipsEl.innerHTML='';
+  for(const [t,mode,cls] of list){
+    const b=document.createElement('button'); b.type='button'; b.className='chip'+(cls?' '+cls:''); b.textContent=mode===2?'tab':(mode===0?t.trim():t);
+    b.addEventListener('mousedown',e=>e.preventDefault());
+    b.addEventListener('click',()=>{
+      if(mode===1){ if(!busy) run(t); else skip=true; }
+      else if(mode===2) tabComplete();
+      else { inp.value+=(t==='|'?' | ':t); }
+      inp.focus();
+    });
+    chipsEl.append(b);
+  }
+}
+
+/* ---------- input handling ---------- */
+function run(line){
+  inp.value=''; const l=line.trim();
+  echo(line);
+  if(!l) return;
+  hist.push(l); hi=hist.length;
+  const out=runLine(l);
+  if(out) print(out);
+  term.scrollTop=term.scrollHeight;
+}
+function tabComplete(){
+  const v=inp.value, word=(v.match(/(\S*)$/)||['',''])[1], before=v.slice(0,v.length-word.length);
+  const first=!before.trim()||/\|\s*$/.test(before);
+  let cands=[];
+  if(first) cands=Object.keys(C).filter(c=>c.startsWith(word)).sort();
+  else{
+    const i=word.lastIndexOf('/'), dp=word.slice(0,i+1), base=word.slice(i+1), d=get(norm(dp||'.'));
+    if(d&&d.t==='d') cands=Object.keys(d.c).filter(k=>k.startsWith(base)).sort().map(k=>dp+k+(d.c[k].t==='d'?'/':''));
+  }
+  if(cands.length===1) inp.value=before+cands[0]+(cands[0].endsWith('/')?'':' ');
+  else if(cands.length>1){
+    let p=cands[0]; for(const c of cands) while(!c.startsWith(p)) p=p.slice(0,-1);
+    if(p.length>word.length) inp.value=before+p;
+    else { echo(v); print(cands.join('  ')); }
+  }
+}
+$('#f').addEventListener('submit',e=>{ e.preventDefault(); if(busy){ skip=true; return; } run(inp.value); });
+inp.addEventListener('keydown',e=>{
+  if(busy){ skip=true; }
+  if(e.key==='Tab'){ e.preventDefault(); tabComplete(); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); if(hi>0){ hi--; inp.value=hist[hi]; } }
+  else if(e.key==='ArrowDown'){ e.preventDefault(); if(hi<hist.length-1){ hi++; inp.value=hist[hi]; } else { hi=hist.length; inp.value=''; } }
+  else if(e.key.toLowerCase()==='l'&&e.ctrlKey){ e.preventDefault(); C.clear(); }
+});
+document.addEventListener('pointerdown',()=>{ if(busy) skip=true; });
+term.addEventListener('click',()=>{ if(!String(getSelection())) inp.focus(); });
+
+/* ---------- boot ---------- */
+async function boot(){
+  hud(); updatePrompt();
+  S.fs=build({}); 
+  const fresh=P.done.length===0&&P.cur===0;
+  if(fresh){
+    await say([
+      ['BIOS v7.31 ........................ ok','dim'],
+      ['mounting /dev/sda1 ................ ok','dim'],
+      ['loading kernel modules ............ ok','dim'],
+      ['bringing up eth0 .................. 10.13.37.7','dim'],
+      ['[ !! ] unauthorized session: ghost@node7','err'],
+      '',
+      ['> tap anywhere to speed this up','dim'], ''
+    ],null,260);
+  } else {
+    await say([[`session restored. rank: ${rankOf(P.xp)}, xp: ${P.xp}.`,'dim']],null,200);
+  }
+  startLevel(Math.min(P.cur||0,LEVELS.length-1));
+  inp.focus();
+}
+boot();
+</script>
+</body>
+</html>
