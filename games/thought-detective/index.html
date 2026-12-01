@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Thought Detective — The Case Files</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--green:#00ff66;--dim:#00cc44;--bg:#000;--panel:#050805;--border:#1a5c2e;--text:#c8ffd6;--muted:#7fb98a;--amber:#ffd75e;--red:#ff6b6b}
+  body{margin:0;background:#000;color:var(--text);font-family:ui-monospace,'Courier New',Menlo,Consolas,monospace;line-height:1.5}
+  a{color:var(--green)}
+  header{padding:16px 16px 8px;border-bottom:2px solid var(--border);background:linear-gradient(180deg,#021007,#000);text-align:center}
+  header h1{margin:0;color:var(--green);font-size:clamp(22px,5vw,34px);letter-spacing:2px;text-shadow:0 0 12px rgba(0,255,102,.5)}
+  header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  .progress{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:10px;font-size:13px}
+  .pill{border:1px solid var(--border);border-radius:20px;padding:4px 12px;background:#03130a;color:var(--text)}
+  .pill b{color:var(--green)}
+  .bar{width:min(420px,80vw);height:10px;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:#021007}
+  .bar>div{height:100%;background:var(--green);width:0%;transition:width .4s}
+  main{max-width:980px;margin:0 auto;padding:14px 12px 40px}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px}
+  .panel h2{margin:0 0 8px;color:var(--green);font-size:20px}
+  .panel h3{margin:14px 0 6px;color:var(--amber);font-size:14px;letter-spacing:1px;text-transform:uppercase}
+  .story{font-size:15px;white-space:pre-wrap}
+  .thought{font-size:17px;background:#02120a;border-left:4px solid var(--green);padding:12px;margin:12px 0;white-space:pre-wrap}
+  .feeling{color:var(--amber);font-size:14px}
+  .teach{background:#02120a;border:1px dashed var(--dim);border-radius:8px;padding:12px;font-size:14px}
+  .teach code{background:#000;border:1px solid var(--border);padding:1px 6px;border-radius:4px;color:var(--green)}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  button{background:#03130a;color:var(--green);border:1px solid var(--dim);border-radius:8px;padding:10px 14px;font-family:inherit;font-size:14px;cursor:pointer;min-height:44px;text-align:left}
+  button:hover{background:#0a2a16}
+  button.primary{background:var(--green);color:#000;font-weight:bold;text-align:center}
+  button.danger{border-color:#7a2a2a;color:#ff9a9a}
+  button:disabled{opacity:.45;cursor:default}
+  button.correct{border-color:var(--green);background:#0a2a16}
+  button.wrong{border-color:#7a2a2a;color:#ff9a9a}
+  .choices{display:grid;gap:8px;margin-top:10px}
+  .choices button{width:100%}
+  .feedback{margin-top:12px;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:14px}
+  .feedback.ok{background:#02180a;border:1px solid var(--green)}
+  .feedback.no{background:#180202;border:1px solid #7a2a2a;color:#ff9a9a}
+  .hint-box{margin-top:10px;background:#1a1200;border:1px solid #6b5510;color:#ffe9a8;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:14px}
+  .win{border-color:var(--green);background:#02180a;text-align:center;padding:20px}
+  .win h2{font-size:26px}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+  @media(max-width:600px){.panel{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔍 THOUGHT DETECTIVE — The Case Files</h1>
+  <p>A CBT detective game. Spot the distortion. Rewrite the thought.</p>
+  <div class="progress">
+    <span class="pill">Case <b id="caseLabel">1 / 12</b></span>
+    <span class="pill">Score <b id="scoreLabel">0</b></span>
+    <span class="pill">Rank <b id="rankLabel">Rookie</b></span>
+    <div class="bar"><div id="barFill"></div></div>
+  </div>
+</header>
+<main>
+  <section class="panel" id="casePanel">
+    <h2 id="caseTitle">Case 1</h2>
+    <div class="story" id="caseStory"></div>
+    <div class="thought" id="caseThought"></div>
+    <div class="feeling" id="caseFeeling"></div>
+    <h3 id="stageTitle">🕵️ Step 1 — Name the distortion</h3>
+    <div class="choices" id="choices"></div>
+    <div id="feedbackArea"></div>
+    <h3>📖 Teach — what you're learning</h3>
+    <div class="teach" id="teachBox"></div>
+    <div id="hintArea"></div>
+    <div class="btns">
+      <button id="btnHint">💡 Hint (−10 pts)</button>
+      <button id="btnRestartCase">↺ Restart case</button>
+      <button id="btnRestartGame" class="danger">⟲ Restart whole game</button>
+    </div>
+  </section>
+
+  <section class="panel win" id="winPanel" style="display:none">
+    <h2 id="winTitle">🔍 CASE CLOSED — THOUGHT DETECTIVE</h2>
+    <p id="winText"></p>
+    <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
+    <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
+  </section>
+  <footer>Thanatos Entertainment Universe • Educational Games • Thought Detective v0.1 — The Case Files<br>
+  It's not the situation that caused the feeling — it's the meaning given to it.<br>
+  An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
+</main>
+<script>
+"use strict";
+/* ============ DISTORTIONS ============ */
+const DISTORTIONS = {
+ "all-or-nothing": {name:"All-or-nothing thinking", what:"Seeing things in black and white — all good or all bad, success or total failure, with nothing in between.", why:"It turns one slip into a whole ruined identity, so there is no room to recover and keep going.", example:"\"I missed one day, so I have failed completely.\" The middle ground — \"I missed one day and I can go back tomorrow\" — disappears."},
+ "overgeneralization": {name:"Overgeneralization", what:"Taking one event and turning it into a never-ending pattern — \"always\" and \"never\".", why:"One bad moment becomes a life sentence, and you stop trying because the pattern feels fixed.", example:"\"I messed up one interview, so I always mess up interviews.\""},
+ "mental filter": {name:"Mental filter", what:"Zooming in on one negative detail and filtering out everything else.", why:"The one bad bit fills the whole picture, so the good parts stop counting.", example:"\"Ten people liked it and one did not — all I can think about is the one.\""},
+ "disqualifying the positive": {name:"Disqualifying the positive", what:"Treating good news as if it does not count — \"that was luck\", \"they were just being nice\".", why:"If nothing good ever counts, your confidence has nothing to stand on.", example:"\"They only praised me because they had to.\""},
+ "mind reading": {name:"Mind reading", what:"Deciding you know what someone else is thinking — usually the worst version — without checking.", why:"You react to a story you invented, not to what the person actually said or did.", example:"\"She did not reply, so she must be angry at me.\""},
+ "fortune telling": {name:"Fortune telling", what:"Predicting the future will go badly, and treating the prediction as fact.", why:"If the ending is already decided, why bother trying? The prediction becomes an excuse to quit.", example:"\"I am going to fail, so there is no point studying.\""},
+ "catastrophizing": {name:"Catastrophizing", what:"Jumping to the worst possible ending and treating it as the likely one.", why:"A small problem becomes a disaster in your head, and the fear feels like proof.", example:"\"I made a mistake at work — I am going to get fired and lose everything.\""},
+ "minimization": {name:"Minimization", what:"Shrinking your own progress, effort, or strengths until they look like nothing.", why:"If your wins do not count, you never get to feel the progress you have actually made.", example:"\"Anyone could have done that. It does not mean anything.\""},
+ "emotional reasoning": {name:"Emotional reasoning", what:"Treating a feeling as proof of a fact — \"I feel it, so it must be true\".", why:"Feelings are information, not instructions. A feeling can be loud without being accurate.", example:"\"I feel anxious, so something bad must be about to happen.\""},
+ "should statements": {name:"Should statements", what:"Rigid rules about how you \"should\" or \"must\" be — and guilt or anger when reality does not match.", why:"The rule sets a standard no one can meet every day, so you end up punishing yourself for being human.", example:"\"I should be over this by now. I should not feel angry.\""},
+ "labeling": {name:"Labeling", what:"Sticking a harsh label on yourself — or someone else — instead of describing what happened.", why:"A label turns one action into a whole identity, and identities are hard to argue with.", example:"\"I forgot her birthday, so I am a terrible person.\""},
+ "personalization": {name:"Personalization", what:"Taking responsibility for things that are not yours to carry — assuming it is about you.", why:"You end up apologizing for other people's moods, tired days, and bad news.", example:"\"He was quiet at lunch. It must be something I did.\""}
+};
+</script>
+<script>
+/* ============ CASES ============ */
+/* Each case: situation, thought, feeling, distortion key, 4 distortion options,
+   reframe options [wrong, correct, wrong] in the order listed with correctIdx,
+   and a hint for each step. */
+const CASES = [
+ {title:"Case 1 — One Missed Day",
+  story:"You kept your morning routine for six days straight. On day seven you slept in and missed it.",
+  thought:"\"I blew it. One missed day and the whole week is ruined. I'm a failure.\"",
+  feeling:"Feeling: shame, hopeless",
+  distortion:"all-or-nothing",
+  options:["labeling","all-or-nothing","fortune telling","mind reading"],
+  reframes:["Yeah, the week is ruined. I may as well quit the routine for good.","One missed day doesn't erase six good ones. I can go back to the routine tomorrow.","I'm perfect and nothing can ever go wrong — I don't need a routine at all."],
+  reframeCorrect:1,
+  hint1:"Look for black-and-white words: \"ruined\", \"failure\". One slip became the whole story.",
+  hint2:"A balanced thought keeps the slip AND the six good days in the same sentence."},
+ {title:"Case 2 — The Rough Interview",
+  story:"You had one rough job interview. You stumbled on one question.",
+  thought:"\"I always mess up interviews. I'll never get a job.\"",
+  feeling:"Feeling: dread, defeated",
+  distortion:"overgeneralization",
+  options:["mental filter","catastrophizing","overgeneralization","emotional reasoning"],
+  reframes:["Interviews are easy, I'll definitely ace the next one for sure.","One interview went badly. That doesn't mean every interview will. I can practice that question.","See? I'll never work again, so I should stop applying."],
+  reframeCorrect:1,
+  hint1:"Watch for \"always\" and \"never\". One event is being stretched into a forever pattern.",
+  hint2:"Keep it to this one interview — what actually happened, and what can you do next time?"},
+ {title:"Case 3 — Ten Likes, One Critic",
+  story:"You shared something you made. Ten people liked it. One person said one part was confusing.",
+  thought:"\"Everyone hated it. The whole thing is bad.\"",
+  feeling:"Feeling: embarrassed, small",
+  distortion:"mental filter",
+  options:["disqualifying the positive","mental filter","labeling","personalization"],
+  reframes:["They're right, the whole thing is garbage, I should delete it.","Everyone loved it, it was flawless, that one person is just jealous.","Ten people liked it and one found a part confusing. I can fix that part and keep the rest."],
+  reframeCorrect:2,
+  hint1:"One negative detail is filling the whole picture. What got filtered out?",
+  hint2:"A balanced thought holds the ten good responses AND the one criticism."},
+ {title:"Case 4 — \"Just Being Nice\"",
+  story:"Your friend tells you your advice really helped them through a hard week.",
+  thought:"\"They're just being nice. It doesn't count. Anyone would have said the same thing.\"",
+  feeling:"Feeling: unworthy, flat",
+  distortion:"disqualifying the positive",
+  options:["disqualifying the positive","minimization","mind reading","should statements"],
+  reframes:["They said it helped because it helped. I can let that count.","I'm the best advice-giver alive, everyone needs me.","They're lying to make me feel better, my help means nothing."],
+  reframeCorrect:0,
+  hint1:"The good news arrived — and got thrown away. What excuse was used to dismiss it?",
+  hint2:"Let the compliment land as it was said, without adding \"but\" or \"just\"."},
+ {title:"Case 5 — Left On Read",
+  story:"You texted a friend this morning. By evening, no reply.",
+  thought:"\"She's angry at me. She hates me now.\"",
+  feeling:"Feeling: anxious, guilty",
+  distortion:"mind reading",
+  options:["fortune telling","mind reading","personalization","catastrophizing"],
+  reframes:["She hates me, I knew it, I should never text anyone again.","I don't know why she hasn't replied. She might be busy. I can check in tomorrow if I want to.","She definitely loves me and thinks I'm amazing, no doubt at all."],
+  reframeCorrect:1,
+  hint1:"You're deciding what she's thinking without any evidence. What do you actually know?",
+  hint2:"A balanced thought admits what you don't know — and names another possibility."},
+ {title:"Case 6 — The Test Tomorrow",
+  story:"You have a test tomorrow. You studied, but you feel unsure about two chapters.",
+  thought:"\"I'm going to fail. I just know it. There's no point studying any more.\"",
+  feeling:"Feeling: hopeless, frozen",
+  distortion:"fortune telling",
+  options:["fortune telling","emotional reasoning","all-or-nothing","labeling"],
+  reframes:["I'll definitely get a perfect score, no question.","I'm doomed, so I should give up now and not even try.","I don't know how the test will go. Studying the two unsure chapters gives me the best shot I can get."],
+  reframeCorrect:2,
+  hint1:"The future is being predicted as if it has already happened. What do you actually know about tomorrow?",
+  hint2:"A balanced thought stays in today: what can you still do, right now?"},
+ {title:"Case 7 — The Typo",
+  story:"You made a small mistake at work — a typo in a message to a client. Your manager hasn't mentioned it.",
+  thought:"\"I'm going to get fired. Then I'll lose my place, and I'll end up with nothing.\"",
+  feeling:"Feeling: panic, dread",
+  distortion:"catastrophizing",
+  options:["overgeneralization","catastrophizing","should statements","mental filter"],
+  reframes:["It's a typo. I can fix it and apologize if needed. Getting fired over one typo is very unlikely.","Nothing bad ever happens, mistakes don't matter at all.","You're right to panic — one typo ruins a career, it's all over."],
+  reframeCorrect:0,
+  hint1:"A small problem is jumping straight to the worst ending. How many steps did it skip?",
+  hint2:"Walk it back to what actually happened — one typo — and what you can do about it."},
+ {title:"Case 8 — Thirty Days",
+  story:"You've been sober for 30 days. A friend says they're proud of you. You did the hard work, day by day.",
+  thought:"\"Thirty days is nothing. Anyone could do that. It doesn't mean anything.\"",
+  feeling:"Feeling: flat, unworthy",
+  distortion:"minimization",
+  options:["labeling","minimization","should statements","personalization"],
+  reframes:["It's nothing, I should have done a year already, I'm behind.","Thirty days took real effort, day by day. That counts — I earned it.","Thirty days makes me a hero, better than everyone."],
+  reframeCorrect:1,
+  hint1:"Something real is being shrunk until it looks like nothing. What actually happened in those 30 days?",
+  hint2:"A balanced thought names the effort honestly — not tiny, not heroic, just real."},
+ {title:"Case 9 — The Crowded Room",
+  story:"You're about to walk into a room full of people you don't know well. Your chest feels tight and your stomach is turning.",
+  thought:"\"I feel anxious, so something bad must be about to happen. This is dangerous.\"",
+  feeling:"Feeling: fear, urge to leave",
+  distortion:"emotional reasoning",
+  options:["emotional reasoning","fortune telling","catastrophizing","mind reading"],
+  reframes:["I feel great, nothing can go wrong, this will be the best night ever.","I feel anxious, and that feeling is real — but it's not proof something bad will happen. I can go in, take it slow, and leave if I need to.","The anxiety proves it's dangerous, I should stay home forever."],
+  reframeCorrect:1,
+  hint1:"A feeling is being treated as proof. Remember: feelings are information, not instructions.",
+  hint2:"Keep the feeling and the fact separate — \"I feel anxious\" is true, \"something bad will happen\" is a guess."},
+ {title:"Case 10 — \"I Should Be Over This\"",
+  story:"It's been a hard month. You catch yourself feeling angry at someone you care about — and then angry at yourself for feeling it.",
+  thought:"\"I should be over this by now. I should never feel angry. Good people don't feel this way.\"",
+  feeling:"Feeling: guilt, shame",
+  distortion:"should statements",
+  options:["labeling","should statements","all-or-nothing","personalization"],
+  reframes:["I'm a bad person for feeling angry, I deserve the guilt.","I should never feel anything negative ever again, that's the goal.","Feeling angry doesn't make me a bad person. It makes me human. I can feel it and still choose how I act."],
+  reframeCorrect:2,
+  hint1:"Listen for \"should\", \"must\", \"never\". A rigid rule is doing the talking.",
+  hint2:"A balanced thought drops the rule and keeps the choice: feel it, then choose what to do."},
+ {title:"Case 11 — The Forgotten Birthday",
+  story:"You forgot a friend's birthday. You remembered the next day and called to apologize.",
+  thought:"\"I'm a terrible person. A terrible friend. That's just who I am.\"",
+  feeling:"Feeling: shame, self-disgust",
+  distortion:"labeling",
+  options:["personalization","labeling","overgeneralization","mental filter"],
+  reframes:["I forgot a birthday. That's a mistake I made — it isn't who I am. I apologized, and I can do better next year.","I'm the best friend anyone could have, birthdays don't matter.","I am a terrible person, that's just a fact about me."],
+  reframeCorrect:0,
+  hint1:"One action is being turned into a whole identity. What's the difference between \"I did a bad thing\" and \"I am a bad person\"?",
+  hint2:"Describe what happened, not who you are. The label is the distortion."},
+ {title:"Case 12 — The Quiet Lunch",
+  story:"At lunch, a friend is quiet and keeps checking their phone. They barely eat.",
+  thought:"\"It must be something I did. I must have said something wrong.\"",
+  feeling:"Feeling: guilty, worried",
+  distortion:"personalization",
+  options:["mind reading","personalization","catastrophizing","fortune telling"],
+  reframes:["It was definitely me, I always ruin lunch, I should stop going.","They might be having a bad day, or waiting on news. It isn't necessarily about me. I can ask how they're doing.","Everything is always about me, I'm the center of every room."],
+  reframeCorrect:1,
+  hint1:"Something that isn't yours is being carried as if it is. What else could explain a quiet lunch?",
+  hint2:"A balanced thought leaves room for other reasons — and for simply asking."}
+];
+</script>
+<script>
+/* ============ GAME STATE ============ */
+const SAVE_KEY = "thoughtDetectiveV01";
+let caseIdx = 0;
+let score = 0;
+let stage = 0; // 0 = name the distortion, 1 = pick the reframe
+let hintsUsedThisCase = 0;
+let gameWon = false;
+
+function save(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({caseIdx, score, stage, hintsUsedThisCase, gameWon})); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return false;
+    const s = JSON.parse(raw);
+    caseIdx = s.caseIdx||0; score = s.score||0; stage = s.stage||0;
+    hintsUsedThisCase = s.hintsUsedThisCase||0; gameWon = !!s.gameWon;
+    if(caseIdx >= CASES.length){ caseIdx = CASES.length - 1; }
+    return true;
+  }catch(e){ return false; }
+}
+function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); }
+function restartCase(){
+  stage = 0; hintsUsedThisCase = 0; save(); renderCase();
+  showFeedback("Case restarted. Fresh look, Detective.", "ok");
+}
+function rankFor(s){
+  if(s>=1300) return "Thought Detective";
+  if(s>=1100) return "Chief Detective";
+  if(s>=900) return "Senior Detective";
+  if(s>=600) return "Detective";
+  if(s>=300) return "Junior Detective";
+  return "Rookie";
+}
+function updateProgress(){
+  document.getElementById("caseLabel").textContent = (Math.min(caseIdx+1,12)) + " / 12";
+  document.getElementById("scoreLabel").textContent = score;
+  document.getElementById("rankLabel").textContent = rankFor(score);
+  const pct = Math.round(((caseIdx + (stage?0.5:0)) / 12)*100);
+  document.getElementById("barFill").style.width = Math.min(100,pct) + "%";
+}
+function teachHTMLGeneral(){
+  return "<p><b>The core idea</b> — it is not the situation that caused the feeling. It is the meaning given to it.</p>"
+    + "<p>A <b>cognitive distortion</b> is a thought shortcut that feels true but bends the facts. Spot it, name it, then rewrite the thought so it stays honest — not rosy, not cruel, just balanced.</p>"
+    + "<p>Each case has two steps: <b>1)</b> name the distortion, <b>2)</b> pick the balanced reframe. +50 points per step, +20 bonus if you finish the case with no hints.</p>";
+}
+function teachHTMLDistortion(key){
+  const d = DISTORTIONS[key];
+  return "<p><b>" + d.name + "</b> — " + d.what + "</p>"
+    + "<p><span style=\"color:var(--muted)\">Why it tricks you: " + d.why + "</span></p>"
+    + "<p>Example: " + d.example + "</p>";
+}
+function showFeedback(text, kind){
+  const el = document.getElementById("feedbackArea");
+  el.innerHTML = "<div class=\"feedback " + kind + "\">" + text + "</div>";
+}
+function clearFeedback(){ document.getElementById("feedbackArea").innerHTML = ""; }
+
+function renderCase(){
+  const c = CASES[caseIdx];
+  document.getElementById("caseTitle").textContent = c.title;
+  document.getElementById("caseStory").textContent = c.story;
+  document.getElementById("caseThought").textContent = c.thought;
+  document.getElementById("caseFeeling").textContent = c.feeling;
+  document.getElementById("hintArea").innerHTML = "";
+  const choicesEl = document.getElementById("choices");
+  choicesEl.innerHTML = "";
+  if(stage === 0){
+    document.getElementById("stageTitle").textContent = "🕵️ Step 1 — Name the distortion";
+    document.getElementById("teachBox").innerHTML = teachHTMLGeneral();
+    c.options.forEach(function(key){
+      const b = document.createElement("button");
+      b.textContent = DISTORTIONS[key].name;
+      b.onclick = function(){ pickDistortion(key, b); };
+      choicesEl.appendChild(b);
+    });
+  } else {
+    document.getElementById("stageTitle").textContent = "✏️ Step 2 — Pick the balanced reframe";
+    document.getElementById("teachBox").innerHTML = teachHTMLDistortion(c.distortion);
+    c.reframes.forEach(function(text, i){
+      const b = document.createElement("button");
+      b.textContent = text;
+      b.onclick = function(){ pickReframe(i, b); };
+      choicesEl.appendChild(b);
+    });
+  }
+  updateProgress(); save();
+  if(gameWon) showWin();
+}
+function showWin(){
+  document.getElementById("winPanel").style.display = "block";
+  document.getElementById("winText").innerHTML = "All 12 cases closed. You can spot a distortion, name it, and rewrite the thought — that is the skill, and you can practice it anywhere, not just in this game. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+  document.getElementById("finalScore").textContent = score;
+  document.getElementById("finalRank").textContent = rankFor(score);
+  document.getElementById("barFill").style.width = "100%";
+}
+function pickDistortion(key, btn){
+  const c = CASES[caseIdx];
+  if(key === c.distortion){
+    score += 50;
+    btn.classList.add("correct");
+    document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
+    showFeedback("✓ That's it — " + DISTORTIONS[key].name + ". +50 pts\nNow step 2: pick the balanced reframe. Not the rosiest one, not the cruelest one — the honest one.", "ok");
+    stage = 1;
+    setTimeout(renderCase, 900);
+  } else {
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    showFeedback("Not quite — that's " + DISTORTIONS[key].name + ", and this thought bends a different way. Read the thought again. What is it doing with the facts?", "no");
+    updateProgress(); save();
+  }
+}
+function pickReframe(i, btn){
+  const c = CASES[caseIdx];
+  if(i === c.reframeCorrect){
+    score += 50;
+    btn.classList.add("correct");
+    document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
+    const bonus = hintsUsedThisCase === 0 ? 20 : 0;
+    score += bonus;
+    showFeedback("✓ Case closed! +50 pts" + (bonus ? " +20 no-hint bonus!" : "") + "\nBalanced thought: \"" + c.reframes[c.reframeCorrect] + "\"", "ok");
+    setTimeout(function(){ completeCase(); }, 1100);
+  } else {
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    showFeedback("Not the balanced one. One of the other two stays bent, the other swings too far the other way — pretending everything is perfect is a distortion too. Read all three again and pick the honest middle.", "no");
+    updateProgress(); save();
+  }
+}
+function completeCase(){
+  if(caseIdx >= CASES.length - 1){
+    gameWon = true; save(); renderCase();
+    return;
+  }
+  caseIdx++; stage = 0; hintsUsedThisCase = 0; save();
+  clearFeedback();
+  renderCase();
+  showFeedback("— Next case unlocked. —", "ok");
+}
+function showHint(){
+  const c = CASES[caseIdx];
+  score = Math.max(0, score - 10);
+  hintsUsedThisCase++;
+  const text = stage === 0 ? c.hint1 : c.hint2;
+  document.getElementById("hintArea").innerHTML = "<div class=\"hint-box\">💡 HINT (−10 pts)\n" + text + "</div>";
+  updateProgress(); save();
+}
+document.getElementById("btnHint").onclick = showHint;
+document.getElementById("btnRestartCase").onclick = restartCase;
+document.getElementById("btnRestartGame").onclick = restartGame;
+load();
+renderCase();
+</script>
+</body>
+</html>
