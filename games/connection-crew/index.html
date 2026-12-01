@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>The Connection Crew — Reach Out</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--green:#00ff66;--dim:#00cc44;--bg:#000;--panel:#050805;--border:#1a5c2e;--text:#c8ffd6;--muted:#7fb98a;--amber:#ffd75e;--red:#ff6b6b}
+  body{margin:0;background:#000;color:var(--text);font-family:ui-monospace,'Courier New',Menlo,Consolas,monospace;line-height:1.5}
+  a{color:var(--green)}
+  header{padding:16px 16px 8px;border-bottom:2px solid var(--border);background:linear-gradient(180deg,#021007,#000);text-align:center}
+  header h1{margin:0;color:var(--green);font-size:clamp(22px,5vw,34px);letter-spacing:2px;text-shadow:0 0 12px rgba(0,255,102,.5)}
+  header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  .progress{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:10px;font-size:13px}
+  .pill{border:1px solid var(--border);border-radius:20px;padding:4px 12px;background:#03130a;color:var(--text)}
+  .pill b{color:var(--green)}
+  .bar{width:min(420px,80vw);height:10px;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:#021007}
+  .bar>div{height:100%;background:var(--green);width:0%;transition:width .4s}
+  main{max-width:980px;margin:0 auto;padding:14px 12px 40px}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px}
+  .panel h2{margin:0 0 8px;color:var(--green);font-size:20px}
+  .panel h3{margin:14px 0 6px;color:var(--amber);font-size:14px;letter-spacing:1px;text-transform:uppercase}
+  .story{font-size:15px;white-space:pre-wrap}
+  .signal{font-size:17px;background:#02120a;border-left:4px solid var(--green);padding:12px;margin:12px 0;white-space:pre-wrap}
+  .feeling{color:var(--amber);font-size:14px}
+  .teach{background:#02120a;border:1px dashed var(--dim);border-radius:8px;padding:12px;font-size:14px}
+  .teach code{background:#000;border:1px solid var(--border);padding:1px 6px;border-radius:4px;color:var(--green)}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  button{background:#03130a;color:var(--green);border:1px solid var(--dim);border-radius:8px;padding:10px 14px;font-family:inherit;font-size:14px;cursor:pointer;min-height:44px;text-align:left}
+  button:hover{background:#0a2a16}
+  button.primary{background:var(--green);color:#000;font-weight:bold;text-align:center}
+  button.danger{border-color:#7a2a2a;color:#ff9a9a}
+  button:disabled{opacity:.45;cursor:default}
+  button.correct{border-color:var(--green);background:#0a2a16}
+  button.wrong{border-color:#7a2a2a;color:#ff9a9a}
+  .choices{display:grid;gap:8px;margin-top:10px}
+  .choices button{width:100%}
+  .feedback{margin-top:12px;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:14px}
+  .feedback.ok{background:#02180a;border:1px solid var(--green)}
+  .feedback.no{background:#180202;border:1px solid #7a2a2a;color:#ff9a9a}
+  .hint-box{margin-top:10px;background:#1a1200;border:1px solid #6b5510;color:#ffe9a8;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:14px}
+  .win{border-color:var(--green);background:#02180a;text-align:center;padding:20px}
+  .win h2{font-size:26px}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+  @media(max-width:600px){.panel{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🤝 THE CONNECTION CREW — Reach Out</h1>
+  <p>A recovery game about reaching for people instead of going it alone.</p>
+  <div class="progress">
+    <span class="pill">Case <b id="caseLabel">1 / 8</b></span>
+    <span class="pill">Score <b id="scoreLabel">0</b></span>
+    <span class="pill">Rank <b id="rankLabel">Rookie</b></span>
+    <div class="bar"><div id="barFill"></div></div>
+  </div>
+</header>
+<main>
+  <section class="panel" id="casePanel">
+    <h2 id="caseTitle">Case 1</h2>
+    <div class="story" id="caseStory"></div>
+    <div class="signal" id="caseSignal"></div>
+    <div class="feeling" id="caseFeeling"></div>
+    <h3 id="stageTitle">📞 Step 1 — Pick who to reach out to</h3>
+    <div class="choices" id="choices"></div>
+    <div id="feedbackArea"></div>
+    <h3>📖 Teach — what you're learning</h3>
+    <div class="teach" id="teachBox"></div>
+    <div id="hintArea"></div>
+    <div class="btns">
+      <button id="btnHint">💡 Hint (−10 pts)</button>
+      <button id="btnRestartCase">↺ Restart case</button>
+      <button id="btnRestartGame" class="danger">⟲ Restart whole game</button>
+    </div>
+  </section>
+
+  <section class="panel win" id="winPanel" style="display:none">
+    <h2 id="winTitle">🤝 CREW CERTIFIED — CREW LEADER</h2>
+    <p id="winText"></p>
+    <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
+    <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
+  </section>
+  <footer>Thanatos Entertainment Universe • Educational Games • The Connection Crew v0.1 — Reach Out<br>
+  Connection is the opposite of addiction. You don't have to go it alone — and neither does anyone else.<br>
+  An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
+</main>
+<script>
+"use strict";
+/* ============ CASES ============ */
+/* Each case: situation, signal, feeling line, 4 who-options with whoCorrect
+   index, 3 say-options with sayCorrect index, teach box, hints per step. */
+const CASES = [
+ {title:"Case 1 — Craving Hits Alone at Night",
+  story:"It's late, past 11. You're alone in the house and a craving hits hard — loud, specific, telling you exactly where to go and who to call. The old number is right there in your phone.",
+  signal:"Signal: a craving, loud, alone at night. The old number is one tap away.",
+  feeling:"Alone is where cravings do their best work.",
+  who:["Your sponsor — the person who said \"call me anytime\" and meant it.","An old friend you used with — they'll know what to do.","Nobody. Handle it alone and don't bother anyone.","A random person in a group chat you barely know."],
+  whoCorrect:0,
+  say:["\"I'm craving hard right now and I'm alone. Can you stay on the phone with me for a bit?\"","\"I'm fine, just checking in. Nothing wrong.\"","\"Can you meet me somewhere? I need to get out of this house.\""],
+  sayCorrect:0,
+  teach:{name:"Ask for help early", what:"Reach out while you can still choose — before the craving makes the choice for you. Tell the truth about what's happening, to someone safe.", why:"A craving gets louder alone and quieter the moment another person knows about it. Telling someone breaks the secrecy the craving needs to work.", how:"Pick someone safe, not someone from the old life. Say what's happening in plain words, and ask for something specific: stay on the phone, sit with me, help me ride this out.", example:"\"I'm craving hard and I'm alone\" — said out loud to a safe person — is already a different night than carrying it alone."},
+  hint1:"The craving wants you alone and quiet. Who is the one person here who is safe, who already said \"call me anytime\"?",
+  hint2:"A good ask tells the truth and asks for something specific. Which one says what's really happening — and asks for help, not for a way out?"},
+ {title:"Case 2 — Shame After an Argument",
+  story:"You snapped at someone you care about earlier today. Said things you didn't mean. Now shame is talking: hide, don't answer their texts, they'll never forgive you anyway.",
+  signal:"Signal: shame after hurting someone, with an urge to hide and disappear.",
+  feeling:"Shame wants you invisible. Hiding is what feeds it.",
+  who:["The person you snapped at — go to them directly.","A friend who will agree you're right and take your side.","Nobody. Wait for them to come to you first.","Your sponsor — so you can vent and never have to face the person."],
+  whoCorrect:0,
+  say:["\"I snapped at you earlier and I'm sorry. I was wrong. Can we talk?\"","\"You're too sensitive. I didn't mean it like that.\"","\"Let's just pretend it never happened and act normal.\""],
+  sayCorrect:0,
+  teach:{name:"Repair goes to the person it involves", what:"When you hurt someone, the repair goes to them — not to a sideline, not to someone who will tell you it's fine. Own it, plainly, to the person it happened to.", why:"Hiding feeds shame. Being seen in it — and surviving being seen — is what shrinks it. And the other person can't forgive what was never owned.", how:"Say what you did, without the excuse attached. \"I snapped at you, I'm sorry, I was wrong.\" Then ask if they want to talk. No defending, no \"but you started it\".", example:"\"I snapped, I'm sorry\" — three words, to the right person — beats a week of hiding every time."},
+  hint1:"Shame says hide. Repair says the opposite: go to the person it happened to. Who is that here?",
+  hint2:"An apology owns what you did, no excuses attached. Which one does that — and asks to talk?"},
+ {title:"Case 3 — Lonely Evening, Old Number in Your Phone",
+  story:"It's a lonely evening. The house is quiet, the phone is in your hand, and the old number is still in there. The thought is simple: just one message, just to talk, what's the harm?",
+  signal:"Signal: loneliness, a quiet house, and an old number that still answers.",
+  feeling:"Loneliness is a trigger, not a verdict. It passes faster with someone in it.",
+  who:["A friend from group who gets lonely evenings — they've been there.","The old number in your phone — just to talk, what's the harm?","Nobody. Sit with it alone until it passes.","An ex who always wants to party."],
+  whoCorrect:0,
+  say:["\"I'm lonely tonight and the old thoughts are loud. Can we talk, or just sit with me a while?\"","\"I'm fine, just wanted to say hi. Nothing going on.\"","\"Don't tell anyone I called, okay? This stays between us.\""],
+  sayCorrect:0,
+  teach:{name:"Loneliness is a signal to reach out", what:"Loneliness is information, not instructions. It tells you connection is missing — so the move is to add connection, with someone safe, not someone from the old life.", why:"The old number feels like company, but it leads back to the old life. A safe person gives you real company — and a witness, so the thought can't grow in secret.", how:"Call someone who gets it and say the true thing: \"I'm lonely and the old thoughts are loud.\" No need to dress it up. People who have been there know exactly what that means.", example:"One honest call to a safe person turns a lonely evening into a shared one."},
+  hint1:"The old number feels like the easy answer, but it leads back. Who here is safe — someone who has felt this exact evening?",
+  hint2:"Hiding it or keeping it secret feeds it. Which one tells the truth about the loneliness — and asks for company?"},
+ {title:"Case 4 — Need a Ride, Don't Want to Bother Anyone",
+  story:"Your car broke down and you need a ride to the meeting tonight — and to work tomorrow. Pride says: don't bother anyone, figure it out yourself, miss the meeting, it's not worth it.",
+  signal:"Signal: a practical problem, and pride saying \"don't be a burden\".",
+  feeling:"Asking for practical help is connection too. People can't show up if they don't know.",
+  who:["A friend who said \"call me if you need anything\" — and meant it.","A stranger. Hitchhike, or just figure it out somehow.","Nobody. Miss the meeting — it's not worth bothering anyone.","Someone you barely know who owes you a favour."],
+  whoCorrect:0,
+  say:["\"My car broke down and I need a ride to the meeting. Could you help, or know someone who can?\"","\"Never mind, I'll figure it out. Sorry to bother you.\"","\"I need a ride, and I need it now. Drop everything.\""],
+  sayCorrect:0,
+  teach:{name:"Let people show up for you", what:"Practical help counts. A ride, a lift, a hand with something heavy — asking for it is not being a burden. It's letting someone be part of your life.", why:"Pride says \"don't bother anyone\" — and then you're alone with the problem, missing the meeting, falling behind. People who offered meant it. Saying yes to their help is a gift to them too.", how:"Ask clearly and specifically: what you need, when, and what would help. Give them a real way to say yes — or to say \"I can't, but I know someone who can\".", example:"\"I need a ride to the meeting tonight\" — clear, specific, easy to say yes to."},
+  hint1:"Someone already offered. \"Call me if you need anything\" was real. Who was that?",
+  hint2:"A good ask is clear and specific — and it doesn't apologise for existing. Which one asks plainly?"},
+ {title:"Case 5 — Repair After You Let Someone Down",
+  story:"Weeks ago you promised someone you'd show up — and you didn't. No call, no message. They've been polite about it, but the trust took a hit, and you know it. You've been avoiding the conversation ever since.",
+  signal:"Signal: a broken promise, trust dented, and weeks of avoiding the conversation.",
+  feeling:"Avoiding it doesn't repair it. It just makes the gap wider.",
+  who:["The person you let down — go to them, directly.","Someone else who will tell you it's no big deal, forget about it.","Nobody. They'll forget about it eventually.","Their family — so you can explain your side first."],
+  whoCorrect:0,
+  say:["\"I let you down when I didn't show up. I own that. What can I do to make it right?\"","\"I was busy, you know how it is. It wasn't personal.\"","\"I already apologised in my head. That should count for something.\""],
+  sayCorrect:0,
+  teach:{name:"Make it right, don't just say sorry", what:"Repair is more than an apology. It's owning what happened, without excuses, and asking what would make it right — then doing that thing.", why:"\"Sorry\" with an excuse attached isn't repair, it's defence. The other person hears the excuse, not the apology. Owning it fully is what lets trust start coming back.", how:"Name what you did, plainly. No \"but I was busy\". Then ask: \"What can I do to make it right?\" — and listen to the answer, even if it's not what you expected.", example:"\"I let you down. I own that. What can I do to make it right?\" — no excuse, and a real question at the end."},
+  hint1:"The repair belongs to the person who was let down — not to someone who will wave it away. Who is that?",
+  hint2:"Excuses turn an apology into a defence. Which one owns it fully — and asks what would make it right?"},
+ {title:"Case 6 — A Win Worth Sharing",
+  story:"Thirty days. You hit thirty days today. Part of you wants to keep it quiet — don't jinx it, don't make a fuss. Another part wants to celebrate the old way, the way that always ended badly.",
+  signal:"Signal: a real win — thirty days — and an urge to keep it to yourself.",
+  feeling:"A win kept secret stays small. A win shared gets bigger — and safer.",
+  who:["Your crew — your sponsor, a recovery friend, your group.","Your old crowd — they'll know how to celebrate properly.","Nobody. Keep it quiet, don't jinx it.","Strangers online, for applause from people who don't know you."],
+  whoCorrect:0,
+  say:["\"I hit thirty days today. I wanted you to know — you helped me get here.\"","\"I did this all by myself. Nobody helped.\"","\"I'm thirty days clean, so I guess I'm cured now.\""],
+  sayCorrect:0,
+  teach:{name:"Share the win", what:"Wins are part of the story too. Sharing a win with your crew lets them celebrate with you — and it writes down, in front of witnesses, that the new life is working.", why:"\"I did it alone\" is the old story wearing a new coat. Nobody gets thirty days alone — the calls, the meetings, the people who showed up all count. Naming that keeps you connected to the people who helped.", how:"Tell someone who was part of it, plainly: \"I hit thirty days. You helped me get here.\" Let them be glad with you. That's not bragging — that's gratitude, out loud.", example:"\"Thirty days. You helped me get here.\" — a win shared is a win that holds."},
+  hint1:"Who was actually part of this win — the calls, the meetings, the people who showed up?",
+  hint2:"A win shared honestly names the help that made it possible. Which one does that?"},
+ {title:"Case 7 — Old Friend Reaches Out With a Trigger",
+  story:"Your phone lights up. An old friend: \"Come through tonight, just one night, it'll be fun like old times.\" The invite is a trigger wearing a friendly face — and part of you is already thinking about saying yes.",
+  signal:"Signal: an invite from the old life, dressed up as a friendly night out.",
+  feeling:"A trigger you tell someone about loses half its power. A trigger you carry alone keeps all of it.",
+  who:["Your sponsor or a trusted friend — tell them about the text, right now.","The old friend — reply and keep the door open.","Nobody. Just delete it and white-knuckle it alone.","Someone who will say \"just go, one night won't hurt\"."],
+  whoCorrect:0,
+  say:["\"An old friend just invited me out and it's a trigger. Can you help me say no and stay put tonight?\"","\"Thanks for the invite, I'll think about it.\"","\"Don't tell anyone about this, okay?\""],
+  sayCorrect:0,
+  teach:{name:"Tell on the trigger", what:"The moment a trigger shows up, tell someone safe about it. Don't carry it alone, don't leave the door open, don't keep it secret. Say it out loud and make a plan.", why:"A trigger kept secret grows in the dark. Told out loud, it becomes a fact you can deal with — and now there's a second person in the room with it, helping you say no.", how:"Tell a safe person what happened and what it stirs up, then plan the night together: stay put, do something else, check in later. And answer the invite with a clear no — \"I can't make it\" — not a \"maybe\".", example:"\"An old friend invited me out and it's a trigger\" — said to a safe person, with a plan for tonight — is how a trigger gets beaten."},
+  hint1:"The trigger wants to stay secret. Who is the safe person you tell it to — the one who will help you say no?",
+  hint2:"\"I'll think about it\" leaves the door open. \"Don't tell anyone\" keeps it secret. Which one tells the truth and asks for a plan?"},
+ {title:"Case 8 — Checking on the Strong One",
+  story:"There's someone in your group who always holds everyone else up. Always listening, always steady, always \"I'm fine.\" Lately they've gone quiet. Tired eyes, short answers, the laugh that doesn't quite reach. Everyone assumes they're okay — because they're always okay.",
+  signal:"Signal: the strong one has gone quiet. \"I'm fine\" — said a little too fast.",
+  feeling:"The strongest-seeming are often the ones hurting most. Check on them — and ask twice.",
+  who:["That friend — directly, one to one, face to face.","Everyone else — talk about them behind their back and worry together.","Nobody. They're strong, they don't need checking on.","The group chat — a vague \"hope everyone's okay\" to the whole room."],
+  whoCorrect:0,
+  say:["\"You always hold everyone else up. How are you, really? I'm asking twice.\"","\"You look tired. You should take better care of yourself.\"","\"Let me know if you need anything.\""],
+  sayCorrect:0,
+  teach:{name:"Check on the strong ones — and ask twice", what:"The person who holds everyone else up is the person least likely to ask for help. So you go to them, directly, and you don't accept the first \"I'm fine\". You ask twice.", why:"Strong people learn to hide it — they don't want to be a burden, and everyone assumes they're okay. A direct question, asked twice, is the only thing that gets past the automatic \"I'm fine\". Connection is the opposite of addiction — and that includes their connection, not just yours.", how:"Go to them one to one, not in front of a crowd. Name what you see: \"You've gone quiet.\" Then ask how they really are — and when they say \"I'm fine\", ask again, gently. Then listen. Don't fix, don't advise. Just be there.", example:"\"How are you, really? I'm asking twice.\" — the second ask is where the truth comes out."},
+  hint1:"Talking about them behind their back isn't checking on them. A vague message to the whole room isn't either. Who do you go to — directly?",
+  hint2:"Advice isn't listening, and \"let me know if you need anything\" puts the work on them. Which one names what you see — and asks twice?"}
+];
+</script>
+<script>
+/* ============ GAME STATE ============ */
+const SAVE_KEY = "connectionCrewV01";
+let caseIdx = 0;
+let score = 0;
+let stage = 0; // 0 = pick who, 1 = pick what to say
+let hintsUsedThisCase = 0;
+let gameWon = false;
+
+function save(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({caseIdx, score, stage, hintsUsedThisCase, gameWon})); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return false;
+    const s = JSON.parse(raw);
+    caseIdx = s.caseIdx||0; score = s.score||0; stage = s.stage||0;
+    hintsUsedThisCase = s.hintsUsedThisCase||0; gameWon = !!s.gameWon;
+    if(caseIdx >= CASES.length){ caseIdx = CASES.length - 1; }
+    return true;
+  }catch(e){ return false; }
+}
+function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); }
+function restartCase(){
+  stage = 0; hintsUsedThisCase = 0; save(); renderCase();
+  showFeedback("Case restarted. Fresh look, friend.", "ok");
+}
+function rankFor(s){
+  if(s>=850) return "Crew Leader";
+  if(s>=700) return "Trusted Crew";
+  if(s>=500) return "Crew Member";
+  if(s>=300) return "Teammate";
+  if(s>=150) return "Newcomer";
+  return "Rookie";
+}
+function updateProgress(){
+  document.getElementById("caseLabel").textContent = (Math.min(caseIdx+1,8)) + " / 8";
+  document.getElementById("scoreLabel").textContent = score;
+  document.getElementById("rankLabel").textContent = rankFor(score);
+  const pct = Math.round(((caseIdx + (stage?0.5:0)) / 8)*100);
+  document.getElementById("barFill").style.width = Math.min(100,pct) + "%";
+}
+function teachHTMLGeneral(){
+  return "<p><b>The core idea</b> — connection is the opposite of addiction. Every case here has two steps: <b>1)</b> pick the right person to reach out to, <b>2)</b> pick the right words — the truth, said plainly, with a real ask in it.</p>"
+    + "<p>Safe people are the ones who want the new life for you. The old life's people, the sidelines, and nobody-at-all are never the right call — even when they feel easier.</p>"
+    + "<p>+50 points per step, +20 bonus if you finish the case with no hints. The lessons come from the Recovery Learning Laboratory and the Guide — asking for help, repair, and checking on the strong ones.</p>";
+}
+function teachHTMLCase(c){
+  const t = c.teach;
+  return "<p><b>" + t.name + "</b> — " + t.what + "</p>"
+    + "<p><span style=\"color:var(--muted)\">Why it works: " + t.why + "</span></p>"
+    + "<p>How to do it: " + t.how + "</p>"
+    + "<p>Example: " + t.example + "</p>";
+}
+function showFeedback(text, kind){
+  const el = document.getElementById("feedbackArea");
+  el.innerHTML = "<div class=\"feedback " + kind + "\">" + text + "</div>";
+}
+function clearFeedback(){ document.getElementById("feedbackArea").innerHTML = ""; }
+
+function renderCase(){
+  const c = CASES[caseIdx];
+  document.getElementById("caseTitle").textContent = c.title;
+  document.getElementById("caseStory").textContent = c.story;
+  document.getElementById("caseSignal").textContent = c.signal;
+  document.getElementById("caseFeeling").textContent = c.feeling;
+  document.getElementById("hintArea").innerHTML = "";
+  const choicesEl = document.getElementById("choices");
+  choicesEl.innerHTML = "";
+  if(stage === 0){
+    document.getElementById("stageTitle").textContent = "📞 Step 1 — Pick who to reach out to";
+    document.getElementById("teachBox").innerHTML = teachHTMLGeneral();
+    c.who.forEach(function(text, i){
+      const b = document.createElement("button");
+      b.textContent = text;
+      b.onclick = function(){ pickWho(i, b); };
+      choicesEl.appendChild(b);
+    });
+  } else {
+    document.getElementById("stageTitle").textContent = "💬 Step 2 — Pick what to actually say";
+    document.getElementById("teachBox").innerHTML = teachHTMLCase(c);
+    c.say.forEach(function(text, i){
+      const b = document.createElement("button");
+      b.textContent = text;
+      b.onclick = function(){ pickSay(i, b); };
+      choicesEl.appendChild(b);
+    });
+  }
+  updateProgress(); save();
+  if(gameWon) showWin();
+}
+function showWin(){
+  document.getElementById("winPanel").style.display = "block";
+  document.getElementById("winText").innerHTML = "All 8 cases closed. You know who to reach for, and what to say when you get there — and you know how to check on the strong ones, too. That is the skill. Connection is the opposite of addiction, and you just practised it eight times. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+  document.getElementById("finalScore").textContent = score;
+  document.getElementById("finalRank").textContent = rankFor(score);
+  document.getElementById("barFill").style.width = "100%";
+}
+function pickWho(i, btn){
+  const c = CASES[caseIdx];
+  if(i === c.whoCorrect){
+    score += 50;
+    btn.classList.add("correct");
+    document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
+    showFeedback("✓ That's the one — the safe person, not the old life, not nobody. +50 pts\nNow step 2: pick what to actually say. The truth, said plainly, with a real ask in it.", "ok");
+    stage = 1;
+    setTimeout(renderCase, 900);
+  } else {
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    showFeedback("Not quite — that person won't help here. The old life's people lead back to the old life, and nobody-at-all leaves you alone with it. Who is safe — someone who wants the new life for you?", "no");
+    updateProgress(); save();
+  }
+}
+function pickSay(i, btn){
+  const c = CASES[caseIdx];
+  if(i === c.sayCorrect){
+    score += 50;
+    btn.classList.add("correct");
+    document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
+    const bonus = hintsUsedThisCase === 0 ? 20 : 0;
+    score += bonus;
+    showFeedback("✓ Case closed! +50 pts" + (bonus ? " +20 no-hint bonus!" : "") + "\nThe words: \"" + c.say[c.sayCorrect] + "\"", "ok");
+    setTimeout(function(){ completeCase(); }, 1100);
+  } else {
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    showFeedback("Not the right words. One of the other two hides what's really happening, the other makes it worse. Read all three again — which one tells the truth and asks for something real?", "no");
+    updateProgress(); save();
+  }
+}
+function completeCase(){
+  if(caseIdx >= CASES.length - 1){
+    gameWon = true; save(); renderCase();
+    return;
+  }
+  caseIdx++; stage = 0; hintsUsedThisCase = 0; save();
+  clearFeedback();
+  renderCase();
+  showFeedback("— Next case unlocked. —", "ok");
+}
+function showHint(){
+  const c = CASES[caseIdx];
+  score = Math.max(0, score - 10);
+  hintsUsedThisCase++;
+  const text = stage === 0 ? c.hint1 : c.hint2;
+  document.getElementById("hintArea").innerHTML = "<div class=\"hint-box\">💡 HINT (−10 pts)\n" + text + "</div>";
+  updateProgress(); save();
+}
+document.getElementById("btnHint").onclick = showHint;
+document.getElementById("btnRestartCase").onclick = restartCase;
+document.getElementById("btnRestartGame").onclick = restartGame;
+load();
+renderCase();
+</script>
+</body>
+</html>
