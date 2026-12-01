@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Emotion Lab — The Control Room</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--green:#00ff66;--dim:#00cc44;--bg:#000;--panel:#050805;--border:#1a5c2e;--text:#c8ffd6;--muted:#7fb98a;--amber:#ffd75e;--red:#ff6b6b}
+  body{margin:0;background:#000;color:var(--text);font-family:ui-monospace,'Courier New',Menlo,Consolas,monospace;line-height:1.5}
+  a{color:var(--green)}
+  header{padding:16px 16px 8px;border-bottom:2px solid var(--border);background:linear-gradient(180deg,#021007,#000);text-align:center}
+  header h1{margin:0;color:var(--green);font-size:clamp(22px,5vw,34px);letter-spacing:2px;text-shadow:0 0 12px rgba(0,255,102,.5)}
+  header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  .progress{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:10px;font-size:13px}
+  .pill{border:1px solid var(--border);border-radius:20px;padding:4px 12px;background:#03130a;color:var(--text)}
+  .pill b{color:var(--green)}
+  .bar{width:min(420px,80vw);height:10px;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:#021007}
+  .bar>div{height:100%;background:var(--green);width:0%;transition:width .4s}
+  main{max-width:980px;margin:0 auto;padding:14px 12px 40px}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px}
+  .panel h2{margin:0 0 8px;color:var(--green);font-size:20px}
+  .panel h3{margin:14px 0 6px;color:var(--amber);font-size:14px;letter-spacing:1px;text-transform:uppercase}
+  .story{font-size:15px;white-space:pre-wrap}
+  .signal{font-size:17px;background:#02120a;border-left:4px solid var(--green);padding:12px;margin:12px 0;white-space:pre-wrap}
+  .feeling{color:var(--amber);font-size:14px}
+  .teach{background:#02120a;border:1px dashed var(--dim);border-radius:8px;padding:12px;font-size:14px}
+  .teach code{background:#000;border:1px solid var(--border);padding:1px 6px;border-radius:4px;color:var(--green)}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  button{background:#03130a;color:var(--green);border:1px solid var(--dim);border-radius:8px;padding:10px 14px;font-family:inherit;font-size:14px;cursor:pointer;min-height:44px;text-align:left}
+  button:hover{background:#0a2a16}
+  button.primary{background:var(--green);color:#000;font-weight:bold;text-align:center}
+  button.danger{border-color:#7a2a2a;color:#ff9a9a}
+  button:disabled{opacity:.45;cursor:default}
+  button.correct{border-color:var(--green);background:#0a2a16}
+  button.wrong{border-color:#7a2a2a;color:#ff9a9a}
+  .choices{display:grid;gap:8px;margin-top:10px}
+  .choices button{width:100%}
+  .feedback{margin-top:12px;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:14px}
+  .feedback.ok{background:#02180a;border:1px solid var(--green)}
+  .feedback.no{background:#180202;border:1px solid #7a2a2a;color:#ff9a9a}
+  .hint-box{margin-top:10px;background:#1a1200;border:1px solid #6b5510;color:#ffe9a8;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:14px}
+  .win{border-color:var(--green);background:#02180a;text-align:center;padding:20px}
+  .win h2{font-size:26px}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+  @media(max-width:600px){.panel{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧪 EMOTION LAB — The Control Room</h1>
+  <p>A DBT skills game. Read the signal. Run the skill.</p>
+  <div class="progress">
+    <span class="pill">Case <b id="caseLabel">1 / 8</b></span>
+    <span class="pill">Score <b id="scoreLabel">0</b></span>
+    <span class="pill">Rank <b id="rankLabel">Rookie</b></span>
+    <div class="bar"><div id="barFill"></div></div>
+  </div>
+</header>
+<main>
+  <section class="panel" id="casePanel">
+    <h2 id="caseTitle">Case 1</h2>
+    <div class="story" id="caseStory"></div>
+    <div class="signal" id="caseSignal"></div>
+    <div class="feeling" id="caseFeeling"></div>
+    <h3 id="stageTitle">🎛️ Step 1 — Pick the skill</h3>
+    <div class="choices" id="choices"></div>
+    <div id="feedbackArea"></div>
+    <h3>📖 Teach — what you're learning</h3>
+    <div class="teach" id="teachBox"></div>
+    <div id="hintArea"></div>
+    <div class="btns">
+      <button id="btnHint">💡 Hint (−10 pts)</button>
+      <button id="btnRestartCase">↺ Restart case</button>
+      <button id="btnRestartGame" class="danger">⟲ Restart whole game</button>
+    </div>
+  </section>
+
+  <section class="panel win" id="winPanel" style="display:none">
+    <h2 id="winTitle">🧪 LAB CERTIFIED — EMOTION SCIENTIST</h2>
+    <p id="winText"></p>
+    <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
+    <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
+  </section>
+  <footer>Thanatos Entertainment Universe • Educational Games • Emotion Lab v0.1 — The Control Room<br>
+  Emotions are information, not instructions. A skill is what you do with the signal.<br>
+  An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
+</main>
+<script>
+"use strict";
+/* ============ SKILLS ============ */
+const SKILLS = {
+ "label": {name:"Label the Emotion", what:"Name the emotion accurately, in plain words — not just \"bad\" or \"upset\".", why:"A vague feeling can't be worked with. A named one gives the thinking brain something to hold on to.", how:"Say it plainly: \"I'm anxious.\" \"I'm embarrassed.\" \"I'm afraid of getting it wrong.\" Specific beats vague every time.", example:"\"I feel bad\" tells you nothing. \"I'm embarrassed, and a little afraid\" tells you exactly what to do next."},
+ "tipp-temperature": {name:"TIPP: Temperature", what:"Change your body temperature fast — cold water on your face, hold ice in your hands.", why:"Cold triggers the dive reflex: heart rate drops, the body downshifts. Thinking can't reach a panicking body — the body needs a body-level reset first.", how:"Splash cold water on your face, or hold ice for a minute. Let the heart rate come down before you try to think.", example:"Panic spiking, heart hammering — cold water first, thinking second."},
+ "tipp-breathing": {name:"TIPP: Paced Breathing", what:"Slow the exhale — breathe out longer than you breathe in.", why:"Fast, shallow breathing feeds anxiety. Long exhales are the brake: they tell the nervous system the danger has passed.", how:"Breathe in for 4, out for 6. A few slow rounds, until the breathing slows down on its own.", example:"In for 4, out for 6. The exhale is the brake."},
+ "opposite-fear": {name:"Opposite Action: Fear", what:"When fear's urge is to avoid, and the facts say it's safe, do the feared thing anyway.", why:"Avoidance teaches the brain the fear was right. Approaching teaches it the fear was wrong — and the fear shrinks.", how:"Check the facts first. If it's actually safe, do the opposite of avoiding: go, stay, walk through the door.", example:"Afraid of the meeting, no real danger there — go to the meeting."},
+ "opposite-shame": {name:"Opposite Action: Shame", what:"When shame's urge is to hide, do the opposite — tell someone, repair it, be seen.", why:"Hiding feeds shame. Being seen in it — and surviving being seen — is what shrinks it.", how:"Own it out loud, to the person it involves. Apologize if there's something to repair. Don't delete, don't disappear.", example:"Snapped at a friend, shame says hide — text them back and own it."},
+ "improve-imagery": {name:"IMPROVE: Imagery", what:"Picture a safe, calm place in full detail — the chair, the light, the sounds.", why:"The brain responds to vivid imagery almost like the real thing. A detailed safe place gives a looping mind a different channel.", how:"Close your eyes and build the scene, sense by sense. Stay there for two minutes. Detail is the point — vague won't hold.", example:"Mind looping the worst moment — build the safe place, sense by sense."},
+ "improve-one-thing": {name:"IMPROVE: One Thing at a Time", what:"Do just the next one thing, fully — and nothing else until it's done.", why:"Overwhelm is a pile. One thing is a step. A finished step breaks the pile.", how:"Pick the next one thing. Do only that, until it's done. Then pick the next.", example:"Everything due at once — just the dishes. Only the dishes, until they're done."},
+ "stop": {name:"STOP", what:"Stop. Take a step back. Observe. Proceed mindfully.", why:"The gap between trigger and response is where choice lives. STOP builds that gap on purpose.", how:"Stop what you're doing. Step back — put the phone down, walk away. Observe: what do I feel, what do I actually want? Then proceed — on purpose, not on impulse.", example:"About to send the angry text — put the phone down first."}
+};
+</script>
+<script>
+/* ============ CASES ============ */
+/* Each case: situation, signal, feeling line, skill key, 4 skill options,
+   moves (3 options) with moveCorrect index, and a hint for each step. */
+const CASES = [
+ {title:"Case 1 — Name It First",
+  story:"You're about to walk into a hard conversation with someone you care about. Your chest is tight, your stomach is turning, your hands are cold.",
+  signal:"Signal: tight chest, cold hands, churning stomach. No name on it yet.",
+  feeling:"The signal is loud — and unnamed.",
+  skill:"label",
+  options:["label","tipp-temperature","stop","opposite-fear"],
+  moves:["Just say \"I feel bad\" and push through — labels don't matter.","Say it plainly: \"I'm anxious — and a little afraid of getting it wrong.\" Naming it is the move.","Ignore the feeling completely — feelings are just noise."],
+  moveCorrect:1,
+  hint1:"The signal is a mess of body sensations with no name yet. What would make it solvable? A name.",
+  hint2:"A good label is specific and honest — not \"bad\", not nothing. Which move names it plainly?"},
+ {title:"Case 2 — Panic Spiking",
+  story:"Panic is spiking. Heart hammering, breathing fast, hands shaking. It feels like an emergency.",
+  signal:"Signal: heart racing, hands shaking, body in overdrive.",
+  feeling:"The body is running the show right now.",
+  skill:"tipp-temperature",
+  options:["tipp-breathing","tipp-temperature","improve-imagery","label"],
+  moves:["Splash cold water on your face and hold ice in your hands for a minute. Let your heart rate come down first.","Tell yourself to calm down and think positive — mind over matter.","Lie down and hold your breath until the panic passes."],
+  moveCorrect:0,
+  hint1:"The body is in overdrive. Thinking won't reach it — the body needs a body-level reset first. What changes temperature fast?",
+  hint2:"Cold is the fastest reset in the kit. Which move uses it?"},
+ {title:"Case 3 — The Call You Have to Make",
+  story:"Anxiety is climbing before a phone call you have to make. Your breathing is fast and shallow, and the faster it goes, the worse the anxiety gets.",
+  signal:"Signal: fast, shallow breathing feeding the anxiety.",
+  feeling:"Breathing and anxiety are chasing each other in a loop.",
+  skill:"tipp-breathing",
+  options:["tipp-temperature","stop","tipp-breathing","opposite-shame"],
+  moves:["Breathe as fast as you can to get more air in.","Just make the call while panicking — breathing doesn't matter.","Breathe in for 4, out for 6. Slow exhales, a few rounds, until the breathing slows down."],
+  moveCorrect:2,
+  hint1:"Fast, shallow breathing is feeding the anxiety. What flips the breathing around?",
+  hint2:"The exhale is the brake. Longer out than in."},
+ {title:"Case 4 — The Meeting Tonight",
+  story:"There's a recovery meeting tonight. Part of you wants to go. Fear says: stay home, they'll judge you, you'll say something stupid.",
+  signal:"Signal: fear, with an urge to avoid and stay home.",
+  feeling:"Fear is doing the talking. Check the facts before you obey it.",
+  skill:"opposite-fear",
+  options:["opposite-fear","improve-one-thing","label","stop"],
+  moves:["Stay home and skip it — the fear is probably right.","Go to the meeting. Walk in, sit down, stay. The fear doesn't fit the facts — no one there is judging you.","Go, but sit in the car outside and don't go in."],
+  moveCorrect:1,
+  hint1:"Fear's urge is to avoid. Check the facts: is this actually dangerous? If not, what's the opposite of avoiding?",
+  hint2:"The opposite of avoiding is approaching. Which move actually walks through the door?"},
+ {title:"Case 5 — The Snap",
+  story:"You snapped at a friend yesterday. Now shame says: hide, don't answer their texts, they'll never forgive you anyway.",
+  signal:"Signal: shame, with an urge to hide and disappear.",
+  feeling:"Shame wants you invisible. Hiding is what feeds it.",
+  skill:"opposite-shame",
+  options:["opposite-shame","tipp-temperature","improve-imagery","label"],
+  moves:["Just pretend it never happened and act normal.","Delete their number so you never have to face it.","Text them back and own it: \"I snapped yesterday, I'm sorry. Can we talk?\" Hiding feeds shame — being seen shrinks it."],
+  moveCorrect:2,
+  hint1:"Shame's urge is to hide. What does the opposite look like?",
+  hint2:"Repair needs contact, not hiding. Which move reaches out?"},
+ {title:"Case 6 — The Loop",
+  story:"Your mind is looping the worst moment of yesterday on repeat. Same scene, same sting, over and over.",
+  signal:"Signal: a mental loop playing the same scene again and again.",
+  feeling:"The loop needs a different channel.",
+  skill:"improve-imagery",
+  options:["improve-imagery","stop","tipp-breathing","opposite-fear"],
+  moves:["Close your eyes and build a safe place in detail — the chair, the light, the sounds. Stay there for two minutes.","Argue with the memory — prove to yourself it wasn't that bad.","Replay the bad moment again and again until it stops hurting."],
+  moveCorrect:0,
+  hint1:"The loop needs a different channel. What fills the mind with something calm and vivid?",
+  hint2:"Detail is the point — a vague \"think happy thoughts\" won't hold. Which move builds the scene?"},
+ {title:"Case 7 — Everything at Once",
+  story:"Everything is due at once. The mess, the messages, the bills, the chores — all of it, right now, and you can't start any of it.",
+  signal:"Signal: overwhelm. A pile so big it freezes you in place.",
+  feeling:"Overwhelm is a pile. One thing is a step.",
+  skill:"improve-one-thing",
+  options:["stop","improve-one-thing","tipp-temperature","label"],
+  moves:["Try to do all of it at the same time so nothing gets left behind.","Pick the next one thing — just the dishes. Do only that, fully, until it's done. Then pick the next.","Give up and do nothing — it's too much anyway."],
+  moveCorrect:1,
+  hint1:"Overwhelm is a pile. What's the opposite of doing everything at once?",
+  hint2:"One thing, fully done, breaks the pile. Which move picks just one?"},
+ {title:"Case 8 — The Angry Text",
+  story:"Someone just sent a message that made your blood boil. Your thumb is hovering over reply, and the words you want to send would burn the bridge.",
+  signal:"Signal: rage, with an urge to fire back right now.",
+  feeling:"The gap between trigger and response is where choice lives.",
+  skill:"stop",
+  options:["opposite-shame","stop","improve-imagery","tipp-breathing"],
+  moves:["Send it now while you're fired up — honesty means saying it raw.","Delete the message and pretend you never saw it.","Put the phone down. Step back, breathe, notice what you're feeling and what you actually want — then reply, or don't, on purpose."],
+  moveCorrect:2,
+  hint1:"The gap between trigger and response is where choice lives. What skill builds that gap?",
+  hint2:"Stop, step back, observe, then proceed — on purpose, not on impulse."}
+];
+</script>
+<script>
+/* ============ GAME STATE ============ */
+const SAVE_KEY = "emotionLabV01";
+let caseIdx = 0;
+let score = 0;
+let stage = 0; // 0 = pick the skill, 1 = pick the move
+let hintsUsedThisCase = 0;
+let gameWon = false;
+
+function save(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({caseIdx, score, stage, hintsUsedThisCase, gameWon})); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return false;
+    const s = JSON.parse(raw);
+    caseIdx = s.caseIdx||0; score = s.score||0; stage = s.stage||0;
+    hintsUsedThisCase = s.hintsUsedThisCase||0; gameWon = !!s.gameWon;
+    if(caseIdx >= CASES.length){ caseIdx = CASES.length - 1; }
+    return true;
+  }catch(e){ return false; }
+}
+function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); }
+function restartCase(){
+  stage = 0; hintsUsedThisCase = 0; save(); renderCase();
+  showFeedback("Case restarted. Fresh look, Operator.", "ok");
+}
+function rankFor(s){
+  if(s>=850) return "Emotion Scientist";
+  if(s>=700) return "Lab Operator";
+  if(s>=500) return "Senior Operator";
+  if(s>=300) return "Operator";
+  if(s>=150) return "Apprentice";
+  return "Rookie";
+}
+function updateProgress(){
+  document.getElementById("caseLabel").textContent = (Math.min(caseIdx+1,8)) + " / 8";
+  document.getElementById("scoreLabel").textContent = score;
+  document.getElementById("rankLabel").textContent = rankFor(score);
+  const pct = Math.round(((caseIdx + (stage?0.5:0)) / 8)*100);
+  document.getElementById("barFill").style.width = Math.min(100,pct) + "%";
+}
+function teachHTMLGeneral(){
+  return "<p><b>The core idea</b> — emotions are information, not instructions. A skill is what you do with the signal.</p>"
+    + "<p>Each case has two steps: <b>1)</b> pick the skill that fits the signal, <b>2)</b> pick the right move — the skill done properly, not the watered-down version and not the harmful one.</p>"
+    + "<p>+50 points per step, +20 bonus if you finish the case with no hints. The skill names match the Guide — TIPP and IMPROVE are straight out of it.</p>";
+}
+function teachHTMLSkill(key){
+  const s = SKILLS[key];
+  return "<p><b>" + s.name + "</b> — " + s.what + "</p>"
+    + "<p><span style=\"color:var(--muted)\">Why it works: " + s.why + "</span></p>"
+    + "<p>How to run it: " + s.how + "</p>"
+    + "<p>Example: " + s.example + "</p>";
+}
+function showFeedback(text, kind){
+  const el = document.getElementById("feedbackArea");
+  el.innerHTML = "<div class=\"feedback " + kind + "\">" + text + "</div>";
+}
+function clearFeedback(){ document.getElementById("feedbackArea").innerHTML = ""; }
+
+function renderCase(){
+  const c = CASES[caseIdx];
+  document.getElementById("caseTitle").textContent = c.title;
+  document.getElementById("caseStory").textContent = c.story;
+  document.getElementById("caseSignal").textContent = c.signal;
+  document.getElementById("caseFeeling").textContent = c.feeling;
+  document.getElementById("hintArea").innerHTML = "";
+  const choicesEl = document.getElementById("choices");
+  choicesEl.innerHTML = "";
+  if(stage === 0){
+    document.getElementById("stageTitle").textContent = "🎛️ Step 1 — Pick the skill";
+    document.getElementById("teachBox").innerHTML = teachHTMLGeneral();
+    c.options.forEach(function(key){
+      const b = document.createElement("button");
+      b.textContent = SKILLS[key].name;
+      b.onclick = function(){ pickSkill(key, b); };
+      choicesEl.appendChild(b);
+    });
+  } else {
+    document.getElementById("stageTitle").textContent = "✏️ Step 2 — Pick the right move";
+    document.getElementById("teachBox").innerHTML = teachHTMLSkill(c.skill);
+    c.moves.forEach(function(text, i){
+      const b = document.createElement("button");
+      b.textContent = text;
+      b.onclick = function(){ pickMove(i, b); };
+      choicesEl.appendChild(b);
+    });
+  }
+  updateProgress(); save();
+  if(gameWon) showWin();
+}
+function showWin(){
+  document.getElementById("winPanel").style.display = "block";
+  document.getElementById("winText").innerHTML = "All 8 cases closed. You can read a signal, name the skill it calls for, and run the move — that is the skill, and it works anywhere, not just in this lab. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+  document.getElementById("finalScore").textContent = score;
+  document.getElementById("finalRank").textContent = rankFor(score);
+  document.getElementById("barFill").style.width = "100%";
+}
+function pickSkill(key, btn){
+  const c = CASES[caseIdx];
+  if(key === c.skill){
+    score += 50;
+    btn.classList.add("correct");
+    document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
+    showFeedback("✓ That's it — " + SKILLS[key].name + ". +50 pts\nNow step 2: pick the right move. Not the watered-down one, not the harmful one — the skill done properly.", "ok");
+    stage = 1;
+    setTimeout(renderCase, 900);
+  } else {
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    showFeedback("Not quite — that's " + SKILLS[key].name + ", and this signal calls for a different skill. Read the signal again. What is the body — or the urge — actually asking for?", "no");
+    updateProgress(); save();
+  }
+}
+function pickMove(i, btn){
+  const c = CASES[caseIdx];
+  if(i === c.moveCorrect){
+    score += 50;
+    btn.classList.add("correct");
+    document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
+    const bonus = hintsUsedThisCase === 0 ? 20 : 0;
+    score += bonus;
+    showFeedback("✓ Case closed! +50 pts" + (bonus ? " +20 no-hint bonus!" : "") + "\nThe move: \"" + c.moves[c.moveCorrect] + "\"", "ok");
+    setTimeout(function(){ completeCase(); }, 1100);
+  } else {
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    showFeedback("Not the right move. One of the other two dodges the skill, the other makes it worse. Read all three again and pick the skill done properly.", "no");
+    updateProgress(); save();
+  }
+}
+function completeCase(){
+  if(caseIdx >= CASES.length - 1){
+    gameWon = true; save(); renderCase();
+    return;
+  }
+  caseIdx++; stage = 0; hintsUsedThisCase = 0; save();
+  clearFeedback();
+  renderCase();
+  showFeedback("— Next case unlocked. —", "ok");
+}
+function showHint(){
+  const c = CASES[caseIdx];
+  score = Math.max(0, score - 10);
+  hintsUsedThisCase++;
+  const text = stage === 0 ? c.hint1 : c.hint2;
+  document.getElementById("hintArea").innerHTML = "<div class=\"hint-box\">💡 HINT (−10 pts)\n" + text + "</div>";
+  updateProgress(); save();
+}
+document.getElementById("btnHint").onclick = showHint;
+document.getElementById("btnRestartCase").onclick = restartCase;
+document.getElementById("btnRestartGame").onclick = restartGame;
+load();
+renderCase();
+</script>
+</body>
+</html>
