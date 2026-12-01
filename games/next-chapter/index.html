@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>The Next Chapter — Build Your Day</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--green:#00ff66;--dim:#00cc44;--bg:#000;--panel:#050805;--border:#1a5c2e;--text:#c8ffd6;--muted:#7fb98a;--amber:#ffd75e;--red:#ff6b6b}
+  body{margin:0;background:#000;color:var(--text);font-family:ui-monospace,'Courier New',Menlo,Consolas,monospace;line-height:1.5}
+  a{color:var(--green)}
+  header{padding:16px 16px 8px;border-bottom:2px solid var(--border);background:linear-gradient(180deg,#021007,#000);text-align:center}
+  header h1{margin:0;color:var(--green);font-size:clamp(22px,5vw,34px);letter-spacing:2px;text-shadow:0 0 12px rgba(0,255,102,.5)}
+  header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  .progress{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:10px;font-size:13px}
+  .pill{border:1px solid var(--border);border-radius:20px;padding:4px 12px;background:#03130a;color:var(--text)}
+  .pill b{color:var(--green)}
+  .bar{width:min(420px,80vw);height:10px;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:#021007}
+  .bar>div{height:100%;background:var(--green);width:0%;transition:width .4s}
+  main{max-width:980px;margin:0 auto;padding:14px 12px 40px}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px}
+  .panel h2{margin:0 0 8px;color:var(--green);font-size:20px}
+  .panel h3{margin:14px 0 6px;color:var(--amber);font-size:14px;letter-spacing:1px;text-transform:uppercase}
+  .story{font-size:15px;white-space:pre-wrap}
+  .signal{font-size:17px;background:#02120a;border-left:4px solid var(--green);padding:12px;margin:12px 0;white-space:pre-wrap}
+  .feeling{color:var(--amber);font-size:14px}
+  .teach{background:#02120a;border:1px dashed var(--dim);border-radius:8px;padding:12px;font-size:14px}
+  .teach code{background:#000;border:1px solid var(--border);padding:1px 6px;border-radius:4px;color:var(--green)}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  button{background:#03130a;color:var(--green);border:1px solid var(--dim);border-radius:8px;padding:10px 14px;font-family:inherit;font-size:14px;cursor:pointer;min-height:44px;text-align:left}
+  button:hover{background:#0a2a16}
+  button.primary{background:var(--green);color:#000;font-weight:bold;text-align:center}
+  button.danger{border-color:#7a2a2a;color:#ff9a9a}
+  button:disabled{opacity:.45;cursor:default}
+  button.correct{border-color:var(--green);background:#0a2a16}
+  button.wrong{border-color:#7a2a2a;color:#ff9a9a}
+  .choices{display:grid;gap:8px;margin-top:10px}
+  .choices button{width:100%}
+  .feedback{margin-top:12px;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:14px}
+  .feedback.ok{background:#02180a;border:1px solid var(--green)}
+  .feedback.no{background:#180202;border:1px solid #7a2a2a;color:#ff9a9a}
+  .hint-box{margin-top:10px;background:#1a1200;border:1px solid #6b5510;color:#ffe9a8;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:14px}
+  .win{border-color:var(--green);background:#02180a;text-align:center;padding:20px}
+  .win h2{font-size:26px}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+  @media(max-width:600px){.panel{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📖 THE NEXT CHAPTER — Build Your Day</h1>
+  <p>A recovery game about building a day, then a life. Lab Phase 7 — life design.</p>
+  <div class="progress">
+    <span class="pill">Case <b id="caseLabel">1 / 8</b></span>
+    <span class="pill">Score <b id="scoreLabel">0</b></span>
+    <span class="pill">Rank <b id="rankLabel">Rookie</b></span>
+    <div class="bar"><div id="barFill"></div></div>
+  </div>
+</header>
+<main>
+  <section class="panel" id="casePanel">
+    <h2 id="caseTitle">Case 1</h2>
+    <div class="story" id="caseStory"></div>
+    <div class="signal" id="caseSignal"></div>
+    <div class="feeling" id="caseFeeling"></div>
+    <h3 id="stageTitle">🎯 Step 1 — Pick the priority</h3>
+    <div class="choices" id="choices"></div>
+    <div id="feedbackArea"></div>
+    <h3>📖 Teach — what you're learning</h3>
+    <div class="teach" id="teachBox"></div>
+    <div id="hintArea"></div>
+    <div class="btns">
+      <button id="btnHint">💡 Hint (−10 pts)</button>
+      <button id="btnRestartCase">↺ Restart case</button>
+      <button id="btnRestartGame" class="danger">⟲ Restart whole game</button>
+    </div>
+  </section>
+
+  <section class="panel win" id="winPanel" style="display:none">
+    <h2 id="winTitle">📖 CHAPTER COMPLETE — LIFE ARCHITECT</h2>
+    <p id="winText"></p>
+    <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
+    <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
+  </section>
+  <footer>Thanatos Entertainment Universe • Educational Games • The Next Chapter v0.1 — Build Your Day<br>
+  A day built on purpose is a life being built. You don't have to master every skill today.<br>
+  An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
+</main>
+<script>
+"use strict";
+/* ============ CASES ============ */
+/* Each case: situation, signal, feeling line, 4 priority-options with
+   prioCorrect index, 3 move-options with moveCorrect index, teach box,
+   hints per step. */
+const CASES = [
+ {title:"Case 1 — Morning Routine That Holds",
+  story:"First week back. The alarm goes at 6:30 and the old morning is already waiting: phone in bed, skip breakfast, rush out the door already behind — and the whole day starts lost. Today you want a morning that holds.",
+  signal:"Signal: a new day, and the old morning trying to come back with it.",
+  feeling:"How the day starts is how the day goes.",
+  prio:["Get up, make the bed, eat something real, and get out the door on time.","Check your phone first — catch up on everything you missed overnight.","Sleep in. The day can wait, you've earned it.","Start with the biggest task you hate, before coffee, to get it over with."],
+  prioCorrect:0,
+  move:["Alarm, feet on the floor, bed made, breakfast, out the door. Same steps, every day.","Wing it. Do whatever feels right in the moment.","Plan the whole week in your head before you move."],
+  moveCorrect:0,
+  teach:{name:"A morning that holds", what:"A small routine you can repeat beats a perfect one you can't. Same few steps, in the same order, every morning — so the day starts on purpose, not by accident.", why:"Willpower is thinnest in the morning. A routine carries you when willpower won't. And a morning that holds gives the rest of the day something steady to stand on.", how:"Pick three or four small steps and do them in the same order: alarm, feet on the floor, bed made, something real to eat. No phone until the steps are done. Small is the point — small is what repeats.", example:"Alarm, feet on the floor, bed made, breakfast. Four small steps, done the same way — and the day starts yours, not the old morning's."},
+  hint1:"The phone can wait. The routine can't. Which priority starts the day on purpose — small steps, in order, before anything else?",
+  hint2:"A routine is the same small steps, every day — not winging it, not planning the whole week from bed. Which move is small, repeatable, and done in order?"},
+ {title:"Case 2 — Job Search / Showing Up to Work",
+  story:"You got the call: an interview tomorrow at 10. But your phone is nearly dead, you don't know the bus route, and the old voice is already talking: they'll take one look and say no, so why bother?",
+  signal:"Signal: a real job lead, and the old voice saying don't bother.",
+  feeling:"Showing up is the skill. The rest is practice.",
+  prio:["Call back today, confirm the time, and sort the bus route tonight.","Wait and see if they call again — if they want you, they'll chase you.","Tell yourself you're not ready yet and skip this one.","Apply to ten more jobs first, so this one doesn't matter."],
+  prioCorrect:0,
+  move:["Call now, write down the time and the address, check the bus, lay out clean clothes tonight.","Just turn up tomorrow and hope for the best.","Don't call — showing up unannounced shows confidence."],
+  moveCorrect:0,
+  teach:{name:"Show up prepared", what:"A job lead is a door. The work is walking through it prepared: confirmed time, a route that gets you there, clean clothes, your ID and papers ready. That's what employers actually see.", why:"Employers hire the person who shows up on time and ready. Not the most talented person — the one who was there, on time, prepared. Showing up prepared is a skill, and skills can be practised.", how:"Confirm the time today — don't leave it to chance. Write down the time and the address. Check the bus route the night before. Lay out clean clothes and have your ID ready. Then sleep, so you arrive awake.", example:"\"I called, I confirmed, I know the bus, I'm ready\" — that is the interview starting the day before."},
+  hint1:"Waiting, skipping, or burying it under ten more applications are all ways of not showing up. Which priority actually gets you there tomorrow at 10?",
+  hint2:"Hope is not a plan. Which move confirms the time, checks the route, and gets your clothes ready tonight?"},
+ {title:"Case 3 — Housing, ID and Paperwork",
+  story:"The landlord wants ID and a deposit by Friday. Your birth certificate is at your mum's, your photo ID has expired, and the paperwork pile has been growing for weeks. The old move is to ignore it and hope it sorts itself out.",
+  signal:"Signal: a deadline, a pile of paper, and the urge to look away.",
+  feeling:"Paperwork ignored becomes a crisis. Paperwork handled becomes a home.",
+  prio:["Get the ID sorted first — birth certificate, photo ID, one phone call at a time.","Pay the deposit first and worry about the ID later.","Ignore the pile. It'll sort itself out.","Move somewhere that doesn't ask for paperwork."],
+  prioCorrect:0,
+  move:["One call today: ask exactly what ID they need, then get the birth certificate and book the ID appointment.","Wait until Friday and hope they forget.","Borrow someone else's ID. It's faster."],
+  moveCorrect:0,
+  teach:{name:"One paper at a time", what:"Housing needs ID, ID needs a birth certificate, and a birth certificate needs one phone call. Each paper unlocks the next one — so you take them in order, one at a time, instead of staring at the whole pile.", why:"A pile feels impossible. One phone call feels doable. And every paper you hold makes the next step easier — the landlord, the bank, the job, the doctor all run on the same papers.", how:"Ask exactly what they need — don't guess. Then get the first document: the birth certificate, from wherever it is. Then book the ID appointment. One paper, one call, one day at a time.", example:"\"What ID do you need, exactly?\" — one question, one call — and the pile starts shrinking."},
+  hint1:"The deposit can't be paid without the ID, and the pile won't shrink by itself. Which priority starts with the paper that unlocks the rest?",
+  hint2:"Waiting, hoping, or borrowing someone else's ID all make it worse. Which move asks what's needed — and then goes and gets it, one paper at a time?"},
+ {title:"Case 4 — Money: Budget for the Week",
+  story:"Payday Friday, $240 in hand. Rent share is due, food for the week, bus fare — and a mate asking to borrow $50 \"just till Monday\". The old pattern: money gone by Sunday, then a week of scrambling.",
+  signal:"Signal: payday, and a week's worth of needs all asking at once.",
+  feeling:"A budget is a plan for your money before the week spends it for you.",
+  prio:["Rent and food first, then bus fare — what's left after that is yours.","Lend the $50 — mates first, you'll figure the rest out.","Spend it on something good now, you've earned it.","Keep it all in cash in your pocket so you can see it."],
+  prioCorrect:0,
+  move:["Write it down: rent, food, bus — then the rest is yours, and the loan can wait.","Say yes to the loan and skip a meal or two this week.","Don't write anything down. Budgets never work anyway."],
+  moveCorrect:0,
+  teach:{name:"Pay yourself a plan", what:"Money goes where the plan says before the week starts. Rent and food first, then bus fare — and what's left is yours to spend without guilt. A budget isn't punishment. It's deciding on purpose.", why:"Decisions made calm on payday beat decisions made hungry on Wednesday. When the musts are already covered, the rest of the week stops being a scramble — and saying no to a loan stops feeling like a betrayal.", how:"Write it down, even on a scrap of paper: rent, food, bus. Set those amounts aside first. What's left is spending money. And a loan that would break the plan can wait — \"I can't this week\" is a full sentence.", example:"Rent, food, bus — written down, set aside. The rest is yours. That's a week that holds."},
+  hint1:"The musts come first — rent, food, bus — or the week falls apart by Wednesday. Which priority covers the musts before anything else?",
+  hint2:"A plan written down is a plan you can follow. Which move writes the musts down first — and lets the loan wait?"},
+ {title:"Case 5 — Body: Sleep, Food, Movement",
+  story:"Three bad nights, skipped meals, energy drinks instead of food, and your body is running on fumes. A mate says \"just push through it\". Your body is saying something else.",
+  signal:"Signal: tired, hungry, running on fumes — and a voice saying push through.",
+  feeling:"The body keeps the score. Listen to it before it shouts.",
+  prio:["Sleep tonight, eat something real, and take a walk tomorrow.","Another energy drink and push through — rest is for later.","Skip the walk, you don't have time.","Eat whatever's quickest and get back to it."],
+  prioCorrect:0,
+  move:["Lights out by 10, a real meal, and a walk in the morning — small, and done.","Stay up late, you'll catch up on sleep at the weekend.","Fix it all at once: new diet, new gym, new everything, starting today."],
+  moveCorrect:0,
+  teach:{name:"Care for the body first", what:"Sleep, food and movement are the base everything else sits on. A tired, hungry body makes every other skill harder — thinking, patience, saying no, showing up. Care for the body first and the rest gets easier.", why:"Pushing through works for a day. Then the body collects the debt — in mood, in cravings, in mistakes. Small, steady care beats a big fix that never starts.", how:"One small fix at a time: lights out at the same time, one real meal, one walk. Not a new diet and a new gym and a new everything on the same day — small is what repeats.", example:"Lights out by 10, a real meal, a walk in the morning. Small, done, repeated — that's the body getting cared for."},
+  hint1:"Pushing through is what got you here. Rest isn't the reward for later — it's the base for everything. Which priority cares for the body first?",
+  hint2:"A weekend catch-up won't fix three bad nights, and fixing everything at once never starts. Which move is small, and done?"},
+ {title:"Case 6 — Boundaries With People",
+  story:"An old friend keeps asking you to cover for them, lend money, hold things you don't want to hold. Every \"no\" feels rude. Every \"yes\" costs you — and the cost keeps growing.",
+  signal:"Signal: a request that costs you, and guilt for even thinking of saying no.",
+  feeling:"A boundary isn't a wall. It's a door you choose to open.",
+  prio:["Say no, clearly, and offer what you can do instead.","Say yes again — it's easier than the awkwardness.","Ghost them. No answer is an answer.","Say yes but resent them for it."],
+  prioCorrect:0,
+  move:["\"I can't do that, but I can help you another way — here's what I can do.\"","\"Fine, whatever, just this once.\"","\"You're a bad friend for even asking.\""],
+  moveCorrect:0,
+  teach:{name:"A clear no is kind", what:"Boundaries protect the new life. Every yes to the wrong thing is a no to the right thing — to your money, your time, your peace. A clear no, said kindly, is not rude. It's honest.", why:"Yeses you didn't mean turn into resentment, and resentment turns into the old patterns. A clear no keeps the relationship honest — and it keeps you in charge of your own life.", how:"Short, clear, no long excuse: \"I can't do that.\" Then, if you want to, offer what you can do instead. No apology tour, no attack. Just the truth, said plainly.", example:"\"I can't do that, but I can help you another way\" — a no and a door, in the same sentence."},
+  hint1:"Yes, ghosting, or a resentful yes all cost you — just in different ways. Which priority says no clearly, and still offers something real?",
+  hint2:"\"Just this once\" is how it always starts, and an attack ends the friendship. Which move says no kindly — and offers what you can do?"},
+ {title:"Case 7 — Evening Wind-Down",
+  story:"It's 9pm, the day went well, and the old evening is calling: stay up late, scroll, snack, \"just one more\". Tomorrow's alarm is already dreading it.",
+  signal:"Signal: a good day done, and the old evening waiting to undo it.",
+  feeling:"How the night ends is how tomorrow starts.",
+  prio:["Wind down on purpose: phone down, tea, bed at the same time.","Stay up late — you earned a reward.","Scroll until you fall asleep with the phone in your hand.","Skip the wind-down, you'll sleep when you're tired."],
+  prioCorrect:0,
+  move:["Phone charging across the room, a cup of tea, lights out at 10.","One more episode. Then one more.","Go to bed at 2am, set five alarms, hope for the best."],
+  moveCorrect:0,
+  teach:{name:"End the day on purpose", what:"A wind-down is a routine for the night, the same way a morning routine is for the day. Same steps, same time, phone away — so sleep comes on purpose, not by accident.", why:"Sleep protects tomorrow's plans. A late, scattered night steals the morning, and a stolen morning steals the day. Ending the day on purpose is how the good day repeats.", how:"Pick a wind-down time and keep it: phone charging across the room, a cup of tea, something calm, lights out at the same time. The phone stays away — it's the old evening's favourite door.", example:"Phone across the room, tea, lights out at 10. The day ends yours — and tomorrow starts yours too."},
+  hint1:"The reward for a good day isn't undoing it. Which priority ends the day on purpose — phone down, same time, every night?",
+  hint2:"\"One more episode\" is never one more, and five alarms is not a plan. Which move puts the phone away and ends the day on purpose?"},
+ {title:"Case 8 — Future Self: Your 90-Day Plan",
+  story:"Day 30. Someone asks: where do you see yourself in 90 days? The old answer was a shrug. The new answer is a plan — but it has to be yours. Not a fantasy, not someone else's life.",
+  signal:"Signal: day 30, and a question about the next 60.",
+  feeling:"A plan you wrote is a life you're building. A wish is just a wish.",
+  prio:["Write a real 90-day plan: work, home, health, people — one step each.","Dream big and vague — a mansion, a car, a new life by magic.","Don't plan. Plans never work out anyway.","Copy someone else's plan word for word."],
+  prioCorrect:0,
+  move:["Write it down: one step for work, one for home, one for health, one for people — and a date for each.","Keep it in your head. Writing it down makes it real and scary.","Plan everything down to the minute for all 90 days."],
+  moveCorrect:0,
+  teach:{name:"Write the next chapter", what:"A 90-day plan is small steps with dates: one step for work, one for home, one for health, one for people. Not a fantasy, not a minute-by-minute schedule — a real plan, written down, that you can actually walk.", why:"A future you can see is a future you can walk toward. A wish stays a wish. A plan written down, with dates, becomes a set of steps — and steps get done one at a time.", how:"Write it down — in your head it stays scary and vague. One step per area, one date per step. Then check it every week: what got done, what moves, what's next. The plan changes as you do. That's the point.", example:"One step for work, one for home, one for health, one for people — each with a date. That's not a dream. That's a chapter."},
+  hint1:"A vague dream, no plan, or someone else's plan won't carry you 60 days. Which priority is real, yours, and built from small steps?",
+  hint2:"In your head it stays scary and vague; minute-by-minute for 90 days collapses on day one. Which move writes it down — one step per area, with a date?"}
+];
+</script>
+<script>
+/* ============ GAME STATE ============ */
+const SAVE_KEY = "nextChapterV01";
+let caseIdx = 0;
+let score = 0;
+let stage = 0; // 0 = pick the priority, 1 = pick the right move
+let hintsUsedThisCase = 0;
+let gameWon = false;
+
+function save(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({caseIdx, score, stage, hintsUsedThisCase, gameWon})); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return false;
+    const s = JSON.parse(raw);
+    caseIdx = s.caseIdx||0; score = s.score||0; stage = s.stage||0;
+    hintsUsedThisCase = s.hintsUsedThisCase||0; gameWon = !!s.gameWon;
+    if(caseIdx >= CASES.length){ caseIdx = CASES.length - 1; }
+    return true;
+  }catch(e){ return false; }
+}
+function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); }
+function restartCase(){
+  stage = 0; hintsUsedThisCase = 0; save(); renderCase();
+  showFeedback("Case restarted. Fresh look — build it again, on purpose.", "ok");
+}
+function rankFor(s){
+  if(s>=850) return "Life Architect";
+  if(s>=700) return "Steady Hand";
+  if(s>=500) return "Builder";
+  if(s>=300) return "Planner";
+  if(s>=150) return "Newcomer";
+  return "Rookie";
+}
+function updateProgress(){
+  document.getElementById("caseLabel").textContent = (Math.min(caseIdx+1,8)) + " / 8";
+  document.getElementById("scoreLabel").textContent = score;
+  document.getElementById("rankLabel").textContent = rankFor(score);
+  const pct = Math.round(((caseIdx + (stage?0.5:0)) / 8)*100);
+  document.getElementById("barFill").style.width = Math.min(100,pct) + "%";
+}
+function teachHTMLGeneral(){
+  return "<p><b>The core idea</b> — a life is built the way a day is built: one small step, done on purpose, repeated. Every case here has two steps: <b>1)</b> pick the right priority, <b>2)</b> pick the right move — small, real, and done.</p>"
+    + "<p>Routine beats willpower. The musts come first — rent, food, sleep, ID — and what's left after that is yours. Small is the point: small is what repeats.</p>"
+    + "<p>+50 points per step, +20 bonus if you finish the case with no hints. The lessons come from the Recovery Learning Laboratory and the Guide — life design, and the practical steps in Chrysalis: jobs, housing, ID, money, routine.</p>";
+}
+function teachHTMLCase(c){
+  const t = c.teach;
+  return "<p><b>" + t.name + "</b> — " + t.what + "</p>"
+    + "<p><span style=\"color:var(--muted)\">Why it works: " + t.why + "</span></p>"
+    + "<p>How to do it: " + t.how + "</p>"
+    + "<p>Example: " + t.example + "</p>";
+}
+function showFeedback(text, kind){
+  const el = document.getElementById("feedbackArea");
+  el.innerHTML = "<div class=\"feedback " + kind + "\">" + text + "</div>";
+}
+function clearFeedback(){ document.getElementById("feedbackArea").innerHTML = ""; }
+
+function renderCase(){
+  const c = CASES[caseIdx];
+  document.getElementById("caseTitle").textContent = c.title;
+  document.getElementById("caseStory").textContent = c.story;
+  document.getElementById("caseSignal").textContent = c.signal;
+  document.getElementById("caseFeeling").textContent = c.feeling;
+  document.getElementById("hintArea").innerHTML = "";
+  const choicesEl = document.getElementById("choices");
+  choicesEl.innerHTML = "";
+  if(stage === 0){
+    document.getElementById("stageTitle").textContent = "🎯 Step 1 — Pick the priority";
+    document.getElementById("teachBox").innerHTML = teachHTMLGeneral();
+    c.prio.forEach(function(text, i){
+      const b = document.createElement("button");
+      b.textContent = text;
+      b.onclick = function(){ pickPrio(i, b); };
+      choicesEl.appendChild(b);
+    });
+  } else {
+    document.getElementById("stageTitle").textContent = "🛠 Step 2 — Pick the right move";
+    document.getElementById("teachBox").innerHTML = teachHTMLCase(c);
+    c.move.forEach(function(text, i){
+      const b = document.createElement("button");
+      b.textContent = text;
+      b.onclick = function(){ pickMove(i, b); };
+      choicesEl.appendChild(b);
+    });
+  }
+  updateProgress(); save();
+  if(gameWon) showWin();
+}
+function showWin(){
+  document.getElementById("winPanel").style.display = "block";
+  document.getElementById("winText").innerHTML = "All 8 cases closed. You built a day — morning, work, home, money, body, boundaries, evening — and then you wrote the next 90 days of it. That's the skill. A life is built the way a day is built: one small step, done on purpose, repeated. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+  document.getElementById("finalScore").textContent = score;
+  document.getElementById("finalRank").textContent = rankFor(score);
+  document.getElementById("barFill").style.width = "100%";
+}
+function pickPrio(i, btn){
+  const c = CASES[caseIdx];
+  if(i === c.prioCorrect){
+    score += 50;
+    btn.classList.add("correct");
+    document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
+    showFeedback("✓ That's the priority — the musts first, the rest after. +50 pts\nNow step 2: pick the right move. Small, real, and done.", "ok");
+    stage = 1;
+    setTimeout(renderCase, 900);
+  } else {
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    showFeedback("Not quite — that one puts the wrong thing first, or lets the day drift. What actually matters most here — the must that the rest of the day stands on?", "no");
+    updateProgress(); save();
+  }
+}
+function pickMove(i, btn){
+  const c = CASES[caseIdx];
+  if(i === c.moveCorrect){
+    score += 50;
+    btn.classList.add("correct");
+    document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
+    const bonus = hintsUsedThisCase === 0 ? 20 : 0;
+    score += bonus;
+    showFeedback("✓ Case closed! +50 pts" + (bonus ? " +20 no-hint bonus!" : "") + "\nThe move: \"" + c.move[c.moveCorrect] + "\"", "ok");
+    setTimeout(function(){ completeCase(); }, 1100);
+  } else {
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    showFeedback("Not the right move. One of the other two leaves it to chance, the other makes it bigger than it needs to be. Read all three again — which one is small, real, and done?", "no");
+    updateProgress(); save();
+  }
+}
+function completeCase(){
+  if(caseIdx >= CASES.length - 1){
+    gameWon = true; save(); renderCase();
+    return;
+  }
+  caseIdx++; stage = 0; hintsUsedThisCase = 0; save();
+  clearFeedback();
+  renderCase();
+  showFeedback("— Next case unlocked. —", "ok");
+}
+function showHint(){
+  const c = CASES[caseIdx];
+  score = Math.max(0, score - 10);
+  hintsUsedThisCase++;
+  const text = stage === 0 ? c.hint1 : c.hint2;
+  document.getElementById("hintArea").innerHTML = "<div class=\"hint-box\">💡 HINT (−10 pts)\n" + text + "</div>";
+  updateProgress(); save();
+}
+document.getElementById("btnHint").onclick = showHint;
+document.getElementById("btnRestartCase").onclick = restartCase;
+document.getElementById("btnRestartGame").onclick = restartGame;
+load();
+renderCase();
+</script>
+</body>
+</html>
