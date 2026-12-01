@@ -60,7 +60,7 @@
   <h1>🐧 LINUX QUEST — The Root Key</h1>
   <p>A terminal story game. Type real Linux commands. Learn what they do, flag by flag.</p>
   <div class="progress">
-    <span class="pill">Mission <b id="missionLabel">1 / 6</b></span>
+    <span class="pill">Mission <b id="missionLabel">1 / 12</b></span>
     <span class="pill">Score <b id="scoreLabel">0</b></span>
     <span class="pill">Rank <b id="rankLabel">Newbie</b></span>
     <div class="bar"><div id="barFill"></div></div>
@@ -91,12 +91,12 @@
   </section>
 
   <section class="panel win" id="winPanel" style="display:none">
-    <h2>🔑 YOU FOUND THE ROOT KEY</h2>
+    <h2 id="winTitle">🔑 YOU FOUND THE ROOT KEY</h2>
     <p id="winText"></p>
     <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
     <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
   </section>
-  <footer>Thanatos Entertainment Universe • Educational Games • Linux Quest v0.1 — The Root Key<br>All commands run in a safe pretend filesystem. No real files are ever changed.</footer>
+  <footer>Thanatos Entertainment Universe • Educational Games • Linux Quest v0.2 — The Root Key • Part 2: Field Ready<br>All commands run in a safe pretend filesystem. No real files are ever changed.</footer>
 </main>
 <script>
 "use strict";
@@ -125,12 +125,20 @@ const ARCHIVE_LOG = [
 "2026-11-03 20:15 INFO  end of log — good luck, Keeper. — The Archivist",
 "2026-11-03 20:16 INFO  p.s. if you are reading this far down, you already know tail"
 ].join("\n");
+const TRAINING_SOC_PY = "#!/usr/bin/env python3\n# SOC SIM — training build (a tiny taste of the real soc.py)\n# The real game is 2,211 lines. This one just says hello.\nprint(\"[TRAINING DUMMY] soc.py loaded OK\")\nprint(\"Red Team says hello. Blue Team is watching.\")\nprint(\"CLUE: the next key is FIELD\")";
+const SPECTER_ATTACKER_PY = "#!/usr/bin/env python3\n# SPECTER LAB — Attacker (training copy)\nprint(\"You are Reaper.\")\nprint(\"[SPECTER TRAINING] attacker.py ran OK — evidence written to ../shared/evidence\")\nprint(\"GRADUATION: you can download and run the real games now.\")";
+const SPECTER_DETECTIVE_PY = "#!/usr/bin/env python3\n# SPECTER LAB — Detective (training copy)\nprint(\"You are Mara.\")\nprint(\"[SPECTER TRAINING] detective.py ran OK — no real evidence harmed.\")";
+const SPECTER_NOTE = "Specter Lab — training copy.\nTwo campaigns: attacker.py (play Reaper) and detective.py (play Mara).\nThe real repo: https://github.com/thanatos3182-lab/specter-lab\nRun: python3 attacker.py";
+const PACK_FILES = {'field-manual.txt': "FIELD MANUAL — downloading games\n\n1. curl -O <link> — download a file.\n2. ls -l — check it landed.\n3. python3 file.py — run it.\n4. chmod +x file — make it runnable, then ./file.\n5. git clone <repo> — copy a whole repo.\n\nYou already know all of this. Go play.", 'launcher.sh': "#!/bin/bash\necho \"Launcher ready.\"\necho \"You know how to run me: chmod +x launcher.sh, then ./launcher.sh\""};
+const PACK_FILES_BY_NAME = {'training-pack.zip': PACK_FILES};
 function initialFS(){
   return D({
     'home': D({'keeper': D({
       'notes.txt': F("Dear Keeper,\n\nIf you're reading this, I'm gone — retired, not dead, don't panic.\nThe archive is a mess. Files everywhere, logs full of errors,\nand the Root Key is hidden somewhere I only half-remember.\n\nStart simple:\n  1. Find out where you are. (pwd)\n  2. Look around. (ls)\n  3. Look closer — hidden things matter. (ls -la)\n\nMake a workspace, read the logs, find the errors,\nthen clean up and the Key will find you.\n\n— The Archivist\np.s. The tea is yours now. Don't let Chuck near the keyboard."),
       '.root-key-hint': F("The key sleeps under /archive/secret\n— but only a seeker who greps will see the path.\nTry: grep ERROR logs/archive.log"),
       'restore.sh': F("#!/bin/bash\n# Restore the archive index\necho \"Restoring archive...\"\necho \"Done. The archive remembers you, Keeper.\"","rw-r--r--"),
+      'run-sim.sh': F("#!/bin/bash\n# Launcher for the training sim\necho \"Starting training sim...\"\necho \"Sim ready. The archive is listening.\"","rw-r--r--"),
+      'training-pack.zip': F("ZIP: field-manual.txt, launcher.sh","rw-r--r--"),
       'dusty': D({
         'old-photo.txt': F("A faded photo, described in words:\na brindle bulldog in round glasses,\nsitting in a green armchair, drinking tea.\nOn the back, in pencil: \"Maximus — keep him safe.\""),
         'broken.txt': F("CORRUPTED CORRUPTED CORRUPTED\nThis file is broken on purpose.\nIt is safe to delete in Mission 6.")
@@ -157,6 +165,7 @@ let hintsUsedThisMission = 0;
 let pendingRm = null; // {path} awaiting y/n
 let pendingRmCmd = null;
 let gameWon = false;
+let migrated = false; // v0.1 finishers pick up at Mission 7
 
 function save(){
   try{ localStorage.setItem('linuxQuestV01', JSON.stringify({missionIdx, score, completedObjectives, hintsUsedThisMission, cwd, fs, gameWon})); }catch(e){}
@@ -168,6 +177,7 @@ function load(){
     const s = JSON.parse(raw);
     missionIdx = s.missionIdx||0; score = s.score||0; completedObjectives = s.completedObjectives||{};
     hintsUsedThisMission = s.hintsUsedThisMission||0; cwd = s.cwd||HOME; if(s.fs) fs = s.fs; gameWon = !!s.gameWon;
+    if(gameWon && missionIdx>=5){ missionIdx=6; gameWon=false; migrated=true; }
     return true;
   }catch(e){ return false; }
 }
@@ -178,10 +188,11 @@ function restartMission(){
   hintsUsedThisMission = 0; cwd = HOME; save(); renderMission(); printLine('↺ Mission restarted. You are back at '+HOME, 'sys'); updatePrompt();
 }
 function rankFor(s){
-  if(s>=550) return 'Root Key Master';
-  if(s>=450) return 'Archivist';
-  if(s>=300) return 'Keeper';
-  if(s>=150) return 'Apprentice';
+  if(s>=1300) return 'Field Ready';
+  if(s>=1100) return 'Root Key Master';
+  if(s>=900) return 'Archivist';
+  if(s>=600) return 'Keeper';
+  if(s>=300) return 'Apprentice';
   return 'Newbie';
 }
 /* ============ PATH HELPERS ============ */
@@ -240,7 +251,15 @@ const EXPLAIN = {
  rm:{what:'rm deletes a file. There is no recycle bin.', why:'Clean up the broken things — carefully, and only when you are sure.', syntax:'rm [flags] [file]', flags:[['-i','ask before deleting — the safe way'],['-r','delete a folder and everything in it'],['rm -rf /','NEVER. This deletes everything. The game blocks it.']], example:'rm dusty/broken.txt'},
  echo:{what:'echo prints text — or writes it into a file with >.', why:'Leave yourself a note, or create a file with words already in it.', syntax:'echo [text] [> file]', flags:[['>','write (overwrite) a file'],['>>','append to the end of a file']], example:'echo "hello" > hello.txt'},
  clear:{what:'clear wipes the terminal screen.', why:'When the screen gets noisy, start fresh. Your files stay put.', syntax:'clear', flags:[], example:'clear'},
- help:{what:'help lists the commands this game understands.', why:'Stuck? help is always there.', syntax:'help', flags:[], example:'help'}
+ help:{what:'help lists the commands this game understands.', why:'Stuck? help is always there.', syntax:'help', flags:[], example:'help'},
+ curl:{what:'curl downloads a file from the internet — or prints a web page.', why:'That is how you get the games: the real soc.py lives at a web address, and curl fetches it.', syntax:'curl -O [url]', flags:[['-O','save the file using its web name (capital O for Output)'],['-o name','save it under a different name'],['(no -O)','prints the file to the screen instead of saving it']], example:'curl -O https://raw.githubusercontent.com/thanatos3182-lab/soc-sim/main/soc.py'},
+ wget:{what:'wget downloads a file from the internet, the simple way.', why:"curl's friendly cousin. Same job, fewer flags to remember.", syntax:'wget [url]', flags:[['(no flags)','wget url saves the file with its web name']], example:'wget https://raw.githubusercontent.com/thanatos3182-lab/soc-sim/main/soc.py'},
+ file:{what:'file tells you what kind of file something is.', why:'A .py file, a zip, a text file — they all look the same in ls. file peeks inside.', syntax:'file [file]', flags:[['(no flags)','file soc.py prints "Python script"']], example:'file soc.py'},
+ which:{what:'which tells you where a command lives.', why:"Before you run python3, make sure it exists — and see which one you'd get.", syntax:'which [command]', flags:[['(no flags)','which python3 prints /usr/bin/python3']], example:'which python3'},
+ python3:{what:'python3 runs a Python program.', why:'SOC SIM and Specter Lab ARE Python programs. This is how you play them.', syntax:'python3 [file.py] | python3 --version', flags:[['--version','print the Python version'],['--help','show what python3 can do'],['file.py','run that Python file']], example:'python3 soc.py'},
+ unzip:{what:'unzip opens a .zip file and lets the files out.', why:'Repos also download as ZIPs. Unzip is how you open the pack.', syntax:'unzip [file.zip]', flags:[['-l','list what is inside without opening it']], example:'unzip training-pack.zip'},
+ git:{what:'git clone copies a whole repository (a project folder) from the internet.', why:'Specter Lab is a repo, not one file. Clone gets you everything at once.', syntax:'git clone [url]', flags:[['clone','copy the repo into a folder here'],['status','show what changed in this folder']], example:'git clone https://github.com/thanatos3182-lab/specter-lab.git'},
+ './':{what:'./ runs a script that lives in THIS folder.', why:'Bash does not run scripts from your current folder unless you say so. ./ means "right here".', syntax:'./[script]', flags:[['./run-sim.sh','run the script called run-sim.sh, here'],['chmod +x first','a script needs execute permission before ./ will run it']], example:'./run-sim.sh'}
 };
 function teachHTML(cmds){
   return cmds.map(c=>{
@@ -301,6 +320,42 @@ const MISSIONS = [
    {id:'m6_chmod', text:'chmod +x restore.sh (or chmod 755 restore.sh)'},
    {id:'m6_rm', text:'rm dusty/broken.txt — delete the broken file'},
    {id:'m6_key', text:'cat /archive/secret/root-key.txt — read the Root Key'}
+  ]},
+ {title:'Mission 7 — Download the Goods', story:`🔑 The Root Key is yours. But the archive's training sims don't live in the vault —\nthey live out on the internet. SOC SIM is a single Python file, waiting at a web address.\n\nFetch it with curl -O — capital O, for Output, which saves the file under its web name.\n(wget does the same job, if you prefer it.) Then check it landed: ls -l shows the size,\nand file tells you what kind of file it really is.\n\nThe link is long. Type it carefully — real downloads are exactly like this.`,
+  teach:['curl','wget','file'], objectives:[
+   {id:'m7_curl', text:'curl -O the soc.py link (or wget it) — download the training game'},
+   {id:'m7_ls', text:'ls -l soc.py — confirm it landed, with size'},
+   {id:'m7_file', text:'file soc.py — ask what kind of file it is'}
+  ]},
+ {title:'Mission 8 — Is Python Ready?', story:`A .py file is useless without Python. Before you trust a tool, check it.\n\nwhich python3 asks: where does this command live?\npython3 --version asks: which version are you?\npython3 --help asks: what can you do?\n\nThree little questions. Every good keeper asks them before running anything new.`,
+  teach:['which','python3'], objectives:[
+   {id:'m8_which', text:'which python3 — find where Python lives'},
+   {id:'m8_version', text:'python3 --version — check the version'},
+   {id:'m8_help', text:'python3 --help — see what it can do'}
+  ]},
+ {title:'Mission 9 — Run It', story:`Time to run the thing. python3 soc.py runs the training build — a tiny taste\nof the real SOC SIM. It will print a few lines, including a clue.\n\nThen save what it prints into a log file with > (redirect):\npython3 soc.py > run-log.txt — and read the log back with cat.\n\nThat > is the same trick you'll use forever: send a command's output into a file.`,
+  teach:['python3','echo'], objectives:[
+   {id:'m9_run', text:'python3 soc.py — run the training game'},
+   {id:'m9_redirect', text:'python3 soc.py > run-log.txt — save its output to a log'},
+   {id:'m9_cat', text:'cat run-log.txt — read the log back'}
+  ]},
+ {title:'Mission 10 — Make It Executable', story:`There's a launcher sitting at home: run-sim.sh. It has the right words inside,\nbut no permission to run. Remember Mission 6? chmod +x gives it the green light.\n\nThen run it — and here's the trick: ./run-sim.sh, with the ./ in front.\nWithout it, bash looks everywhere EXCEPT this folder. ./ means "right here".\nTry it without the ./ first if you don't believe me. Then do it properly.`,
+  teach:['chmod','./'], objectives:[
+   {id:'m10_chmod', text:'chmod +x run-sim.sh — make the launcher executable'},
+   {id:'m10_run', text:'./run-sim.sh — run it (don\'t forget the ./)'},
+   {id:'m10_ls', text:'ls -l run-sim.sh — see the x in the permissions'}
+  ]},
+ {title:'Mission 11 — Unzip the Pack', story:`A training pack arrived as a zip — training-pack.zip. Repos download as ZIPs too,\nso this is a skill you'll reuse. Unzip it, look at what came out,\nand move the field manual into your work/ folder, where it belongs.\n\nunzip -l peeks inside a zip without opening it. Handy when you're not sure\nwhether to trust what's in the pack.`,
+  teach:['unzip','mv'], objectives:[
+   {id:'m11_unzip', text:'unzip training-pack.zip — open the pack'},
+   {id:'m11_ls', text:'ls — see the new files (field-manual.txt, launcher.sh)'},
+   {id:'m11_mv', text:'mv field-manual.txt work/ — file the manual in your workspace'}
+  ]},
+ {title:'Mission 12 — Clone the Lab', story:`The last step. The full Specter Lab lives in a repo — two campaigns, one story.\nA repo isn't one file, so you don't curl it. You clone the whole thing:\ngit clone, and the entire lab lands in a folder of its own.\n\nStep inside. Run the Attacker's training copy. When it prints your graduation,\nyou're FIELD READY — you can download and run SOC SIM and Specter Lab for real.\n\nThe archive believed in you from the first pwd. Go play.`,
+  teach:['git','python3'], objectives:[
+   {id:'m12_clone', text:'git clone https://github.com/thanatos3182-lab/specter-lab.git — copy the whole lab'},
+   {id:'m12_cd', text:'cd specter-lab — step inside it'},
+   {id:'m12_run', text:'python3 attacker.py — run the Attacker training copy'}
   ]}
 ];
 </script>
@@ -321,14 +376,14 @@ function updatePrompt(){ document.getElementById('prompt').textContent = 'keeper
 function updateProgress(){
   const m = MISSIONS[missionIdx];
   const done = m.objectives.filter(o=>completedObjectives[o.id]).length;
-  document.getElementById('missionLabel').textContent = (Math.min(missionIdx+1,6))+' / 6';
+  document.getElementById('missionLabel').textContent = (Math.min(missionIdx+1,12))+' / 12';
   document.getElementById('scoreLabel').textContent = score;
   document.getElementById('rankLabel').textContent = rankFor(score);
-  const pct = Math.round(((missionIdx + done/Math.max(1,m.objectives.length)) / 6)*100);
+  const pct = Math.round(((missionIdx + done/Math.max(1,m.objectives.length)) / 12)*100);
   document.getElementById('barFill').style.width = Math.min(100,pct)+'%';
 }
 function renderMission(){
-  const m = MISSIONS[Math.min(missionIdx,5)];
+  const m = MISSIONS[Math.min(missionIdx,11)];
   document.getElementById('missionTitle').textContent = m.title;
   document.getElementById('missionStory').textContent = m.story;
   document.getElementById('teachBox').innerHTML = teachHTML(m.teach);
@@ -345,7 +400,8 @@ function renderMission(){
 }
 function showWin(){
   document.getElementById('winPanel').style.display='block';
-  document.getElementById('winText').textContent = 'You copied, moved, chmodded and cleaned up — and the archive opened for you. The Archivist would be proud. The tea is yours now.';
+  document.getElementById('winTitle').textContent = '🎓 FIELD READY — YOU CAN RUN THE GAMES NOW';
+  document.getElementById('winText').innerHTML = 'You downloaded the sims, checked your tools, ran the code and cloned the lab. SOC SIM and Specter Lab are waiting — go play them for real: <a href="https://github.com/thanatos3182-lab/soc-sim">SOC SIM</a> • <a href="https://github.com/thanatos3182-lab/specter-lab">Specter Lab</a> (both on the hub, Educational Games tab). The Archivist would be proud. The tea is yours now.';
   document.getElementById('finalScore').textContent = score;
   document.getElementById('finalRank').textContent = rankFor(score);
 }
@@ -362,10 +418,13 @@ function completeMission(){
   score += 100 + bonus;
   printLine('★ ★ ★ Mission complete! +100 pts' + (bonus? ' +20 no-hint bonus!':''), 'sys');
   printBlank();
-  if(missionIdx>=5){
+  if(missionIdx>=11){
     gameWon=true; save(); renderMission();
-    printLine('🔑 THE ROOT KEY IS YOURS. Scroll up — the win screen is waiting below the terminal.', 'ok');
+    printLine('🎓 FIELD READY! Scroll up — the win screen is waiting below the terminal.', 'ok');
     return;
+  }
+  if(missionIdx===5){
+    printLine('🔑 THE ROOT KEY IS YOURS — and the archive has more to teach. Part 2: Field Ready begins.', 'ok');
   }
   missionIdx++; hintsUsedThisMission=0; cwd=HOME; save();
   printLine('— Next mission unlocked. You are back at home base: '+HOME+' —', 'sys');
@@ -402,7 +461,25 @@ function showHint(){
     m6_mv:'Type: mv dusty/old-photo.txt work/\nThat moves the photo into work/.',
     m6_chmod:'Type: chmod +x restore.sh\n+x adds execute permission. Or chmod 755 restore.sh.',
     m6_rm:'Type: rm dusty/broken.txt\nBroken file, safe to delete. Try rm -i dusty/broken.txt first to see the safe way — it will ask you.',
-    m6_key:'Type: cat /archive/secret/root-key.txt\nThat is the Key. Read it.'
+    m6_key:'Type: cat /archive/secret/root-key.txt\nThat is the Key. Read it.',
+    m7_curl:'Type: curl -O https://raw.githubusercontent.com/thanatos3182-lab/soc-sim/main/soc.py\n-O (capital O) saves the file under its web name. Or use wget with the same link.',
+    m7_ls:'Type: ls -l soc.py\n-l shows the size. You should see soc.py listed.',
+    m7_file:'Type: file soc.py\nIt will say "Python script". That is what you downloaded.',
+    m8_which:'Type: which python3\nIt prints where Python lives, like /usr/bin/python3.',
+    m8_version:'Type: python3 --version\nIt prints the version, like Python 3.12.1.',
+    m8_help:'Type: python3 --help\nIt shows what python3 can do.',
+    m9_run:'Type: python3 soc.py\nThat runs the training game. Read what it prints.',
+    m9_redirect:'Type: python3 soc.py > run-log.txt\nThe > sends the output into run-log.txt instead of the screen.',
+    m9_cat:'Type: cat run-log.txt\nThat reads the log back.',
+    m10_chmod:'Type: chmod +x run-sim.sh\n+x adds execute permission.',
+    m10_run:'Type: ./run-sim.sh\nThe ./ means "run the script right here". Without it, bash will not find it.',
+    m10_ls:'Type: ls -l run-sim.sh\nLook for the x letters in the permissions.',
+    m11_unzip:'Type: unzip training-pack.zip\nThat opens the pack and lets the files out.',
+    m11_ls:'Type: ls\nYou should see field-manual.txt and launcher.sh, fresh out of the zip.',
+    m11_mv:'Type: mv field-manual.txt work/\nThat files the manual in your workspace.',
+    m12_clone:'Type: git clone https://github.com/thanatos3182-lab/specter-lab.git\nThat copies the whole lab into a specter-lab folder.',
+    m12_cd:'Type: cd specter-lab\nStep inside the cloned lab.',
+    m12_run:'Type: python3 attacker.py\nRun the Attacker training copy. Read what it prints — that is your graduation.'
   };
   document.getElementById('hintArea').innerHTML='<div class="hint-box">💡 HINT (−10 pts)\n'+ (hintMap[next.id]||next.text) +'</div>';
   updateProgress(); save();
@@ -455,6 +532,38 @@ function listDir(path, flags){
 }
 
 /* ============ COMMAND EXECUTION ============ */
+function runPythonPrints(content){
+  const out=[];
+  (content||'').split('\n').forEach(ln=>{
+    const m = ln.match(/^\s*print\(\s*["'](.*)["']\s*\)\s*$/);
+    if(m) out.push(m[1]);
+  });
+  return out.length? out.join('\n') : '(the script ran and finished quietly.)';
+}
+function runShellEchoes(content){
+  const out=[];
+  (content||'').split('\n').forEach(ln=>{
+    const m = ln.match(/^\s*echo\s+["']?(.*?)["']?\s*$/);
+    if(m) out.push(m[1]);
+  });
+  return out.length? out.join('\n') : '(the script ran and finished quietly.)';
+}
+function downloadContentFor(url, name){
+  if(name==='soc.py' || url.includes('soc.py')) return TRAINING_SOC_PY;
+  if(name==='attacker.py' || url.includes('attacker.py')) return SPECTER_ATTACKER_PY;
+  if(name==='detective.py' || url.includes('detective.py')) return SPECTER_DETECTIVE_PY;
+  return 'Downloaded from '+url+'\n(This is a pretend download — the real file would land here.)';
+}
+function runScriptPath(cmd){
+  const target = resolvePath(cwd, cmd);
+  const node = getNode(target);
+  if(!node) return {err:'bash: '+cmd+': No such file or directory'};
+  if(node.type==='dir') return {err:'bash: '+cmd+': Is a directory'};
+  if(!(node.perm||'').includes('x')) return {err:'bash: '+cmd+': Permission denied — try: chmod +x '+cmd.replace(/^\.\//,'')};
+  if(cmd.endsWith('.sh')) return {out: runShellEchoes(node.content||'')};
+  if(cmd.endsWith('.py')) return {out: runPythonPrints(node.content||'')};
+  return {out:'(ran '+cmd+' — nothing to show.)'};
+}
 function execSingle(stage, stdin){
   // redirect handling for echo / cat
   let redirect=null, append=false;
@@ -471,7 +580,9 @@ function execSingle(stage, stdin){
   const args = tokens.slice(1);
   const flags = []; const rest=[];
   // most commands: collect -flags (but keep -name etc for find, and patterns starting with - for grep)
-  let r = runCommand(cmd, args, stdin, flags, rest);
+  let r;
+  if(cmd.startsWith('./') || cmd.startsWith('/')){ r = runScriptPath(cmd); }
+  else { r = runCommand(cmd, args, stdin, flags, rest); }
   if(redirect && r.out!==undefined && !r.err){
     const target = resolvePath(cwd, redirect);
     const pn = parentAndName(target);
@@ -660,11 +771,103 @@ function runCommand(cmd, args, stdin){
       }
       return {out:''};
     }
+    case 'curl': {
+      let url=null, outName=null, save=false;
+      for(let i=0;i<args.length;i++){
+        if(args[i]==='-O' && args[i+1]){ url=args[i+1]; outName=url.split('/').pop().split('?')[0]||'download'; save=true; i++; }
+        else if(args[i]==='-o' && args[i+1]){ outName=args[i+1]; save=true; i++; }
+        else if(args[i].startsWith('-')){ /* ignore other flags */ }
+        else if(!url){ url=args[i]; }
+      }
+      if(!url) return {err:'curl: try \'curl [options] <url>\' — example: curl -O https://raw.githubusercontent.com/thanatos3182-lab/soc-sim/main/soc.py'};
+      const name = outName || url.split('/').pop().split('?')[0] || 'download';
+      const content = downloadContentFor(url, name);
+      if(save){
+        const target=resolvePath(cwd,name); const pn=parentAndName(target); const parent=getNode(pn.parent);
+        if(!parent) return {err:'curl: cannot write '+name};
+        parent.children[pn.name]=F(content);
+        return {out:'  % Total    % Received  % Xferd\n100 '+content.length+'  100 '+content.length+'    0     0  --:--:-- --:--:-- --:--:--\nSaved to '+name+' ('+content.length+' bytes)'};
+      }
+      return {out: content};
+    }
+    case 'wget': {
+      const url = args.find(a=>!a.startsWith('-'));
+      if(!url) return {err:'wget: try \'wget <url>\' — example: wget https://raw.githubusercontent.com/thanatos3182-lab/soc-sim/main/soc.py'};
+      const name = url.split('/').pop().split('?')[0] || 'download';
+      const content = downloadContentFor(url, name);
+      const target=resolvePath(cwd,name); const pn=parentAndName(target); const parent=getNode(pn.parent);
+      if(!parent) return {err:'wget: cannot write '+name};
+      parent.children[pn.name]=F(content);
+      return {out:'--2026-11-30 12:00:00--  '+url+'\nSaving to: \''+name+'\'\n100%[===================>] '+content.length+' --.-KB/s in 0s\n\''+name+'\' saved ['+content.length+'/'+content.length+']'};
+    }
+    case 'file': {
+      if(!args.length) return {err:'file: missing file — try: file soc.py'};
+      const outs=[];
+      for(const a of args){
+        const p=resolvePath(cwd,a); const n=getNode(p);
+        if(!n) return {err:'file: '+a+': No such file or directory'};
+        let desc='ASCII text';
+        if(n.type==='dir') desc='directory';
+        else if(a.endsWith('.py')) desc='Python script, ASCII text executable';
+        else if(a.endsWith('.sh')) desc='Bourne-Again shell script, ASCII text executable';
+        else if(a.endsWith('.zip')) desc='Zip archive data';
+        outs.push(a+': '+desc);
+      }
+      return {out: outs.join('\n')};
+    }
+    case 'which': {
+      if(!args.length) return {err:'which: missing command — try: which python3'};
+      const known={python3:'/usr/bin/python3',python:'/usr/bin/python3',curl:'/usr/bin/curl',wget:'/usr/bin/wget',git:'/usr/bin/git',unzip:'/usr/bin/unzip',ls:'/usr/bin/ls',cat:'/usr/bin/cat',grep:'/usr/bin/grep',find:'/usr/bin/find',chmod:'/usr/bin/chmod'};
+      return {out: args.map(a=> known[a] || ('which: no '+a+' in (/usr/local/bin:/usr/bin:/bin)')).join('\n')};
+    }
+    case 'python3': {
+      if(!args.length) return {out:'Python 3.12.1 (main, Nov 30 2026)\nType "python3 --version" to check the version, or "python3 file.py" to run a script.\n(There is no interactive shell in this game.)'};
+      if(args[0]==='--version'||args[0]==='-V') return {out:'Python 3.12.1'};
+      if(args[0]==='--help'||args[0]==='-h') return {out:'usage: python3 [option] ... file.py\n  --version   print the Python version\n  --help      print this help\n  file.py     run a Python script — try: python3 soc.py'};
+      const target=resolvePath(cwd,args[0]); const node=getNode(target);
+      if(!node) return {err:'python3: can\'t open file \''+args[0]+'\': [Errno 2] No such file or directory'};
+      if(node.type==='dir') return {err:'python3: can\'t open file \''+args[0]+'\': Is a directory'};
+      if(!args[0].endsWith('.py')) return {err:'python3: can\'t run \''+args[0]+'\' — that is not a Python script. Try a .py file.'};
+      return {out: runPythonPrints(node.content||'')};
+    }
+    case 'unzip': {
+      if(!args.length) return {err:'unzip: missing file — try: unzip training-pack.zip'};
+      const listOnly = args.includes('-l');
+      const file = args.find(a=>!a.startsWith('-'));
+      if(!file) return {err:'unzip: missing file — try: unzip training-pack.zip'};
+      const p=resolvePath(cwd,file); const node=getNode(p);
+      if(!node) return {err:'unzip: cannot find '+file};
+      const pack = PACK_FILES_BY_NAME[file.split('/').pop()];
+      if(!pack) return {err:'unzip: '+file+' is not a zip file I know — try training-pack.zip'};
+      if(listOnly) return {out:'Archive: '+file+'\n  Length      Date    Time    Name\n---------  ---------- -----   ----\n'+Object.keys(pack).map(k=>'     1337  2026-11-30 12:00   '+k).join('\n')+'\n---------                     -------\n     2674                     2 files'};
+      const pn=parentAndName(p); const parent=getNode(pn.parent);
+      Object.keys(pack).forEach(k=>{ parent.children[k]=F(pack[k]); });
+      return {out:'Archive: '+file+'\n  inflating: '+Object.keys(pack).join('\n  inflating: ')};
+    }
+    case 'git': {
+      if(args[0]==='clone' && args[1]){
+        const url=args[1];
+        const name=url.split('/').pop().replace(/\.git$/,'') || 'repo';
+        const target=resolvePath(cwd,name);
+        if(getNode(target)) return {err:'fatal: destination path \''+name+'\' already exists'};
+        const pn=parentAndName(target); const parent=getNode(pn.parent);
+        if(!parent) return {err:'fatal: cannot clone into '+name};
+        const children={};
+        if(name==='specter-lab'){ children['attacker.py']=F(SPECTER_ATTACKER_PY); children['detective.py']=F(SPECTER_DETECTIVE_PY); children['field-note.txt']=F(SPECTER_NOTE); }
+        else { children['README.md']=F('# '+name+'\n\nCloned from '+url+'\n(This is a pretend clone — the real repo would land here.)'); }
+        parent.children[name]=D(children);
+        return {out:'Cloning into \''+name+'\'...\nremote: Counting objects: 100% (3/3), done.\nReceiving objects: 100% (3/3), done.\nDone.'};
+      }
+      if(args[0]==='status'){
+        return {out:'On branch main\nnothing to commit, working tree clean'};
+      }
+      return {out:'usage: git clone <url>   — copy a whole repo\n       git status        — what changed here?\nTry: git clone https://github.com/thanatos3182-lab/specter-lab.git'};
+    }
     case 'echo': {
       return {out: args.join(' ')};
     }
     case 'clear': return {out:'__CLEAR__'};
-    case 'help': return {out:'Commands you can use here:\n  pwd  ls  cd  cat  head  tail  mkdir  touch\n  cp  mv  rm  grep  find  chmod  echo  clear\n  help  history  hint  explain <command>  objectives\n\nTry: pwd  —  then: ls -la  —  then: cat notes.txt'};
+    case 'help': return {out:'Commands you can use here:\n  pwd  ls  cd  cat  head  tail  mkdir  touch\n  cp  mv  rm  grep  find  chmod  echo  clear\n  curl  wget  file  which  python3  unzip  git\n  ./script.sh runs a script in this folder\n  help  history  hint  explain <command>  objectives\n\nTry: pwd  —  then: ls -la  —  then: cat notes.txt'};
     case 'history': return {out: history.map((h,i)=>(i+1)+'  '+h).join('\n') || '(no history yet)'};
     case 'hint': showHint(); return {out:'Hint is up in the story board ↑ (−10 pts).'};
     case 'explain': {
@@ -736,6 +939,36 @@ function checkMission(cmdName, args, raw, result, cwdBefore){
       if(cmdName==='rm' && args.some(a=>resolvePath(base,a)===HOME+'/dusty/broken.txt') && !result.pending) mark('m6_rm');
       if(cmdName==='cat' && args.some(a=>resolvePath(base,a)==='/archive/secret/root-key.txt')) mark('m6_key');
       break;
+    case 6:
+      if((cmdName==='curl'||cmdName==='wget') && raw.includes('soc.py')) mark('m7_curl');
+      if(cmdName==='ls' && has('-l') && args.some(a=>a.includes('soc.py'))) mark('m7_ls');
+      if(cmdName==='file' && args.some(a=>a.includes('soc.py'))) mark('m7_file');
+      break;
+    case 7:
+      if(cmdName==='which' && args.includes('python3')) mark('m8_which');
+      if(cmdName==='python3' && args.includes('--version')) mark('m8_version');
+      if(cmdName==='python3' && args.includes('--help')) mark('m8_help');
+      break;
+    case 8:
+      if(cmdName==='python3' && args.some(a=>a.includes('soc.py'))) mark('m9_run');
+      if(cmdName==='python3' && raw.includes('>') && raw.includes('run-log.txt')) mark('m9_redirect');
+      if(cmdName==='cat' && args.some(a=>resolvePath(base,a)===HOME+'/run-log.txt')) mark('m9_cat');
+      break;
+    case 9:
+      if(cmdName==='chmod' && args[0]==='+x' && args.some(a=>a.includes('run-sim.sh'))) mark('m10_chmod');
+      if(cmdName==='./run-sim.sh') mark('m10_run');
+      if(cmdName==='ls' && has('-l') && args.some(a=>a.includes('run-sim.sh'))) mark('m10_ls');
+      break;
+    case 10:
+      if(cmdName==='unzip' && args.some(a=>a.includes('training-pack.zip'))) mark('m11_unzip');
+      if(cmdName==='ls' && completedObjectives['m11_unzip']) mark('m11_ls');
+      if(cmdName==='mv' && args[0] && resolvePath(base,args[0])===HOME+'/field-manual.txt' && args[1] && args[1].includes('work')) mark('m11_mv');
+      break;
+    case 11:
+      if(cmdName==='git' && args.includes('clone') && raw.includes('specter-lab')) mark('m12_clone');
+      if(cmdName==='cd' && args[0] && resolvesTo(args[0], HOME+'/specter-lab')) mark('m12_cd');
+      if(cmdName==='python3' && args.some(a=>resolvePath(base,a)===HOME+'/specter-lab/attacker.py')) mark('m12_run');
+      break;
   }
 }
 
@@ -803,7 +1036,11 @@ if(!resumed){
   printLine('Type: pwd   — to find out where you are. Then: ls', 'ok');
   printLine('Stuck? Type: help   •   Need a nudge? Type: hint   •   Want the lesson? Look at the 📖 Teach box above.', 'dim');
 } else {
-  printLine('Welcome back, Keeper. Your progress was saved — Mission '+(missionIdx+1)+' / 6.', 'sys');
+  if(migrated){
+    printLine('Welcome back, Keeper — you already found the Root Key. v0.2 adds Part 2: Field Ready (Missions 7–12). No restart needed — you pick up right here.', 'sys');
+  } else {
+    printLine('Welcome back, Keeper. Your progress was saved — Mission '+(missionIdx+1)+' / 12.', 'sys');
+  }
   if(gameWon) printLine('You already found the Root Key. Play again, or bask. You earned it.', 'ok');
 }
 updatePrompt();
