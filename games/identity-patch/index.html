@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Identity Patch — The Patch Notes</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--green:#00ff66;--dim:#00cc44;--bg:#000;--panel:#050805;--border:#1a5c2e;--text:#c8ffd6;--muted:#7fb98a;--amber:#ffd75e;--red:#ff6b6b}
+  body{margin:0;background:#000;color:var(--text);font-family:ui-monospace,'Courier New',Menlo,Consolas,monospace;line-height:1.5}
+  a{color:var(--green)}
+  header{padding:16px 16px 8px;border-bottom:2px solid var(--border);background:linear-gradient(180deg,#021007,#000);text-align:center}
+  header h1{margin:0;color:var(--green);font-size:clamp(22px,5vw,34px);letter-spacing:2px;text-shadow:0 0 12px rgba(0,255,102,.5)}
+  header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  .progress{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:10px;font-size:13px}
+  .pill{border:1px solid var(--border);border-radius:20px;padding:4px 12px;background:#03130a;color:var(--text)}
+  .pill b{color:var(--green)}
+  .bar{width:min(420px,80vw);height:10px;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:#021007}
+  .bar>div{height:100%;background:var(--green);width:0%;transition:width .4s}
+  main{max-width:980px;margin:0 auto;padding:14px 12px 40px}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px}
+  .panel h2{margin:0 0 8px;color:var(--green);font-size:20px}
+  .panel h3{margin:14px 0 6px;color:var(--amber);font-size:14px;letter-spacing:1px;text-transform:uppercase}
+  .story{font-size:15px;white-space:pre-wrap}
+  .signal{font-size:17px;background:#02120a;border-left:4px solid var(--green);padding:12px;margin:12px 0;white-space:pre-wrap}
+  .feeling{color:var(--amber);font-size:14px}
+  .teach{background:#02120a;border:1px dashed var(--dim);border-radius:8px;padding:12px;font-size:14px}
+  .teach code{background:#000;border:1px solid var(--border);padding:1px 6px;border-radius:4px;color:var(--green)}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  button{background:#03130a;color:var(--green);border:1px solid var(--dim);border-radius:8px;padding:10px 14px;font-family:inherit;font-size:14px;cursor:pointer;min-height:44px;text-align:left}
+  button:hover{background:#0a2a16}
+  button.primary{background:var(--green);color:#000;font-weight:bold;text-align:center}
+  button.danger{border-color:#7a2a2a;color:#ff9a9a}
+  button:disabled{opacity:.45;cursor:default}
+  button.correct{border-color:var(--green);background:#0a2a16}
+  button.wrong{border-color:#7a2a2a;color:#ff9a9a}
+  .choices{display:grid;gap:8px;margin-top:10px}
+  .choices button{width:100%}
+  .feedback{margin-top:12px;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:14px}
+  .feedback.ok{background:#02180a;border:1px solid var(--green)}
+  .feedback.no{background:#180202;border:1px solid #7a2a2a;color:#ff9a9a}
+  .hint-box{margin-top:10px;background:#1a1200;border:1px solid #6b5510;color:#ffe9a8;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:14px}
+  .win{border-color:var(--green);background:#02180a;text-align:center;padding:20px}
+  .win h2{font-size:26px}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+  @media(max-width:600px){.panel{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🩹 IDENTITY PATCH — The Patch Notes</h1>
+  <p>A motivation, values, language &amp; relationships game. Patch the story. Become the person.</p>
+  <div class="progress">
+    <span class="pill">Case <b id="caseLabel">1 / 8</b></span>
+    <span class="pill">Score <b id="scoreLabel">0</b></span>
+    <span class="pill">Rank <b id="rankLabel">Rookie</b></span>
+    <div class="bar"><div id="barFill"></div></div>
+  </div>
+</header>
+<main>
+  <section class="panel" id="casePanel">
+    <h2 id="caseTitle">Case 1</h2>
+    <div class="story" id="caseStory"></div>
+    <div class="signal" id="caseSignal"></div>
+    <div class="feeling" id="caseFeeling"></div>
+    <h3 id="stageTitle">🧩 Step 1 — Pick the principle</h3>
+    <div class="choices" id="choices"></div>
+    <div id="feedbackArea"></div>
+    <h3>📖 Teach — what you're learning</h3>
+    <div class="teach" id="teachBox"></div>
+    <div id="hintArea"></div>
+    <div class="btns">
+      <button id="btnHint">💡 Hint (−10 pts)</button>
+      <button id="btnRestartCase">↺ Restart case</button>
+      <button id="btnRestartGame" class="danger">⟲ Restart whole game</button>
+    </div>
+  </section>
+
+  <section class="panel win" id="winPanel" style="display:none">
+    <h2 id="winTitle">🩹 PATCH APPLIED — IDENTITY ARCHITECT</h2>
+    <p id="winText"></p>
+    <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
+    <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
+  </section>
+  <footer>Thanatos Entertainment Universe • Educational Games • Identity Patch v0.1 — The Patch Notes<br>
+  "I did" is not "I am." The story you tell becomes the person you live as.<br>
+  An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
+</main>
+<script>
+"use strict";
+/* ============ PRINCIPLES ============ */
+const PRINCIPLES = {
+ "language": {name:"Language: 'I Did' vs 'I Am'", what:"The words you use about yourself shape what you believe. \"I'm a failure\" turns one bad day into an identity.", why:"\"I am\" language locks a mistake into who you are. \"I did\" language keeps it as something that happened — and something that happened can change.", how:"Catch the \"I am\" sentence and swap it for \"I did\" — \"I made a mistake today. That's something I did, not something I am.\"", example:"\"I failed today\" is a fact you can work with. \"I'm a failure\" is a life sentence you can't."},
+ "values": {name:"Values: The Compass", what:"Values are the things that matter most to you — the directions you steer by when everything pulls at you at once.", why:"When three things pull at once, the one that matches your deepest value is the right call. The others are noise.", how:"Name your top value in the moment, then pick the action that matches it — even when it's the harder one.", example:"Family matters most — so the call that keeps you honest with family wins over the one that just feels easier."},
+ "motivation": {name:"Motivation: The Why Inside", what:"The reason you keep going — it has to come from inside you, not from other people's anger or approval.", why:"Outside reasons break the first time someone stops watching. Inside reasons hold when nobody is watching.", how:"Ask \"who am I doing this for?\" If the answer is you — your health, your life, the person you're becoming — that's the reason that lasts.", example:"\"I'm doing this for me\" holds on the hard days. \"So people stop being mad\" doesn't."},
+ "boundaries": {name:"Boundaries: The Clear, Kind No", what:"A boundary is a line you draw to protect your recovery — said clearly, said kindly, said once.", why:"A soft no gets argued with. A harsh no burns the bridge. A clear, kind no protects you and respects the other person.", how:"Short, honest, no long excuse — \"No thanks, I'm not drinking anymore. Good to see you, though.\"", example:"\"Maybe later\" is not a no — it's a door left open. A clear no closes the door and keeps the person."},
+ "story": {name:"The Story You Tell", what:"The story you tell about yourself — \"I'm an addict\" vs \"I'm a person in recovery.\"", why:"The story you repeat becomes the identity you live in. Recovery-first language puts the recovery first and the past second.", how:"Say it with the recovery first — \"I'm a person in recovery\" — every time you introduce yourself to yourself.", example:"\"I'm an addict\" makes the past the headline. \"I'm a person in recovery\" makes the recovery the headline."},
+ "repair": {name:"Repair: Own It, Apologize, Fix It", what:"When you hurt someone, repair is three moves — own what you did, apologize without excuses, and fix what you can.", why:"Shame says hide. Hiding feeds shame and leaves the damage standing. Repair is what closes it.", how:"\"I did this. I'm sorry. Here's what I'll do to make it right.\" No \"but\" after the sorry.", example:"\"Sorry\" with no specifics is a shrug. \"I said something cruel last week, I'm sorry, can we talk?\" is a repair."},
+ "ask": {name:"Asking for Help: The Strong Move", what:"Reaching out to one real person when you're struggling — instead of handling it alone.", why:"Pride says handling it alone is strength. It's the opposite — isolation is where relapse lives. Asking is the strong move.", how:"Pick one real person and say it plainly — \"I'm struggling today, can you talk?\"", example:"White-knuckling it alone feels strong and fails quietly. One honest call is stronger than a week of silence."},
+ "future-self": {name:"The Patch Note: Who You're Becoming", what:"A note to future you that names the person you're becoming — not the past you're leaving.", why:"You move toward the person you can see. If the only picture you have is the past, that's where you stay.", how:"Write it in the present tense, about the person — \"I'm becoming someone who keeps his word, who shows up, who stays.\"", example:"A list of old mistakes is a record. A note about who you're becoming is a direction."}
+};
+</script>
+<script>
+/* ============ CASES ============ */
+/* Each case: situation, signal, feeling line, principle key, 4 principle options,
+   moves (3 options) with moveCorrect index, and a hint for each step. */
+const CASES = [
+ {title:"Case 1 — The Label",
+  story:"Hard day. You missed a deadline, then snapped at someone you care about on the way home. Now the voice in your head is saying it plain: \"I'm a failure.\"",
+  signal:"The voice in your head: \"I'm a failure.\"",
+  feeling:"One bad day is trying to become an identity.",
+  principle:"language",
+  options:["language","values","story","motivation"],
+  moves:["Agree with the voice — it knows you better than you do.","Say it straight: \"I made a mistake today. That's something I did, not something I am.\"","Just don't think about it — push the whole day out of your head."],
+  moveCorrect:1,
+  hint1:"The voice turned one bad day into a label. What separates what you DID from what you ARE?",
+  hint2:"The right move keeps the mistake and drops the label. Which one says \"I did\", not \"I am\"?"},
+ {title:"Case 2 — The Compass",
+  story:"Three things pull at you tonight. An old friend wants you at the old place. Your kid wants you home for dinner. A meeting starts in an hour. All three want you, right now.",
+  signal:"Three pulls. One compass.",
+  feeling:"Everything is asking for you at once.",
+  principle:"values",
+  options:["motivation","language","values","boundaries"],
+  moves:["Family matters most — go home for dinner, then the meeting. The old place can wait forever.","Go to the old place — it's just one night, and saying no feels rude.","Do nothing and stay frozen — picking feels too hard."],
+  moveCorrect:0,
+  hint1:"Three pulls, one compass. Which of the three matches what matters most to you?",
+  hint2:"The value that wins is the one you'd defend on your worst day. Which move follows it?"},
+ {title:"Case 3 — The Why",
+  story:"Someone asks you why you're still doing all of this — the meetings, the work, the hard days. Two answers are in your head: \"so people stop being mad at me\" and \"because I'm doing this for me.\"",
+  signal:"Two whys. Only one of them lasts.",
+  feeling:"The reason has to hold when nobody is watching.",
+  principle:"motivation",
+  options:["values","motivation","story","ask"],
+  moves:["Say \"so people stop being mad at me\" — at least it's honest.","Say nothing and walk away — nobody needs a reason.","Say it plain: \"I'm doing this for me — my health, my life, the person I'm becoming.\""],
+  moveCorrect:2,
+  hint1:"One reason comes from inside you. The other one needs an audience. Which one holds on a hard day?",
+  hint2:"The lasting why starts with \"for me\". Which move says it?"},
+ {title:"Case 4 — The Old Scene",
+  story:"An old friend shows up, drink in hand, and offers you one. \"Come on, just like old times.\" He's smiling, the old scene is right there, and the drink is already poured.",
+  signal:"A drink in his hand, an invitation to the old scene.",
+  feeling:"A soft no will get argued with. A harsh no burns the bridge.",
+  principle:"boundaries",
+  options:["boundaries","ask","repair","language"],
+  moves:["Take the drink — one won't hurt, and you don't want to be rude.","\"No thanks, I'm not drinking anymore. Good to see you, though.\" Short, honest, kind.","Say \"maybe later\" and slip away — no need to make a scene."],
+  moveCorrect:1,
+  hint1:"You need a no that can't be argued with and doesn't burn the bridge. What does that sound like?",
+  hint2:"Short, honest, kind — no long excuse, no maybe. Which move is the clear no?"},
+ {title:"Case 5 — The Story You Tell",
+  story:"You're introducing yourself at a group, and the old sentence is right there on your tongue: \"Hi, I'm an addict.\" But there's another way to say it — one that puts the recovery first.",
+  signal:"Two sentences. One puts the past first, one puts the recovery first.",
+  feeling:"The story you repeat becomes the identity you live in.",
+  principle:"story",
+  options:["language","motivation","story","future-self"],
+  moves:["\"Hi, I'm a person in recovery.\" Recovery first, past second.","Say \"I'm an addict\" — it's the truth, and the truth is the truth.","Don't introduce yourself at all — skip the group."],
+  moveCorrect:0,
+  hint1:"One sentence makes the past the headline. The other makes the recovery the headline. Which is which?",
+  hint2:"Recovery first, past second. Which move leads with the recovery?"},
+ {title:"Case 6 — The Repair",
+  story:"You said something cruel to your sister last week, and you've been avoiding her calls ever since. Shame says hide — she'll never forgive you anyway.",
+  signal:"A cruel thing said, a week of avoided calls.",
+  feeling:"Shame says hide. Hiding is what feeds it.",
+  principle:"repair",
+  options:["ask","repair","boundaries","values"],
+  moves:["Text \"sorry\" with no call and no specifics — that counts, right?","Keep avoiding her calls — she'll forget about it eventually.","Call her. \"I said something cruel last week. I'm sorry. I want to make it right — can we talk?\""],
+  moveCorrect:2,
+  hint1:"Repair has three moves: own it, apologize, fix it. Hiding does none of them. What does the real repair sound like?",
+  hint2:"No \"but\" after the sorry. Which move owns it, says sorry, and offers to fix it?"},
+ {title:"Case 7 — The Ask",
+  story:"It's a bad day, the cravings are loud, and pride is saying handle it alone — asking for help is weakness, nobody wants to hear it.",
+  signal:"A bad day, loud cravings, and pride saying \"handle it alone.\"",
+  feeling:"Isolation is where relapse lives.",
+  principle:"ask",
+  options:["motivation","ask","future-self","language"],
+  moves:["White-knuckle it alone — asking for help is weakness.","Call one real person: \"I'm struggling today, can you talk?\" That's the strong move.","Post something vague online and hope someone notices."],
+  moveCorrect:1,
+  hint1:"Pride says asking is weakness. The truth is the opposite. Who is the one real person you could call?",
+  hint2:"The strong move reaches out to one person, plainly. Which move does that?"},
+ {title:"Case 8 — The Patch Note",
+  story:"It's time to write the patch note — the note to future you. The old version would list everything you did wrong. The new version names who you're becoming.",
+  signal:"A blank note to future you. What does it say?",
+  feeling:"You move toward the person you can see.",
+  principle:"future-self",
+  options:["story","values","future-self","repair"],
+  moves:["\"I'm becoming someone who keeps his word, who shows up, who stays. That's the person I'm patching toward.\"","List everything you did wrong, so you never forget it.","Write \"I'll try to be better, I guess\" — keep it vague, no promises."],
+  moveCorrect:0,
+  hint1:"The note isn't about the past. It's about the person you're becoming. What does that person look like?",
+  hint2:"Present tense, about the person — not a list of old mistakes. Which note names who you're becoming?"}
+];
+</script>
+<script>
+/* ============ GAME STATE ============ */
+const SAVE_KEY = "identityPatchV01";
+let caseIdx = 0;
+let score = 0;
+let stage = 0; // 0 = pick the principle, 1 = pick the move
+let hintsUsedThisCase = 0;
+let gameWon = false;
+
+function save(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({caseIdx, score, stage, hintsUsedThisCase, gameWon})); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return false;
+    const s = JSON.parse(raw);
+    caseIdx = s.caseIdx||0; score = s.score||0; stage = s.stage||0;
+    hintsUsedThisCase = s.hintsUsedThisCase||0; gameWon = !!s.gameWon;
+    if(caseIdx >= CASES.length){ caseIdx = CASES.length - 1; }
+    return true;
+  }catch(e){ return false; }
+}
+function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); }
+function restartCase(){
+  stage = 0; hintsUsedThisCase = 0; save(); renderCase();
+  showFeedback("Case restarted. Fresh look, Patcher.", "ok");
+}
+function rankFor(s){
+  if(s>=850) return "Identity Architect";
+  if(s>=700) return "Patch Lead";
+  if(s>=500) return "Senior Patcher";
+  if(s>=300) return "Patcher";
+  if(s>=150) return "Apprentice";
+  return "Rookie";
+}
+function updateProgress(){
+  document.getElementById("caseLabel").textContent = (Math.min(caseIdx+1,8)) + " / 8";
+  document.getElementById("scoreLabel").textContent = score;
+  document.getElementById("rankLabel").textContent = rankFor(score);
+  const pct = Math.round(((caseIdx + (stage?0.5:0)) / 8)*100);
+  document.getElementById("barFill").style.width = Math.min(100,pct) + "%";
+}
+function teachHTMLGeneral(){
+  return "<p><b>The core idea</b> — \"I did\" is not \"I am.\" The story you tell becomes the person you live as.</p>"
+    + "<p>Each case has two steps: <b>1)</b> pick the principle that fits the moment, <b>2)</b> pick the right move — the principle done properly, not the watered-down version and not the harmful one.</p>"
+    + "<p>+50 points per step, +20 bonus if you finish the case with no hints. The principles come straight from the Guide — motivation, values, language, relationships.</p>";
+}
+function teachHTMLPrinciple(key){
+  const s = PRINCIPLES[key];
+  return "<p><b>" + s.name + "</b> — " + s.what + "</p>"
+    + "<p><span style=\"color:var(--muted)\">Why it works: " + s.why + "</span></p>"
+    + "<p>How to run it: " + s.how + "</p>"
+    + "<p>Example: " + s.example + "</p>";
+}
+function showFeedback(text, kind){
+  const el = document.getElementById("feedbackArea");
+  el.innerHTML = "<div class=\"feedback " + kind + "\">" + text + "</div>";
+}
+function clearFeedback(){ document.getElementById("feedbackArea").innerHTML = ""; }
+
+function renderCase(){
+  const c = CASES[caseIdx];
+  document.getElementById("caseTitle").textContent = c.title;
+  document.getElementById("caseStory").textContent = c.story;
+  document.getElementById("caseSignal").textContent = c.signal;
+  document.getElementById("caseFeeling").textContent = c.feeling;
+  document.getElementById("hintArea").innerHTML = "";
+  const choicesEl = document.getElementById("choices");
+  choicesEl.innerHTML = "";
+  if(stage === 0){
+    document.getElementById("stageTitle").textContent = "🧩 Step 1 — Pick the principle";
+    document.getElementById("teachBox").innerHTML = teachHTMLGeneral();
+    c.options.forEach(function(key){
+      const b = document.createElement("button");
+      b.textContent = PRINCIPLES[key].name;
+      b.onclick = function(){ pickPrinciple(key, b); };
+      choicesEl.appendChild(b);
+    });
+  } else {
+    document.getElementById("stageTitle").textContent = "✏️ Step 2 — Pick the right move";
+    document.getElementById("teachBox").innerHTML = teachHTMLPrinciple(c.principle);
+    c.moves.forEach(function(text, i){
+      const b = document.createElement("button");
+      b.textContent = text;
+      b.onclick = function(){ pickMove(i, b); };
+      choicesEl.appendChild(b);
+    });
+  }
+  updateProgress(); save();
+  if(gameWon) showWin();
+}
+function showWin(){
+  document.getElementById("winPanel").style.display = "block";
+  document.getElementById("winText").innerHTML = "All 8 cases closed. You can catch the label, steer by your values, hold a reason that comes from inside, say a clear kind no, tell the story recovery-first, repair what you broke, ask for help when it's loud, and write the patch note to the person you're becoming. That is the identity — and it's yours to keep patching. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+  document.getElementById("finalScore").textContent = score;
+  document.getElementById("finalRank").textContent = rankFor(score);
+  document.getElementById("barFill").style.width = "100%";
+}
+function pickPrinciple(key, btn){
+  const c = CASES[caseIdx];
+  if(key === c.principle){
+    score += 50;
+    btn.classList.add("correct");
+    document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
+    showFeedback("✓ That's it — " + PRINCIPLES[key].name + ". +50 pts\nNow step 2: pick the right move. Not the watered-down one, not the harmful one — the principle done properly.", "ok");
+    stage = 1;
+    setTimeout(renderCase, 900);
+  } else {
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    showFeedback("Not quite — that's " + PRINCIPLES[key].name + ", and this moment calls for a different principle. Read the moment again. What is it actually asking for?", "no");
+    updateProgress(); save();
+  }
+}
+function pickMove(i, btn){
+  const c = CASES[caseIdx];
+  if(i === c.moveCorrect){
+    score += 50;
+    btn.classList.add("correct");
+    document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
+    const bonus = hintsUsedThisCase === 0 ? 20 : 0;
+    score += bonus;
+    showFeedback("✓ Case closed! +50 pts" + (bonus ? " +20 no-hint bonus!" : "") + "\nThe move: \"" + c.moves[c.moveCorrect] + "\"", "ok");
+    setTimeout(function(){ completeCase(); }, 1100);
+  } else {
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    showFeedback("Not the right move. One of the other two dodges the principle, the other makes it worse. Read all three again and pick the principle done properly.", "no");
+    updateProgress(); save();
+  }
+}
+function completeCase(){
+  if(caseIdx >= CASES.length - 1){
+    gameWon = true; save(); renderCase();
+    return;
+  }
+  caseIdx++; stage = 0; hintsUsedThisCase = 0; save();
+  clearFeedback();
+  renderCase();
+  showFeedback("— Next case unlocked. —", "ok");
+}
+function showHint(){
+  const c = CASES[caseIdx];
+  score = Math.max(0, score - 10);
+  hintsUsedThisCase++;
+  const text = stage === 0 ? c.hint1 : c.hint2;
+  document.getElementById("hintArea").innerHTML = "<div class=\"hint-box\">💡 HINT (−10 pts)\n" + text + "</div>";
+  updateProgress(); save();
+}
+document.getElementById("btnHint").onclick = showHint;
+document.getElementById("btnRestartCase").onclick = restartCase;
+document.getElementById("btnRestartGame").onclick = restartGame;
+load();
+renderCase();
+</script>
+</body>
+</html>

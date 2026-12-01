@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>System Restore — 90-Day Uptime</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--green:#00ff66;--dim:#00cc44;--bg:#000;--panel:#050805;--border:#1a5c2e;--text:#c8ffd6;--muted:#7fb98a;--amber:#ffd75e;--red:#ff6b6b}
+  body{margin:0;background:#000;color:var(--text);font-family:ui-monospace,'Courier New',Menlo,Consolas,monospace;line-height:1.5}
+  a{color:var(--green)}
+  header{padding:16px 16px 8px;border-bottom:2px solid var(--border);background:linear-gradient(180deg,#021007,#000);text-align:center}
+  header h1{margin:0;color:var(--green);font-size:clamp(22px,5vw,34px);letter-spacing:2px;text-shadow:0 0 12px rgba(0,255,102,.5)}
+  header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  .progress{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:10px;font-size:13px}
+  .pill{border:1px solid var(--border);border-radius:20px;padding:4px 12px;background:#03130a;color:var(--text)}
+  .pill b{color:var(--green)}
+  .bar{width:min(420px,80vw);height:10px;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:#021007}
+  .bar>div{height:100%;background:var(--green);width:0%;transition:width .4s}
+  main{max-width:980px;margin:0 auto;padding:14px 12px 40px}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px}
+  .panel h2{margin:0 0 8px;color:var(--green);font-size:20px}
+  .panel h3{margin:14px 0 6px;color:var(--amber);font-size:14px;letter-spacing:1px;text-transform:uppercase}
+  .story{font-size:15px;white-space:pre-wrap}
+  .signal{font-size:17px;background:#02120a;border-left:4px solid var(--green);padding:12px;margin:12px 0;white-space:pre-wrap}
+  .feeling{color:var(--amber);font-size:14px}
+  .teach{background:#02120a;border:1px dashed var(--dim);border-radius:8px;padding:12px;font-size:14px}
+  .teach code{background:#000;border:1px solid var(--border);padding:1px 6px;border-radius:4px;color:var(--green)}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  button{background:#03130a;color:var(--green);border:1px solid var(--dim);border-radius:8px;padding:10px 14px;font-family:inherit;font-size:14px;cursor:pointer;min-height:44px;text-align:left}
+  button:hover{background:#0a2a16}
+  button.primary{background:var(--green);color:#000;font-weight:bold;text-align:center}
+  button.danger{border-color:#7a2a2a;color:#ff9a9a}
+  button:disabled{opacity:.45;cursor:default}
+  button.correct{border-color:var(--green);background:#0a2a16}
+  button.wrong{border-color:#7a2a2a;color:#ff9a9a}
+  .choices{display:grid;gap:8px;margin-top:10px}
+  .choices button{width:100%}
+  .feedback{margin-top:12px;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:14px}
+  .feedback.ok{background:#02180a;border:1px solid var(--green)}
+  .feedback.no{background:#180202;border:1px solid #7a2a2a;color:#ff9a9a}
+  .hint-box{margin-top:10px;background:#1a1200;border:1px solid #6b5510;color:#ffe9a8;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:14px}
+  .map{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin-top:10px}
+  .cell{aspect-ratio:1;border:1px solid var(--border);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);background:#021007}
+  .cell.done{background:var(--green);color:#000;font-weight:bold}
+  .cell.current{border-color:var(--amber);color:var(--amber);box-shadow:0 0 6px rgba(255,215,94,.6)}
+  .cell.future{opacity:.45}
+  .win{border-color:var(--green);background:#02180a;text-align:center;padding:20px}
+  .win h2{font-size:26px}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+  @media(max-width:600px){.panel{padding:12px}.map{grid-template-columns:repeat(10,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>💾 SYSTEM RESTORE — 90-Day Uptime</h1>
+  <p>The capstone. Seven days up, one skill at a time. One day at a time is how 90 gets built.</p>
+  <div class="progress">
+    <span class="pill">Day <b id="dayLabel">1 / 7</b></span>
+    <span class="pill">Score <b id="scoreLabel">0</b></span>
+    <span class="pill">Rank <b id="rankLabel">Rookie</b></span>
+    <div class="bar"><div id="barFill"></div></div>
+  </div>
+</header>
+<main>
+  <section class="panel" id="dayPanel">
+    <h2 id="dayTitle">Day 1</h2>
+    <div class="story" id="dayStory"></div>
+    <div class="signal" id="daySignal"></div>
+    <div class="feeling" id="dayFeeling"></div>
+    <h3 id="stageTitle">📅 Step 1 — Pick the skill</h3>
+    <div class="choices" id="choices"></div>
+    <div id="feedbackArea"></div>
+    <h3>📖 Teach — what you're learning</h3>
+    <div class="teach" id="teachBox"></div>
+    <div id="hintArea"></div>
+    <div class="btns">
+      <button id="btnHint">💡 Hint (−10 pts)</button>
+      <button id="btnRestartDay">↺ Restart day</button>
+      <button id="btnRestartGame" class="danger">⟲ Restart whole game</button>
+    </div>
+  </section>
+
+  <section class="panel" id="mapPanel">
+    <h2>📅 The 90-Day Map</h2>
+    <p style="color:var(--muted);font-size:13px;margin:0 0 4px">Every day you finish lights up green. Days 8–90 open in v0.2.</p>
+    <div class="map" id="dayMap"></div>
+    <p style="font-size:12px;color:var(--muted);margin:10px 0 0"><span style="color:var(--green)">■</span> done &nbsp; <span style="color:var(--amber)">■</span> today &nbsp; <span>■</span> coming in v0.2</p>
+  </section>
+
+  <section class="panel win" id="winPanel" style="display:none">
+    <h2 id="winTitle">💾 WEEK ONE COMPLETE — SYSTEM RESTORED</h2>
+    <p id="winText"></p>
+    <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
+    <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
+  </section>
+  <footer>Thanatos Entertainment Universe • Educational Games • System Restore: 90-Day Uptime v0.1 — Days 1–7: The First Week<br>
+  One day at a time is how 90 gets built.<br>
+  An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
+</main>
+<script>
+"use strict";
+/* ============ SKILLS ============ */
+const SKILLS = {
+ "trigger-log": {name:"Trigger Log", what:"Write down today's triggers — the people, places, feelings and moments that knocked on the firewall.", why:"A trigger you can see is a trigger you can plan for. A trigger that stays in your head just feels like one big vague threat.", how:"List them, plainly: stress after work, the old route home, the lonely evening. No judgment, just the list.", example:"\"Stress, the old route, the lonely evening\" — three lines on paper, and the day has a shape you can defend."},
+ "urge-surfing": {name:"Urge Surfing", what:"Ride the wave: an urge rises, crests, and falls on its own.", why:"An urge feels permanent while it's happening. It isn't — the wave passes whether you act on it or not.", how:"Watch it rise, crest, fall. Don't act, don't fight — just ride it out.", example:"The wave hit 95% and fell anyway. You did nothing. You won."},
+ "halt-check": {name:"HALT Check", what:"Check the four ports: Hungry, Angry, Lonely, Tired. Find the open one and close it.", why:"An open port makes every knock louder. The craving feels huge because the system is already weakened — fix the port and the urge shrinks.", how:"Run through all four, honestly. Close the open one with a real fix: food, rest, a real conversation.", example:"Tired is open — the fix is sleep, not willpower."},
+ "play-the-tape": {name:"Play the Tape Forward", what:"Don't stop at the first minute — watch the whole tape to the morning after.", why:"A craving only shows you the relief. The tape shows you the guilt, the morning after, the trust that takes a hit.", how:"Run the tape all the way to day 2, then decide with the full story in front of you.", example:"Minute one feels like relief. Day two is the same problems, plus new ones."},
+ "all-or-nothing": {name:"All-or-Nothing Thinking", what:"The distortion that turns one slip into a total failure — \"one slip ruins everything.\"", why:"All-or-nothing thinking is the fastest way to turn a stumble into a fall. If everything is already ruined, why keep trying? The distortion does the damage, not the slip.", how:"Name the distortion, then reframe it: one slip is one slip. It doesn't erase the days that came before it.", example:"\"One slip ruins everything\" becomes \"One slip is one slip — I use the plan and keep going.\""},
+ "catastrophizing": {name:"Catastrophizing", what:"The distortion that jumps to the worst possible ending — \"this will be a disaster.\"", why:"The mind treats a guess about the future as a fact. Naming it breaks the spell.", how:"Name it, then ask: what actually happened last time? What is most likely, not worst possible?", example:"\"This will be a disaster\" becomes \"It might be hard — and I can handle hard.\""},
+ "mind-reading": {name:"Mind Reading", what:"The distortion that assumes you know what others think — \"they're judging me.\"", why:"You can't read minds, so the mind fills in the worst. The guess feels like a fact, but it's only a guess.", how:"Name it, then check the facts: what did they actually say or do?", example:"\"They're judging me\" becomes \"They haven't said that — that's my fear talking.\""},
+ "labeling": {name:"Labeling", what:"The distortion that turns one event into an identity — \"I messed up, so I'm a failure.\"", why:"A label sticks a whole identity onto one moment. One mistake is an event; a label is a life sentence.", how:"Name the distortion, then separate the event from the identity: what happened vs what you are.", example:"\"I'm a failure\" becomes \"I made a mistake. Mistakes happen — they aren't who I am.\""},
+ "tipp-breathing": {name:"TIPP: Paced Breathing", what:"Slow the exhale — breathe out longer than you breathe in.", why:"Fast, shallow breathing feeds anxiety. Long exhales are the brake: they tell the nervous system the danger has passed.", how:"Breathe in for 4, out for 6. A few slow rounds, until the breathing slows down on its own.", example:"In for 4, out for 6. The exhale is the brake."},
+ "tipp-temperature": {name:"TIPP: Temperature", what:"Change your body temperature fast — cold water on your face, hold ice in your hands.", why:"Cold triggers the dive reflex: heart rate drops, the body downshifts. Thinking can't reach a panicking body — the body needs a body-level reset first.", how:"Splash cold water on your face, or hold ice for a minute. Let the heart rate come down before you try to think.", example:"Panic spiking, heart hammering — cold water first, thinking second."},
+ "opposite-fear": {name:"Opposite Action: Fear", what:"When fear's urge is to avoid, and the facts say it's safe, do the feared thing anyway.", why:"Avoidance teaches the brain the fear was right. Approaching teaches it the fear was wrong — and the fear shrinks.", how:"Check the facts first. If it's actually safe, do the opposite of avoiding: go, stay, walk through the door.", example:"Afraid of the meeting, no real danger there — go to the meeting."},
+ "opposite-shame": {name:"Opposite Action: Shame", what:"When shame's urge is to hide, do the opposite — tell someone, repair it, be seen.", why:"Hiding feeds shame. Being seen in it — and surviving being seen — is what shrinks it.", how:"Own it out loud, to the person it involves. Apologize if there's something to repair. Don't delete, don't disappear.", example:"Snapped at a friend, shame says hide — text them back and own it."},
+ "improve-one-thing": {name:"IMPROVE: One Thing at a Time", what:"Do just the next one thing, fully — and nothing else until it's done.", why:"Overwhelm is a pile. One thing is a step. A finished step breaks the pile.", how:"Pick the next one thing. Do only that, until it's done. Then pick the next.", example:"Everything due at once — just the dishes. Only the dishes, until they're done."},
+ "stop": {name:"STOP", what:"Stop. Take a step back. Observe. Proceed mindfully.", why:"The gap between trigger and response is where choice lives. STOP builds that gap on purpose.", how:"Stop what you're doing. Step back — put the phone down, walk away. Observe: what do I feel, what do I actually want? Then proceed — on purpose, not on impulse.", example:"About to send the angry text — put the phone down first."},
+ "identity-language": {name:"The Language You Use", what:"The words you use about yourself are the story you live in — \"I am a failure\" vs \"I had a hard day.\"", why:"\"I am\" language locks you in: a failure has nowhere to go. \"I had\" language leaves room: a hard day is something that happened, and tomorrow is a new day.", how:"Swap \"I am\" for \"I had\" or \"I did\". Say what happened, not what you are.", example:"\"I am a failure\" becomes \"I had a hard day.\" Same day, different future."},
+ "backup-plan": {name:"The Restore Point", what:"Your backup plan, written down and verified: who to call, where to go, what to do first.", why:"The worst moment is the worst time to decide what to do. A restore point means you don't decide — you restore.", how:"Read the plan back. Three names, one place, one first step. And keep a backup copy.", example:"Call Marcus, go to the meeting, text my sponsor — three names, one place."},
+ "streak-review": {name:"The Week in Review", what:"Look back at the week: seven days up, seven skills used, one streak built.", why:"A streak you can see is proof the system works — and proof you can trust yourself with tomorrow. Celebration isn't vanity, it's maintenance.", how:"Mark the days green. Name what worked. Commit to the next day — one day at a time is how 90 gets built.", example:"Seven days up. The map is green, the streak is real, Day 8 starts tomorrow."}
+};
+</script>
+<script>
+/* ============ DAYS ============ */
+/* Each day: story, signal, feeling line, skill key, 4 skill options,
+   moves (3 options) with moveCorrect index, and a hint for each step. */
+const DAYS = [
+ {title:"Day 1 — Trigger Log",
+  story:"Day 1 of the 90. The system is up, the firewall is holding, and the first job is the simplest one: see the day clearly. Before the knocks come, log them. What tried to get in today?",
+  signal:"Signal: three knocks today — stress after work, the old route home, a lonely evening. None of them written down yet.",
+  feeling:"The day has a shape. Write it down so you can defend it.",
+  skill:"trigger-log",
+  options:["trigger-log","urge-surfing","halt-check","play-the-tape"],
+  moves:["Just keep them in your head — writing them down makes them real.","Write them down: stress after work, the old route home, the lonely evening. A list you can see beats a feeling you can't.","Ignore them — thinking about triggers just makes them stronger."],
+  moveCorrect:1,
+  hint1:"The knocks are still in your head, where they feel like one big vague threat. What turns a vague threat into a list you can work with?",
+  hint2:"A list you can see beats a feeling you can't. Which move actually writes them down?"},
+ {title:"Day 2 — Thought Check",
+  story:"Day 2. A thought showed up this morning, loud and certain: \"one slip ruins everything.\" It feels true. It isn't — it's a distortion wearing a fact's clothes.",
+  signal:"Signal: the thought — \"one slip ruins everything.\" One slip, one total failure. That's the distortion talking.",
+  feeling:"The thought feels like a fact. Check it before you believe it.",
+  skill:"all-or-nothing",
+  options:["all-or-nothing","catastrophizing","mind-reading","labeling"],
+  moves:["You're right, everything is ruined, so why bother keeping score.","One slip is one slip. It doesn't erase the days that came before it — use the plan and keep going.","Just don't think about it at all — push the thought away and it'll go away."],
+  moveCorrect:1,
+  hint1:"The thought turns one slip into a total failure — everything or nothing, no middle ground. Which distortion does that?",
+  hint2:"All-or-nothing has no middle ground. The balanced reframe keeps the middle: one slip is one slip."},
+ {title:"Day 3 — Name It",
+  story:"Day 3. Anxiety is climbing before a hard conversation, and the breathing is going fast and shallow. The signal is loud — and unnamed.",
+  signal:"Signal: tight chest, fast shallow breathing, a feeling with no name on it yet.",
+  feeling:"Name it first. Then breathe.",
+  skill:"tipp-breathing",
+  options:["tipp-breathing","tipp-temperature","opposite-fear","stop"],
+  moves:["Breathe as fast as you can to get more air in.","Just push through and ignore the feeling — feelings pass on their own.","Say it plainly — \"I'm anxious\" — then breathe in for 4, out for 6, until the breathing slows down."],
+  moveCorrect:2,
+  hint1:"The feeling has no name, and the breathing is feeding the anxiety. What do you do first — name it, or change the breathing?",
+  hint2:"Name it plainly, then slow the exhale: in for 4, out for 6. Which move does both?"},
+ {title:"Day 4 — HALT Check",
+  story:"Day 4. A craving is knocking, harder than yesterday — and it feels huge. But a knock feels huge when a port is standing open. Run the HALT check and find it.",
+  signal:"Signal: a loud craving, and four ports to check — Hungry, Angry, Lonely, Tired. One of them is open.",
+  feeling:"The craving is loud because a port is open. Find it.",
+  skill:"halt-check",
+  options:["halt-check","trigger-log","urge-surfing","improve-one-thing"],
+  moves:["Skip the check — knowing which port is open won't change the urge.","Fix the wrong port: eat a huge meal, even though the open port is tired.","Check all four ports honestly. Tired is open — the fix is real sleep tonight, not another late night."],
+  moveCorrect:2,
+  hint1:"Four ports, one open. The craving is loud because the system is already weakened. What finds the open port?",
+  hint2:"HALT is the check: Hungry, Angry, Lonely, Tired. The open one is tired — which move closes it?"},
+ {title:"Day 5 — The Language",
+  story:"Day 5. Today was hard — a bad meeting, a sharp word, a plan that fell through. And the sentence that showed up with it: \"I am a failure.\" One bad day, and the language just made it permanent.",
+  signal:"Signal: the sentence — \"I am a failure.\" One bad day turned into an identity.",
+  feeling:"\"I am\" locks the door. \"I had\" leaves it open.",
+  skill:"identity-language",
+  options:["identity-language","labeling","all-or-nothing","opposite-shame"],
+  moves:["\"I am a failure\" is just being honest with yourself — call it what it is.","Don't say anything about it at all — words don't matter, only actions do.","Say it the second way: \"I had a hard day.\" One bad day is something that happened — \"I am a failure\" is a sentence with no way out."],
+  moveCorrect:2,
+  hint1:"\"I am a failure\" turns one hard day into who you are. What kind of language leaves room to grow?",
+  hint2:"Swap \"I am\" for \"I had\". Same day, different future. Which move says it that way?"},
+ {title:"Day 6 — Restore Point",
+  story:"Day 6. Six days up, and the system is holding — but a restore point you haven't checked is a hope, not a plan. Read the backup plan back and verify it still works.",
+  signal:"Signal: the backup plan — call Marcus, go to the meeting, text my sponsor. Written down, but not verified since Day 1.",
+  feeling:"A plan you haven't checked is a hope. Verify it.",
+  skill:"backup-plan",
+  options:["backup-plan","halt-check","trigger-log","play-the-tape"],
+  moves:["The plan's in your head somewhere — good enough, you wrote it down once.","Throw the plan away — needing a plan means you're weak.","Read the plan back: call Marcus, go to the meeting, text my sponsor. Three names, one place — and the backup copy is saved too."],
+  moveCorrect:2,
+  hint1:"The plan was written on Day 1 and never checked again. What makes a hope into a plan?",
+  hint2:"Read it back and verify it: three names, one place, backup copy saved. Which move does that?"},
+ {title:"Day 7 — The Week in Review",
+  story:"Day 7. Seven days up. Seven skills used, seven days in a row of choosing the system over the urge. The map is waiting — mark the week green, and decide what Day 8 looks like.",
+  signal:"Signal: a 7-day streak, a green map, and a choice — celebrate it, or shrug it off like it was nothing.",
+  feeling:"Seven days is proof the system works. Say so.",
+  skill:"streak-review",
+  options:["streak-review","identity-language","tipp-breathing","all-or-nothing"],
+  moves:["Seven days is nothing — don't celebrate until you hit 90.","The streak doesn't matter, just forget the week and move on.","Mark all seven days green, celebrate the streak — seven days up — and commit to Day 8 tomorrow. One day at a time is how 90 gets built."],
+  moveCorrect:2,
+  hint1:"Seven days up, seven skills used. The streak is proof — what do you do with proof?",
+  hint2:"Celebration is maintenance, not vanity. Which move marks the week green and commits to Day 8?"}
+];
+</script>
+<script>
+/* ============ GAME STATE ============ */
+const SAVE_KEY = "systemRestoreV01";
+let dayIdx = 0;
+let score = 0;
+let stage = 0; // 0 = pick the skill, 1 = pick the move
+let hintsUsedThisDay = 0;
+let gameWon = false;
+
+function save(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({dayIdx, score, stage, hintsUsedThisDay, gameWon})); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return false;
+    const s = JSON.parse(raw);
+    dayIdx = s.dayIdx||0; score = s.score||0; stage = s.stage||0;
+    hintsUsedThisDay = s.hintsUsedThisDay||0; gameWon = !!s.gameWon;
+    if(dayIdx >= DAYS.length){ dayIdx = DAYS.length - 1; }
+    return true;
+  }catch(e){ return false; }
+}
+function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); }
+function restartDay(){
+  stage = 0; hintsUsedThisDay = 0; save(); renderDay();
+  showFeedback("Day restarted. Fresh look, Operator.", "ok");
+}
+function rankFor(s){
+  if(s>=780) return "System Restored";
+  if(s>=650) return "Senior Operator";
+  if(s>=500) return "Operator";
+  if(s>=350) return "Technician";
+  if(s>=200) return "Apprentice";
+  return "Rookie";
+}
+function updateProgress(){
+  document.getElementById("dayLabel").textContent = (Math.min(dayIdx+1,7)) + " / 7";
+  document.getElementById("scoreLabel").textContent = score;
+  document.getElementById("rankLabel").textContent = rankFor(score);
+  const pct = Math.round(((dayIdx + (stage?0.5:0)) / 7)*100);
+  document.getElementById("barFill").style.width = Math.min(100,pct) + "%";
+}
+function teachHTMLGeneral(){
+  return "<p><b>The core idea</b> — relapse prevention is maintenance: one day at a time, one skill at a time. Each day revisits a skill from an earlier game in the line — the Firewall, the Detective, the Lab, the Patch — and uses it for real.</p>"
+    + "<p>Each day has two steps: <b>1)</b> pick the skill that fits the day, <b>2)</b> pick the right move — the skill done properly, not the watered-down version and not the harmful one.</p>"
+    + "<p>+50 points per step, +20 bonus if you finish the day with no hints. Every day you finish lights up green on the 90-day map below.</p>";
+}
+function teachHTMLSkill(key){
+  const s = SKILLS[key];
+  return "<p><b>" + s.name + "</b> — " + s.what + "</p>"
+    + "<p><span style=\"color:var(--muted)\">Why it works: " + s.why + "</span></p>"
+    + "<p>How to run it: " + s.how + "</p>"
+    + "<p>Example: " + s.example + "</p>";
+}
+function showFeedback(text, kind){
+  const el = document.getElementById("feedbackArea");
+  el.innerHTML = "<div class=\"feedback " + kind + "\">" + text + "</div>";
+}
+function clearFeedback(){ document.getElementById("feedbackArea").innerHTML = ""; }
+
+function renderMap(){
+  const mapEl = document.getElementById("dayMap");
+  mapEl.innerHTML = "";
+  const done = gameWon ? 7 : dayIdx;
+  const current = gameWon ? 0 : dayIdx + 1;
+  for(let d = 1; d <= 90; d++){
+    const cell = document.createElement("div");
+    let cls = "cell";
+    if(d <= done) cls += " done";
+    else if(d === current) cls += " current";
+    else cls += " future";
+    cell.className = cls;
+    cell.textContent = d;
+    if(d > 7) cell.title = "Coming in v0.2";
+    mapEl.appendChild(cell);
+  }
+}
+function renderDay(){
+  const c = DAYS[dayIdx];
+  document.getElementById("dayTitle").textContent = c.title;
+  document.getElementById("dayStory").textContent = c.story;
+  document.getElementById("daySignal").textContent = c.signal;
+  document.getElementById("dayFeeling").textContent = c.feeling;
+  document.getElementById("hintArea").innerHTML = "";
+  const choicesEl = document.getElementById("choices");
+  choicesEl.innerHTML = "";
+  if(stage === 0){
+    document.getElementById("stageTitle").textContent = "📅 Step 1 — Pick the skill";
+    document.getElementById("teachBox").innerHTML = teachHTMLGeneral();
+    c.options.forEach(function(key){
+      const b = document.createElement("button");
+      b.textContent = SKILLS[key].name;
+      b.onclick = function(){ pickSkill(key, b); };
+      choicesEl.appendChild(b);
+    });
+  } else {
+    document.getElementById("stageTitle").textContent = "✏️ Step 2 — Pick the right move";
+    document.getElementById("teachBox").innerHTML = teachHTMLSkill(c.skill);
+    c.moves.forEach(function(text, i){
+      const b = document.createElement("button");
+      b.textContent = text;
+      b.onclick = function(){ pickMove(i, b); };
+      choicesEl.appendChild(b);
+    });
+  }
+  renderMap();
+  updateProgress(); save();
+  if(gameWon) showWin();
+}
+function showWin(){
+  document.getElementById("winPanel").style.display = "block";
+  document.getElementById("winText").innerHTML = "Seven days up. You logged your triggers, caught the all-or-nothing thought, named the feeling and breathed through it, closed the open HALT port, chose language that leaves room to grow, and verified your restore point. That's the whole line in one week — every skill from every game, used for real. Days 8–90 open in v0.2. One day at a time.";
+  document.getElementById("finalScore").textContent = score;
+  document.getElementById("finalRank").textContent = rankFor(score);
+  document.getElementById("barFill").style.width = "100%";
+}
+function pickSkill(key, btn){
+  const c = DAYS[dayIdx];
+  if(key === c.skill){
+    score += 50;
+    btn.classList.add("correct");
+    document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
+    showFeedback("✓ That's it — " + SKILLS[key].name + ". +50 pts\nNow step 2: pick the right move. Not the watered-down one, not the harmful one — the skill done properly.", "ok");
+    stage = 1;
+    setTimeout(renderDay, 900);
+  } else {
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    showFeedback("Not quite — that's " + SKILLS[key].name + ", and this day calls for a different skill. Read the signal again. What is the day actually asking for?", "no");
+    updateProgress(); save();
+  }
+}
+function pickMove(i, btn){
+  const c = DAYS[dayIdx];
+  if(i === c.moveCorrect){
+    score += 50;
+    btn.classList.add("correct");
+    document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
+    const bonus = hintsUsedThisDay === 0 ? 20 : 0;
+    score += bonus;
+    showFeedback("✓ Day complete! +50 pts" + (bonus ? " +20 no-hint bonus!" : "") + "\nThe move: \"" + c.moves[c.moveCorrect] + "\"", "ok");
+    setTimeout(function(){ completeDay(); }, 1100);
+  } else {
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    showFeedback("Not the right move. One of the other two dodges the skill, the other makes it worse. Read all three again and pick the skill done properly.", "no");
+    updateProgress(); save();
+  }
+}
+function completeDay(){
+  if(dayIdx >= DAYS.length - 1){
+    gameWon = true; save(); renderDay();
+    return;
+  }
+  dayIdx++; stage = 0; hintsUsedThisDay = 0; save();
+  clearFeedback();
+  renderDay();
+  showFeedback("— Next day unlocked. —", "ok");
+}
+function showHint(){
+  const c = DAYS[dayIdx];
+  score = Math.max(0, score - 10);
+  hintsUsedThisDay++;
+  const text = stage === 0 ? c.hint1 : c.hint2;
+  document.getElementById("hintArea").innerHTML = "<div class=\"hint-box\">💡 HINT (−10 pts)\n" + text + "</div>";
+  updateProgress(); save();
+}
+document.getElementById("btnHint").onclick = showHint;
+document.getElementById("btnRestartDay").onclick = restartDay;
+document.getElementById("btnRestartGame").onclick = restartGame;
+load();
+renderDay();
+</script>
+</body>
+</html>
