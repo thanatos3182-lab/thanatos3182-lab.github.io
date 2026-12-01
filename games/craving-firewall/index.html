@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>The Craving Firewall — Intrusion Attempts</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--green:#00ff66;--dim:#00cc44;--bg:#000;--panel:#050805;--border:#1a5c2e;--text:#c8ffd6;--muted:#7fb98a;--amber:#ffd75e;--red:#ff6b6b}
+  body{margin:0;background:#000;color:var(--text);font-family:ui-monospace,'Courier New',Menlo,Consolas,monospace;line-height:1.5}
+  a{color:var(--green)}
+  header{padding:16px 16px 8px;border-bottom:2px solid var(--border);background:linear-gradient(180deg,#021007,#000);text-align:center}
+  header h1{margin:0;color:var(--green);font-size:clamp(22px,5vw,34px);letter-spacing:2px;text-shadow:0 0 12px rgba(0,255,102,.5)}
+  header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  .progress{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:10px;font-size:13px}
+  .pill{border:1px solid var(--border);border-radius:20px;padding:4px 12px;background:#03130a;color:var(--text)}
+  .pill b{color:var(--green)}
+  .bar{width:min(420px,80vw);height:10px;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:#021007}
+  .bar>div{height:100%;background:var(--green);width:0%;transition:width .4s}
+  main{max-width:980px;margin:0 auto;padding:14px 12px 40px}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px}
+  .panel h2{margin:0 0 8px;color:var(--green);font-size:20px}
+  .panel h3{margin:14px 0 6px;color:var(--amber);font-size:14px;letter-spacing:1px;text-transform:uppercase}
+  .story{font-size:15px;white-space:pre-wrap}
+  .signal{font-size:17px;background:#02120a;border-left:4px solid var(--green);padding:12px;margin:12px 0;white-space:pre-wrap}
+  .teach{background:#02120a;border:1px dashed var(--dim);border-radius:8px;padding:12px;font-size:14px}
+  .teach code{background:#000;border:1px solid var(--border);padding:1px 6px;border-radius:4px;color:var(--green)}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  button{background:#03130a;color:var(--green);border:1px solid var(--dim);border-radius:8px;padding:10px 14px;font-family:inherit;font-size:14px;cursor:pointer;min-height:44px;text-align:left}
+  button:hover{background:#0a2a16}
+  button.primary{background:var(--green);color:#000;font-weight:bold;text-align:center}
+  button.danger{border-color:#7a2a2a;color:#ff9a9a}
+  .term{background:#000;border:1px solid var(--border);border-radius:8px;padding:12px;height:320px;overflow-y:auto;font-size:14px}
+  .term .line{white-space:pre-wrap;word-break:break-word}
+  .term .cmd{color:var(--green)}
+  .term .err{color:var(--red)}
+  .term .ok{color:var(--amber)}
+  .term-in{display:flex;gap:8px;margin-top:8px;align-items:center}
+  .term-in .prompt{color:var(--green);white-space:nowrap;font-size:14px}
+  .term-in input{flex:1;background:#03130a;color:var(--green);border:1px solid var(--dim);border-radius:6px;padding:10px;font-family:inherit;font-size:14px;min-width:0}
+  .term-in input:focus{outline:1px solid var(--green)}
+  .hint-box{margin-top:10px;background:#1a1200;border:1px solid #6b5510;color:#ffe9a8;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:14px}
+  .feedback{margin-top:12px;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:14px}
+  .feedback.ok{background:#02180a;border:1px solid var(--green)}
+  .win{border-color:var(--green);background:#02180a;text-align:center;padding:20px}
+  .win h2{font-size:26px}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+  @media(max-width:600px){.panel{padding:12px}.term{height:260px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔥 THE CRAVING FIREWALL — Intrusion Attempts</h1>
+  <p>Urges are intrusion attempts. You are the sysadmin. Hold the line.</p>
+  <div class="progress">
+    <span class="pill">Mission <b id="missionLabel">1 / 6</b></span>
+    <span class="pill">Score <b id="scoreLabel">0</b></span>
+    <span class="pill">Rank <b id="rankLabel">Rookie</b></span>
+    <div class="bar"><div id="barFill"></div></div>
+  </div>
+</header>
+<main>
+  <section class="panel" id="missionPanel">
+    <h2 id="missionTitle">Mission 1</h2>
+    <div class="story" id="missionStory"></div>
+    <div class="signal" id="missionSignal"></div>
+    <h3>📖 Teach — what you're learning</h3>
+    <div class="teach" id="teachBox"></div>
+    <div id="hintArea"></div>
+    <div class="btns">
+      <button id="btnHint">💡 Hint (−10 pts)</button>
+      <button id="btnRestartMission">↺ Restart mission</button>
+      <button id="btnRestartGame" class="danger">⟲ Restart whole game</button>
+    </div>
+    <div id="feedbackArea"></div>
+  </section>
+
+  <section class="panel">
+    <h2>💻 Terminal — admin@firewall</h2>
+    <div class="term" id="termOut"></div>
+    <div class="term-in">
+      <span class="prompt" id="termPrompt">admin@firewall:~$</span>
+      <input id="termIn" type="text" placeholder="type a command — try: help" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin:8px 0 0">Commands: help · ls · cat · ps · grep · tail -f · echo &gt; / &gt;&gt; · mkdir · touch · cp · rm · pwd · cd · clear · hint</p>
+  </section>
+
+  <section class="panel win" id="winPanel" style="display:none">
+    <h2 id="winTitle">🔥 FIREWALL SECURED — FIREWALL ADMIN</h2>
+    <p id="winText"></p>
+    <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
+    <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
+  </section>
+  <footer>Thanatos Entertainment Universe • Educational Games • The Craving Firewall v0.1 — Intrusion Attempts<br>
+  An urge is a wave: it rises, crests, and falls — you don't have to act on it.<br>
+  An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
+</main>
+<script>
+"use strict";
+/* ============ SIMULATED FILESYSTEM ============ */
+const FS = {
+  firewall: {
+    "triggers.log":
+      "[08:12] knock from stress — after a hard day\n" +
+      "[11:47] knock from the old route home — passed the liquor store\n" +
+      "[19:03] knock from a lonely evening — nobody around\n" +
+      "[22:31] knock from an argument — \"you'll feel better if...\"\n" +
+      "STATUS: 4 attempts today. All blocked. Firewall holding.",
+    "urge.log":
+      "wave rising... 40% — chest tight, hands restless\n" +
+      "wave rising... 70% — the urge is shouting now\n" +
+      "wave CREST... 95% — this is the worst of it. hold on.\n" +
+      "wave falling... 60% — it's already easing\n" +
+      "wave falling... 25% — almost gone\n" +
+      "wave passed. 0% — the urge is gone. you did nothing. you won.",
+    "halt-check.txt":
+      "HALT CHECK — four ports:\n" +
+      "hungry: OPEN — skipped lunch, running on coffee\n" +
+      "angry: CLOSED\n" +
+      "lonely: OPEN — haven't talked to anyone real today\n" +
+      "tired: CLOSED",
+    "consequences.log":
+      "00:01 — the first minute feels like relief\n" +
+      "00:15 — the relief is already wearing off\n" +
+      "01:00 — guilt shows up, right on schedule\n" +
+      "day 2 — the morning after: same problems, plus new ones\n" +
+      "day 2 — the trust you rebuilt takes a hit\n" +
+      "day 2 — back to day one, but heavier",
+    "firewall.rules":
+      "# FIREWALL RULES\n" +
+      "# rule 1: log every knock\n" +
+      "# rule 2: never open a port while the wave is up"
+  }
+};
+const PS_TABLE =
+  "  PID   %CPU  COMMAND\n" +
+  "  555   18.4  craving-spike\n" +
+  "  231   12.1  stress-loop\n" +
+  "  102    4.2  healthy-routine\n" +
+  "    7    1.0  firewall-daemon";
+
+/* ============ STATE ============ */
+const SAVE_KEY = "cravingFirewallV01";
+let cwd = "/";
+let score = 0;
+let missionIdx = 0;
+let hintsUsed = 0;
+let gameWon = false;
+let history = [];
+
+/* ============ PATH HELPERS ============ */
+function resolvePath(p){
+  const base = p.startsWith("/") ? [] : (cwd === "/" ? [] : cwd.slice(1).split("/"));
+  const parts = base.concat(p.split("/"));
+  const out = [];
+  for(const seg of parts){
+    if(!seg || seg === ".") continue;
+    if(seg === ".."){ out.pop(); continue; }
+    out.push(seg);
+  }
+  return out;
+}
+function getNode(parts){
+  let n = FS;
+  for(const s of parts){
+    if(n == null || typeof n !== "object") return undefined;
+    n = n[s];
+  }
+  return n;
+}
+function setNode(parts, value){
+  let n = FS;
+  for(let i = 0; i < parts.length - 1; i++){
+    if(n[parts[i]] == null || typeof n[parts[i]] !== "object") n[parts[i]] = {};
+    n = n[parts[i]];
+  }
+  n[parts[parts.length - 1]] = value;
+}
+function delNode(parts){
+  let n = FS;
+  for(let i = 0; i < parts.length - 1; i++){
+    if(n == null || typeof n !== "object") return false;
+    n = n[parts[i]];
+  }
+  if(n == null || !(parts[parts.length - 1] in n)) return false;
+  delete n[parts[parts.length - 1]];
+  return true;
+}
+function readFile(p){
+  const node = getNode(resolvePath(p));
+  return typeof node === "string" ? node : null;
+}
+</script>
+<script>
+/* ============ MISSIONS ============ */
+const MISSIONS = [
+ {title:"Mission 1 — Firewall Status",
+  story:"Something is knocking. Four times today, something tried to get in — and the firewall held. Before you can defend the system, you need to see what you're defending it from.",
+  signal:"Run `ps` to see what's running, then read the log: `cat firewall/triggers.log`",
+  teach:"<p><b>Triggers are intrusion attempts.</b> A trigger isn't a failure — it's a knock on the door. Stress, an old route, a lonely evening, an argument: each one is the system being tested.</p><p><b>Logging them is the first defense.</b> When you can see the attempts written down, they stop being a vague feeling and start being a list you can work with. Four attempts today. All blocked.</p><p>Try it: <code>ps</code> then <code>cat firewall/triggers.log</code></p>",
+  hint:"Two commands. First `ps` — see what's running. Then `cat firewall/triggers.log` — read the knocks.",
+  check:function(){ return history.some(function(h){ return h === "ps" || h === "ps aux" || h.indexOf("ps ") === 0; }) && history.some(function(h){ return /^cat\s+.*triggers\.log/.test(h); }); }},
+ {title:"Mission 2 — Urge Surfing",
+  story:"A wave is up right now. The urge is shouting, and every part of you wants to act on it. Don't. Just watch it. An urge is a wave: it rises, it crests, and it falls — whether you act on it or not.",
+  signal:"Watch the wave in real time: `tail -f firewall/urge.log`",
+  teach:"<p><b>Urge surfing.</b> An urge feels permanent while it's happening. It isn't. Like a wave, it rises to a crest — the worst of it — and then it falls on its own. You don't have to fight it. You don't have to obey it. You just ride it out.</p><p><b>The proof is in the log.</b> Watch the whole wave: rising, crest, falling, gone. The urge passed — and you did nothing. That's the win.</p><p>Try it: <code>tail -f firewall/urge.log</code></p>",
+  hint:"The command is `tail -f firewall/urge.log` — the -f means follow, so you watch the wave as it moves.",
+  check:function(){ return history.some(function(h){ return /^tail\s+-f\s+.*urge\.log/.test(h); }); }},
+ {title:"Mission 3 — HALT",
+  story:"Four ports on your firewall. Two of them are standing open right now — and an open port makes every knock louder. Check the HALT status and close what's open.",
+  signal:"Read the check: `cat firewall/halt-check.txt` — then close the open ports with `echo ... >> firewall/halt-check.txt`",
+  teach:"<p><b>HALT — Hungry, Angry, Lonely, Tired.</b> These four states are open ports. When one is open, every craving hits harder, because the system is already weakened. Close the ports and the knocks get quieter.</p><p><b>Fix what's open, one port at a time.</b> Hungry is open — eat a real meal. Lonely is open — call someone real. Log the fix the same way you logged the knock.</p><p>Try it: <code>cat firewall/halt-check.txt</code> then <code>echo \"hungry: CLOSED — ate a real meal\" >> firewall/halt-check.txt</code> and <code>echo \"lonely: CLOSED — called a friend\" >> firewall/halt-check.txt</code></p>",
+  hint:"First read the check with `cat firewall/halt-check.txt`. Then close both open ports with echo >> — one line for hungry, one for lonely, each ending in CLOSED.",
+  check:function(){ const f = readFile("firewall/halt-check.txt"); return !!f && f.indexOf("hungry: CLOSED") !== -1 && f.indexOf("lonely: CLOSED") !== -1; }},
+ {title:"Mission 4 — Play the Tape Forward",
+  story:"The urge is making its case: \"just the first minute.\" Don't stop at the first minute. Play the whole tape — all the way to the morning after — and then decide.",
+  signal:"Read the tape: `cat firewall/consequences.log` — then find the morning after: `grep \"day 2\" firewall/consequences.log`",
+  teach:"<p><b>Play the tape forward.</b> A craving only ever shows you the first minute — the relief. It never shows you minute fifteen, hour one, or day two. Playing the tape means watching the whole thing: the relief wearing off, the guilt showing up on schedule, the morning after with the same problems plus new ones.</p><p><b>The ending is always the same.</b> That's not pessimism, it's the log. Read it, then decide with the full tape in front of you.</p><p>Try it: <code>cat firewall/consequences.log</code> then <code>grep \"day 2\" firewall/consequences.log</code></p>",
+  hint:"First `cat firewall/consequences.log` to read the whole tape. Then `grep \"day 2\" firewall/consequences.log` to pull out just the morning-after lines.",
+  check:function(){ return history.some(function(h){ return /^cat\s+.*consequences\.log/.test(h); }) && history.some(function(h){ return h.indexOf("grep") !== -1 && h.indexOf("day 2") !== -1 && h.indexOf("consequences.log") !== -1; }); }},
+ {title:"Mission 5 — Delay & Distract",
+  story:"The wave is up, so no decisions get made right now — that's the rule. Set it in the firewall rules, then give the system a healthy process to run instead of the craving.",
+  signal:"Add the rule: `echo \"RULE: wait 15 minutes — no decision while the wave is up\" >> firewall/firewall.rules` — then `mkdir firewall/healthy-processes` and `touch firewall/healthy-processes/walk.txt`",
+  teach:"<p><b>Delay.</b> No decision while the wave is up. Fifteen minutes is enough for the crest to pass — and most urges don't survive fifteen minutes of not being obeyed.</p><p><b>Distract.</b> A system with nothing to run will run the craving. Give it a healthy process instead: a walk, a call, one real thing. The craving can't hold the CPU when something better is running.</p><p>Try it: <code>echo \"RULE: wait 15 minutes — no decision while the wave is up\" >> firewall/firewall.rules</code> then <code>mkdir firewall/healthy-processes</code> and <code>touch firewall/healthy-processes/walk.txt</code></p>",
+  hint:"Three commands: echo the rule into firewall.rules with >>, then mkdir the healthy-processes folder, then touch walk.txt inside it.",
+  check:function(){ const r = readFile("firewall/firewall.rules"); return !!r && r.indexOf("wait 15") !== -1 && getNode(resolvePath("firewall/healthy-processes/walk.txt")) !== undefined; }},
+ {title:"Mission 6 — Patch & Backup",
+  story:"Last step: write the restore point. A backup plan written down before you need it means the worst moment isn't the moment you have to decide what to do. Write it, back it up, verify it.",
+  signal:"Write the plan: `echo \"restore point: call Marcus, go to the meeting, text my sponsor\" > firewall/backup-plan.txt` — then `cp firewall/backup-plan.txt firewall/backup-plan.bak` and `cat firewall/backup-plan.txt`",
+  teach:"<p><b>A backup plan is a restore point.</b> Written down before you need it: who to call, where to go, what to do first. When the worst moment comes, you don't decide — you restore.</p><p><b>Back up the backup.</b> One copy is a hope. Two copies is a plan. And verify it — read it back, so you know it says what you meant.</p><p>Try it: <code>echo \"restore point: call Marcus, go to the meeting, text my sponsor\" > firewall/backup-plan.txt</code> then <code>cp firewall/backup-plan.txt firewall/backup-plan.bak</code> and <code>cat firewall/backup-plan.txt</code></p>",
+  hint:"Echo the restore point into backup-plan.txt with a single >, then cp it to backup-plan.bak so you have two copies.",
+  check:function(){ const p = readFile("firewall/backup-plan.txt"); return !!p && p.indexOf("call") !== -1 && getNode(resolvePath("firewall/backup-plan.bak")) !== undefined; }}
+];
+
+/* ============ TERMINAL OUTPUT ============ */
+function termLine(text, cls){
+  const out = document.getElementById("termOut");
+  const div = document.createElement("div");
+  div.className = "line" + (cls ? " " + cls : "");
+  div.textContent = text;
+  out.appendChild(div);
+  out.scrollTop = out.scrollHeight;
+}
+function termCmd(raw){
+  termLine("admin@firewall:" + (cwd === "/" ? "~" : cwd) + "$ " + raw, "cmd");
+}
+function termErr(text){ termLine(text, "err"); }
+
+/* ============ COMMANDS ============ */
+function runCommand(raw){
+  raw = (raw || "").trim();
+  if(!raw) return;
+  history.push(raw);
+  termCmd(raw);
+  if(raw === "hint"){ showHint(); checkMission(); save(); return; }
+  if(raw === "clear"){ document.getElementById("termOut").innerHTML = ""; checkMission(); save(); return; }
+  if(raw === "help"){
+    termLine("Available commands:");
+    termLine("  ls [path]        list files and folders");
+    termLine("  cat <file>       read a file");
+    termLine("  ps               see running processes");
+    termLine("  grep <word> <file>  find lines containing a word");
+    termLine("  tail -f <file>   follow a file as it changes");
+    termLine("  echo \"text\" > <file>    write a file");
+    termLine("  echo \"text\" >> <file>   append to a file");
+    termLine("  mkdir <dir>      make a folder");
+    termLine("  touch <file>     create an empty file");
+    termLine("  cp <src> <dst>   copy a file");
+    termLine("  rm <file>        delete a file");
+    termLine("  pwd · cd <dir>   where you are · move around");
+    termLine("  clear · hint · help");
+    checkMission(); save(); return;
+  }
+  // echo with redirection
+  if(raw === "echo" || raw.indexOf("echo ") === 0){
+    const m = raw.match(/^echo\s+(?:"([^"]*)"|'([^']*)'|(.+?))\s*(>>|>)\s*(\S+)\s*$/);
+    if(m){
+      const text = m[1] !== undefined ? m[1] : (m[2] !== undefined ? m[2] : m[3]);
+      const append = m[4] === ">>";
+      const parts = resolvePath(m[5]);
+      const parent = getNode(parts.slice(0, -1));
+      if(parent == null || typeof parent !== "object"){ termErr("bash: " + m[5] + ": No such file or directory"); checkMission(); save(); return; }
+      const cur = getNode(parts);
+      if(cur != null && typeof cur === "object"){ termErr("bash: " + m[5] + ": Is a directory"); checkMission(); save(); return; }
+      setNode(parts, append && typeof cur === "string" ? cur + "\n" + text : text);
+      checkMission(); save(); return;
+    }
+    const m2 = raw.match(/^echo\s+(?:"([^"]*)"|'([^']*)'|(.+))$/);
+    termLine(m2 ? (m2[1] !== undefined ? m2[1] : (m2[2] !== undefined ? m2[2] : m2[3])) : "");
+    checkMission(); save(); return;
+  }
+  const tokens = raw.split(/\s+/);
+  const cmd = tokens[0];
+  const args = tokens.slice(1);
+  if(cmd === "pwd"){ termLine(cwd); }
+  else if(cmd === "cd"){
+    const target = args[0] || "/";
+    const node = getNode(resolvePath(target));
+    if(node == null){ termErr("bash: cd: " + target + ": No such file or directory"); }
+    else if(typeof node !== "object"){ termErr("bash: cd: " + target + ": Not a directory"); }
+    else { cwd = "/" + resolvePath(target).join("/"); if(cwd === "/") cwd = "/"; document.getElementById("termPrompt").textContent = "admin@firewall:" + (cwd === "/" ? "~" : cwd) + "$"; }
+  }
+  else if(cmd === "ls"){
+    const target = args[0] || cwd;
+    const node = getNode(resolvePath(target));
+    if(node == null){ termErr("ls: cannot access '" + target + "': No such file or directory"); }
+    else if(typeof node === "string"){ termLine(target.split("/").pop()); }
+    else { termLine(Object.keys(node).sort().join("  ") || "(empty)"); }
+  }
+  else if(cmd === "cat"){
+    if(!args[0]){ termErr("cat: missing file"); }
+    else {
+      const node = getNode(resolvePath(args[0]));
+      if(node == null){ termErr("cat: " + args[0] + ": No such file or directory"); }
+      else if(typeof node !== "string"){ termErr("cat: " + args[0] + ": Is a directory"); }
+      else { termLine(node); }
+    }
+  }
+  else if(cmd === "ps"){ termLine(PS_TABLE); }
+  else if(cmd === "grep"){
+    const gm = raw.match(/^grep\s+(?:"([^"]*)"|'([^']*)'|(\S+))\s+(\S+)\s*$/);
+    if(!gm){ termErr("grep: usage: grep <word> <file>"); }
+    else {
+      const word = gm[1] !== undefined ? gm[1] : (gm[2] !== undefined ? gm[2] : gm[3]);
+      const file = gm[4];
+      const node = getNode(resolvePath(file));
+      if(node == null){ termErr("grep: " + file + ": No such file or directory"); }
+      else if(typeof node !== "string"){ termErr("grep: " + file + ": Is a directory"); }
+      else {
+        const hits = node.split("\n").filter(function(l){ return l.indexOf(word) !== -1; });
+        termLine(hits.length ? hits.join("\n") : "(no matches)");
+      }
+    }
+  }
+  else if(cmd === "tail"){
+    const file = args[args.length - 1];
+    const node = getNode(resolvePath(file));
+    if(node == null){ termErr("tail: cannot open '" + file + "' for reading: No such file or directory"); }
+    else if(typeof node !== "string"){ termErr("tail: " + file + ": Is a directory"); }
+    else {
+      const lines = node.split("\n");
+      termLine(lines.slice(-10).join("\n"));
+      if(args.indexOf("-f") !== -1) termLine("(stream ended — the wave passed)", "ok");
+    }
+  }
+  else if(cmd === "mkdir"){
+    if(!args[0]){ termErr("mkdir: missing operand"); }
+    else {
+      const parts = resolvePath(args[0]);
+      const parent = getNode(parts.slice(0, -1));
+      if(getNode(parts) !== undefined){ termErr("mkdir: cannot create directory '" + args[0] + "': File exists"); }
+      else if(parent == null || typeof parent !== "object"){ termErr("mkdir: cannot create directory '" + args[0] + "': No such file or directory"); }
+      else { setNode(parts, {}); }
+    }
+  }
+  else if(cmd === "touch"){
+    if(!args[0]){ termErr("touch: missing file operand"); }
+    else {
+      const parts = resolvePath(args[0]);
+      const parent = getNode(parts.slice(0, -1));
+      if(parent == null || typeof parent !== "object"){ termErr("touch: cannot touch '" + args[0] + "': No such file or directory"); }
+      else if(getNode(parts) === undefined){ setNode(parts, ""); }
+    }
+  }
+  else if(cmd === "cp"){
+    if(args.length < 2){ termErr("cp: missing file operand"); }
+    else {
+      const src = getNode(resolvePath(args[0]));
+      if(src == null){ termErr("cp: cannot stat '" + args[0] + "': No such file or directory"); }
+      else if(typeof src !== "string"){ termErr("cp: '" + args[0] + "' is a directory"); }
+      else {
+        const dstParts = resolvePath(args[1]);
+        const parent = getNode(dstParts.slice(0, -1));
+        if(parent == null || typeof parent !== "object"){ termErr("cp: cannot create '" + args[1] + "': No such file or directory"); }
+        else { setNode(dstParts, src); }
+      }
+    }
+  }
+  else if(cmd === "rm"){
+    const target = args[args.length - 1];
+    if(!target || target === "-rf" || target === "-r"){ termErr("rm: missing operand"); }
+    else if((args.indexOf("-rf") !== -1 || args.indexOf("-r") !== -1) && (target === "/" || target === "/*" || target === ".")){
+      termErr("Nice try. The firewall does not allow deleting the whole system.");
+    }
+    else {
+      const parts = resolvePath(target);
+      const node = getNode(parts);
+      if(node == null){ termErr("rm: cannot remove '" + target + "': No such file or directory"); }
+      else if(typeof node === "object"){ termErr("rm: cannot remove '" + target + "': Is a directory"); }
+      else { delNode(parts); }
+    }
+  }
+  else { termErr("bash: " + cmd + ": command not found — try: help"); }
+  checkMission(); save();
+}
+</script>
+<script>
+/* ============ GAME LOGIC ============ */
+function save(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({cwd: cwd, score: score, missionIdx: missionIdx, hintsUsed: hintsUsed, gameWon: gameWon, history: history, fs: FS})); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return false;
+    const s = JSON.parse(raw);
+    cwd = s.cwd || "/";
+    score = s.score || 0;
+    missionIdx = s.missionIdx || 0;
+    hintsUsed = s.hintsUsed || 0;
+    gameWon = !!s.gameWon;
+    history = s.history || [];
+    if(s.fs){
+      for(const k in FS) delete FS[k];
+      for(const k in s.fs) FS[k] = s.fs[k];
+    }
+    if(missionIdx >= MISSIONS.length) missionIdx = MISSIONS.length - 1;
+    return true;
+  }catch(e){ return false; }
+}
+function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); }
+function restartMission(){
+  hintsUsed = 0; save();
+  showFeedback("Mission restarted. Fresh look, Admin.", "ok");
+  renderMission();
+}
+function rankFor(s){
+  if(s >= 650) return "Firewall Admin";
+  if(s >= 500) return "Senior Admin";
+  if(s >= 350) return "Admin";
+  if(s >= 200) return "Operator";
+  if(s >= 100) return "Apprentice";
+  return "Rookie";
+}
+function updateProgress(){
+  document.getElementById("missionLabel").textContent = Math.min(missionIdx + 1, 6) + " / 6";
+  document.getElementById("scoreLabel").textContent = score;
+  document.getElementById("rankLabel").textContent = rankFor(score);
+  const pct = Math.round((missionIdx / 6) * 100);
+  document.getElementById("barFill").style.width = Math.min(100, pct) + "%";
+}
+function showFeedback(text, kind){
+  const el = document.getElementById("feedbackArea");
+  el.innerHTML = "<div class=\"feedback " + kind + "\">" + text + "</div>";
+}
+function renderMission(){
+  const m = MISSIONS[missionIdx];
+  document.getElementById("missionTitle").textContent = m.title;
+  document.getElementById("missionStory").textContent = m.story;
+  document.getElementById("missionSignal").textContent = m.signal;
+  document.getElementById("teachBox").innerHTML = m.teach;
+  document.getElementById("hintArea").innerHTML = "";
+  document.getElementById("termPrompt").textContent = "admin@firewall:" + (cwd === "/" ? "~" : cwd) + "$";
+  updateProgress(); save();
+  if(gameWon) showWin();
+}
+function showWin(){
+  document.getElementById("winPanel").style.display = "block";
+  document.getElementById("winText").innerHTML = "All 6 missions complete. The firewall held, the wave passed, the ports are closed, and the restore point is written down. That is the whole skill: see the knock, ride the wave, close the ports, play the tape, wait it out, and have a plan for the worst moment. The full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+  document.getElementById("finalScore").textContent = score;
+  document.getElementById("finalRank").textContent = rankFor(score);
+  document.getElementById("barFill").style.width = "100%";
+}
+function checkMission(){
+  if(gameWon || missionIdx >= MISSIONS.length) return;
+  const m = MISSIONS[missionIdx];
+  let ok = false;
+  try{ ok = m.check(); }catch(e){ ok = false; }
+  if(!ok) return;
+  score += 100;
+  const bonus = hintsUsed === 0 ? 20 : 0;
+  score += bonus;
+  termLine("✓ Mission complete! +100 pts" + (bonus ? " +20 no-hint bonus!" : ""), "ok");
+  if(missionIdx >= MISSIONS.length - 1){
+    gameWon = true; save(); renderMission();
+    showFeedback("— Firewall secured. All 6 missions complete. —", "ok");
+    return;
+  }
+  missionIdx++; hintsUsed = 0; save();
+  renderMission();
+  showFeedback("— Next mission unlocked. —", "ok");
+}
+function showHint(){
+  const m = MISSIONS[missionIdx];
+  score = Math.max(0, score - 10);
+  hintsUsed++;
+  document.getElementById("hintArea").innerHTML = "<div class=\"hint-box\">💡 HINT (−10 pts)\n" + m.hint + "</div>";
+  termLine("hint: " + m.hint);
+  updateProgress(); save();
+}
+document.getElementById("btnHint").onclick = showHint;
+document.getElementById("btnRestartMission").onclick = restartMission;
+document.getElementById("btnRestartGame").onclick = restartGame;
+document.getElementById("termIn").addEventListener("keydown", function(e){
+  if(e.key === "Enter"){
+    const v = this.value;
+    this.value = "";
+    runCommand(v);
+  }
+});
+load();
+renderMission();
+termLine("Welcome to The Craving Firewall. Type 'help' to see your commands.");
+termLine("Mission 1 is waiting: check what's knocking. Try: ps");
+</script>
+</body>
+</html>
