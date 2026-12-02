@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Recovery Kombat — v0.1</title>
+<style>
+  :root { font-family: "Trebuchet MS", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #0d0612; color: #f3e8ff; height: 100%; overflow: hidden; touch-action: none; }
+  #wrap { display: flex; flex-direction: column; height: 100%; max-width: 960px; margin: 0 auto; }
+  #hud { display: flex; gap: 10px; align-items: center; padding: 6px 10px; background: #1a0b26; font-size: 14px; flex-wrap: wrap; border-bottom: 1px solid #3d1a52; }
+  .chip { padding: 2px 8px; border-radius: 10px; background: #2a1238; color: #d9a7ff; font-size: 12px; }
+  canvas { display: block; width: 100%; flex: 1; object-fit: contain; background: #0d0612; }
+  #touch { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
+  .trow { display: flex; justify-content: space-between; gap: 8px; }
+  .tbtn { flex: 1; padding: 13px 0; text-align: center; background: #2a1238; border-radius: 12px; font-weight: bold; user-select: none; }
+  .tbtn:active { background: #8b2fbf; }
+  #foot { padding: 6px 10px; text-align: center; font-size: 12px; color: #c9a7e8; background: #1a0b26; border-top: 1px solid #3d1a52; }
+  #overlay { position: absolute; inset: 0; background: rgba(8,4,14,.93); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+  #overlay.show { display: flex; }
+  #qbox { max-width: 600px; background: #1c0e2b; border: 2px solid #8b2fbf; border-radius: 14px; padding: 20px; box-shadow: 0 0 40px #8b2fbf44; }
+  #qtext { font-size: 22px; font-weight: bold; margin-bottom: 14px; color: #ffd54f; }
+  .ans { display: block; width: 100%; margin: 8px 0; padding: 12px; background: #2a1238; color: #f3e8ff; border: 1px solid #8b2fbf; border-radius: 10px; font-size: 15px; cursor: pointer; }
+  .ans:active { background: #8b2fbf; }
+  #fb { min-height: 24px; margin-top: 10px; color: #ffd54f; font-size: 15px; }
+  h1 { font-size: 16px; margin: 0; color: #e0aaff; text-shadow: 0 0 10px #8b2fbf66; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud">
+    <h1>RECOVERY KOMBAT</h1>
+    <span id="fight" class="chip">FIGHT 1 — IMPULSE</span>
+    <span style="margin-left:auto" class="chip">J Name · K Breathe · L Call · H Pause · G Ground</span>
+  </div>
+  <div style="position:relative; flex:1; display:flex;">
+    <canvas id="cv" width="960" height="540"></canvas>
+    <div id="overlay"><div id="qbox">
+      <div id="qtext"></div>
+      <div id="answers"></div>
+      <div id="fb"></div>
+    </div></div>
+  </div>
+  <div id="touch">
+    <div class="trow">
+      <div class="tbtn" id="bL">&larr;</div>
+      <div class="tbtn" id="bR">&rarr;</div>
+      <div class="tbtn" id="bJ">JUMP</div>
+      <div class="tbtn" id="bBL">BLOCK</div>
+    </div>
+    <div class="trow">
+      <div class="tbtn" id="bN">NAME</div>
+      <div class="tbtn" id="bBR">BREATHE</div>
+      <div class="tbtn" id="bC">CALL</div>
+      <div class="tbtn" id="bP">PAUSE</div>
+      <div class="tbtn" id="bG">GROUND</div>
+    </div>
+  </div>
+  <div id="foot">A learning game, not medical care. If you are in crisis, call or text 988 (US).</div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const W = 960, H = 540, GROUND = 460;
+const ARENA_L = 60, ARENA_R = 900;
+
+// ---- Move table: v0.2 adds moves (Meeting, Write, Move, ...) without restructuring.
+// Name (J/Z): quick jab, reveals the opponent's next attack + its counter.
+// Breathe (K/X): heavy, the counter to a rush — 18 damage and breaks the rush.
+// Call (L/C): special, costs 30 Clarity, fires a support wave across the stage.
+// Pause (H/B): 20-tick counter window — deflect an attack that lands inside it.
+// Ground (G/V, hold): defensive stance, +2 Clarity per tick, takes 50% damage.
+const MOVES = {
+  Name:    { keys:['j','z'], range:70,  dmg:4,  dur:12, cd:12, cost:0,  hitTick:5,  clarity:5 },
+  Breathe: { keys:['k','x'], range:90,  dmg:10, dur:28, cd:28, cost:0,  hitTick:8,  clarity:0, counterDmg:18 },
+  Call:    { keys:['l','c'], range:999, dmg:8,  dur:20, cd:30, cost:30, hitTick:0,  clarity:0 },
+  Pause:   { keys:['h','b'], range:0,   dmg:12, dur:20, cd:40, cost:0,  hitTick:-1, clarity:8 },
+  Ground:  { keys:['g','v'], hold:true },
+};
+
+// ---- Ladder (v0.1): Impulse, then Craving. v0.2 adds Shame, Rationalization,
+// Isolation, Anger, Automatic Thinking, and The Old Habits.
+const FIGHTS = [
+  { name:'Impulse', color:'#e74c3c', dark:'#7a1f18', sigil:'⚡', walk:1.8,
+    lesson:'Impulse wants you to act NOW. It always twitches first. Pause. The urge peaks and passes — you don\'t have to obey it.',
+    learned:[
+      'Impulse always twitches before it lunges. Watch for the shake.',
+      'Pause beats a lunge — deflect it and it hurts itself.',
+      'Name It to see what is coming next.' ] },
+  { name:'Craving', color:'#9b59b6', dark:'#4a2358', sigil:'〰', walk:1.5,
+    lesson:'Craving comes in waves. It always glows before it rushes. Breathe when you see the glow — the wave breaks. A craving lasts minutes, not forever. Ride the wave.',
+    learned:[
+      'Craving glows before it rushes. Breathe when you see the glow.',
+      'A Whisper is slow — block it and bank Clarity.',
+      'The wave always breaks. Ride it out.' ] },
+];
+
+// ---- Top-level game state (reachable by the automated fight bot) ----
+let pl = { x:200, y:GROUND-60, w:36, h:60, hp:100, face:1, onG:true, vy:0, vx:0,
+  blocking:false, grounding:false, move:'', moveT:0, moveCd:0, moveHitDone:false,
+  hitBy:0, stun:0, anim:0 };
+let op = null; // built by makeOpponent()
+let phase = 'intro';      // 'intro' | 'fight' | 'roundEnd' | 'matchEnd'
+let round = 1;
+let roundWins = { pl:0, op:0 };
+let clarity = 40;
+let fightIndex = 0;
+let timer = 3600;         // 60 seconds per round
+let introT = 70;
+let ticks = 0;
+let paused = false;
+let revealT = 0, revealText = '';
+let toastMsg = '', toastT = 0, flashMsg = '', flashT = 0;
+let announce = '', announceT = 0;
+const parts = [];         // particles {x,y,vx,vy,life,col,r}
+const projectiles = [];   // {x,y,vx,owner:'pl'|'op',dmg,travelled}
+const blasts = [];        // Breathe rings {x,y,r,life}
+
+const keys = {};
+const L = document.getElementById('bL'), R = document.getElementById('bR'), J = document.getElementById('bJ'), BL = document.getElementById('bBL');
+const BN = document.getElementById('bN'), BBR = document.getElementById('bBR'), BC = document.getElementById('bC'), BP = document.getElementById('bP'), BG = document.getElementById('bG');
+let tL=false,tR=false,tJ=false,tBL=false,tN=false,tBR=false,tC=false,tP=false,tG=false;
+const hold=(el,set)=>{ ['pointerdown','pointerenter'].forEach(e=>el.addEventListener(e,ev=>{if(ev.buttons!==undefined&&ev.buttons===0&&e==='pointerenter')return;set(true);})); ['pointerup','pointerleave','pointercancel'].forEach(e=>el.addEventListener(e,()=>set(false))); };
+hold(L,v=>tL=v); hold(R,v=>tR=v); hold(J,v=>tJ=v); hold(BL,v=>tBL=v);
+hold(BN,v=>tN=v); hold(BBR,v=>tBR=v); hold(BC,v=>tC=v); hold(BP,v=>tP=v); hold(BG,v=>tG=v);
+addEventListener('keydown',e=>{ keys[e.key]=true; if(e.key===' ')e.preventDefault(); });
+addEventListener('keyup',e=>keys[e.key]=false);
+
+function burst(x,y,col,n,up){
+  for(let i=0;i<n;i++) parts.push({x,y,vx:(Math.random()-0.5)*5,vy:(Math.random()-0.7)*(up?7:4),life:1,col,r:2+Math.random()*3});
+}
+function toast(s){ toastMsg = s; toastT = 180; }
+function flash(s){ flashMsg = s; flashT = 90; }
+function addClarity(n){ clarity = Math.min(100, clarity + n); }
+function overlay(v){ document.getElementById('overlay').classList.toggle('show', v); }
+function showOverlay(title, bodyHtml, btnText, btnFn){
+  document.getElementById('qtext').textContent = title;
+  document.getElementById('answers').innerHTML = bodyHtml;
+  document.getElementById('fb').textContent = '';
+  const btn = document.createElement('button'); btn.className='ans'; btn.textContent = btnText;
+  btn.onclick = btnFn;
+  document.getElementById('answers').appendChild(btn);
+  overlay(true);
+}
+
+function makeOpponent(F){
+  return { name:F.name, color:F.color, dark:F.dark, sigil:F.sigil, walk:F.walk,
+    x:760, y:GROUND-60, w:44, h:60, hp:100, face:-1,
+    state:'idle', attack:'', tele:0, t:60, cd:0, stagger:0, glow:0, hitDone:false, ph:Math.random()*7 };
+}
+
+function startFight(i){
+  fightIndex = i;
+  op = makeOpponent(FIGHTS[i]);
+  roundWins = { pl:0, op:0 };
+  round = 1;
+  clarity = 40;
+  document.getElementById('fight').textContent = 'FIGHT ' + (i+1) + ' — ' + FIGHTS[i].name.toUpperCase();
+  startRound();
+}
+
+function startRound(){
+  pl.hp = 100; op.hp = 100;
+  pl.x = 200; op.x = 760;
+  pl.y = GROUND - pl.h; op.y = GROUND - op.h;
+  pl.vy = 0; pl.vx = 0; pl.face = 1; op.face = -1;
+  timer = 3600; introT = 70;
+  phase = 'intro'; paused = false;
+  op.state = 'idle'; op.t = 60; op.cd = 0; op.attack = ''; op.tele = 0;
+  op.stagger = 0; op.glow = 0; op.hitDone = false;
+  pl.move = ''; pl.moveT = 0; pl.moveCd = 0; pl.moveHitDone = false;
+  pl.blocking = false; pl.grounding = false; pl.hitBy = 0; pl.stun = 0;
+  projectiles.length = 0; blasts.length = 0;
+  revealT = 0; revealText = '';
+  announce = 'ROUND ' + round; announceT = 40;
+  overlay(false);
+}
+
+// Round winner: higher hp on timeout; if both hit 0 the same tick, the player
+// takes the round (you held the line).
+function endRound(){
+  if (phase !== 'fight') return;
+  let winner;
+  if (pl.hp <= 0 && op.hp <= 0) winner = 'pl';
+  else if (op.hp <= 0) winner = 'pl';
+  else if (pl.hp <= 0) winner = 'op';
+  else winner = pl.hp >= op.hp ? 'pl' : 'op';
+  roundWins[winner]++;
+  if (roundWins.pl >= 2){ showMatchEnd(true); return; }
+  if (roundWins.op >= 2){ showMatchEnd(false); return; }
+  phase = 'roundEnd'; paused = true;
+  const F = FIGHTS[fightIndex];
+  const learned = F.learned[(round-1) % F.learned.length];
+  announce = winner === 'pl' ? 'BREAKTHROUGH!' : 'HELD BACK'; announceT = 9999;
+  showOverlay(announce,
+    '<div style="font-size:16px;line-height:1.6">What you learned:<br><b>' + learned + '</b><br><br>Round score: ' + roundWins.pl + ' — ' + roundWins.op + '</div>',
+    'Continue', ()=>{ round++; startRound(); });
+}
+
+function showMatchEnd(won){
+  phase = 'matchEnd'; paused = true;
+  const F = FIGHTS[fightIndex];
+  if (won){
+    announce = 'BREAKTHROUGH!'; announceT = 9999;
+    const done = fightIndex === 1;
+    showOverlay('YOU HELD THE LINE',
+      '<div style="font-size:16px;line-height:1.6"><b>' + F.name + ' is beaten.</b><br><br>' + F.lesson +
+      (done ? '<br><br>Ladder complete — v0.2 adds Shame, Rationalization, Isolation, Anger, Automatic Thinking, and The Old Habits.' : '') + '</div>',
+      done ? 'Play again' : 'Next fight →',
+      ()=>{ startFight(done ? 0 : 1); });
+  } else {
+    announce = 'HELD BACK'; announceT = 9999;
+    showOverlay('THE TRIGGER HELD ITS GROUND',
+      '<div style="font-size:16px;line-height:1.6">It got you this time. That is not the end — it is a round.<br><br>Watch the tell. Pick the counter. Go again.</div>',
+      'Try again', ()=>{ startFight(fightIndex); });
+  }
+}
+
+// ---- Player moves ----
+function edgeGap(){
+  return Math.abs((op.x+op.w/2) - (pl.x+pl.w/2)) - (pl.w+op.w)/2;
+}
+function nextAttackName(){
+  if (!op) return '';
+  if (op.name === 'Impulse') return 'Lunge';
+  const dist = Math.abs(op.x - pl.x);
+  return dist > 300 ? 'Whisper' : 'Wave Rush';
+}
+function counterFor(atk){
+  if (atk === 'Lunge') return 'Pause or Breathe';
+  if (atk === 'Wave Rush') return 'Breathe';
+  if (atk === 'Whisper') return 'Block';
+  return 'Watch it';
+}
+
+function doMove(name){
+  if (phase !== 'fight') return;
+  if (pl.moveT > 0 || pl.moveCd > 0 || pl.stun > 0) return;
+  if (pl.blocking || pl.grounding) return;
+  const M = MOVES[name];
+  if (!M || M.hold) return;
+  if (name === 'Call'){
+    if (clarity < M.cost){ flash('Not enough Clarity!'); return; }
+    clarity -= M.cost;
+    projectiles.push({ x: pl.x + pl.w/2 + pl.face*24, y: pl.y + 30, vx: 8*pl.face, owner:'pl', dmg:M.dmg, travelled:0 });
+    burst(pl.x + pl.w/2, pl.y + 30, '#ffd54f', 10, true);
+  }
+  pl.move = name; pl.moveT = M.dur; pl.moveCd = M.cd; pl.moveHitDone = false;
+}
+
+function applyMoveHit(name){
+  if (!op) return;
+  if (name === 'Name'){
+    if (edgeGap() < MOVES.Name.range){
+      hurtOpponent(MOVES.Name.dmg, 'name');
+      addClarity(MOVES.Name.clarity);
+      const atk = nextAttackName();
+      revealText = 'Next: ' + atk + ' — counter: ' + counterFor(atk);
+      revealT = 90;
+    }
+  } else if (name === 'Breathe'){
+    if (edgeGap() < MOVES.Breathe.range){
+      // The counter: Craving glowing or rushing when Breathe lands breaks the wave.
+      if (op.name === 'Craving' && op.attack === 'Wave Rush' && (op.state === 'tele' || op.state === 'attack')){
+        hurtOpponent(MOVES.Breathe.counterDmg, 'counter');
+        addClarity(MOVES.Breathe.clarity + 8);
+        op.stagger = 40; op.state = 'stagger'; op.glow = 0; op.attack = '';
+        flash('WAVE BROKEN!');
+        burst(op.x + op.w/2, op.y + 30, '#7fd8ff', 22, true);
+      } else {
+        hurtOpponent(MOVES.Breathe.dmg, 'breathe');
+      }
+      blasts.push({ x: pl.x + pl.w/2, y: pl.y + 30, r: 20, life: 1 });
+    }
+  }
+}
+
+function hurtOpponent(dmg, how){
+  if (!op || phase !== 'fight') return;
+  op.hp -= dmg;
+  burst(op.x + op.w/2, op.y + 30, '#ffd54f', 12, true);
+  if (op.hp <= 0){ op.hp = 0; endRound(); }
+}
+
+// heavy = a big telegraphed attack (Wave Rush) — blocking it still costs 2 chip.
+function hurtPlayer(dmg, heavy){
+  if (phase !== 'fight') return;
+  if (pl.hitBy > 0) return;
+  // Pause counter window: an attack landing inside it is deflected.
+  if (pl.move === 'Pause' && pl.moveT > 0){
+    hurtOpponent(MOVES.Pause.dmg, 'deflect');
+    addClarity(MOVES.Pause.clarity);
+    flash('DEFLECTED!');
+    burst(op.x + op.w/2, op.y + 30, '#ffd54f', 16, true);
+    op.stagger = 30; op.state = 'stagger';
+    pl.hitBy = 20;
+    return;
+  }
+  if (pl.blocking){
+    const chip = heavy ? 2 : 0;
+    pl.hp -= chip;
+    addClarity(4);
+    flash(chip ? 'Blocked (chip 2)' : 'Blocked!');
+    burst(pl.x + pl.w/2, pl.y + 30, '#9fd8a8', 8, true);
+    pl.hitBy = 20;
+    if (pl.hp <= 0){ pl.hp = 0; endRound(); }
+    return;
+  }
+  let d = dmg;
+  if (pl.grounding) d = Math.ceil(d / 2);
+  pl.hp -= d;
+  pl.hitBy = 40; pl.stun = 15;
+  burst(pl.x + pl.w/2, pl.y + 30, '#e74c3c', 16, true);
+  if (pl.hp <= 0){ pl.hp = 0; endRound(); }
+}
+
+// ---- Opponent AI: idle -> telegraph (visible tell) -> attack -> recover -> idle ----
+function nextWait(){
+  const base = op.name === 'Impulse' ? 40 + Math.random()*50 : 50 + Math.random()*50;
+  return op.hp < 50 ? Math.round(base * 0.6) : Math.round(base);
+}
+function decideAttack(dist){
+  if (op.name === 'Impulse') return 'Lunge';
+  return dist > 300 ? 'Whisper' : 'Wave Rush';
+}
+function startAttack(){
+  const atk = op.attack;
+  op.state = 'attack'; op.hitDone = false;
+  if (atk === 'Lunge'){ op.t = 30; }
+  else if (atk === 'Wave Rush'){ op.t = 42; }
+  else if (atk === 'Whisper'){
+    op.t = 30;
+    projectiles.push({ x: op.x + op.w/2, y: op.y + 30, vx: 4 * (pl.x < op.x ? -1 : 1), owner:'op', dmg:6, travelled:0 });
+  }
+}
+function endAttack(){
+  op.state = 'recover';
+  op.t = op.name === 'Impulse' ? 30 : 40;
+  op.attack = ''; op.tele = 0; op.glow = 0;
+}
+function aiThink(){
+  if (!op || phase !== 'fight') return;
+  if (op.stagger > 0){ op.stagger--; op.state = 'stagger'; return; }
+  if (op.cd > 0) op.cd--;
+  const dist = Math.abs(op.x - pl.x);
+  switch (op.state){
+    case 'idle': {
+      op.t--;
+      if (dist > 140) op.x += Math.sign(pl.x - op.x) * op.walk;
+      if (op.t <= 0 && op.cd <= 0){
+        op.attack = decideAttack(dist);
+        op.state = 'tele';
+        op.tele = op.attack === 'Wave Rush' ? (op.hp < 50 ? 30 : 40)
+                : op.attack === 'Whisper' ? 30 : 24;
+        op.t = op.tele;
+      }
+      break;
+    }
+    case 'tele': {
+      op.t--; op.tele = op.t;
+      if (op.attack === 'Wave Rush') op.glow = 1 - op.t / (op.hp < 50 ? 30 : 40);
+      if (op.t <= 0) startAttack();
+      break;
+    }
+    case 'attack': {
+      if (op.attack === 'Lunge' || op.attack === 'Wave Rush'){
+        const sp = op.attack === 'Wave Rush' ? 9 : 7;
+        op.x += Math.sign(pl.x - op.x) * sp;
+        op.t--;
+        if (!op.hitDone && Math.abs((op.x+op.w/2)-(pl.x+pl.w/2)) < 44 && Math.abs((op.y+op.h/2)-(pl.y+pl.h/2)) < 60){
+          op.hitDone = true;
+          hurtPlayer(op.attack === 'Wave Rush' ? 12 : 8, op.attack === 'Wave Rush');
+          op.t = 0;
+        }
+        if (op.t <= 0) endAttack();
+      } else if (op.attack === 'Whisper'){
+        op.t--;
+        if (op.t <= 0) endAttack();
+      }
+      break;
+    }
+    case 'recover': {
+      op.t--;
+      if (op.t <= 0){ op.state = 'idle'; op.t = nextWait(); op.cd = 10; op.attack = ''; op.glow = 0; }
+      break;
+    }
+  }
+  op.face = pl.x >= op.x ? 1 : -1;
+}
+
+let prevN = false, prevBR = false, prevC = false, prevP = false;
+
+function step(){
+  ticks++;
+  if (paused) return;
+  if (phase === 'intro'){
+    introT--;
+    if (introT <= 0){ phase = 'fight'; announce = 'FIGHT!'; announceT = 40; }
+    return;
+  }
+  if (phase !== 'fight') return;
+  if (announceT > 0) announceT--;
+  if (toastT > 0) toastT--;
+  if (flashT > 0) flashT--;
+  if (revealT > 0) revealT--;
+  timer--;
+  if (timer <= 0){ timer = 0; endRound(); return; }
+
+  const left = keys.ArrowLeft || keys.a || tL;
+  const right = keys.ArrowRight || keys.d || tR;
+  const jump = keys[' '] || keys.ArrowUp || keys.w || tJ;
+  const block = keys.ArrowDown || keys.s || tBL;
+  const ground = keys.g || keys.v || tG;
+
+  if (pl.hitBy > 0) pl.hitBy--;
+  if (pl.stun > 0) pl.stun--;
+  if (pl.moveCd > 0) pl.moveCd--;
+  if (pl.moveT > 0){
+    pl.moveT--;
+    const M = MOVES[pl.move];
+    if (M && M.hitTick >= 0 && !pl.moveHitDone && pl.moveT <= M.dur - M.hitTick){
+      pl.moveHitDone = true;
+      applyMoveHit(pl.move);
+    }
+    if (pl.moveT <= 0) pl.move = '';
+  }
+
+  // Stances: Block negates damage, Ground builds Clarity at 50% damage.
+  // Both need the player on the ground and not mid-move.
+  pl.blocking = block && pl.onG && pl.moveT <= 0 && pl.stun <= 0;
+  pl.grounding = ground && pl.onG && pl.moveT <= 0 && pl.stun <= 0 && !pl.blocking;
+  if (pl.grounding) addClarity(2);
+
+  // Movement (locked while blocking, grounding, mid-move, or stunned)
+  const locked = pl.blocking || pl.grounding || pl.moveT > 0 || pl.stun > 0;
+  pl.vx = locked ? 0 : (right ? 3 : 0) - (left ? 3 : 0);
+  if (!locked && jump && pl.onG){ pl.vy = -13; pl.onG = false; }
+  pl.vy += 0.5; if (pl.vy > 16) pl.vy = 16;
+  pl.x += pl.vx; pl.y += pl.vy;
+  if (pl.y + pl.h >= GROUND){ pl.y = GROUND - pl.h; pl.vy = 0; pl.onG = true; }
+  if (pl.x < ARENA_L) pl.x = ARENA_L;
+  if (pl.x > ARENA_R) pl.x = ARENA_R;
+  if (Math.abs(pl.vx) > 0 && pl.onG) pl.anim += 0.3;
+  pl.face = op.x >= pl.x ? 1 : -1;
+
+  // Moves are edge-triggered (one press = one use, even if the key is held)
+  const nDown = keys.j || keys.z || tN;
+  const brDown = keys.k || keys.x || tBR;
+  const cDown = keys.l || keys.c || tC;
+  const pDown = keys.h || keys.b || tP;
+  if (nDown && !prevN) doMove('Name');
+  if (brDown && !prevBR) doMove('Breathe');
+  if (cDown && !prevC) doMove('Call');
+  if (pDown && !prevP) doMove('Pause');
+  prevN = nDown; prevBR = brDown; prevC = cDown; prevP = pDown;
+
+  // Opponent AI
+  aiThink();
+
+  // Fighters cannot pass through each other (except during a dash attack,
+  // which is allowed to cross up if it whiffs).
+  const dashing = op.state === 'attack' && (op.attack === 'Lunge' || op.attack === 'Wave Rush');
+  if (!dashing && Math.abs(pl.y - op.y) < 20 && Math.abs(pl.x - op.x) < 44){
+    const push = (44 - Math.abs(pl.x - op.x)) / 2;
+    if (pl.x < op.x){ pl.x -= push; op.x += push; } else { pl.x += push; op.x -= push; }
+    pl.x = Math.max(ARENA_L, Math.min(ARENA_R, pl.x));
+    op.x = Math.max(ARENA_L, Math.min(ARENA_R, op.x));
+  }
+  if (op.x < ARENA_L) op.x = ARENA_L;
+  if (op.x > ARENA_R) op.x = ARENA_R;
+
+  // Projectiles: Call waves (player) and Whispers (opponent)
+  for (let i = projectiles.length - 1; i >= 0; i--){
+    const pr = projectiles[i];
+    pr.x += pr.vx; pr.travelled += Math.abs(pr.vx);
+    let gone = false;
+    if (pr.owner === 'pl'){
+      if (Math.abs(pr.x - (op.x + op.w/2)) < 30 && Math.abs(pr.y - (op.y + op.h/2)) < 50){
+        hurtOpponent(pr.dmg, 'call');
+        op.stagger = 30; op.state = 'stagger';
+        burst(op.x + op.w/2, op.y + 30, '#ffd54f', 14, true);
+        gone = true;
+      }
+    } else {
+      if (Math.abs(pr.x - (pl.x + pl.w/2)) < 30 && Math.abs(pr.y - (pl.y + pl.h/2)) < 40){
+        hurtPlayer(pr.dmg, false);
+        gone = true;
+      }
+    }
+    if (gone || pr.travelled > 900 || pr.x < -20 || pr.x > W + 20) projectiles.splice(i, 1);
+  }
+  // Breathe rings
+  for (let i = blasts.length - 1; i >= 0; i--){
+    const b = blasts[i]; b.r += 10; b.life -= 0.08;
+    if (b.life <= 0) blasts.splice(i, 1);
+  }
+  for (let i = parts.length - 1; i >= 0; i--){
+    const q = parts[i]; q.x += q.vx; q.y += q.vy; q.vy += 0.25; q.life -= 0.03;
+    if (q.life <= 0) parts.splice(i, 1);
+  }
+}
+
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+
+function draw(){
+  // ---- ARENA ----
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#1a0b26'); g.addColorStop(0.6,'#2a1238'); g.addColorStop(1,'#12081c');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  // spotlights
+  for (const sx of [180, 780]){
+    const sg = ctx.createLinearGradient(sx,0,sx,GROUND);
+    sg.addColorStop(0,'rgba(255,240,180,0.20)'); sg.addColorStop(1,'rgba(255,240,180,0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.moveTo(sx-14,0); ctx.lineTo(sx+14,0); ctx.lineTo(sx+90,GROUND); ctx.lineTo(sx-90,GROUND); ctx.closePath(); ctx.fill();
+  }
+  // crowd silhouettes
+  ctx.fillStyle = '#0a0512';
+  for (let i=0;i<40;i++){
+    const cx = (i*47 + 13) % W, ch = 26 + ((i*37)%18);
+    ctx.beginPath(); ctx.arc(cx, 300-ch, 11, 0, 7); ctx.fill();
+    ctx.fillRect(cx-11, 300-ch+8, 22, ch);
+  }
+  ctx.fillStyle = 'rgba(255,213,79,0.25)';
+  for (let i=0;i<14;i++){
+    const gx = (i*137 + 60) % W, gy = 250 + ((i*53)%40);
+    ctx.beginPath(); ctx.arc(gx, gy, 2, 0, 7); ctx.fill();
+  }
+  // stage floor
+  const fg = ctx.createLinearGradient(0,GROUND,0,H);
+  fg.addColorStop(0,'#3a2a4d'); fg.addColorStop(0.12,'#2a1c3a'); fg.addColorStop(1,'#150c22');
+  ctx.fillStyle = fg; ctx.fillRect(0,GROUND,W,H-GROUND);
+  ctx.fillStyle = '#8b2fbf'; ctx.fillRect(0,GROUND,W,4);
+  ctx.fillStyle = 'rgba(224,170,255,0.35)'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('R E C O V E R Y   K O M B A T', W/2, GROUND + 52);
+  ctx.textAlign = 'left';
+  // fighter shadows
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath(); ctx.ellipse(pl.x+pl.w/2, GROUND+8, 26, 6, 0, 0, 7); ctx.fill();
+  if (op){ ctx.beginPath(); ctx.ellipse(op.x+op.w/2, GROUND+8, 30, 6, 0, 0, 7); ctx.fill(); }
+
+  if (!op) return;
+
+  // ---- HEALTH BARS (classic fighter top) ----
+  // Player Resolve (left, green)
+  ctx.fillStyle = '#1a1a2e'; rr(40, 26, 380, 22, 6); ctx.fill();
+  ctx.fillStyle = '#3fae5a'; rr(42, 28, 376 * (pl.hp/100), 18, 5); ctx.fill();
+  ctx.fillStyle = '#e8f5e9'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('RESOLVE — YOU', 42, 20);
+  // Round dots under player bar
+  for (let i=0;i<2;i++){
+    ctx.fillStyle = roundWins.pl > i ? '#ffd54f' : '#3a2a4d';
+    ctx.beginPath(); ctx.arc(52 + i*22, 62, 7, 0, 7); ctx.fill();
+  }
+  // Clarity meter under player bar
+  ctx.fillStyle = '#1a1a2e'; rr(40, 74, 380, 10, 5); ctx.fill();
+  ctx.fillStyle = '#ffd54f'; rr(42, 76, 376 * (clarity/100), 6, 3); ctx.fill();
+  ctx.fillStyle = '#ffd54f'; ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('CLARITY ' + Math.round(clarity), 42, 98);
+  // Opponent Grip (right, opponent color, drains leftward)
+  ctx.fillStyle = '#1a1a2e'; rr(540, 26, 380, 22, 6); ctx.fill();
+  ctx.fillStyle = op.color; rr(540 + 376 * (1 - op.hp/100) + 2, 28, 376 * (op.hp/100), 18, 5); ctx.fill();
+  ctx.fillStyle = '#f3e8ff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText('GRIP — ' + op.name.toUpperCase(), 918, 20);
+  ctx.textAlign = 'left';
+  for (let i=0;i<2;i++){
+    ctx.fillStyle = roundWins.op > i ? '#ffd54f' : '#3a2a4d';
+    ctx.beginPath(); ctx.arc(908 - i*22, 62, 7, 0, 7); ctx.fill();
+  }
+  // Timer
+  const secs = Math.ceil(timer / 60);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 34px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(secs, W/2, 52);
+  ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#c9a7e8';
+  ctx.fillText('FIGHT ' + (fightIndex+1) + '  ·  ROUND ' + round, W/2, 70);
+  ctx.textAlign = 'left';
+
+  // ---- OPPONENT ----
+  const ocx = op.x + op.w/2, ocy = op.y + op.h/2;
+  const shake = (op.state === 'tele' && op.attack === 'Lunge') ? (Math.random()*6 - 3) : 0;
+  const ox = ocx + shake;
+  if (op.name === 'Impulse'){
+    // Red jagged shadow with a lightning sigil
+    const eg = ctx.createRadialGradient(ox,ocy,4,ox,ocy,44);
+    eg.addColorStop(0,'rgba(231,76,60,0.55)'); eg.addColorStop(1,'rgba(231,76,60,0)');
+    ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(ox,ocy,44,0,7); ctx.fill();
+    ctx.fillStyle = '#c0392b';
+    ctx.beginPath();
+    for (let k=0;k<10;k++){
+      const a = -Math.PI/2 + k*Math.PI/5, r = k%2 ? 20 : 32;
+      const px = ox + Math.cos(a)*r, py = ocy + Math.sin(a)*r;
+      if (k===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffd54f'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('⚡', ox, ocy + 7); ctx.textAlign = 'left';
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(ox-9, ocy-12, 3.5, 0, 7); ctx.arc(ox+9, ocy-12, 3.5, 0, 7); ctx.fill();
+    ctx.fillStyle = '#000';
+    ctx.beginPath(); ctx.arc(ox-9, ocy-12, 1.8, 0, 7); ctx.arc(ox+9, ocy-12, 1.8, 0, 7); ctx.fill();
+  } else {
+    // Craving: purple cloud, glowing core that grows while telegraphing a rush
+    const glowR = 26 + op.glow * 26;
+    const eg = ctx.createRadialGradient(ox,ocy,4,ox,ocy,glowR+18);
+    eg.addColorStop(0,'rgba(155,89,182,' + (0.35 + op.glow*0.45) + ')'); eg.addColorStop(1,'rgba(155,89,182,0)');
+    ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(ox,ocy,glowR+18,0,7); ctx.fill();
+    ctx.fillStyle = '#8e44ad';
+    ctx.beginPath(); ctx.arc(ox,ocy,20,0,7); ctx.arc(ox-14,ocy+7,13,0,7); ctx.arc(ox+14,ocy+7,13,0,7); ctx.fill();
+    ctx.fillStyle = '#a86cc0'; ctx.beginPath(); ctx.arc(ox,ocy-4,16,0,7); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(ox-8,ocy-4,4.5,0,7); ctx.arc(ox+8,ocy-4,4.5,0,7); ctx.fill();
+    ctx.fillStyle = '#2a0a38';
+    ctx.beginPath(); ctx.arc(ox-8,ocy-4,2.2,0,7); ctx.arc(ox+8,ocy-4,2.2,0,7); ctx.fill();
+    ctx.strokeStyle = '#2a0a38'; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.moveTo(ox-8,ocy+8);
+    for (let k=0;k<4;k++) ctx.lineTo(ox-6+k*4, ocy+11+(k%2?3:0));
+    ctx.stroke();
+    ctx.fillStyle = '#e0aaff'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('CRAVING', ox, op.y - 10); ctx.textAlign = 'left';
+  }
+  // Telegraph "!" + stagger stars
+  if (op.state === 'tele'){
+    ctx.fillStyle = '#ffd54f'; ctx.font = 'bold 28px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('!', ox, op.y - 22);
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText(op.attack.toUpperCase(), ox, op.y - 36);
+    ctx.textAlign = 'left';
+  }
+  if (op.state === 'stagger'){
+    ctx.fillStyle = '#ffd54f'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('✦ ✦', ox, op.y - 18); ctx.textAlign = 'left';
+  }
+  // Name It reveal: the opponent's next attack and its counter
+  if (revealT > 0){
+    ctx.globalAlpha = Math.min(1, revealT/30);
+    ctx.fillStyle = '#112a19'; rr(ox-130, op.y-64, 260, 22, 8); ctx.fill();
+    ctx.strokeStyle = '#3fae5a'; ctx.lineWidth = 2; rr(ox-130, op.y-64, 260, 22, 8); ctx.stroke();
+    ctx.fillStyle = '#9fd8a8'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(revealText, ox, op.y - 48); ctx.textAlign = 'left';
+    ctx.globalAlpha = 1;
+  }
+
+  // ---- PROJECTILES ----
+  for (const pr of projectiles){
+    if (pr.owner === 'pl'){
+      ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(pr.x, pr.y, 12, -1.2, 1.2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(pr.x, pr.y, 20, -1.0, 1.0); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(pr.x, pr.y, 5, 0, 7); ctx.fill();
+    } else {
+      ctx.fillStyle = '#9b59b6';
+      ctx.beginPath(); ctx.arc(pr.x, pr.y, 14, 0, 7); ctx.fill();
+      ctx.fillStyle = '#e0aaff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('just one', pr.x, pr.y + 4); ctx.textAlign = 'left';
+      ctx.strokeStyle = 'rgba(155,89,182,0.6)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(pr.x, pr.y, 18 + Math.sin(ticks*0.2)*2, 0, 7); ctx.stroke();
+    }
+  }
+  // ---- BREATHE RINGS ----
+  for (const b of blasts){
+    ctx.globalAlpha = Math.max(0, b.life);
+    ctx.strokeStyle = '#7fd8ff'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r*0.7, 0, 7); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  // ---- PARTICLES ----
+  for (const q of parts){
+    ctx.globalAlpha = Math.max(0, q.life); ctx.fillStyle = q.col;
+    ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // ---- PLAYER: steady fighter in green ----
+  if (!(pl.hitBy > 0 && Math.floor(pl.hitBy/6) % 2 === 0)){
+    const px = pl.x, py = pl.y, f = pl.face;
+    const run = pl.onG && Math.abs(pl.vx) > 0;
+    const sw = run ? Math.sin(pl.anim)*7 : 0;
+    const air = !pl.onG;
+    ctx.save(); ctx.translate(px+18, py); ctx.scale(f, 1);
+    const pg = ctx.createRadialGradient(0,30,4,0,30,36);
+    pg.addColorStop(0,'rgba(74,163,90,0.3)'); pg.addColorStop(1,'rgba(74,163,90,0)');
+    ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(0,30,36,0,7); ctx.fill();
+    // legs
+    ctx.strokeStyle = '#20486b'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    const l1 = air ? -8 : sw, l2 = air ? 8 : -sw;
+    ctx.beginPath(); ctx.moveTo(-3,42); ctx.lineTo(-3+l1*0.9,60); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(4,42); ctx.lineTo(4+l2*0.9,60); ctx.stroke();
+    // body (green shirt)
+    const bg = ctx.createLinearGradient(-12,16,12,44);
+    bg.addColorStop(0,'#5fb66e'); bg.addColorStop(1,'#2f7f4a');
+    ctx.fillStyle = bg; rr(-11,16,22,28,7); ctx.fill();
+    // belt
+    ctx.fillStyle = '#7a5228'; rr(-11,38,22,6,3); ctx.fill();
+    // arms by state
+    ctx.strokeStyle = '#ffe0b2'; ctx.lineWidth = 5;
+    if (pl.blocking){
+      // guard: both forearms crossed in front
+      ctx.beginPath(); ctx.moveTo(-6,22); ctx.lineTo(12,30); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(6,22); ctx.lineTo(14,36); ctx.stroke();
+    } else if (pl.grounding){
+      // calm: arms down, palms open
+      ctx.beginPath(); ctx.moveTo(-8,22); ctx.lineTo(-12,40); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(8,22); ctx.lineTo(12,40); ctx.stroke();
+      ctx.fillStyle = 'rgba(127,216,255,0.35)';
+      ctx.beginPath(); ctx.arc(0,30,26,0,7); ctx.fill();
+    } else if (pl.move === 'Name'){
+      // quick jab forward
+      ctx.beginPath(); ctx.moveTo(6,24); ctx.lineTo(24,26); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-6,24); ctx.lineTo(-10,34); ctx.stroke();
+    } else if (pl.move === 'Breathe'){
+      // both arms out, chest open
+      ctx.beginPath(); ctx.moveTo(-6,24); ctx.lineTo(-20,20); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(6,24); ctx.lineTo(20,20); ctx.stroke();
+    } else if (pl.move === 'Pause'){
+      // one palm up: stop
+      ctx.beginPath(); ctx.moveTo(6,24); ctx.lineTo(16,10); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-6,24); ctx.lineTo(-10,36); ctx.stroke();
+    } else if (pl.move === 'Call'){
+      // one arm raised: calling for help
+      ctx.beginPath(); ctx.moveTo(6,24); ctx.lineTo(14,4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-6,24); ctx.lineTo(-10,36); ctx.stroke();
+    } else {
+      // guard stance
+      ctx.beginPath(); ctx.moveTo(-6,22); ctx.lineTo(-12,32); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(6,22); ctx.lineTo(14,28); ctx.stroke();
+    }
+    // head + headband
+    ctx.fillStyle = '#ffe0b2'; ctx.beginPath(); ctx.arc(0,6,11,0,7); ctx.fill();
+    ctx.fillStyle = '#3a2a18'; ctx.beginPath(); ctx.arc(0,4,11,Math.PI,0); ctx.fill();
+    ctx.fillStyle = '#ffd54f'; rr(-11,-2,22,4,2); ctx.fill();
+    ctx.fillStyle = '#1a1a2e'; ctx.beginPath(); ctx.arc(5,6,2.2,0,7); ctx.fill();
+    ctx.strokeStyle = '#b06a3a'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(5,10,3.5,0.2,2.6); ctx.stroke();
+    ctx.restore();
+  }
+
+  // ---- ANNOUNCEMENTS ----
+  if (announceT > 0 && phase !== 'roundEnd' && phase !== 'matchEnd'){
+    ctx.globalAlpha = Math.min(1, announceT/20);
+    ctx.fillStyle = announce === 'FIGHT!' ? '#ffd54f' : '#fff';
+    ctx.font = 'bold 54px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(announce, W/2, H/2 - 40);
+    ctx.globalAlpha = 1; ctx.textAlign = 'left';
+  }
+  // toast + flash
+  if (toastT > 0){
+    ctx.globalAlpha = Math.min(1, toastT/60);
+    ctx.fillStyle = '#112a19'; rr(W/2-260, 120, 520, 30, 8); ctx.fill();
+    ctx.strokeStyle = '#3fae5a'; ctx.lineWidth = 2; rr(W/2-260, 120, 520, 30, 8); ctx.stroke();
+    ctx.fillStyle = '#9fd8a8'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(toastMsg, W/2, 140); ctx.textAlign = 'left';
+    ctx.globalAlpha = 1;
+  }
+  if (flashT > 0){
+    ctx.globalAlpha = Math.min(1, flashT/40);
+    ctx.fillStyle = '#ffd54f'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(flashMsg, W/2, 170); ctx.textAlign = 'left';
+    ctx.globalAlpha = 1;
+  }
+  // vignette
+  const vg = ctx.createRadialGradient(W/2,H/2,H/3,W/2,H/2,H*0.85);
+  vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.35)');
+  ctx.fillStyle = vg; ctx.fillRect(0,0,W,H);
+}
+
+function loop(){ step(); draw(); requestAnimationFrame(loop); }
+startFight(0);
+loop();
+</script>
+</body>
+</html>
