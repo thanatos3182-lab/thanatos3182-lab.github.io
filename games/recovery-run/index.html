@@ -53,11 +53,11 @@ const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const W = 960, H = 540, GROUND = 460;
 
 const PUZZLES = [
-  { q: "A craving hits hard, right now. What is the FIRST move?", a: ["Ride it out: delay 10 minutes and breathe", "Argue with it until it stops", "Just one, to take the edge off"], c: 0, tool: "Breathe" },
-  { q: "You walk past your old using spot. Your chest tightens. Best call?", a: ["Push through and linger", "Change route, text your sponsor", "Test your willpower"], c: 1, tool: "Call" },
-  { q: "Boredom and restlessness are building. What fills the gap?", a: ["A meeting or a walk", "Scrolling old contacts", "Napping all day"], c: 0, tool: "Meeting" },
-  { q: "You slipped yesterday. Shame is screaming. What is true?", a: ["Slips end recovery", "One day at a time: restart today", "Hide it from everyone"], c: 1, tool: "Write" },
-  { q: "Anger wants to pick a fight with the world. Healthy outlet?", a: ["Bottle it up", "Move your body, then talk it out", "Make them pay"], c: 1, tool: "Move" }
+  { scene: "A craving fog rolls in thick. The gate won't open until you pick a way through.", a: ["Argue with it until it stops", "Wait it out — ten minutes, breathe slow", "Just one, to take the edge off"], c: 1, tool: "Breathe" },
+  { scene: "Your old corner. The pull is strong. The gate is waiting.", a: ["Take the long way — text your sponsor", "Cut through the old spot, head down", "Stand here and test your willpower"], c: 0, tool: "Call" },
+  { scene: "The jungle goes quiet. Restlessness creeps in.", a: ["Scroll your old contacts", "Lie down and sleep the day away", "Find a meeting — or take a walk"], c: 2, tool: "Meeting" },
+  { scene: "Yesterday's slip is shouting at you. The gate won't move.", a: ["Bury it. Tell no one.", "One day at a time. Start again today.", "It's over — recovery's done"], c: 1, tool: "Write" },
+  { scene: "Anger is pounding on the gate, looking for a fight.", a: ["Move your body, then talk it out", "Bottle it up and keep walking", "Make them pay for it"], c: 0, tool: "Move" }
 ];
 const TOOLNAMES = ["Breathe","Call","Meeting","Write","Move"];
 
@@ -71,8 +71,11 @@ const plats = [
   [3800,GROUND,1200,80]
 ];
 const gates = [
-  {x:2130, pi:1, open:false, w:36, h:110},
-  {x:3740, pi:3, open:false, w:36, h:110}
+  {x:660,  pi:0, open:false, w:36, h:110, drop:1130},
+  {x:2010, pi:1, open:false, w:36, h:110, drop:2310},
+  {x:3380, pi:2, open:false, w:36, h:110, drop:3830},
+  {x:4300, pi:3, open:false, w:36, h:110},
+  {x:4650, pi:4, open:false, w:36, h:110}
 ];
 const pits = [[700,1100],[2050,2280],[3420,3800]];
 const enemies = [
@@ -116,15 +119,18 @@ function onGroundAt(x,y,w){
 function openPuzzle(gate){
   curGate = gate; paused = true;
   const pz = PUZZLES[gate.pi];
-  document.getElementById('qtext').textContent = "TRIGGER GATE: " + pz.q;
+  document.getElementById('qtext').textContent = pz.scene;
   const box = document.getElementById('answers'); box.innerHTML=''; document.getElementById('fb').textContent='';
   pz.a.forEach((txt,i)=>{
     const b=document.createElement('button'); b.className='ans'; b.textContent=txt;
     b.onclick=()=>{
-      if(i===pz.c){ document.getElementById('fb').textContent='Right. You found the tool: '+pz.tool+'. Gate open.'; gate.open=true;
+      if(i===pz.c){ document.getElementById('fb').textContent='The gate clicks open.'; gate.open=true;
+        const tw = tools.find(t=>t.tool===pz.tool); if (tw) tw.got = true;
         burst(gate.x+18, GROUND-60, '#3fae5a', 30, true);
-        setTimeout(()=>{ overlay(false); paused=false; },1400);
-      } else { document.getElementById('fb').textContent='Not quite. The trigger feeds on that choice. Try again.'; }
+        setTimeout(()=>{ overlay(false); paused=false; inv=60;
+          if (gate.drop){ p.x = gate.drop; p.y = GROUND - p.h; p.vy = 0; p.onG = true; burst(p.x+13, GROUND-20, '#3fae5a', 20, true); }
+        },1400);
+      } else { document.getElementById('fb').textContent='The gate doesn\'t budge.'; }
     };
     box.appendChild(b);
   });
@@ -152,6 +158,7 @@ function step(){
   p.vy += 0.55; if (p.vy>16) p.vy=16;
   p.x += p.vx; p.y += p.vy;
   if (p.x<0) p.x=0; if (p.x>WORLD_END-30) p.x=WORLD_END-30;
+  const stepOldC = p.x - p.vx + p.w/2, stepNewC = p.x + p.w/2;
 
   p.onG = false;
   if (onGroundAt(p.x,p.y,p.w)) {
@@ -161,10 +168,12 @@ function step(){
     if (p.y+p.h>=top-2 && p.vy>=0){ p.y=top-p.h; p.vy=0; p.onG=true; }
   }
   if (p.y > H+80){ hurt(); p.x = Math.max(60, p.x-120); p.y = -40; p.vy=0; }
-  for (const [a,b] of pits){ if (p.x+p.w>a && p.x<b && p.y+p.h>=GROUND-4 && p.y+p.h<GROUND+30){ hurt(); p.x=(p.x+p.w/2)<(a+b)/2? a-50 : b+50; p.y=-40; p.vy=0; } }
+  for (const [a,b] of pits){ if (p.x+p.w>a && p.x<b && p.y+p.h>=GROUND-4 && p.y+p.h<GROUND+30){ hurt(); const gg=gates.find(gt=>gt.drop&&gt.drop>=b&&gt.x<=b); if (gg && gg.open){ p.x = gg.drop; p.y = GROUND - p.h; p.vy = 0; p.onG = true; } else if (gg){ p.x = a-50; p.y = -40; p.vy = 0; } else { p.x = (p.x+p.w/2)<(a+b)/2? a-50 : b+50; p.y=-40; p.vy=0; } } }
 
   for (const g of gates){
-    if (!g.open && Math.abs(p.x+p.w/2-(g.x+g.w/2))<30 && p.y+p.h>GROUND-g.h){ openPuzzle(g); }
+    if (g.open) continue;
+    const gc = g.x + g.w/2;
+    if ((stepOldC < gc && stepNewC >= gc) || (stepOldC > gc && stepNewC <= gc)) openPuzzle(g);
   }
   for (const t of tools){
     if (!t.got && Math.abs(p.x+p.w/2-t.x)<28 && Math.abs(p.y+p.h/2-t.y)<34){ t.got=true; burst(t.x,t.y,'#ffd54f',24,true); }
@@ -306,8 +315,8 @@ function draw(){
     ctx.beginPath(); ctx.arc(gt.x+gt.w/2,GROUND-gt.h/2,7,0,7); ctx.fill();
     ctx.fillStyle=col.replace(')',',0.25)').replace('#','rgba(').length?`rgba(${gt.open?'63,174,90':'192,57,43'},${pulse*0.25})`:col;
     ctx.beginPath(); ctx.arc(gt.x+gt.w/2,GROUND-gt.h/2,16,0,7); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
-    ctx.fillText('TRIGGER', gt.x+gt.w/2, GROUND-gt.h-34); ctx.textAlign='left';
+    ctx.fillStyle='#fff'; ctx.font='bold 18px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('?', gt.x+gt.w/2, GROUND-gt.h-34); ctx.textAlign='left';
     if(gt.open){ ctx.fillStyle='#9fd8a8'; ctx.font='bold 10px sans-serif'; ctx.fillText('OPEN', gt.x-8, GROUND-4); }
   }
   // ---- TOOLS: glowing orbs ----
