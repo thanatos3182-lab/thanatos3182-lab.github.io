@@ -51,6 +51,7 @@
   <h1>📖 THE NEXT CHAPTER — Build Your Day</h1>
   <p>A recovery game about building a day, then a life. Lab Phase 7 — life design.</p>
   <div class="progress">
+    <span class="pill">Part <b id="partLabel">1</b></span>
     <span class="pill">Case <b id="caseLabel">1 / 8</b></span>
     <span class="pill">Score <b id="scoreLabel">0</b></span>
     <span class="pill">Rank <b id="rankLabel">Rookie</b></span>
@@ -58,6 +59,16 @@
   </div>
 </header>
 <main>
+  <section class="panel" id="partPanel">
+    <h2>📖 Choose your part</h2>
+    <div class="story">Part 1 — The First Days: build a day from the morning up — routine, work, home, money, body, boundaries, evening, and your 90-day plan.
+Part 2 — Harder Days: the same skill, harder — the interview itself, a money-tight week, moving in, a routine that breaks, the first week on the job, a no in writing, a day lived as your future self, and the day-90 check-in. Your Part 1 progress is kept — switching parts never loses it.</div>
+    <div class="btns">
+      <button id="btnPart1" class="primary">Part 1 — The First Days</button>
+      <button id="btnPart2">Part 2 — Harder Days</button>
+    </div>
+  </section>
+
   <section class="panel" id="casePanel">
     <h2 id="caseTitle">Case 1</h2>
     <div class="story" id="caseStory"></div>
@@ -82,7 +93,7 @@
     <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
     <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
   </section>
-  <footer>Thanatos Entertainment Universe • Educational Games • The Next Chapter v0.1 — Build Your Day<br>
+  <footer>Thanatos Entertainment Universe • Educational Games • The Next Chapter v0.2 — Build Your Day<br>
   A day built on purpose is a life being built. You don't have to master every skill today.<br>
   An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
 </main>
@@ -97,8 +108,8 @@ const CASES = [
   story:"First week back. The alarm goes at 6:30 and the old morning is already waiting: phone in bed, skip breakfast, rush out the door already behind — and the whole day starts lost. Today you want a morning that holds.",
   signal:"Signal: a new day, and the old morning trying to come back with it.",
   feeling:"How the day starts is how the day goes.",
-  prio:["Get up, make the bed, eat something real, and get out the door on time.","Check your phone first — catch up on everything you missed overnight.","Sleep in. The day can wait, you've earned it.","Start with the biggest task you hate, before coffee, to get it over with."],
-  prioCorrect:0,
+  prio:["Check your phone first — catch up on everything you missed overnight.","Sleep in. The day can wait, you've earned it.","Start with the biggest task you hate, before coffee, to get it over with.","Get up, make the bed, eat something real, and get out the door on time."],
+  prioCorrect:3,
   move:["Alarm, feet on the floor, bed made, breakfast, out the door. Same steps, every day.","Wing it. Do whatever feels right in the moment.","Plan the whole week in your head before you move."],
   moveCorrect:0,
   teach:{name:"A morning that holds", what:"A small routine you can repeat beats a perfect one you can't. Same few steps, in the same order, every morning — so the day starts on purpose, not by accident.", why:"Willpower is thinnest in the morning. A routine carries you when willpower won't. And a morning that holds gives the rest of the day something steady to stand on.", how:"Pick three or four small steps and do them in the same order: alarm, feet on the floor, bed made, something real to eat. No phone until the steps are done. Small is the point — small is what repeats.", example:"Alarm, feet on the floor, bed made, breakfast. Four small steps, done the same way — and the day starts yours, not the old morning's."},
@@ -108,10 +119,10 @@ const CASES = [
   story:"You got the call: an interview tomorrow at 10. But your phone is nearly dead, you don't know the bus route, and the old voice is already talking: they'll take one look and say no, so why bother?",
   signal:"Signal: a real job lead, and the old voice saying don't bother.",
   feeling:"Showing up is the skill. The rest is practice.",
-  prio:["Call back today, confirm the time, and sort the bus route tonight.","Wait and see if they call again — if they want you, they'll chase you.","Tell yourself you're not ready yet and skip this one.","Apply to ten more jobs first, so this one doesn't matter."],
-  prioCorrect:0,
-  move:["Call now, write down the time and the address, check the bus, lay out clean clothes tonight.","Just turn up tomorrow and hope for the best.","Don't call — showing up unannounced shows confidence."],
-  moveCorrect:0,
+  prio:["Wait and see if they call again — if they want you, they'll chase you.","Tell yourself you're not ready yet and skip this one.","Apply to ten more jobs first, so this one doesn't matter.","Call back today, confirm the time, and sort the bus route tonight."],
+  prioCorrect:3,
+  move:["Just turn up tomorrow and hope for the best.","Call now, write down the time and the address, check the bus, lay out clean clothes tonight.","Don't call — showing up unannounced shows confidence."],
+  moveCorrect:1,
   teach:{name:"Show up prepared", what:"A job lead is a door. The work is walking through it prepared: confirmed time, a route that gets you there, clean clothes, your ID and papers ready. That's what employers actually see.", why:"Employers hire the person who shows up on time and ready. Not the most talented person — the one who was there, on time, prepared. Showing up prepared is a skill, and skills can be practised.", how:"Confirm the time today — don't leave it to chance. Write down the time and the address. Check the bus route the night before. Lay out clean clothes and have your ID ready. Then sleep, so you arrive awake.", example:"\"I called, I confirmed, I know the bus, I'm ready\" — that is the interview starting the day before."},
   hint1:"Waiting, skipping, or burying it under ten more applications are all ways of not showing up. Which priority actually gets you there tomorrow at 10?",
   hint2:"Hope is not a plan. Which move confirms the time, checks the route, and gets your clothes ready tonight?"},
@@ -119,10 +130,10 @@ const CASES = [
   story:"The landlord wants ID and a deposit by Friday. Your birth certificate is at your mum's, your photo ID has expired, and the paperwork pile has been growing for weeks. The old move is to ignore it and hope it sorts itself out.",
   signal:"Signal: a deadline, a pile of paper, and the urge to look away.",
   feeling:"Paperwork ignored becomes a crisis. Paperwork handled becomes a home.",
-  prio:["Get the ID sorted first — birth certificate, photo ID, one phone call at a time.","Pay the deposit first and worry about the ID later.","Ignore the pile. It'll sort itself out.","Move somewhere that doesn't ask for paperwork."],
-  prioCorrect:0,
-  move:["One call today: ask exactly what ID they need, then get the birth certificate and book the ID appointment.","Wait until Friday and hope they forget.","Borrow someone else's ID. It's faster."],
-  moveCorrect:0,
+  prio:["Pay the deposit first and worry about the ID later.","Get the ID sorted first — birth certificate, photo ID, one phone call at a time.","Ignore the pile. It'll sort itself out.","Move somewhere that doesn't ask for paperwork."],
+  prioCorrect:1,
+  move:["Wait until Friday and hope they forget.","One call today: ask exactly what ID they need, then get the birth certificate and book the ID appointment.","Borrow someone else's ID. It's faster."],
+  moveCorrect:1,
   teach:{name:"One paper at a time", what:"Housing needs ID, ID needs a birth certificate, and a birth certificate needs one phone call. Each paper unlocks the next one — so you take them in order, one at a time, instead of staring at the whole pile.", why:"A pile feels impossible. One phone call feels doable. And every paper you hold makes the next step easier — the landlord, the bank, the job, the doctor all run on the same papers.", how:"Ask exactly what they need — don't guess. Then get the first document: the birth certificate, from wherever it is. Then book the ID appointment. One paper, one call, one day at a time.", example:"\"What ID do you need, exactly?\" — one question, one call — and the pile starts shrinking."},
   hint1:"The deposit can't be paid without the ID, and the pile won't shrink by itself. Which priority starts with the paper that unlocks the rest?",
   hint2:"Waiting, hoping, or borrowing someone else's ID all make it worse. Which move asks what's needed — and then goes and gets it, one paper at a time?"},
@@ -130,8 +141,8 @@ const CASES = [
   story:"Payday Friday, $240 in hand. Rent share is due, food for the week, bus fare — and a mate asking to borrow $50 \"just till Monday\". The old pattern: money gone by Sunday, then a week of scrambling.",
   signal:"Signal: payday, and a week's worth of needs all asking at once.",
   feeling:"A budget is a plan for your money before the week spends it for you.",
-  prio:["Rent and food first, then bus fare — what's left after that is yours.","Lend the $50 — mates first, you'll figure the rest out.","Spend it on something good now, you've earned it.","Keep it all in cash in your pocket so you can see it."],
-  prioCorrect:0,
+  prio:["Lend the $50 — mates first, you'll figure the rest out.","Spend it on something good now, you've earned it.","Rent and food first, then bus fare — what's left after that is yours.","Keep it all in cash in your pocket so you can see it."],
+  prioCorrect:2,
   move:["Write it down: rent, food, bus — then the rest is yours, and the loan can wait.","Say yes to the loan and skip a meal or two this week.","Don't write anything down. Budgets never work anyway."],
   moveCorrect:0,
   teach:{name:"Pay yourself a plan", what:"Money goes where the plan says before the week starts. Rent and food first, then bus fare — and what's left is yours to spend without guilt. A budget isn't punishment. It's deciding on purpose.", why:"Decisions made calm on payday beat decisions made hungry on Wednesday. When the musts are already covered, the rest of the week stops being a scramble — and saying no to a loan stops feeling like a betrayal.", how:"Write it down, even on a scrap of paper: rent, food, bus. Set those amounts aside first. What's left is spending money. And a loan that would break the plan can wait — \"I can't this week\" is a full sentence.", example:"Rent, food, bus — written down, set aside. The rest is yours. That's a week that holds."},
@@ -152,10 +163,10 @@ const CASES = [
   story:"An old friend keeps asking you to cover for them, lend money, hold things you don't want to hold. Every \"no\" feels rude. Every \"yes\" costs you — and the cost keeps growing.",
   signal:"Signal: a request that costs you, and guilt for even thinking of saying no.",
   feeling:"A boundary isn't a wall. It's a door you choose to open.",
-  prio:["Say no, clearly, and offer what you can do instead.","Say yes again — it's easier than the awkwardness.","Ghost them. No answer is an answer.","Say yes but resent them for it."],
-  prioCorrect:0,
-  move:["\"I can't do that, but I can help you another way — here's what I can do.\"","\"Fine, whatever, just this once.\"","\"You're a bad friend for even asking.\""],
-  moveCorrect:0,
+  prio:["Say yes again — it's easier than the awkwardness.","Ghost them. No answer is an answer.","Say no, clearly, and offer what you can do instead.","Say yes but resent them for it."],
+  prioCorrect:2,
+  move:["\"Fine, whatever, just this once.\"","\"You're a bad friend for even asking.\"","\"I can't do that, but I can help you another way — here's what I can do.\""],
+  moveCorrect:2,
   teach:{name:"A clear no is kind", what:"Boundaries protect the new life. Every yes to the wrong thing is a no to the right thing — to your money, your time, your peace. A clear no, said kindly, is not rude. It's honest.", why:"Yeses you didn't mean turn into resentment, and resentment turns into the old patterns. A clear no keeps the relationship honest — and it keeps you in charge of your own life.", how:"Short, clear, no long excuse: \"I can't do that.\" Then, if you want to, offer what you can do instead. No apology tour, no attack. Just the truth, said plainly.", example:"\"I can't do that, but I can help you another way\" — a no and a door, in the same sentence."},
   hint1:"Yes, ghosting, or a resentful yes all cost you — just in different ways. Which priority says no clearly, and still offers something real?",
   hint2:"\"Just this once\" is how it always starts, and an attack ends the friendship. Which move says no kindly — and offers what you can do?"},
@@ -165,8 +176,8 @@ const CASES = [
   feeling:"How the night ends is how tomorrow starts.",
   prio:["Wind down on purpose: phone down, tea, bed at the same time.","Stay up late — you earned a reward.","Scroll until you fall asleep with the phone in your hand.","Skip the wind-down, you'll sleep when you're tired."],
   prioCorrect:0,
-  move:["Phone charging across the room, a cup of tea, lights out at 10.","One more episode. Then one more.","Go to bed at 2am, set five alarms, hope for the best."],
-  moveCorrect:0,
+  move:["One more episode. Then one more.","Go to bed at 2am, set five alarms, hope for the best.","Phone charging across the room, a cup of tea, lights out at 10."],
+  moveCorrect:2,
   teach:{name:"End the day on purpose", what:"A wind-down is a routine for the night, the same way a morning routine is for the day. Same steps, same time, phone away — so sleep comes on purpose, not by accident.", why:"Sleep protects tomorrow's plans. A late, scattered night steals the morning, and a stolen morning steals the day. Ending the day on purpose is how the good day repeats.", how:"Pick a wind-down time and keep it: phone charging across the room, a cup of tea, something calm, lights out at the same time. The phone stays away — it's the old evening's favourite door.", example:"Phone across the room, tea, lights out at 10. The day ends yours — and tomorrow starts yours too."},
   hint1:"The reward for a good day isn't undoing it. Which priority ends the day on purpose — phone down, same time, every night?",
   hint2:"\"One more episode\" is never one more, and five alarms is not a plan. Which move puts the phone away and ends the day on purpose?"},
@@ -174,37 +185,164 @@ const CASES = [
   story:"Day 30. Someone asks: where do you see yourself in 90 days? The old answer was a shrug. The new answer is a plan — but it has to be yours. Not a fantasy, not someone else's life.",
   signal:"Signal: day 30, and a question about the next 60.",
   feeling:"A plan you wrote is a life you're building. A wish is just a wish.",
-  prio:["Write a real 90-day plan: work, home, health, people — one step each.","Dream big and vague — a mansion, a car, a new life by magic.","Don't plan. Plans never work out anyway.","Copy someone else's plan word for word."],
-  prioCorrect:0,
-  move:["Write it down: one step for work, one for home, one for health, one for people — and a date for each.","Keep it in your head. Writing it down makes it real and scary.","Plan everything down to the minute for all 90 days."],
-  moveCorrect:0,
+  prio:["Dream big and vague — a mansion, a car, a new life by magic.","Write a real 90-day plan: work, home, health, people — one step each.","Don't plan. Plans never work out anyway.","Copy someone else's plan word for word."],
+  prioCorrect:1,
+  move:["Keep it in your head. Writing it down makes it real and scary.","Write it down: one step for work, one for home, one for health, one for people — and a date for each.","Plan everything down to the minute for all 90 days."],
+  moveCorrect:1,
   teach:{name:"Write the next chapter", what:"A 90-day plan is small steps with dates: one step for work, one for home, one for health, one for people. Not a fantasy, not a minute-by-minute schedule — a real plan, written down, that you can actually walk.", why:"A future you can see is a future you can walk toward. A wish stays a wish. A plan written down, with dates, becomes a set of steps — and steps get done one at a time.", how:"Write it down — in your head it stays scary and vague. One step per area, one date per step. Then check it every week: what got done, what moves, what's next. The plan changes as you do. That's the point.", example:"One step for work, one for home, one for health, one for people — each with a date. That's not a dream. That's a chapter."},
   hint1:"A vague dream, no plan, or someone else's plan won't carry you 60 days. Which priority is real, yours, and built from small steps?",
   hint2:"In your head it stays scary and vague; minute-by-minute for 90 days collapses on day one. Which move writes it down — one step per area, with a date?"}
+];
+
+/* ============ CASES — PART 2: HARDER DAYS ============ */
+/* Same build-your-day format as Part 1, harder: the interview itself,
+   a money-tight week, moving in, a routine that breaks, the first week
+   on the job, a no in writing, a day lived as the future self, and the
+   day-90 check-in. Correct answers are NOT always first. */
+const CASES2 = [
+ {title:"Part 2 · Case 1 — Interview Day",
+  story:"Today's the day. Interview at 10, and the nerves woke you up before the alarm. The suit's laid out, the bus leaves at 8:40, and the old voice is already rehearsing everything that could go wrong — the question you can't answer, the gap in your history, the look on their face.",
+  signal:"Signal: interview day, and the nerves trying to run the morning.",
+  feeling:"Nerves mean it matters. They don't mean you're not ready.",
+  prio:["Get up, eat, dress, and leave early — arrive with time to breathe.","Stay in bed and run through every worst case until the bus is gone.","Text them to move it to next week — you need more time to prepare.","Skip breakfast and the bus — walk there fast and hope you're on time."],
+  prioCorrect:0,
+  move:["Make up a smooth story for the gap so they never ask twice.","Arrive early, breathe, answer honestly — including the gap, in your own words.","Talk fast and fill every silence so they can't ask hard questions."],
+  moveCorrect:1,
+  teach:{name:"Show up as yourself", what:"An interview isn't a performance — it's a meeting. Arrive early, breathe, and answer honestly, including the hard parts, in your own words. Employers remember the person who was straight with them.", why:"A made-up story has to be remembered and defended; the truth just has to be told. And the gap in your history isn't the whole story — what you did after it is.", how:"Leave early so the journey can't rush you. When they ask about the gap, keep it short and honest, then say what changed and what you're doing now. Breathe before you answer — a pause is not a weakness.", example:"\"I had a hard few years. I got help, I got steady, and I'm here because I want to work\" — short, honest, and yours."},
+  hint1:"Hiding, delaying, or rushing all hand the morning to the nerves. Which priority gets you there early, fed, and breathing?",
+  hint2:"A smooth lie has to be defended; talking fast hides the real you. Which move is honest, steady — and leaves room to breathe?"},
+ {title:"Part 2 · Case 2 — Money-Tight Week",
+  story:"The washing machine broke on Monday, the bus pass runs out Wednesday, and payday isn't until Friday. $60 left, and the week still needs food, fares, and a phone top-up. The old move: borrow fast, worry later.",
+  signal:"Signal: a broken machine, a thin wallet, and a week that still needs living.",
+  feeling:"A tight week is a test of the plan, not the end of it.",
+  prio:["Borrow $100 from a payday lender — fast money, deal with it later.","List what the week must have — food, fares, phone — and spend only on those.","Skip food for two days so the bus pass is covered.","Spend the $60 on the cheapest fix for the machine and hope the rest works out."],
+  prioCorrect:1,
+  move:["Put it all on a credit card and sort it out next month.","Write the $60 out: food, fares, top-up — and wash clothes at a mate's until Friday.","Don't write anything down. Just spend carefully and hope."],
+  moveCorrect:1,
+  teach:{name:"A tight week, planned", what:"When money is tight, the plan gets tighter — not abandoned. List what the week must have, spend only on those, and borrow the things you can borrow instead of the money you can't repay.", why:"Fast money costs the most: a loan taken in a panic becomes next week's crisis. A written plan, even for $60, turns a scramble into a week you can walk through.", how:"Write it down: food, fares, phone. Cover those first, in that order. For the rest, ask — a mate's washing machine, a lift, a food parcel — borrowing a thing is not borrowing trouble.", example:"$60 written out: food, fares, top-up. Clothes washed at a mate's. The week holds — and Friday comes without a new debt."},
+  hint1:"Fast money, skipping meals, or hoping all make the week worse. Which priority lists the musts first — and spends only on those?",
+  hint2:"A card and a hope are both ways of not looking at the money. Which move writes the $60 out — and borrows a thing, not a debt?"},
+ {title:"Part 2 · Case 3 — Moving Into a New Place",
+  story:"Keys in your hand. A small flat, your name on the door, two bags and a mattress on the floor. It doesn't feel like home yet — it feels like a big empty room asking what happens now.",
+  signal:"Signal: keys, an empty room, and a new life asking where to start.",
+  feeling:"A home isn't finished on day one. It's built one small thing at a time.",
+  prio:["Buy everything new today on credit so it feels finished.","Make the bed, put the kettle on, and claim one corner as yours tonight.","Sleep at a mate's until the flat feels ready.","Leave the bags packed — you might not stay."],
+  prioCorrect:1,
+  move:["One small thing a day: a shelf, a picture, a meal cooked here — home grows by habit.","Fill every shelf this weekend or it will never feel like yours.","Don't unpack at all. Keep it bare so leaving is easy."],
+  moveCorrect:0,
+  teach:{name:"Make it yours, one thing at a time", what:"A home isn't bought in a day — it's built by living in it. The bed made, the kettle on, one corner yours tonight. Then one small thing a day, until the room starts to feel like it belongs to you.", why:"Credit makes a finished-looking flat and a debt that follows you. But a home made by habit — a meal cooked here, a picture on the wall — is yours in a way no shopping trip can fake.", how:"Tonight: bed made, kettle on, one corner claimed. Then one small thing a day — a shelf, a plant, a meal. Invite nobody until it feels like yours, and then invite one person. That's a home starting.", example:"Bed made, kettle on, one corner yours. Tomorrow, a picture on the wall. Home grows by habit, not by spending."},
+  hint1:"Credit, running away, or living out of bags all keep it from becoming home. Which priority claims the room tonight — small, real, and yours?",
+  hint2:"Filling it all at once is the same as buying it all at once. Which move builds home by habit — one small thing a day?"},
+ {title:"Part 2 · Case 4 — The Routine Falls Apart",
+  story:"Three days of bad sleep, a missed shift, the morning routine gone, and the flat sliding back into mess. The old voice says the whole thing is ruined — start again from zero, or don't start at all.",
+  signal:"Signal: the routine broke, and the voice saying it's all ruined.",
+  feeling:"A broken routine isn't a failed life. It's a routine that needs one small restart.",
+  prio:["Throw the whole routine out and start again from zero next month.","Fix everything at once tomorrow — new diet, new gym, new routine.","Pick the smallest step back first: tonight, lights out at 10.","Accept the mess. Routines never lasted for you anyway."],
+  prioCorrect:2,
+  move:["Stay up late tonight to plan the perfect routine, then start Monday.","Lights out tonight, bed made in the morning — one step, then the next.","Skip the small steps and do the biggest, hardest one first."],
+  moveCorrect:1,
+  teach:{name:"Rebuild small", what:"Routines break. That's not failure — that's life. You don't rebuild by starting from zero or fixing everything at once. You rebuild by taking the smallest step back: lights out tonight, bed made in the morning.", why:"All-or-nothing thinking is the old pattern: one bad week means the whole thing is ruined. But a routine is just steps, and steps can be picked back up — one at a time, starting with the smallest.", how:"Pick the smallest step and do it tonight — lights out at 10. Tomorrow, the next smallest: bed made. Don't plan the perfect week. Just take the next step, then the one after. Small is what repeats — even the second time.", example:"Lights out tonight. Bed made tomorrow. That's not starting over — that's picking the routine back up, one step at a time."},
+  hint1:"Starting from zero, fixing everything at once, or giving up are all the same voice. Which priority picks the smallest step back — tonight?",
+  hint2:"Planning the perfect routine is another way of not starting. Which move does one small step tonight — and the next one tomorrow?"},
+ {title:"Part 2 · Case 5 — First Week at the New Job",
+  story:"You got the job. First week: early starts, new names, new rules, tired by Wednesday — and a voice saying you don't belong here, they'll find you out, go back to what's easy.",
+  signal:"Signal: a new job, a tired first week, and the voice saying you don't belong.",
+  feeling:"Belonging is built by showing up, not by feeling ready.",
+  prio:["Quit before they can sack you — leave on your own terms.","Hide in the corner and hope nobody notices you.","Work twice as hard as everyone and never ask for help.","Show up on time, ask questions, learn one thing a day."],
+  prioCorrect:3,
+  move:["Pretend you already know everything so nobody thinks you're slow.","Skip the breaks — breaks are for people who've earned them.","Write down the names, the rules, and one question a day — and ask it."],
+  moveCorrect:2,
+  teach:{name:"Learn the job one day at a time", what:"A new job is learned the same way a day is built: one small thing at a time. Show up on time, ask questions, learn one thing a day — and write it down. Nobody expects the new person to know everything. They expect them to learn.", why:"Pretending to know everything is exhausting, and it stops you learning. Asking questions is how the job gets learned — and it's how the people around you see that you're serious.", how:"One question a day, asked out loud. Names and rules written down, not carried in your head. Take the breaks — tired brains don't learn. And at the end of the week, look back: five days, five things learned. That's a first week.", example:"One question a day, asked and answered. Names written down. Breaks taken. That's not just surviving the first week — that's learning the job."},
+  hint1:"Quitting, hiding, or burning out all keep you from learning the job. Which priority shows up, asks, and learns one thing a day?",
+  hint2:"Pretending you know it all stops you learning it at all. Which move writes things down — and asks one real question a day?"},
+ {title:"Part 2 · Case 6 — The Rejection Letter",
+  story:"The letter came: \"We went with another candidate.\" A week of hope, gone in one envelope — and the old voice is back, loud: see, they never wanted you. Don't bother again.",
+  signal:"Signal: a no, in writing, and the voice saying don't bother again.",
+  feeling:"A no is information, not a verdict on you.",
+  prio:["Let it sting, then ask what you can learn — and apply for the next one.","Believe the voice: stop applying, it never works anyway.","Reply angrily and tell them what they missed.","Pretend it never came and don't tell anyone."],
+  prioCorrect:0,
+  move:["One honest look: what went well, what to practise — then one new application this week.","Apply to twenty jobs tonight to prove the letter wrong.","Wait a month until the sting is fully gone."],
+  moveCorrect:0,
+  teach:{name:"A no is information", what:"Rejection stings — let it sting. Then look at it straight: what went well, what to practise, what's next. One honest look, one new application this week. A no is information about one job, not a verdict on you.", why:"The old voice turns one no into every no. But every no teaches something — about the interview, the job, or what you want next. And the next application is easier than the last one, because you've done this before.", how:"Feel it first — don't bury it. Then ask for feedback if you can, and write down one thing to practise. One new application this week, not twenty tonight. One step, done on purpose, and the sting starts to shrink.", example:"It stung. You looked at it, learned one thing, and applied again. That's not failure — that's how a job gets found."},
+  hint1:"Quitting, lashing out, or hiding it all let the letter decide for you. Which priority lets it sting — and then learns from it?",
+  hint2:"Twenty applications tonight is panic, and a month of waiting is hiding. Which move takes one honest look — and makes one real application this week?"},
+ {title:"Part 2 · Case 7 — A Day Built Around the Future Self",
+  story:"Day 60. You wrote the 90-day plan on day 30 — work, home, health, people. Today you build a whole day around the person that plan is for: the future you. Not a fantasy day. A real one, lived on purpose.",
+  signal:"Signal: day 60, and a day built for the person you're becoming.",
+  feeling:"The future self isn't a stranger. It's you, one day at a time.",
+  prio:["Spend the day dreaming about the finished life — the house, the job, the rest.","Do what feels good today and trust the future to sort itself out.","Build the day from the plan: one step for work, one for health, one for people.","Copy a perfect day you saw online, step by step."],
+  prioCorrect:2,
+  move:["Plan the whole day down to the minute and panic when it slips.","Keep the plan in your head so nobody can judge it.","Morning walk, one job skill practised, one call to someone who matters — then write down how it felt."],
+  moveCorrect:2,
+  teach:{name:"Live a day as the future you", what:"The future self isn't built in one big leap — it's built by living one day the way that person would live it. One step for work, one for health, one for people, taken from the plan you wrote. Then write down how it felt.", why:"A plan you never live stays a wish. But a day lived from the plan proves something: the future you isn't a stranger. It's you, doing the next small step, on purpose.", how:"Open the plan. Pick one step per area for today — work, health, people. Do them, in order, small and real. At the end of the day, write down what happened and how it felt. That's the plan becoming a life.", example:"A walk, a skill practised, a call made — three steps from the plan, lived in one day. That's the future self, showing up on time."},
+  hint1:"Dreaming, drifting, or copying someone else's day won't build yours. Which priority builds the day from the plan you wrote?",
+  hint2:"A minute-by-minute plan collapses; a plan kept in your head stays a wish. Which move does one real step per area — and writes down how it felt?"},
+ {title:"Part 2 · Case 8 — The 90-Day Check-In",
+  story:"Day 90. The plan you wrote on day 30 is in front of you — some steps done, some moved, some not started. Time to check in honestly: what got built, what didn't, and what the next chapter says now.",
+  signal:"Signal: day 90, and the plan asking for an honest look.",
+  feeling:"A plan that changes is a plan that's alive. A plan that's perfect is a plan that was never lived.",
+  prio:["Judge it all as a failure because not every step got done.","Throw the plan away — planning never worked.","Pretend every step got done and move on.","Look at it honestly: what got done, what moved, what's next — then write the next 90 days."],
+  prioCorrect:3,
+  move:["Keep what worked, change what didn't, and write the next 90 days — one step per area, with dates.","Plan the next 90 days down to the minute so nothing slips again.","Don't write anything down. The next 90 days will take care of themselves."],
+  moveCorrect:0,
+  teach:{name:"Check in, then write the next chapter", what:"Day 90 isn't a verdict — it's a check-in. What got done, what moved, what didn't start — looked at honestly, without the old voice calling it failure. Then you keep what worked, change what didn't, and write the next 90 days.", why:"A plan that changes is a plan that's alive. The steps you missed taught you something — about the plan, or about the week, or about you. The next chapter is written from what you learned, not from what you wish had happened.", how:"Go through the plan, step by step, and mark it honestly: done, moved, not started. No judgement — just the truth. Then write the next 90 days the same way: one step per area, one date per step. And check it every week. That's the skill — not a perfect plan, but a plan you keep.", example:"Some steps done, some moved, some not started — and a new plan written from all of it. That's not the end of the chapter. That's the next one starting."},
+  hint1:"Calling it a failure, throwing it away, or pretending it all worked are three ways of not looking. Which priority looks honestly — and writes what's next?",
+  hint2:"Minute-by-minute collapses, and nothing written down stays a wish. Which move keeps what worked, changes what didn't — and writes the next 90 days?"}
 ];
 </script>
 <script>
 /* ============ GAME STATE ============ */
 const SAVE_KEY = "nextChapterV01";
+let part = 1; // 1 = The First Days, 2 = Harder Days
 let caseIdx = 0;
 let score = 0;
 let stage = 0; // 0 = pick the priority, 1 = pick the right move
 let hintsUsedThisCase = 0;
 let gameWon = false;
+/* Per-part snapshots: switching parts never loses the other part's progress. */
+function freshPartState(){ return {caseIdx:0, stage:0, hintsUsedThisCase:0, gameWon:false}; }
+let savedP1 = freshPartState();
+let savedP2 = freshPartState();
+function activeCases(){ return part === 1 ? CASES : CASES2; }
+function snapshot(){ return {caseIdx, stage, hintsUsedThisCase, gameWon}; }
+function restoreState(s){
+  caseIdx = s.caseIdx||0; stage = s.stage||0;
+  hintsUsedThisCase = s.hintsUsedThisCase||0; gameWon = !!s.gameWon;
+}
 
 function save(){
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({caseIdx, score, stage, hintsUsedThisCase, gameWon})); }catch(e){}
+  try{
+    if(part === 1) savedP1 = snapshot(); else savedP2 = snapshot();
+    localStorage.setItem(SAVE_KEY, JSON.stringify({part, score, p1:savedP1, p2:savedP2}));
+  }catch(e){}
 }
 function load(){
   try{
     const raw = localStorage.getItem(SAVE_KEY);
     if(!raw) return false;
     const s = JSON.parse(raw);
-    caseIdx = s.caseIdx||0; score = s.score||0; stage = s.stage||0;
-    hintsUsedThisCase = s.hintsUsedThisCase||0; gameWon = !!s.gameWon;
-    if(caseIdx >= CASES.length){ caseIdx = CASES.length - 1; }
+    score = s.score||0;
+    if(s.p1){ /* v0.2 save: per-part state */
+      part = s.part === 2 ? 2 : 1;
+      savedP1 = s.p1; savedP2 = s.p2 || freshPartState();
+      restoreState(part === 1 ? savedP1 : savedP2);
+    } else { /* v0.1 save: migrate — Part 1 progress kept as-is */
+      part = 1;
+      savedP1 = {caseIdx:s.caseIdx||0, stage:s.stage||0, hintsUsedThisCase:s.hintsUsedThisCase||0, gameWon:!!s.gameWon};
+      savedP2 = freshPartState();
+      restoreState(savedP1);
+    }
+    if(caseIdx >= activeCases().length){ caseIdx = activeCases().length - 1; }
     return true;
   }catch(e){ return false; }
+}
+function switchPart(n){
+  if(n === part) return;
+  save(); /* snapshot the part being left */
+  part = n;
+  restoreState(part === 1 ? savedP1 : savedP2);
+  clearFeedback();
+  renderCase();
 }
 function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); }
 function restartCase(){
@@ -212,6 +350,7 @@ function restartCase(){
   showFeedback("Case restarted. Fresh look — build it again, on purpose.", "ok");
 }
 function rankFor(s){
+  if(s>=1700) return "Future Author";
   if(s>=850) return "Life Architect";
   if(s>=700) return "Steady Hand";
   if(s>=500) return "Builder";
@@ -220,9 +359,12 @@ function rankFor(s){
   return "Rookie";
 }
 function updateProgress(){
+  document.getElementById("partLabel").textContent = part;
   document.getElementById("caseLabel").textContent = (Math.min(caseIdx+1,8)) + " / 8";
   document.getElementById("scoreLabel").textContent = score;
   document.getElementById("rankLabel").textContent = rankFor(score);
+  document.getElementById("btnPart1").classList.toggle("primary", part === 1);
+  document.getElementById("btnPart2").classList.toggle("primary", part === 2);
   const pct = Math.round(((caseIdx + (stage?0.5:0)) / 8)*100);
   document.getElementById("barFill").style.width = Math.min(100,pct) + "%";
 }
@@ -245,7 +387,7 @@ function showFeedback(text, kind){
 function clearFeedback(){ document.getElementById("feedbackArea").innerHTML = ""; }
 
 function renderCase(){
-  const c = CASES[caseIdx];
+  const c = activeCases()[caseIdx];
   document.getElementById("caseTitle").textContent = c.title;
   document.getElementById("caseStory").textContent = c.story;
   document.getElementById("caseSignal").textContent = c.signal;
@@ -274,16 +416,23 @@ function renderCase(){
   }
   updateProgress(); save();
   if(gameWon) showWin();
+  else document.getElementById("winPanel").style.display = "none";
 }
 function showWin(){
+  if(part === 2){
+    document.getElementById("winTitle").textContent = "📖 PART 2 COMPLETE — FUTURE AUTHOR";
+    document.getElementById("winText").innerHTML = "All 8 harder days closed — the interview, the tight week, the new flat, the broken routine rebuilt, the first week on the job, the no that didn't stop you, a day lived as your future self, and the day-90 check-in. You didn't just build days. You built a life that can bend without breaking — and then you wrote the next 90 days of it. That's the skill. A life is built the way a day is built: one small step, done on purpose, repeated. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+  } else {
+    document.getElementById("winTitle").textContent = "📖 CHAPTER COMPLETE — LIFE ARCHITECT";
+    document.getElementById("winText").innerHTML = "All 8 cases closed. You built a day — morning, work, home, money, body, boundaries, evening — and then you wrote the next 90 days of it. That's the skill. A life is built the way a day is built: one small step, done on purpose, repeated. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+  }
   document.getElementById("winPanel").style.display = "block";
-  document.getElementById("winText").innerHTML = "All 8 cases closed. You built a day — morning, work, home, money, body, boundaries, evening — and then you wrote the next 90 days of it. That's the skill. A life is built the way a day is built: one small step, done on purpose, repeated. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
   document.getElementById("finalScore").textContent = score;
   document.getElementById("finalRank").textContent = rankFor(score);
   document.getElementById("barFill").style.width = "100%";
 }
 function pickPrio(i, btn){
-  const c = CASES[caseIdx];
+  const c = activeCases()[caseIdx];
   if(i === c.prioCorrect){
     score += 50;
     btn.classList.add("correct");
@@ -299,7 +448,7 @@ function pickPrio(i, btn){
   }
 }
 function pickMove(i, btn){
-  const c = CASES[caseIdx];
+  const c = activeCases()[caseIdx];
   if(i === c.moveCorrect){
     score += 50;
     btn.classList.add("correct");
@@ -316,7 +465,7 @@ function pickMove(i, btn){
   }
 }
 function completeCase(){
-  if(caseIdx >= CASES.length - 1){
+  if(caseIdx >= activeCases().length - 1){
     gameWon = true; save(); renderCase();
     return;
   }
@@ -326,7 +475,7 @@ function completeCase(){
   showFeedback("— Next case unlocked. —", "ok");
 }
 function showHint(){
-  const c = CASES[caseIdx];
+  const c = activeCases()[caseIdx];
   score = Math.max(0, score - 10);
   hintsUsedThisCase++;
   const text = stage === 0 ? c.hint1 : c.hint2;
@@ -336,6 +485,8 @@ function showHint(){
 document.getElementById("btnHint").onclick = showHint;
 document.getElementById("btnRestartCase").onclick = restartCase;
 document.getElementById("btnRestartGame").onclick = restartGame;
+document.getElementById("btnPart1").onclick = function(){ switchPart(1); };
+document.getElementById("btnPart2").onclick = function(){ switchPart(2); };
 load();
 renderCase();
 </script>

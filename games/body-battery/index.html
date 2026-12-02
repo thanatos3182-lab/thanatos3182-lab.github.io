@@ -51,6 +51,7 @@
   <h1>🔋 THE BODY BATTERY — Check the Gauges</h1>
   <p>A recovery game about reading what your body is telling you — and taking care of it before it runs flat.</p>
   <div class="progress">
+    <span class="pill">Part <b id="partLabel">1</b></span>
     <span class="pill">Case <b id="caseLabel">1 / 8</b></span>
     <span class="pill">Score <b id="scoreLabel">0</b></span>
     <span class="pill">Rank <b id="rankLabel">Rookie</b></span>
@@ -58,6 +59,17 @@
   </div>
 </header>
 <main>
+  <section class="panel" id="partPanel" style="display:none">
+    <h2>🔋 Choose your part</h2>
+    <div class="story">Part 1 — Check the Gauges: the eight basic body signals — tired, hungry, angry, lonely, stressed, sick, restless, overwhelmed. Read the signal, then pick the care move.
+
+Part 2 — Mixed Signals: harder cases. Two gauges low at once, signals hiding behind a craving, and a body running on empty for days. Same two steps — read the signal, pick the care move — but the signals don't come one at a time anymore.</div>
+    <div class="btns">
+      <button class="primary" onclick="choosePart(1)">Part 1 — Check the Gauges</button>
+      <button class="primary" onclick="choosePart(2)">Part 2 — Mixed Signals</button>
+    </div>
+  </section>
+
   <section class="panel" id="casePanel">
     <h2 id="caseTitle">Case 1</h2>
     <div class="story" id="caseStory"></div>
@@ -72,6 +84,7 @@
     <div class="btns">
       <button id="btnHint">💡 Hint (−10 pts)</button>
       <button id="btnRestartCase">↺ Restart case</button>
+      <button id="btnSwitchPart">⇄ Switch part</button>
       <button id="btnRestartGame" class="danger">⟲ Restart whole game</button>
     </div>
   </section>
@@ -80,9 +93,9 @@
     <h2 id="winTitle">🔋 FULLY CHARGED</h2>
     <p id="winText"></p>
     <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
-    <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
+    <div class="btns" style="justify-content:center"><button class="primary" id="btnPlayPart2" onclick="playPart2()" style="display:none">Play Part 2 — Mixed Signals</button><button class="primary" onclick="restartGame()">Play again</button></div>
   </section>
-  <footer>Thanatos Entertainment Universe • Educational Games • The Body Battery v0.1 — Check the Gauges<br>
+  <footer>Thanatos Entertainment Universe • Educational Games • The Body Battery v0.2 — Mixed Signals<br>
   Your body is not the enemy. It is the dashboard — and it has been trying to tell you what it needs all along.<br>
   An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
 </main>
@@ -98,10 +111,10 @@ const CASES = [
   story:"It's mid-afternoon and your eyes keep closing. You slept badly last night — up late, phone in your hand, mind racing — and now everything feels heavy. Your body is dragging, your patience is gone, and the old thoughts are starting to sound reasonable.",
   signal:"Signal: heavy eyelids, a short fuse, and the old thoughts sounding reasonable.",
   feeling:"Tired is a trigger, not a character flaw. Rest is a skill.",
-  signalOptions:["Tired — I slept badly and my body is running on empty.","Lazy — I'm just not trying hard enough today.","Bored — nothing interesting is happening, that's all.","Weak — I should be able to push through this."],
-  signalCorrect:0,
-  care:["Lie down for a real rest — even 20 minutes — and protect tonight's sleep: phone off, lights low, no screens in bed.","Drink three coffees and push through until tonight, then crash.","Stay up later tonight to catch up on everything you missed today."],
-  careCorrect:0,
+  signalOptions:["Lazy — I'm just not trying hard enough today.","Bored — nothing interesting is happening, that's all.","Tired — I slept badly and my body is running on empty.","Weak — I should be able to push through this."],
+  signalCorrect:2,
+  care:["Drink three coffees and push through until tonight, then crash.","Stay up later tonight to catch up on everything you missed today.","Lie down for a real rest — even 20 minutes — and protect tonight's sleep: phone off, lights low, no screens in bed."],
+  careCorrect:2,
   teach:{name:"Tired — HALT's T", what:"Tired means the battery is low. Sleep is not laziness — it is when the brain repairs itself, sorts the day, and resets the stress system. A tired brain makes tired decisions.", why:"When you're tired, the part of the brain that says \"wait, think\" goes quiet first — and the part that wants the quick fix gets loud. Rest restores the part that protects you.", how:"Rest on purpose, not by accident. A short nap, or an early night with the phone off and the lights low. Protect the sleep you get tonight: same time, dark room, no screens in bed.", example:"Twenty minutes of real rest beats three coffees and a crash — every time."},
   hint1:"The body is giving you a signal, not a verdict. Which of these names what your body is actually doing — heavy eyes, short fuse, running on empty?",
   hint2:"Coffee borrows energy from tomorrow. Which care move actually recharges the battery — rest now, and protect tonight's sleep?"},
@@ -111,8 +124,8 @@ const CASES = [
   feeling:"Hunger makes everything louder. Eat first, decide second.",
   signalOptions:["Hungry — I haven't eaten all day and my blood sugar has crashed.","Angry — I'm just in a bad mood, food has nothing to do with it.","Anxious — my nerves are shot, that's the real problem.","Craving — my body wants the old stuff, that's all this is."],
   signalCorrect:0,
-  care:["Eat something real — a proper meal, not just sugar — and drink a glass of water with it.","Skip the meal, it will pass. You're not really that hungry.","Grab something sugary and fast, then keep going without stopping."],
-  careCorrect:0,
+  care:["Skip the meal, it will pass. You're not really that hungry.","Eat something real — a proper meal, not just sugar — and drink a glass of water with it.","Grab something sugary and fast, then keep going without stopping."],
+  careCorrect:1,
   teach:{name:"Hungry — HALT's H", what:"Hungry means the body needs fuel. Low blood sugar makes the brain feel threatened — everything looks urgent, every small thing feels like a big one, and the old fix starts looking like a solution.", why:"A hungry brain can't tell the difference between \"I need food\" and \"I need relief\". It just knows something is wrong and wants it fixed fast. Food first — then you can think clearly about the rest.", how:"Eat something real and regular: a proper meal, not just sugar. Sugar spikes and crashes — real food steadies you. And drink water with it; thirst hides inside hunger more often than people think.", example:"A real meal, eaten sitting down, before the next decision — that's the move."},
   hint1:"The body is talking in its own language: shaky hands, growling stomach, everything urgent. What does that spell?",
   hint2:"Sugar is a spike and a crash. Which care move actually fuels you — real food, and water with it?"},
@@ -120,8 +133,8 @@ const CASES = [
   story:"Something went wrong at work and someone talked to you like you were nothing. Your jaw is clenched, your fists are tight, heat is rising in your chest — and the old voice is right there saying: show them, or escape, or both.",
   signal:"Signal: clenched jaw, tight fists, heat rising — the body is bracing.",
   feeling:"Anger is information, not instructions. It tells you something matters.",
-  signalOptions:["Angry — my body is bracing: jaw clenched, fists tight, heat rising.","Tired — I just need sleep, that's all this is.","Hungry — I skipped a meal, that's why I'm on edge.","Sick — I must be coming down with something."],
-  signalCorrect:0,
+  signalOptions:["Tired — I just need sleep, that's all this is.","Angry — my body is bracing: jaw clenched, fists tight, heat rising.","Hungry — I skipped a meal, that's why I'm on edge.","Sick — I must be coming down with something."],
+  signalCorrect:1,
   care:["Step away and cool down first — walk, breathe slow, cold water on your wrists — then deal with it when the heat has dropped.","Say the first thing that comes to mind, right now, while the heat is up.","Swallow it and say nothing. Anger is bad, so the feeling has to go away."],
   careCorrect:0,
   teach:{name:"Angry — HALT's A", what:"Angry means a line was crossed — something you care about was treated as nothing. Anger is information, not instructions: it tells you something matters, but it doesn't get to choose what you do next.", why:"The body braces first — jaw, fists, heat — because it is getting ready to fight or run. While the body is braced, the thinking part is offline. Cooling down first brings it back.", how:"Step away and cool the body: walk, slow breathing, cold water on your wrists or face. When the heat has dropped, then deal with it — with words, not with the first thing that came to mind.", example:"Walk first, talk second. The words you say after the heat drops are the ones you'll still stand by tomorrow."},
@@ -131,8 +144,8 @@ const CASES = [
   story:"The evening is long and the house is quiet. Nobody has called today. You're scrolling through old messages and the ache is there — not loud, just heavy. The thought comes quietly: nobody really cares, so why bother?",
   signal:"Signal: a quiet house, an ache, and the thought \"nobody really cares\".",
   feeling:"Loneliness is a signal to reach out, not a verdict about your worth.",
-  signalOptions:["Lonely — I need connection, and the quiet is getting loud.","Bored — I just need something to do, that's all.","Tired — I should just go to bed and forget about it.","Fine — I'm okay on my own, I always have been."],
-  signalCorrect:0,
+  signalOptions:["Bored — I just need something to do, that's all.","Tired — I should just go to bed and forget about it.","Lonely — I need connection, and the quiet is getting loud.","Fine — I'm okay on my own, I always have been."],
+  signalCorrect:2,
   care:["Reach out to one safe person — a call, a message, a meeting — and tell the truth: \"I'm lonely tonight.\"","Scroll through old messages alone until the feeling passes.","Tell yourself you're fine and don't need anyone."],
   careCorrect:0,
   teach:{name:"Lonely — HALT's L", what:"Lonely means connection is missing. It is not a verdict about your worth — it is a signal, like hunger, telling you what the body needs. And the need is real: connection is the opposite of addiction.", why:"Loneliness tells a story — \"nobody cares\" — and the story gets louder the longer you sit with it alone. One real voice breaks it. The story can't survive contact with an actual person who answers.", how:"Reach out to one safe person and tell the truth: \"I'm lonely tonight.\" A call, a message, a meeting — any of them count. You don't need the perfect words. The honest ones are enough.", example:"\"I'm lonely tonight\" — said to one safe person — turns a long evening into a shared one."},
@@ -142,8 +155,8 @@ const CASES = [
   story:"Everything is due at once. Bills, a deadline, a message you haven't answered, a problem you keep putting off. Your shoulders are up around your ears, your breathing is shallow, and your chest feels tight. The old fix is whispering that it would make it all stop.",
   signal:"Signal: shoulders up, shallow breath, tight chest — the alarm is ringing.",
   feeling:"Stress is the alarm system. You can turn the volume down before you act.",
-  signalOptions:["Stressed — my alarm system is ringing: tight chest, shallow breath, shoulders up.","Sick — I must be getting ill, that's why my chest is tight.","Angry — someone did this to me and I need to deal with them.","Tired — I just need to sleep it off."],
-  signalCorrect:0,
+  signalOptions:["Sick — I must be getting ill, that's why my chest is tight.","Stressed — my alarm system is ringing: tight chest, shallow breath, shoulders up.","Angry — someone did this to me and I need to deal with them.","Tired — I just need to sleep it off."],
+  signalCorrect:1,
   care:["Slow your breathing down and loosen the body — long breaths out, shoulders down, a short walk — then pick one small thing and do it.","Try to fix everything at once, right now, before the feeling gets worse.","Ignore it and keep pushing. Stress is just part of life."],
   careCorrect:0,
   teach:{name:"Stressed — the alarm system", what:"Stressed means the alarm is ringing. The body braces for danger — tight chest, shallow breath, shoulders up — even when the danger is a pile of bills and deadlines. The alarm is real, but it doesn't mean you have to run.", why:"The alarm makes everything feel urgent at once, so you try to fix it all at once — and that makes it worse. Turning the volume down first lets the thinking part come back online, so you can do one thing at a time.", how:"Breathe out longer than you breathe in — long, slow breaths out. Drop your shoulders, unclench your jaw, take a short walk. Then pick one small thing and do it. One thing done beats ten things worried about.", example:"Five slow breaths out, shoulders down, one small thing done. The pile gets smaller from the bottom."},
@@ -153,10 +166,10 @@ const CASES = [
   story:"You woke up with a sore throat and a fever coming on. Your head is pounding, your body aches, and everything feels harder than it should. Part of you says: push through, don't be weak, nobody has time for you being ill.",
   signal:"Signal: fever coming on, body aching, everything harder than it should be.",
   feeling:"Being sick is not being weak. Rest is the medicine.",
-  signalOptions:["Sick — my body is fighting something and needs rest to do it.","Lazy — I'm just making excuses because I don't want to go.","Tired — a nap will fix it, it's nothing serious.","Stressed — it's all in my head, I just need to calm down."],
-  signalCorrect:0,
-  care:["Rest properly — fluids, food, sleep — and let people know you need to slow down today.","Push through at full speed and pretend nothing is wrong.","Take something to mask it and keep going without stopping."],
-  careCorrect:0,
+  signalOptions:["Lazy — I'm just making excuses because I don't want to go.","Tired — a nap will fix it, it's nothing serious.","Stressed — it's all in my head, I just need to calm down.","Sick — my body is fighting something and needs rest to do it."],
+  signalCorrect:3,
+  care:["Push through at full speed and pretend nothing is wrong.","Take something to mask it and keep going without stopping.","Rest properly — fluids, food, sleep — and let people know you need to slow down today."],
+  careCorrect:2,
   teach:{name:"Sick — rest is the medicine", what:"Sick means the body is fighting something — and fighting takes energy. Rest is not giving up; it is giving the body the energy it needs to do the job. Pushing through doesn't make you strong, it makes you sicker for longer.", why:"Illness lowers the battery the same way tiredness does — and a low battery makes every old thought louder. Resting protects your recovery, not just your health. The people around you would rather you rest today than relapse tomorrow.", how:"Rest properly: fluids, real food, sleep. Tell people you need to slow down today — that's not weakness, it's information. And if it gets worse, or doesn't lift, get checked by someone who knows medicine. This game can't diagnose anything — a real clinician can.", example:"One honest day of rest beats a week of pushing through and crashing."},
   hint1:"The body is fighting something — fever, aches, everything harder. That's not laziness. What is it?",
   hint2:"Masking it and pushing through borrows from tomorrow. Which care move gives the body what it needs — fluids, food, sleep?"},
@@ -164,10 +177,10 @@ const CASES = [
   story:"You can't sit still. Your leg is bouncing, your mind is jumping from one thing to the next, and every room you walk into feels wrong. You've been inside all day, and the energy has nowhere to go — so it's turning into irritation and craving.",
   signal:"Signal: bouncing leg, jumping mind, energy with nowhere to go.",
   feeling:"Restlessness is energy looking for a door. Give it one.",
-  signalOptions:["Restless — my body has energy with nowhere to go.","Angry — someone must have annoyed me, I just can't remember who.","Hungry — I probably just need to eat something.","Bored — there's nothing to do and that's the whole problem."],
-  signalCorrect:0,
-  care:["Move your body — a walk, a stretch, something physical — until the energy has somewhere to go.","Sit still and force yourself to be calm, no matter how hard it feels.","Reach for something to quiet the feeling fast — food, a screen, the old fix."],
-  careCorrect:0,
+  signalOptions:["Angry — someone must have annoyed me, I just can't remember who.","Hungry — I probably just need to eat something.","Bored — there's nothing to do and that's the whole problem.","Restless — my body has energy with nowhere to go."],
+  signalCorrect:3,
+  care:["Sit still and force yourself to be calm, no matter how hard it feels.","Move your body — a walk, a stretch, something physical — until the energy has somewhere to go.","Reach for something to quiet the feeling fast — food, a screen, the old fix."],
+  careCorrect:1,
   teach:{name:"Restless — move it out", what:"Restless means the body has energy with nowhere to go. It bounces, it paces, it jumps from thought to thought — because the energy needs a door, and sitting still is a wall.", why:"Energy that can't move turns into irritation, and irritation turns into craving. Movement spends the energy the honest way — and the mind usually settles once the body has had its say.", how:"Move: a walk, a stretch, stairs, a lap around the block. It doesn't have to be a workout — it has to be movement. Five minutes is enough to start. Notice what the body feels like after, not before.", example:"A ten-minute walk does what an hour of sitting and stewing never will."},
   hint1:"The leg is bouncing and the mind is jumping — that's energy, not anger. What is the body actually doing?",
   hint2:"Forcing yourself to sit still is a wall. Which care move gives the energy a door — movement, even a little?"},
@@ -177,42 +190,172 @@ const CASES = [
   feeling:"Overwhelm is a pile, not a wall. One small thing moves it.",
   signalOptions:["Overwhelmed — too much at once, and I've frozen because the pile looks too big.","Lazy — I just don't want to do any of it.","Fine — it's not that bad, I'm overreacting.","Angry — I'm furious about all of it and that's the problem."],
   signalCorrect:0,
-  care:["Stop and check the gauges — HALT: am I hungry, angry, lonely, tired? — then do one small thing, the smallest one.","Try to do the whole pile at once, right now, in one go.","Freeze and do nothing until the feeling passes on its own."],
-  careCorrect:0,
+  care:["Try to do the whole pile at once, right now, in one go.","Stop and check the gauges — HALT: am I hungry, angry, lonely, tired? — then do one small thing, the smallest one.","Freeze and do nothing until the feeling passes on its own."],
+  careCorrect:1,
   teach:{name:"Overwhelmed — check the gauges, then one thing", what:"Overwhelmed means the pile looks too big to start — so you freeze, and freezing makes the pile bigger. The way out is not to do everything. It is to check the gauges first, then do one small thing.", why:"Freezing is the body saying \"too much\". Checking HALT first — hungry, angry, lonely, tired — often finds the real problem hiding under the pile. And one small thing done proves the pile can move. That proof is what breaks the freeze.", how:"Check the gauges: HALT. Eat, rest, reach out, cool down — whichever gauge is low. Then pick the smallest thing on the pile and do only that. Then the next smallest. The pile gets smaller from the bottom, one thing at a time.", example:"The smallest thing on the pile, done now. That's how a frozen day starts moving again."},
   hint1:"The pile looks too big to start, so you've frozen. That's not laziness — what is it?",
   hint2:"Doing everything at once is the freeze talking. Which care move checks the gauges first — HALT — then does one small thing?"}
 ];
+
+/* ============ CASES — PART 2: MIXED SIGNALS ============ */
+/* Harder than Part 1: two gauges low at once, signals hiding behind a
+   craving, a body running on empty for days. Same format — read the
+   signal, then pick the care move. */
+const CASES2 = [
+ {title:"Case 9 — Tired AND Hungry",
+  story:"Three days of bad sleep and skipped meals have caught up with you at once. Your eyes are heavy, your stomach is empty, your hands are shaky, and your patience is gone. You can't tell if you need food or sleep — and the old voice says you need neither, you need the old fix.",
+  signal:"Signal: heavy eyes AND shaky hands — two gauges low at once.",
+  feeling:"Two gauges can be low at once. Check them all, not just the loudest one.",
+  signalOptions:["Tired and hungry — bad sleep for days and no real food today, both gauges low.","Just tired — food has nothing to do with it, I only need sleep.","Just hungry — sleep has nothing to do with it, I only need food.","Craving — this is the old stuff calling, nothing else."],
+  signalCorrect:0,
+  care:["Sleep first and eat tomorrow — one thing at a time, and food can wait.","Eat a real meal first, then rest — fuel first so the body can actually sleep, then protect tonight's sleep.","Push through both and fix it all tomorrow when you feel better."],
+  careCorrect:1,
+  teach:{name:"Two gauges low — HALT finds more than one", what:"Sometimes two gauges are low at once — tired and hungry together. One bad night is a low battery; three days of bad sleep and skipped meals is a battery running on empty. The signals pile up and blur together, so it feels like one big bad feeling instead of two small fixable ones.", why:"When two gauges are low, fixing only one leaves the other one ringing — so you rest and still feel awful, or you eat and still feel awful, and you conclude nothing works. Fixing both, in the right order, is what actually recharges you.", how:"Check all four gauges — HALT — not just the loudest one. Eat first, because a hungry body can't settle into real sleep. Then rest: a real rest now, and tonight's sleep protected — phone off, lights low, no screens in bed.", example:"A real meal, then a real rest. One gauge at a time, in the right order, and the fog lifts."},
+  hint1:"Heavy eyes and shaky hands — that's not one signal, it's two. Which option names both gauges?",
+  hint2:"A hungry body can't settle into sleep, and a tired body can't think straight. Which care move feeds first, then rests?"},
+ {title:"Case 10 — Wired and Tired",
+  story:"You're exhausted — dead on your feet — but your mind won't stop racing. You've had coffee all day to stay awake, and now it's evening and you're buzzing and drained at the same time. Sleep feels impossible even though your body is begging for it.",
+  signal:"Signal: exhausted but buzzing — wired on the outside, flat on the inside.",
+  feeling:"Wired is not awake. It is tired wearing a disguise.",
+  signalOptions:["Tired but wired — exhausted underneath, kept buzzing by caffeine and a racing mind.","Awake — I have plenty of energy, I just need something to do.","Anxious — my nerves are the problem, my body is fine.","Restless — I need to move more, that's all this is."],
+  signalCorrect:0,
+  care:["Have another coffee to push through the tiredness until bedtime.","Stay up scrolling until the buzz wears off on its own.","Stop the caffeine, dim the lights, slow your breathing — let the buzz die down so sleep can come."],
+  careCorrect:2,
+  teach:{name:"Wired and tired — the buzz is borrowed energy", what:"Wired and tired means the battery is flat but the alarm is still ringing. Caffeine and a racing mind keep you buzzing, so you feel awake — but it is borrowed energy, not real charge. The body is exhausted underneath.", why:"Borrowed energy always comes due. More coffee tonight means a harder crash tomorrow, and a racing mind can't settle into sleep while the lights and the screen are still shouting at it. The buzz has to die down before rest can start.", how:"Stop the caffeine — no more from the afternoon on. Dim the lights, put the screens away, and breathe out slow and long. Let the body wind down the way it wants to: dark, quiet, slow. The sleep comes after the buzz, not before it.", example:"No more coffee, lights low, slow breaths out. The buzz fades — and underneath it, the sleep was waiting all along."},
+  hint1:"Buzzing and drained at the same time — that's not being awake. What is underneath the buzz?",
+  hint2:"More coffee borrows from tomorrow. Which care move lets the buzz die down so sleep can come?"},
+ {title:"Case 11 — Lonely That Feels Like Hunger",
+  story:"It's evening and you keep going back to the fridge. You've eaten, but the empty feeling is still there — so you eat again, and it still doesn't fill. The house is quiet. Nobody has called. The empty feeling isn't in your stomach at all.",
+  signal:"Signal: eating and eating, and still empty — the hunger that food doesn't fix.",
+  feeling:"Some hunger isn't in the stomach. It's in the room.",
+  signalOptions:["Hungry — I just haven't eaten enough yet, I need more food.","Bored — I need something to do with my hands, that's all.","Lonely — the empty feeling is missing connection, and food can't fill that.","Craving — my body wants the old stuff, food is just the cover."],
+  signalCorrect:2,
+  care:["Put the food down and reach out to one safe person — a call, a message — and say you're lonely tonight.","Keep eating until the empty feeling goes away.","Eat nothing and sit with the feeling alone until it passes."],
+  careCorrect:0,
+  teach:{name:"Lonely wearing hunger's clothes", what:"Loneliness can dress up as hunger. The empty feeling is real — but it is not in the stomach, it is in the room: a quiet house, nobody calling, nobody to share the evening with. Food fills the stomach and leaves the real emptiness exactly where it was.", why:"The body uses the language it knows. Hunger is the closest word it has for \"something is missing\" — so it points at the fridge. But eating again and again and still feeling empty is the clue: the need isn't food, it's a person.", how:"Notice the pattern: eaten, still empty, eating again. That's the signal to stop feeding the stomach and feed the real need instead. Reach out to one safe person and tell the truth: \"I'm lonely tonight.\" A call, a message, a meeting — any of them count.", example:"One honest call does what a third trip to the fridge never will."},
+  hint1:"You've eaten and you're still empty — food isn't fixing it. What is the empty feeling actually asking for?",
+  hint2:"The fridge can't answer this one. Which care move adds a real person to the evening?"},
+ {title:"Case 12 — The Craving Hiding a Tired Body",
+  story:"The craving hit hard out of nowhere — or so it seemed. But look closer: you worked a long day, slept badly, skipped lunch, and ran yourself flat. The old fix is promising rest and relief, and it sounds so reasonable right now.",
+  signal:"Signal: a sudden craving — right after a long day, bad sleep, and a skipped meal.",
+  feeling:"A craving is often a tired body asking for rest in the only language it has left.",
+  signalOptions:["Craving — this is just the old stuff calling, my body has nothing to do with it.","Weak — I'm not strong enough to handle a normal day.","Bored — there's nothing else going on, so the craving filled the gap.","Tired — the craving is riding on an empty battery: bad sleep, skipped meals, a long day."],
+  signalCorrect:3,
+  care:["Give in a little, just this once, to take the edge off so you can rest after.","Rest and refuel — a real meal, then a real rest — and let the craving pass with the battery recharged.","White-knuckle it and push through on an empty battery."],
+  careCorrect:1,
+  teach:{name:"The craving hiding a tired body", what:"A craving often shows up wearing a disguise — and the most common disguise is tiredness. A long day, bad sleep, a skipped meal, and the battery is flat. The old fix promises rest and relief, and on an empty battery that promise sounds true.", why:"The craving isn't lying about the need — it is lying about the fix. The body does need relief: it needs rest and food. The old fix borrows relief from tomorrow and leaves the battery flatter than before. Rest and food give the real thing.", how:"When a craving hits, check the gauges first — HALT — before you believe it. If you're tired and hungry, refuel and rest: a real meal, then a real rest. The craving usually fades as the battery comes back up, because the need behind it got met.", example:"Feed the body, rest the body — and watch the craving lose its reason to be there."},
+  hint1:"The craving arrived right after a long day, bad sleep, and a skipped meal. What's underneath it?",
+  hint2:"The craving promises rest but borrows it from tomorrow. Which care move gives the body the real rest?"},
+ {title:"Case 13 — Running on Empty for Days",
+  story:"This isn't one bad night. It's been days — short sleep, skipped meals, no movement, no fresh air, no one to talk to. Your body feels flat and grey. Nothing feels good, nothing feels bad, everything just feels far away. You've stopped noticing the gauges at all.",
+  signal:"Signal: flat and grey for days — sleep short, meals skipped, no movement, nothing reaching you.",
+  feeling:"A battery flat for days doesn't recharge in one night. It rebuilds, one small thing at a time.",
+  signalOptions:["Lazy — I've just given up and I need to try harder.","Running on empty — days of short sleep, skipped meals and no movement have flattened the battery.","Fine — this is just how life feels now, nothing to fix.","Sick — I must have something wrong with me that needs a doctor."],
+  signalCorrect:1,
+  care:["Rebuild the basics, one small thing at a time — a real meal today, a regular bedtime tonight, a short walk — and keep it going tomorrow too.","Fix everything in one heroic day: a huge workout, a perfect diet, a full night's sleep, all at once.","Wait for the feeling to lift on its own. It will pass eventually."],
+  careCorrect:0,
+  teach:{name:"Running on empty — rebuild, don't hero-fix", what:"Running on empty for days means every gauge is low at once — sleep short, meals skipped, no movement, no connection — and the body has gone flat and grey. Nothing feels good or bad; everything feels far away. That flatness is the battery, not you.", why:"A flat battery doesn't recharge in one night, and one heroic day of fixing everything just empties it again. The body rebuilds on routine: the same small care, done again tomorrow. That is how the charge comes back — slowly, then all at once.", how:"Pick the smallest basics and repeat them: a real meal today, a regular bedtime tonight, a short walk, one person to talk to. Small, daily, repeated. If the flatness doesn't lift after days of real basics, or it gets heavier, talk to someone who knows medicine — a flat battery that won't charge deserves a real check, not a guess.", example:"One real meal, one regular bedtime, one short walk — today, and again tomorrow. That's how a flat battery comes back."},
+  hint1:"This isn't one bad night — it's days of short sleep, skipped meals, no movement. What's the battery doing?",
+  hint2:"One heroic day empties it again. Which care move rebuilds the basics — small, daily, repeated?"},
+ {title:"Case 14 — Angry That Is Really Hungry",
+  story:"You're snapping at everyone — the smallest thing sets you off, your jaw is tight, and you're sure everyone is against you today. But you skipped breakfast, skipped lunch, and all you've had is coffee. The anger arrived right on schedule — with the empty stomach.",
+  signal:"Signal: snapping at everyone, jaw tight — and no real food since yesterday.",
+  feeling:"Hunger wears anger's face more often than anyone admits.",
+  signalOptions:["Angry — people really are against me today, food has nothing to do with it.","Hungry — I haven't eaten, my blood sugar has crashed, and the anger is riding on it.","Stressed — it's the deadline, not my stomach.","Tired — I just need sleep and the mood will pass."],
+  signalCorrect:1,
+  care:["Say exactly what you're thinking to everyone, right now, while the anger is up.","Skip the meal and apologise later. The mood will pass on its own.","Eat something real first — a proper meal, sitting down — then deal with the people and the problems after."],
+  careCorrect:2,
+  teach:{name:"Angry wearing hunger's face", what:"Hunger wears anger's face. Low blood sugar makes the brain feel threatened — every small thing looks like an attack, every person looks like an enemy — so the anger feels completely justified. But the anger arrived with the empty stomach, and it will leave with a full one.", why:"A hungry brain can't tell \"I need food\" from \"I need to fight\". It just knows something is wrong and points at the nearest person. Eating first doesn't make the problems disappear — it gives you back the part of the brain that can tell a real problem from a hungry one.", how:"Eat something real first — a proper meal, sitting down, with water — before you say anything you can't take back. Then, with the battery up, deal with the people and the problems. Eat first, decide second.", example:"A real meal, eaten sitting down — then see if everyone is still against you. They usually aren't."},
+  hint1:"The anger arrived right on schedule — with the empty stomach. What is underneath it?",
+  hint2:"Words said on an empty stomach are rarely the right ones. Which care move eats first — and deals with it after?"},
+ {title:"Case 15 — Stressed and Sick at Once",
+  story:"Your throat is sore, a fever is coming on — and the deadline pile hasn't moved. Your chest is tight, your breathing is shallow, and part of you says push through, you're not really ill, it's just stress. The other part says you're ill and the stress is making it worse. Both parts are right.",
+  signal:"Signal: sore throat and fever coming on, chest tight, shallow breath — the alarm ringing while the body is already fighting.",
+  feeling:"Two problems at once still only need one first step: slow down.",
+  signalOptions:["Just stressed — the sore throat is in my head, I need to push through.","Just sick — the deadline pile has nothing to do with how I feel.","Weak — I'm making excuses because I can't handle pressure.","Stressed and sick — the alarm is ringing while the body is fighting something, both at once."],
+  signalCorrect:3,
+  care:["Slow down and rest — fluids, food, sleep — and do one small thing on the pile, then stop.","Push through at full speed and ignore both the fever and the stress.","Fix the whole pile first, then rest when it's all done."],
+  careCorrect:0,
+  teach:{name:"Stressed and sick — slow down, then one thing", what:"Stressed and sick at once means the alarm is ringing while the body is already fighting something. The stress makes the illness feel worse, and the illness makes the stress feel bigger — they feed each other. Pushing through feeds them both.", why:"The body can't fight an illness and a deadline pile at full speed at the same time. Slowing down does two jobs at once: rest gives the body the energy to fight the illness, and a slow breath turns the alarm down so the thinking part can come back.", how:"Slow down and rest properly: fluids, real food, sleep. Tell people you need to slow down today. Then do one small thing on the pile — the smallest one — and stop. If the fever gets worse or doesn't lift, get checked by someone who knows medicine. This game can't diagnose anything — a real clinician can.", example:"Rest, fluids, one small thing done — then stop. The pile and the fever both get smaller from the bottom."},
+  hint1:"A sore throat and a fever, and a tight chest and shallow breath — that's not one problem. What are the two?",
+  hint2:"Pushing through feeds them both. Which care move slows down, rests — and does one small thing?"},
+ {title:"Case 16 — The Quiet Flat Battery",
+  story:"Nothing dramatic happened. No big fight, no crisis, no craving. Just... flat. Food doesn't sound good, sleep doesn't refresh, the things you used to like feel far away. You've been sleeping too much or too little, skipping meals without noticing, and telling everyone you're fine.",
+  signal:"Signal: flat and far away — no big crisis, just a battery quietly running down unnoticed.",
+  feeling:"The quiet flat days are the ones the gauges are for. Check them before they go silent.",
+  signalOptions:["Fine — nothing is wrong, I'm just having a quiet week.","Lazy — I need to snap out of it and try harder.","Overwhelmed and flat — every gauge has been quietly running down: sleep, food, movement, connection.","Bored — I just need something exciting to happen."],
+  signalCorrect:2,
+  care:["Wait for something exciting to happen and shake you out of it.","Check all four gauges — HALT: hungry, angry, lonely, tired — and do the smallest care move, then reach out to one safe person.","Tell yourself you're fine and keep going exactly as you are."],
+  careCorrect:1,
+  teach:{name:"The quiet flat battery — check the gauges before they go silent", what:"The quiet flat battery is the hardest case to spot, because nothing dramatic happens. No crisis, no craving, no fight — just flat. Food doesn't sound good, sleep doesn't refresh, the things you liked feel far away. Every gauge has been quietly running down while nobody — including you — was watching.", why:"Flatness is the body going quiet, not the body being fine. When every gauge is low, the body stops sending loud signals and just goes dim. That is exactly when the check matters most: HALT — hungry, angry, lonely, tired — finds the gauges you stopped noticing.", how:"Check all four gauges, even when nothing feels wrong. Eat something real, rest on purpose, move a little, reach out to one safe person and tell the truth: \"I've gone flat.\" And if the flatness stays for days, or gets heavier, talk to someone who knows medicine — a battery that won't charge deserves a real check, not a guess.", example:"One small care move, then one honest sentence to one safe person. That's how a quiet flat day starts charging again."},
+  hint1:"Nothing dramatic happened — and that's the clue. What has been quietly running down, all four gauges at once?",
+  hint2:"\"I'm fine\" is the flat battery talking. Which care move checks all four gauges — and reaches out?"}
+];
 </script>
 <script>
 /* ============ GAME STATE ============ */
-const SAVE_KEY = "bodyBatteryV01";
+const SAVE_KEY = "bodyBatteryV02";
+const SAVE_KEY_V01 = "bodyBatteryV01"; // v0.1 save, migrated on first v0.2 load
+let part = 1; // 1 = Part 1 (v0.1 cases), 2 = Part 2 (v0.2 cases)
 let caseIdx = 0;
 let score = 0;
 let stage = 0; // 0 = read the signal, 1 = pick the care move
 let hintsUsedThisCase = 0;
-let gameWon = false;
+let gameWon = false; // won the current part
+let part1Won = false;
+let part2Won = false;
+// Per-part progress, so switching parts never loses the other part's place.
+let savedParts = {1:{caseIdx:0, stage:0, hintsUsedThisCase:0, gameWon:false},
+                  2:{caseIdx:0, stage:0, hintsUsedThisCase:0, gameWon:false}};
+
+function activeCases(){ return part === 2 ? CASES2 : CASES; }
+function snapshotPart(){ return {caseIdx, stage, hintsUsedThisCase, gameWon}; }
+function applyPartState(s){
+  caseIdx = s.caseIdx||0; stage = s.stage||0;
+  hintsUsedThisCase = s.hintsUsedThisCase||0; gameWon = !!s.gameWon;
+  if(caseIdx >= activeCases().length){ caseIdx = activeCases().length - 1; }
+}
 
 function save(){
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({caseIdx, score, stage, hintsUsedThisCase, gameWon})); }catch(e){}
+  try{
+    savedParts[part] = snapshotPart();
+    localStorage.setItem(SAVE_KEY, JSON.stringify({version:2, part, score, part1Won, part2Won, parts:savedParts}));
+  }catch(e){}
 }
 function load(){
   try{
     const raw = localStorage.getItem(SAVE_KEY);
-    if(!raw) return false;
-    const s = JSON.parse(raw);
-    caseIdx = s.caseIdx||0; score = s.score||0; stage = s.stage||0;
-    hintsUsedThisCase = s.hintsUsedThisCase||0; gameWon = !!s.gameWon;
-    if(caseIdx >= CASES.length){ caseIdx = CASES.length - 1; }
-    return true;
-  }catch(e){ return false; }
+    if(raw){
+      const s = JSON.parse(raw);
+      part = s.part === 2 ? 2 : 1;
+      score = s.score||0; part1Won = !!s.part1Won; part2Won = !!s.part2Won;
+      if(s.parts){ savedParts = s.parts; }
+      applyPartState(savedParts[part] || snapshotPart());
+      return true;
+    }
+    // Migrate a v0.1 save: same Part 1 progress, Part 2 untouched.
+    const old = localStorage.getItem(SAVE_KEY_V01);
+    if(old){
+      const s = JSON.parse(old);
+      part = 1; score = s.score||0; part1Won = !!s.gameWon;
+      savedParts[1] = {caseIdx:s.caseIdx||0, stage:s.stage||0, hintsUsedThisCase:s.hintsUsedThisCase||0, gameWon:!!s.gameWon};
+      applyPartState(savedParts[1]);
+      try{ localStorage.removeItem(SAVE_KEY_V01); }catch(e){}
+      save();
+      return true;
+    }
+  }catch(e){}
+  return false;
 }
-function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); }
+function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY_V01); }catch(e){} location.reload(); }
 function restartCase(){
   stage = 0; hintsUsedThisCase = 0; save(); renderCase();
   showFeedback("Case restarted. Fresh look, friend.", "ok");
 }
 function rankFor(s){
+  if(s>=1750) return "Master of the Gauges";
+  if(s>=1400) return "Double Charged";
+  if(s>=1100) return "Battery Keeper";
   if(s>=850) return "Fully Charged";
   if(s>=700) return "Steady Hand";
   if(s>=500) return "Caretaker";
@@ -221,6 +364,7 @@ function rankFor(s){
   return "Rookie";
 }
 function updateProgress(){
+  document.getElementById("partLabel").textContent = part;
   document.getElementById("caseLabel").textContent = (Math.min(caseIdx+1,8)) + " / 8";
   document.getElementById("scoreLabel").textContent = score;
   document.getElementById("rankLabel").textContent = rankFor(score);
@@ -230,7 +374,7 @@ function updateProgress(){
 function teachHTMLGeneral(){
   return "<p><b>The core idea</b> — your body is the dashboard, and it has been trying to tell you what it needs all along. Every case here has two steps: <b>1)</b> read the signal — name what the body is actually doing, <b>2)</b> pick the care move — the thing that actually recharges the battery.</p>"
     + "<p>HALT is the quick check: <b>H</b>ungry, <b>A</b>ngry, <b>L</b>onely, <b>T</b>ired. When a craving or a bad mood shows up, check the gauges first — one of them is usually low.</p>"
-    + "<p>+50 points per step, +20 bonus if you finish the case with no hints. The lessons come from the Recovery Learning Laboratory and the Guide — HALT, rest, food, movement, and asking for help.</p>";
+    + "<p>+50 points per step, +20 bonus if you finish the case with no hints. 16 cases across two parts — Part 1 teaches the eight basic signals, Part 2 mixes them: two gauges low at once, and signals hiding behind a craving. The lessons come from the Recovery Learning Laboratory and the Guide — HALT, rest, food, movement, and asking for help.</p>";
 }
 function teachHTMLCase(c){
   const t = c.teach;
@@ -246,7 +390,7 @@ function showFeedback(text, kind){
 function clearFeedback(){ document.getElementById("feedbackArea").innerHTML = ""; }
 
 function renderCase(){
-  const c = CASES[caseIdx];
+  const c = activeCases()[caseIdx];
   document.getElementById("caseTitle").textContent = c.title;
   document.getElementById("caseStory").textContent = c.story;
   document.getElementById("caseSignal").textContent = c.signal;
@@ -278,13 +422,22 @@ function renderCase(){
 }
 function showWin(){
   document.getElementById("winPanel").style.display = "block";
-  document.getElementById("winText").innerHTML = "All 8 cases closed. You can read what your body is telling you — hungry, angry, lonely, tired, stressed, sick, restless, overwhelmed — and you know the care move for each one. That is the skill. Check the gauges before you decide anything, every day. The full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+  const btn2 = document.getElementById("btnPlayPart2");
+  if(part === 1){
+    document.getElementById("winTitle").textContent = "🔋 FULLY CHARGED";
+    document.getElementById("winText").innerHTML = "Part 1 complete — all 8 cases closed. You can read what your body is telling you — hungry, angry, lonely, tired, stressed, sick, restless, overwhelmed — and you know the care move for each one. That is the skill. Check the gauges before you decide anything, every day. Part 2 — Mixed Signals — is waiting: harder cases, two gauges low at once, and signals hiding behind a craving. The full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+    btn2.style.display = part2Won ? "none" : "";
+  } else {
+    document.getElementById("winTitle").textContent = "🔋 MASTER OF THE GAUGES";
+    document.getElementById("winText").innerHTML = "Part 2 complete — all 8 mixed-signal cases closed, and all 16 cases done. You can read a body running on empty for days, spot the signal hiding behind a craving, and tell two low gauges apart from one. That is the skill, mastered twice over. Check the gauges before you decide anything, every day. The full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+    btn2.style.display = "none";
+  }
   document.getElementById("finalScore").textContent = score;
   document.getElementById("finalRank").textContent = rankFor(score);
   document.getElementById("barFill").style.width = "100%";
 }
 function pickSignal(i, btn){
-  const c = CASES[caseIdx];
+  const c = activeCases()[caseIdx];
   if(i === c.signalCorrect){
     score += 50;
     btn.classList.add("correct");
@@ -300,7 +453,7 @@ function pickSignal(i, btn){
   }
 }
 function pickCare(i, btn){
-  const c = CASES[caseIdx];
+  const c = activeCases()[caseIdx];
   if(i === c.careCorrect){
     score += 50;
     btn.classList.add("correct");
@@ -317,8 +470,10 @@ function pickCare(i, btn){
   }
 }
 function completeCase(){
-  if(caseIdx >= CASES.length - 1){
-    gameWon = true; save(); renderCase();
+  if(caseIdx >= activeCases().length - 1){
+    gameWon = true;
+    if(part === 1) part1Won = true; else part2Won = true;
+    save(); renderCase();
     return;
   }
   caseIdx++; stage = 0; hintsUsedThisCase = 0; save();
@@ -327,18 +482,41 @@ function completeCase(){
   showFeedback("— Next case unlocked. —", "ok");
 }
 function showHint(){
-  const c = CASES[caseIdx];
+  const c = activeCases()[caseIdx];
   score = Math.max(0, score - 10);
   hintsUsedThisCase++;
   const text = stage === 0 ? c.hint1 : c.hint2;
   document.getElementById("hintArea").innerHTML = "<div class=\"hint-box\">💡 HINT (−10 pts)\n" + text + "</div>";
   updateProgress(); save();
 }
+function choosePart(p){
+  save();
+  part = p;
+  applyPartState(savedParts[p] || snapshotPart());
+  document.getElementById("partPanel").style.display = "none";
+  document.getElementById("winPanel").style.display = "none";
+  document.getElementById("casePanel").style.display = "block";
+  clearFeedback();
+  renderCase();
+}
+function playPart2(){ choosePart(2); }
+function switchPart(){
+  save();
+  document.getElementById("casePanel").style.display = "none";
+  document.getElementById("winPanel").style.display = "none";
+  document.getElementById("partPanel").style.display = "block";
+}
 document.getElementById("btnHint").onclick = showHint;
 document.getElementById("btnRestartCase").onclick = restartCase;
 document.getElementById("btnRestartGame").onclick = restartGame;
-load();
-renderCase();
+document.getElementById("btnSwitchPart").onclick = switchPart;
+const hadSave = load();
+if(hadSave){
+  renderCase();
+} else {
+  document.getElementById("casePanel").style.display = "none";
+  document.getElementById("partPanel").style.display = "block";
+}
 </script>
 </body>
 </html>

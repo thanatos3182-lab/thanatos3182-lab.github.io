@@ -49,7 +49,7 @@
 <body>
 <header>
   <h1>🗺️ THE TRIGGER MAP — Find Your Way Through</h1>
-  <p>A recovery game about a whole day of triggers — and the skills you already know.</p>
+  <p>A recovery game about days full of triggers — and the skills you already know. Two days on the map: Part 1, the first day, and Part 2, the harder day.</p>
   <div class="progress">
     <span class="pill">Stop <b id="caseLabel">1 / 8</b></span>
     <span class="pill">Score <b id="scoreLabel">0</b></span>
@@ -58,6 +58,16 @@
   </div>
 </header>
 <main>
+  <section class="panel" id="partPanel" style="display:none">
+    <h2>🗺️ Choose your day</h2>
+    <div class="story">Two days on the map. Part 1 is the first day — eight stops, one trigger at a time. Part 2 is the harder day — the same skills, but the triggers stack and come two at once. Play either day, in either order. Your progress on each day is saved.</div>
+    <div class="choices" style="margin-top:14px">
+      <button id="btnPart1" class="primary">Part 1 — The First Day<span id="part1Status"></span></button>
+      <button id="btnPart2" class="primary">Part 2 — The Harder Day<span id="part2Status"></span></button>
+    </div>
+    <p style="color:var(--muted);font-size:13px">Part 2 revisits every skill — CBT, DBT, urge surfing, HALT, connection, identity — and asks for the right one at the right moment, under pressure.</p>
+  </section>
+
   <section class="panel" id="casePanel">
     <h2 id="caseTitle">Stop 1</h2>
     <div class="story" id="caseStory"></div>
@@ -72,6 +82,7 @@
     <div class="btns">
       <button id="btnHint">💡 Hint (−10 pts)</button>
       <button id="btnRestartCase">↺ Restart stop</button>
+      <button id="btnSwitchPart">⇄ Switch part</button>
       <button id="btnRestartGame" class="danger">⟲ Restart whole game</button>
     </div>
   </section>
@@ -80,9 +91,10 @@
     <h2 id="winTitle">🗺️ MAP COMPLETE — PATHFINDER</h2>
     <p id="winText"></p>
     <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
+    <div class="btns" style="justify-content:center" id="winPartBtns"></div>
     <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
   </section>
-  <footer>Thanatos Entertainment Universe • Educational Games • The Trigger Map v0.1 — Find Your Way Through<br>
+  <footer>Thanatos Entertainment Universe • Educational Games • The Trigger Map v0.2 — Find Your Way Through • Part 2: The Harder Day<br>
   Triggers are predictable. Map them, and you can walk through them instead of into them.<br>
   An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
 </main>
@@ -99,8 +111,8 @@ const CASES = [
   feeling:"A trigger you tell someone about loses half its power. A trigger you carry alone keeps all of it.",
   skill:["Tell someone safe about it — tell on the trigger.","Go. One night won't hurt.","Delete it and white-knuckle it alone.","Reply \"maybe\" and leave the door open."],
   skillCorrect:0,
-  move:["\"An old friend just invited me out and it's a trigger. Can you help me stay put tonight?\"","\"Thanks for the invite, I'll think about it.\"","\"Don't tell anyone about this, okay?\""],
-  moveCorrect:0,
+  move:["\"Thanks for the invite, I'll think about it.\"","\"An old friend just invited me out and it's a trigger. Can you help me stay put tonight?\"","\"Don't tell anyone about this, okay?\""],
+  moveCorrect:1,
   teach:{name:"Tell on the trigger", what:"The moment a trigger shows up, tell someone safe about it. Don't carry it alone, don't leave the door open, don't keep it secret. Say it out loud and make a plan.", why:"A trigger kept secret grows in the dark. Told out loud, it becomes a fact you can deal with — and now there's a second person in the room with it, helping you say no.", how:"Tell a safe person what happened and what it stirs up, then plan the night together: stay put, do something else, check in later. Answer the invite with a clear no — \"I can't make it\" — not a \"maybe\".", example:"\"An old friend invited me out and it's a trigger\" — said to a safe person, with a plan for tonight — is how a trigger gets beaten."},
   hint1:"The trigger wants to stay secret. Which skill breaks the secrecy — by telling a safe person right now?",
   hint2:"\"I'll think about it\" leaves the door open. \"Don't tell anyone\" keeps it secret. Which move tells the truth and asks for a plan?"},
@@ -108,8 +120,8 @@ const CASES = [
   story:"You're driving home and there it is — the old corner, the old store, the place where it always started. Your hands tighten on the wheel. The urge rises fast, like a wave coming up under you.",
   signal:"Signal: a place that used to mean using, and an urge rising like a wave.",
   feeling:"Urges rise, crest, and fall — if you let them. They only win if you climb on.",
-  skill:["Urge surfing — ride the wave, don't fight it and don't give in.","Turn in. Just this once, to say goodbye to the place.","Speed up and pretend it isn't there.","Call the old number, just to talk, just this once."],
-  skillCorrect:0,
+  skill:["Turn in. Just this once, to say goodbye to the place.","Speed up and pretend it isn't there.","Urge surfing — ride the wave, don't fight it and don't give in.","Call the old number, just to talk, just this once."],
+  skillCorrect:2,
   move:["\"Keep driving, breathe, let the wave crest and pass — it peaks and fades in minutes.\"","\"Pull over and sit with it until it wins.\"","\"Drive faster and outrun the feeling.\""],
   moveCorrect:0,
   teach:{name:"Urge surfing", what:"An urge is a wave: it rises, it crests, it falls. Urge surfing means riding it out — noticing it, breathing through it, letting it pass — instead of fighting it head-on or giving in to it.", why:"Fighting an urge makes it louder. Giving in teaches your brain that the urge works. Riding it out teaches your brain something new: the wave passes on its own, and you are still here after it.", how:"Name it — \"that's a craving, it's a wave.\" Keep doing what you were doing — keep driving. Breathe slow. Give it a few minutes. The crest comes, then it falls.", example:"Keep driving past the old spot, breathing, and three minutes later the wave is behind you — and so is the spot."},
@@ -119,8 +131,8 @@ const CASES = [
   story:"Deadline moved up, the boss is hovering, the inbox won't stop. Your chest is tight, your jaw is clenched, and the old thought shows up right on time: you need something to take the edge off, now.",
   signal:"Signal: stress piling up at work, body tight, and the old fix offering itself.",
   feeling:"Stress is a body alarm. You can turn the volume down before it decides for you.",
-  skill:["TIPP paced breathing — slow the breath, slow the alarm.","Snap at a coworker to let it out.","Skip lunch and push through on empty.","Quit on the spot and walk out."],
-  skillCorrect:0,
+  skill:["Snap at a coworker to let it out.","Skip lunch and push through on empty.","Quit on the spot and walk out.","TIPP paced breathing — slow the breath, slow the alarm."],
+  skillCorrect:3,
   move:["\"Step away, feet on the floor, breathe in for 4, out for 6, then go back.\"","\"Hold your breath and power through it.\"","\"Vent in the group chat about everyone at work.\""],
   moveCorrect:0,
   teach:{name:"TIPP paced breathing", what:"When stress spikes, your breathing goes fast and shallow — and that feeds the alarm. Paced breathing means breathing out longer than you breathe in: in for 4, out for 6. It tells your body the danger has passed.", why:"Your body can't tell a deadline from a real threat, so it rings the same alarm. Slow breathing is the fastest way to turn that alarm down — no equipment, no permission needed, works anywhere.", how:"Step away if you can. Feet on the floor. Breathe in for 4 counts, out for 6. Do it four times. Then go back to the work — the deadline is the same, but you're not running on alarm any more.", example:"Four slow breaths at your desk, and the tight chest loosens — the work is still there, but the edge is off."},
@@ -130,10 +142,10 @@ const CASES = [
   story:"Voices are raised. Someone you care about just said the thing that always sets you off, and you can feel the old pattern starting: say the worst thing, win the fight, regret it later — and want something to numb the regret.",
   signal:"Signal: an argument heating up, and the old pattern reaching for the wheel.",
   feeling:"A pause is not losing. It's the only way to choose what happens next.",
-  skill:["STOP — stop, step back, breathe, then choose.","Say the worst thing first, before they can.","Storm out and slam the door.","Give the silent treatment for days."],
-  skillCorrect:0,
-  move:["\"Pause. 'I need ten minutes, then I'll come back and talk.'\"","\"Keep arguing until someone wins.\"","\"Apologise for everything even though you don't mean it.\""],
-  moveCorrect:0,
+  skill:["Say the worst thing first, before they can.","STOP — stop, step back, breathe, then choose.","Storm out and slam the door.","Give the silent treatment for days."],
+  skillCorrect:1,
+  move:["\"Keep arguing until someone wins.\"","\"Apologise for everything even though you don't mean it.\"","\"Pause. 'I need ten minutes, then I'll come back and talk.'\""],
+  moveCorrect:2,
   teach:{name:"STOP", what:"STOP means: Stop what you're doing. Take a step back. Observe what's happening — in your body, in the room. Proceed with a plan, not a reaction. It's the skill for the moment before the old pattern takes over.", why:"Arguments run on autopilot — the same words, the same ending, every time. A pause breaks the autopilot. Ten minutes of space is the difference between something you mean and something you'll regret.", how:"Say it out loud: \"I need ten minutes, then I'll come back.\" Step away. Breathe. Notice what you're actually feeling underneath the anger. Then come back — and say so if you need more time.", example:"\"Ten minutes, then I'll come back\" — said calmly, and kept — turns a fight into a conversation."},
   hint1:"Every other option here is the autopilot — the old pattern. Which skill hits pause on it?",
   hint2:"Winning the argument and fake-apologising both keep the pattern going. Which move takes real space — and promises to come back?"},
@@ -141,10 +153,10 @@ const CASES = [
   story:"Payday. Money in your hand, more than you've had in a while. And right on cue, the old thought: you've earned a treat, you deserve a reward, just this once, nobody will know.",
   signal:"Signal: money in hand, and the old thought calling it a reward.",
   feeling:"A craving dressed as a reward is still a craving. Play it all the way forward.",
-  skill:["Play the tape forward — tonight, tomorrow, day 2.","Spend it fast, before you have time to think.","Tell yourself you've earned a reward.","Hide the money from yourself and hope for the best."],
-  skillCorrect:0,
-  move:["\"Play it forward — tonight, tomorrow morning, day 2. Then pay the bill first.\"","\"One small treat, nobody will know.\"","\"Give the money to someone else to hold forever.\""],
-  moveCorrect:0,
+  skill:["Spend it fast, before you have time to think.","Tell yourself you've earned a reward.","Hide the money from yourself and hope for the best.","Play the tape forward — tonight, tomorrow, day 2."],
+  skillCorrect:3,
+  move:["\"One small treat, nobody will know.\"","\"Play it forward — tonight, tomorrow morning, day 2. Then pay the bill first.\"","\"Give the money to someone else to hold forever.\""],
+  moveCorrect:1,
   teach:{name:"Play the tape forward", what:"Don't argue with the first scene — play the whole tape. Tonight, tomorrow morning, day 2, day 7. What does the \"reward\" actually cost, all the way through? The craving only ever shows you scene one.", why:"Cravings sell the beginning and hide the ending. Playing the tape forward makes the ending visible — and once you can see it, the beginning stops looking like a reward.", how:"Ask three questions: what happens tonight? What happens tomorrow morning? Where am I in a week if I do this? Then do the thing the tape says matters — pay the bill, keep the plan, bank the win.", example:"Tonight feels good for an hour. Tomorrow morning feels terrible for a day. Day 2, you're starting over. That's the whole tape — not just the first scene."},
   hint1:"The craving only shows you scene one. Which skill makes you watch the whole tape?",
   hint2:"\"Nobody will know\" is scene one talking. Which move looks at tomorrow morning and day 2 — and pays the bill first?"},
@@ -152,10 +164,10 @@ const CASES = [
   story:"The house is quiet. The evening stretches out in front of you, long and empty, and the pull is to withdraw — stay in, scroll alone, let the loneliness thicken until the old number starts looking like company.",
   signal:"Signal: a lonely evening, and the pull to withdraw and go quiet.",
   feeling:"Loneliness tells you to withdraw. The skill is to do the opposite — reach out.",
-  skill:["Opposite Action — reach out when you want to withdraw.","Stay in and scroll alone until the evening passes.","Text the old number — just to talk.","Pour a drink to pass the time."],
-  skillCorrect:0,
-  move:["\"Call a safe person: 'I'm lonely tonight, can we talk a while?'\"","\"Wait for someone to notice you're lonely.\"","\"Go to bed at 6pm to skip the evening.\""],
-  moveCorrect:0,
+  skill:["Stay in and scroll alone until the evening passes.","Text the old number — just to talk.","Opposite Action — reach out when you want to withdraw.","Pour a drink to pass the time."],
+  skillCorrect:2,
+  move:["\"Wait for someone to notice you're lonely.\"","\"Call a safe person: 'I'm lonely tonight, can we talk a while?'\"","\"Go to bed at 6pm to skip the evening.\""],
+  moveCorrect:1,
   teach:{name:"Opposite Action", what:"When an emotion tells you to do something that makes it worse — withdraw when you're lonely, hide when you're ashamed — do the opposite of what it says. Loneliness says withdraw, so you reach out.", why:"Emotions are information, not instructions. Loneliness is true information — connection is missing — but its instruction is wrong. Withdrawing makes the loneliness bigger. Reaching out is what actually fixes it.", how:"Notice the pull: \"I want to go quiet.\" Name it as the emotion talking. Then do the opposite move, even a small one: one call, one message, one person. You don't have to feel like it first — the feeling follows the action.", example:"One call on a lonely evening — \"can we talk a while?\" — and the evening is shared instead of survived."},
   hint1:"Loneliness is telling you to withdraw. Which skill does the exact opposite of what the emotion says?",
   hint2:"Waiting to be noticed and skipping the evening both leave you alone with it. Which move actually reaches out?"},
@@ -165,8 +177,8 @@ const CASES = [
   feeling:"A thought that feels certain is not the same as a thought that is true.",
   skill:["Name the distortion — fortune telling: two certain endings, neither one proven.","Believe the thought as fact — it feels certain, so it must be true.","Argue with the thought for hours until you're exhausted.","Pretend the party isn't happening and hope it goes away."],
   skillCorrect:0,
-  move:["\"Reframe it: 'I can say no to the party and yes to one safe plan instead.'\"","\"Go to prove you can handle it.\"","\"Say yes and hope for the best.\""],
-  moveCorrect:0,
+  move:["\"Go to prove you can handle it.\"","\"Say yes and hope for the best.\"","\"Reframe it: 'I can say no to the party and yes to one safe plan instead.'\""],
+  moveCorrect:2,
   teach:{name:"Name the distortion — fortune telling", what:"Fortune telling is predicting the future as if it were fact: \"if I go I'll lose control, if I don't go I'll have no friends.\" Naming it — \"that's fortune telling\" — takes away its power, because now it's a thought, not a fact.", why:"A thought that feels certain runs your whole evening before the evening happens. Naming the distortion puts a gap between the thought and you — and in that gap, you can choose a balanced thought instead.", how:"Catch the prediction. Name it: \"that's fortune telling.\" Ask: what do I actually know? Then build the balanced version: \"I can say no to the party and yes to something safe — and my friends will still be there tomorrow.\"", example:"\"If I don't go, I have no friends\" is a prediction, not a fact. The balanced version: \"I can skip this one and make a safe plan instead.\""},
   hint1:"Two certain endings, neither one proven — that's a prediction dressed as a fact. Which skill names it?",
   hint2:"\"Go to prove it\" and \"hope for the best\" both obey the thought. Which move replaces it with a balanced one?"},
@@ -174,18 +186,121 @@ const CASES = [
   story:"Out of nowhere — no warning, no reason you can name — a craving spikes. Loud, sudden, demanding. Your first instinct is to blame yourself: after all this time, why is it still here?",
   signal:"Signal: a sudden craving spike, and shame arriving right behind it.",
   feeling:"A craving is not a failure. It's a signal — check what it's pointing at.",
-  skill:["HALT check — hungry, angry, lonely, tired. Find the real need.","Give in right away — the spike is too strong to fight.","White-knuckle it and say nothing to anyone.","Blame yourself for still craving at all."],
-  skillCorrect:0,
+  skill:["Give in right away — the spike is too strong to fight.","HALT check — hungry, angry, lonely, tired. Find the real need.","White-knuckle it and say nothing to anyone.","Blame yourself for still craving at all."],
+  skillCorrect:1,
   move:["\"Check HALT, fix the real need — eat, rest, call someone — then let the spike pass.\"","\"Punish yourself for the craving.\"","\"Keep it secret and hope it goes away.\""],
   moveCorrect:0,
   teach:{name:"HALT check", what:"HALT stands for Hungry, Angry, Lonely, Tired. Cravings spike hardest when one of those four is running low. Check each one: when did you last eat? Are you angry? Lonely? Tired? Then fix the real need underneath the craving.", why:"A craving often isn't about the drug at all — it's your body flagging a basic need in the only language it learned. Feed the need and the craving loses its fuel. Blame and secrecy just add more of what was already low.", how:"Run the four letters, honestly: Hungry? Angry? Lonely? Tired? Fix the one that's true — eat something real, rest, call someone, step away from the argument. Then let the spike pass. It will — spikes always do.", example:"Skipped lunch, slept badly, alone all day — that's three HALT letters lit up. Eat, rest, call someone, and the spike fades on its own."},
   hint1:"The craving is loud, but it's pointing at something quieter underneath. Which skill checks the four basics?",
   hint2:"Punishing yourself and keeping it secret both add to the HALT list. Which move fixes the real need first?"}
 ];
+/* ============ STOPS — PART 2: THE HARDER DAY ============ */
+/* Same format as Part 1, but the triggers stack and come two at once.
+   Every stop demands a skill already learned — CBT, DBT, urge surfing,
+   HALT, connection, identity — at the right moment, under pressure. */
+const CASES2 = [
+ {title:"Stop 1 — The Story That Glamorizes It",
+  story:"At the evening meeting, someone shares a \"funny\" story from the old days — the room laughs, and suddenly the old life sounds fun again, not dangerous. A thought slides in: \"Everyone else misses it too. Maybe I'm the only one who can't handle it.\"",
+  signal:"Signal: a glamorized old story, a laughing room, and a thought that says you're the only one.",
+  feeling:"A room laughing at the old days doesn't make the old days safe. It makes the story louder.",
+  skill:["Name the distortion — mind reading: \"everyone misses it, I'm the only one\" is a guess, not a fact.","Laugh along and let the story rewrite the past.","Decide meetings are the problem and stop coming.","Tell yourself you're the only one who can't handle it — it must be true."],
+  skillCorrect:0,
+  move:["\"Stay. Share honestly after: 'That story made the old days sound fun, and I need to say out loud that they weren't.'\"","\"Leave early and sit with the story alone.\"","\"Ask the person to tell the story again, louder.\""],
+  moveCorrect:0,
+  teach:{name:"Name the distortion — mind reading", what:"Mind reading is deciding you know what everyone else thinks — \"everyone misses it, I'm the only one\" — and treating the guess as a fact. Naming it takes the guess back down to a guess.", why:"A room can laugh at a story without the story being true. When you mind-read a whole room, you hand your recovery to a guess. Naming the distortion puts the guess back where it belongs — in your head, not in the room.", how:"Catch the sentence that starts with \"everyone\" or \"nobody\". Ask: what do I actually know? Then say the true thing out loud — to the room, or to one safe person after: \"That story made the old days sound fun. They weren't.\"", example:"\"Everyone misses it\" is mind reading. The fact is: one person told a funny story. The rest is a guess — and guesses don't get to decide your evening."},
+  hint1:"You're deciding what a whole room thinks. Which skill names a guess dressed as a fact?",
+  hint2:"Leaving early lets the story follow you home. Which move stays — and says the true thing out loud?"},
+ {title:"Stop 2 — The Number Under a Fake Name",
+  story:"Cleaning out your phone, you find it — the old number, saved under a fake name so nobody would know. Your thumb hovers. The urge spikes hard: just one message, just to see, nobody has to know.",
+  signal:"Signal: a hidden number, a hovering thumb, and an urge that wants secrecy.",
+  feeling:"A secret number is a trigger with a hiding place. Drag it into the light.",
+  skill:["Text it \"just to see\" — one message can't hurt.","Keep it saved \"just in case\" — deleting feels too final.","Tell on the trigger — tell someone safe, then delete the number now.","Hide the phone in a drawer and hope the urge passes."],
+  skillCorrect:2,
+  move:["\"Delete it alone and tell no one.\"","\"Rename it something sillier so it feels harmless.\"","\"Tell a safe person first, then delete the number while they're on the phone with you.\""],
+  moveCorrect:2,
+  teach:{name:"Tell on the trigger — the hidden one", what:"A trigger saved under a fake name is a trigger you're already keeping secret — and a secret trigger is the most dangerous kind. Telling on it means saying it out loud to someone safe, then deleting the number while they're with you.", why:"The hiding place is the whole trick: \"nobody has to know\" is what makes the number powerful. Once a safe person knows, the number is just a number — and deleting it together means you don't have to be strong alone.", how:"Say it plainly: \"I found the old number saved under a fake name and the urge is loud.\" Then delete it while they're on the phone with you. Then make a plan for the next hour — something real, with someone real.", example:"\"I found the number and I'm deleting it now, while you're on the phone\" — said out loud, done together — is how a hidden trigger loses its hiding place."},
+  hint1:"The number's power is the secrecy around it. Which skill breaks secrecy — by telling a safe person, right now?",
+  hint2:"Deleting it alone still keeps it secret. Which move tells someone first — and deletes it with them there?"},
+ {title:"Stop 3 — The Empty Afternoon",
+  story:"Saturday. Nothing planned, nobody around, the whole afternoon empty in front of you. Tired from a bad night's sleep, a little hungry, and the old thought arrives right on schedule: a free afternoon is a wasted one — fill it the old way.",
+  signal:"Signal: an empty afternoon, two HALT letters lit, and boredom offering the old fill.",
+  feeling:"An empty afternoon isn't a hole to fill. It's a day to build — one thing at a time.",
+  skill:["IMPROVE — one thing at a time: build the afternoon on purpose.","Scroll until the afternoon is gone and call it rest.","Wait for someone to invite you somewhere.","Eat nothing, sleep nothing, and push through the tiredness."],
+  skillCorrect:0,
+  move:["\"Plan the whole week in your head and do none of it.\"","\"One thing: eat something real, then one walk, then one call — in that order.\"","\"Tell yourself you'll start tomorrow.\""],
+  moveCorrect:1,
+  teach:{name:"IMPROVE — one thing at a time", what:"IMPROVE means building a better moment on purpose: Imagery, Meaning, Prayer, Relaxation, One thing at a time, Vacation (a short break), Encouragement. When the afternoon is empty and HALT is lit, the move is the \"O\" — one thing at a time.", why:"Boredom plus tired plus hungry is a pile, and a pile feels impossible. One thing at a time turns a pile into a list — and a list you can actually do. You don't fix the whole afternoon. You fix the next hour.", how:"First fix the HALT letters: eat something real, drink water. Then pick one thing — a walk, a call, a chore — and do only that. When it's done, pick the next one. Small, finished things beat big, imagined plans.", example:"Eat, walk, call — three small things, done in order — and the empty afternoon is a day you built instead of a day you survived."},
+  hint1:"The pile feels impossible because it's a pile. Which skill takes it one thing at a time?",
+  hint2:"Planning the whole week and \"starting tomorrow\" are both ways to do nothing. Which move does one real thing, in order?"},
+ {title:"Stop 4 — The Mistake at Work",
+  story:"You mess up at work — a real mistake, in front of people. The boss notices. And the shame arrives instantly, wearing a familiar sentence: \"I'm a failure. I always mess up. I always will.\"",
+  signal:"Signal: a real mistake, and shame turning one mistake into a whole identity.",
+  feeling:"One mistake is an event. \"I'm a failure\" is a label — and labels lie.",
+  skill:["Agree with the shame — it feels true, so it must be true.","Hide the mistake and hope nobody noticed.","Name the distortion — labeling: one mistake is not a whole identity.","Quit before they can fire you."],
+  skillCorrect:2,
+  move:["\"Say nothing and let the shame run the day.\"","\"Own the mistake, fix what you can, tell someone safe: 'I messed up and the shame is loud.'\"","\"Apologise to everyone, for everything, all day.\""],
+  moveCorrect:1,
+  teach:{name:"Name the distortion — labeling", what:"Labeling is taking one event — a mistake — and turning it into an identity: \"I'm a failure.\" Naming it means separating the event from the label: you made a mistake, you are not a mistake.", why:"Shame feeds on labels. \"I messed up\" is a fact you can fix. \"I'm a failure\" is a sentence with no exit — and a sentence with no exit always points back at the old fix. Name the label and the exit opens.", how:"Catch the \"I am\" sentence. Ask: is that the event, or the label? Say the event instead: \"I made a mistake at work.\" Then do the repair — fix what you can, own it, and tell someone safe that the shame is loud.", example:"\"I made a mistake\" can be repaired. \"I'm a failure\" can't. The first sentence is the truth — and the truth has somewhere to go."},
+  hint1:"One mistake became a whole identity. Which skill separates the event from the label?",
+  hint2:"Silence lets shame run the day. Which move owns the mistake — and says the shame out loud to someone safe?"},
+ {title:"Stop 5 — The Family Gathering",
+  story:"A family gathering. Drinks on the table, an uncle offering you one with a smile, and the old pressure: everyone watching, nobody understanding. The thought says: take it to keep the peace — one won't count.",
+  signal:"Signal: drinks in reach, family pressure, and a thought that says one won't count.",
+  feeling:"Keeping the peace by breaking your own promise isn't peace. It's a trade you'll regret.",
+  skill:["Take one to keep the peace and deal with it later.","Play the tape forward — tonight, tomorrow, day 2 — before you walk in.","Don't go, and don't tell anyone why.","Hope nobody offers you anything."],
+  skillCorrect:1,
+  move:["\"Decide the exit once you're already there and already tempted.\"","\"Stay all night to prove you can handle it.\"","\"Set the exit before you arrive: a ride at 8, a call planned, a clear no ready.\""],
+  moveCorrect:2,
+  teach:{name:"Play the tape forward — before you walk in", what:"Playing the tape forward works best before the scene starts, not in the middle of it. Before the gathering, run the whole tape: the drink, tonight, tomorrow morning, day 2 — then set the plan around what the tape shows: a ride, a call, a clear no.", why:"In the middle of the room, with an uncle smiling and a glass in reach, the tape is hard to hear. Play it before you walk in, and the plan is already standing when the pressure arrives. A plan made calm beats a decision made tempted.", how:"Ask three questions before you go: what happens if I take it tonight? What happens tomorrow morning? Where am I in a week? Then build the exit around the answers: a ride at a set time, a support call planned, a no you've already practised: \"I'm good, thanks.\"", example:"\"I'm good, thanks\" — practised before you walk in, with a ride at 8 and a call at 8:30 — is a plan, not a hope."},
+  hint1:"The pressure is coming whether you plan for it or not. Which skill watches the whole tape before the scene starts?",
+  hint2:"Deciding once you're tempted is deciding with the craving in the room. Which move sets the exit before you arrive?"},
+ {title:"Stop 6 — The Anniversary Date",
+  story:"Today is the date. The anniversary of a loss, and the grief arrives with it — heavy, quiet, and underneath it, the craving: the old way of not feeling this. Nobody around you knows what today is.",
+  signal:"Signal: a grief anniversary, a craving underneath it, and nobody knowing what today is.",
+  feeling:"Grief is not a trigger to outrun. It's a feeling to name — and to carry with someone.",
+  skill:["Pretend today is an ordinary day.","Use the old way to not feel it.","Stay silent so nobody has to deal with it.","Label the emotion — grief, not weakness — and TIPP to steady the body."],
+  skillCorrect:3,
+  move:["\"Tell a safe person what today is: 'Today's the anniversary, and I need someone to know.'\"","\"Get through the day alone and collapse tonight.\"","\"Cancel everything and stay in bed all day.\""],
+  moveCorrect:0,
+  teach:{name:"Label the emotion — grief", what:"Labeling the emotion means naming what's actually there: today is grief, not weakness, not failure. And when grief floods the body, TIPP steadies it first — cold water on the face, paced breathing, feet on the floor — so the feeling can be carried instead of escaped.", why:"A feeling with no name runs the whole day from underneath. \"I'm grieving today\" is information — and information can be shared. Once someone knows what today is, you're not carrying it alone any more.", how:"Name it out loud, even quietly: \"Today is the anniversary. I'm grieving.\" Steady the body — cold water, slow breaths, feet on the floor. Then tell one safe person what today is, and let them sit in it with you.", example:"\"Today's the anniversary\" — said to one safe person — turns a day carried alone into a day carried together."},
+  hint1:"The craving is riding on a feeling that has no name. Which skill names it — and steadies the body first?",
+  hint2:"Getting through it alone is what the craving wants. Which move tells someone what today is?"},
+ {title:"Stop 7 — The Bargain",
+  story:"You've been doing well for weeks. And now the voice arrives, smooth and reasonable: \"You've earned it. Just one. You've proven you can stop — so one can't hurt. Everyone deserves a reward.\" It sounds like logic. It isn't.",
+  signal:"Signal: weeks of doing well, and a smooth voice calling a slip a reward.",
+  feeling:"A bargain that starts with \"you've earned it\" ends with the tape you already know.",
+  skill:["Agree — you've earned it, one can't hurt.","Name the distortion — rationalization: a reason built after the craving decided.","Argue with the voice for hours until you're worn out.","Keep the bargain secret so nobody can talk you out of it."],
+  skillCorrect:1,
+  move:["\"Take the one and call it a reward.\"","\"Play the tape forward, then call support: 'The bargain is loud — talk me through the tape.'\"","\"White-knuckle it alone and say nothing.\""],
+  moveCorrect:1,
+  teach:{name:"Name the distortion — rationalization", what:"Rationalization is the craving hiring a lawyer: it builds a good-sounding reason — \"you've earned it, you've proven you can stop\" — after the craving already decided. Naming it means seeing the reason for what it is: the craving, dressed as logic.", why:"A bargain feels reasonable because it's built to feel reasonable. But a reason that only ever points one way — toward the slip — isn't reasoning, it's the craving talking. Name it, and the logic falls apart.", how:"Catch the sentence that starts with \"you've earned it\" or \"just one\". Ask: who benefits from this reason — me, or the craving? Then play the tape forward and call someone safe: \"The bargain is loud — talk me through the tape.\"", example:"\"You've earned it\" is the craving in a suit. The tape says: tonight feels good for an hour, tomorrow morning feels terrible for a day. That's the whole deal."},
+  hint1:"It sounds like logic, but it only ever points one way. Which skill names a reason built after the craving decided?",
+  hint2:"Taking the one and white-knuckling it both obey the bargain. Which move plays the tape — and calls someone to talk you through it?"},
+ {title:"Stop 8 — Everything at Once",
+  story:"The whole pile, all at once: skipped lunch, a bad night's sleep, an argument this morning, the old spot on the drive home, and now an invite from the old life buzzing on your phone. Every HALT letter is lit, the urge is roaring, and the old pattern is reaching for the wheel.",
+  signal:"Signal: every trigger at once — hungry, tired, angry, lonely — and the urge roaring over all of it.",
+  feeling:"When everything hits at once, you don't fix everything. You pause — then you fix one thing.",
+  skill:["Give in — the pile is too big, nobody could hold this.","Fix everything at once, right now, perfectly.","Blame yourself for letting it all pile up.","STOP — stop, step back, breathe, then choose one thing."],
+  skillCorrect:3,
+  move:["\"Run HALT, fix the need — eat, rest — then call someone and surf the wave through.\"","\"Answer the invite — one night will fix the pile.\"","\"Keep it all secret and hope the wave passes on its own.\""],
+  moveCorrect:0,
+  teach:{name:"STOP — when everything hits at once", what:"STOP is the skill for the pile: Stop what you're doing. Take a step back. Observe what's happening — every HALT letter lit, the urge roaring, the old pattern reaching. Proceed with a plan, not a reaction — and the plan is one thing, not everything.", why:"A pile feels impossible because you're trying to fix all of it at once. STOP breaks the autopilot, and HALT tells you where to start: the body first — eat, rest — then a person — call someone — then the wave — surf it through. One thing at a time is how a pile gets carried.", how:"Say it out loud: \"Stop. Step back.\" Breathe. Run HALT — hungry? angry? lonely? tired? Fix the truest one first — eat something real, rest. Then call a safe person and tell them the whole pile. Then keep moving and let the wave crest and pass.", example:"Eat, rest, call, breathe — four small moves, in order — and the worst day on the map is a day you walked through, not a day that walked through you."},
+  hint1:"The pile is too big to fix all at once. Which skill hits pause — so you can choose one thing?",
+  hint2:"The invite and the secrecy both feed the pile. Which move fixes the body first — then calls someone — then rides the wave?"}
+];
 </script>
 <script>
 /* ============ GAME STATE ============ */
-const SAVE_KEY = "triggerMapV01";
+const SAVE_KEY = "triggerMapV02";
+const SAVE_KEY_V01 = "triggerMapV01";
+let part = 1;
+/* Per-part progress. P1/P2 hold each day's own score and position so
+   switching days never wipes the other day; total score = P1.score + P2.score. */
+let P1 = {caseIdx:0, score:0, stage:0, hints:0, done:false};
+let P2 = {caseIdx:0, score:0, stage:0, hints:0, done:false};
+function cases(){ return part === 2 ? CASES2 : CASES; }
+function curProg(){ return part === 2 ? P2 : P1; }
+function baseScore(){ return part === 2 ? P1.score : 0; }
 let caseIdx = 0;
 let score = 0;
 let stage = 0; // 0 = pick the skill, 1 = pick the right move
@@ -193,25 +308,54 @@ let hintsUsedThisCase = 0;
 let gameWon = false;
 
 function save(){
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({caseIdx, score, stage, hintsUsedThisCase, gameWon})); }catch(e){}
+  const cp = curProg();
+  cp.caseIdx = caseIdx; cp.score = Math.max(0, score - baseScore());
+  cp.stage = stage; cp.hints = hintsUsedThisCase; cp.done = gameWon;
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({part:part, p1:P1, p2:P2})); }catch(e){}
 }
 function load(){
   try{
     const raw = localStorage.getItem(SAVE_KEY);
-    if(!raw) return false;
+    if(!raw){
+      /* Migrate a v0.1 save: Part 1 progress carries over untouched. */
+      const old = localStorage.getItem(SAVE_KEY_V01);
+      if(!old) return false;
+      const s = JSON.parse(old);
+      P1 = {caseIdx:s.caseIdx||0, score:s.score||0, stage:s.stage||0, hints:s.hintsUsedThisCase||0, done:!!s.gameWon};
+      part = 1;
+      return true;
+    }
     const s = JSON.parse(raw);
-    caseIdx = s.caseIdx||0; score = s.score||0; stage = s.stage||0;
-    hintsUsedThisCase = s.hintsUsedThisCase||0; gameWon = !!s.gameWon;
-    if(caseIdx >= CASES.length){ caseIdx = CASES.length - 1; }
+    part = s.part === 2 ? 2 : 1;
+    if(s.p1) P1 = {caseIdx:s.p1.caseIdx||0, score:s.p1.score||0, stage:s.p1.stage||0, hints:s.p1.hints||0, done:!!s.p1.done};
+    if(s.p2) P2 = {caseIdx:s.p2.caseIdx||0, score:s.p2.score||0, stage:s.p2.stage||0, hints:s.p2.hints||0, done:!!s.p2.done};
     return true;
   }catch(e){ return false; }
 }
-function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); }
+function applyPart(){
+  const cp = curProg();
+  caseIdx = cp.caseIdx||0; stage = cp.stage||0;
+  hintsUsedThisCase = cp.hints||0; gameWon = !!cp.done;
+  score = baseScore() + (cp.score||0);
+  if(caseIdx >= cases().length){ caseIdx = cases().length - 1; }
+}
+function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY_V01); }catch(e){} location.reload(); }
 function restartCase(){
   stage = 0; hintsUsedThisCase = 0; save(); renderCase();
   showFeedback("Stop restarted. Fresh look, friend.", "ok");
 }
-function rankFor(s){
+function rankFor(s, p){
+  p = p || part;
+  if(p === 2){
+    /* Part 2 ranks on the combined total: max 1,920 across both days. */
+    if(s>=1700) return "Master Pathfinder";
+    if(s>=1400) return "Pathfinder";
+    if(s>=1100) return "Map Reader";
+    if(s>=800) return "Route Finder";
+    if(s>=500) return "Trailblazer";
+    if(s>=250) return "Newcomer";
+    return "Rookie";
+  }
   if(s>=850) return "Pathfinder";
   if(s>=700) return "Map Reader";
   if(s>=500) return "Route Finder";
@@ -220,7 +364,7 @@ function rankFor(s){
   return "Rookie";
 }
 function updateProgress(){
-  document.getElementById("caseLabel").textContent = (Math.min(caseIdx+1,8)) + " / 8";
+  document.getElementById("caseLabel").textContent = "P" + part + " • " + (Math.min(caseIdx+1,8)) + " / 8";
   document.getElementById("scoreLabel").textContent = score;
   document.getElementById("rankLabel").textContent = rankFor(score);
   const pct = Math.round(((caseIdx + (stage?0.5:0)) / 8)*100);
@@ -229,7 +373,8 @@ function updateProgress(){
 function teachHTMLGeneral(){
   return "<p><b>The core idea</b> — triggers are predictable. This whole day is a map: every stop is a trigger you've met before, and every stop has a skill you already know. Two steps each: <b>1)</b> pick the skill, <b>2)</b> pick the right move. The hard part isn't learning a new skill — it's using the old one, harder, when it counts.</p>"
     + "<p>The skills come back from your other games: telling on a trigger and reaching out (Connection Crew), urge surfing, HALT and playing the tape forward (Craving Firewall), TIPP breathing, STOP and Opposite Action (Emotion Lab), naming the distortion (Thought Detective). Mastery means doing each one more than once, on different days.</p>"
-    + "<p>+50 points per step, +20 bonus if you finish the stop with no hints. The lessons come from the Recovery Learning Laboratory and the Guide.</p>";
+    + "<p>+50 points per step, +20 bonus if you finish the stop with no hints. The lessons come from the Recovery Learning Laboratory and the Guide.</p>"
+    + (part === 2 ? "<p><b>Part 2 — the harder day:</b> same skills, but the triggers stack and come two at once. The right skill at the right moment — that's the test now.</p>" : "");
 }
 function teachHTMLCase(c){
   const t = c.teach;
@@ -245,7 +390,7 @@ function showFeedback(text, kind){
 function clearFeedback(){ document.getElementById("feedbackArea").innerHTML = ""; }
 
 function renderCase(){
-  const c = CASES[caseIdx];
+  const c = cases()[caseIdx];
   document.getElementById("caseTitle").textContent = c.title;
   document.getElementById("caseStory").textContent = c.story;
   document.getElementById("caseSignal").textContent = c.signal;
@@ -277,13 +422,29 @@ function renderCase(){
 }
 function showWin(){
   document.getElementById("winPanel").style.display = "block";
-  document.getElementById("winText").innerHTML = "All 8 stops walked. You used every skill you already knew — telling on triggers, surfing urges, breathing, STOP, the tape forward, opposite action, naming the distortion, HALT — and you used them harder than the first time. That's mastery: the same skill, done again, on a harder day. Keep the map with you: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+  document.getElementById("winPartBtns").innerHTML = "";
+  if(part === 2){
+    document.getElementById("winTitle").textContent = "🗺️ MAP COMPLETE — MASTER PATHFINDER";
+    document.getElementById("winText").innerHTML = "All 8 stops of the harder day walked. The triggers stacked and came two at once — a glamorized story, a hidden number, an empty afternoon, shame, family pressure, a grief anniversary, a bargain, the whole pile at once — and you answered every one with a skill you already knew, used harder than the first time. That's mastery: the same skill, done again, on a harder day. Both days walked, the whole map is yours now. Keep it with you: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+    addWinBtn("Play Part 1 again", function(){ startPart(1); });
+    addWinBtn("Play Part 2 again", function(){ startPart(2); });
+  } else {
+    document.getElementById("winTitle").textContent = "🗺️ MAP COMPLETE — PATHFINDER";
+    document.getElementById("winText").innerHTML = "All 8 stops walked. You used every skill you already knew — telling on triggers, surfing urges, breathing, STOP, the tape forward, opposite action, naming the distortion, HALT — and you used them harder than the first time. That's mastery: the same skill, done again, on a harder day. Keep the map with you: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+    addWinBtn("▶ Play Part 2 — The Harder Day", function(){ startPart(2); });
+    addWinBtn("Play Part 1 again", function(){ startPart(1); });
+  }
   document.getElementById("finalScore").textContent = score;
   document.getElementById("finalRank").textContent = rankFor(score);
   document.getElementById("barFill").style.width = "100%";
 }
+function addWinBtn(label, fn){
+  const b = document.createElement("button");
+  b.textContent = label; b.className = "primary"; b.onclick = fn;
+  document.getElementById("winPartBtns").appendChild(b);
+}
 function pickSkill(i, btn){
-  const c = CASES[caseIdx];
+  const c = cases()[caseIdx];
   if(i === c.skillCorrect){
     score += 50;
     btn.classList.add("correct");
@@ -299,7 +460,7 @@ function pickSkill(i, btn){
   }
 }
 function pickMove(i, btn){
-  const c = CASES[caseIdx];
+  const c = cases()[caseIdx];
   if(i === c.moveCorrect){
     score += 50;
     btn.classList.add("correct");
@@ -316,7 +477,7 @@ function pickMove(i, btn){
   }
 }
 function completeCase(){
-  if(caseIdx >= CASES.length - 1){
+  if(caseIdx >= cases().length - 1){
     gameWon = true; save(); renderCase();
     return;
   }
@@ -326,18 +487,60 @@ function completeCase(){
   showFeedback("— Next stop on the map. —", "ok");
 }
 function showHint(){
-  const c = CASES[caseIdx];
+  const c = cases()[caseIdx];
   score = Math.max(0, score - 10);
   hintsUsedThisCase++;
   const text = stage === 0 ? c.hint1 : c.hint2;
   document.getElementById("hintArea").innerHTML = "<div class=\"hint-box\">💡 HINT (−10 pts)\n" + text + "</div>";
   updateProgress(); save();
 }
+function partStatus(p){
+  const pr = p === 2 ? P2 : P1;
+  if(pr.done) return " — ✓ Complete (" + pr.score + " pts)";
+  if(pr.caseIdx > 0 || pr.stage > 0 || pr.score > 0) return " — In progress (Stop " + (pr.caseIdx+1) + " / 8)";
+  return " — Not started";
+}
+function showPartSelect(){
+  save();
+  document.getElementById("casePanel").style.display = "none";
+  document.getElementById("winPanel").style.display = "none";
+  document.getElementById("partPanel").style.display = "block";
+  document.getElementById("part1Status").textContent = partStatus(1);
+  document.getElementById("part2Status").textContent = partStatus(2);
+  const total = P1.score + P2.score;
+  document.getElementById("caseLabel").textContent = "— / —";
+  document.getElementById("scoreLabel").textContent = total;
+  document.getElementById("rankLabel").textContent = rankFor(total, (P1.done || P2.done) ? 2 : 1);
+  document.getElementById("barFill").style.width = "0%";
+}
+function startPart(p){
+  const target = p === 2 ? P2 : P1;
+  if(target.done){ /* Replaying a finished day starts it fresh. */
+    target.caseIdx = 0; target.score = 0; target.stage = 0; target.hints = 0; target.done = false;
+  }
+  part = p;
+  applyPart();
+  document.getElementById("partPanel").style.display = "none";
+  document.getElementById("winPanel").style.display = "none";
+  document.getElementById("casePanel").style.display = "block";
+  clearFeedback();
+  renderCase();
+}
 document.getElementById("btnHint").onclick = showHint;
 document.getElementById("btnRestartCase").onclick = restartCase;
 document.getElementById("btnRestartGame").onclick = restartGame;
-load();
-renderCase();
+document.getElementById("btnSwitchPart").onclick = showPartSelect;
+document.getElementById("btnPart1").onclick = function(){ startPart(1); };
+document.getElementById("btnPart2").onclick = function(){ startPart(2); };
+const hadSave = load();
+if(hadSave && !curProg().done){
+  document.getElementById("partPanel").style.display = "none";
+  applyPart();
+  renderCase();
+} else {
+  applyPart();
+  showPartSelect();
+}
 </script>
 </body>
 </html>

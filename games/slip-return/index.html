@@ -58,7 +58,18 @@
   </div>
 </header>
 <main>
-  <section class="panel" id="casePanel">
+  <section class="panel" id="partPanel">
+    <h2>Choose your part</h2>
+    <div class="story">Part 1 — The Slip &amp; Return: the first slip, the shame spiral, telling someone, getting back on the plan. 8 cases, max 960 points.</div>
+    <div class="story" style="margin-top:10px">Part 2 — Deeper Waters: harder returns — a slip at work, a slip after good news, a slip nobody saw, telling a sponsor and telling family, a second slip, and the long road back. 8 cases, max 960 points. Both parts together: 1,920 points, top rank Legend of the Return.</div>
+    <p id="resumeNote" style="color:var(--muted);font-size:14px"></p>
+    <div class="btns">
+      <button class="primary" id="btnPart1">▶ Part 1 — The Slip &amp; Return</button>
+      <button class="primary" id="btnPart2">▶ Part 2 — Deeper Waters</button>
+    </div>
+  </section>
+
+  <section class="panel" id="casePanel" style="display:none">
     <h2 id="caseTitle">Case 1</h2>
     <div class="story" id="caseStory"></div>
     <div class="signal" id="caseSignal"></div>
@@ -72,6 +83,7 @@
     <div class="btns">
       <button id="btnHint">💡 Hint (−10 pts)</button>
       <button id="btnRestartCase">↺ Restart case</button>
+      <button id="btnPartSelect">⇄ Switch part</button>
       <button id="btnRestartGame" class="danger">⟲ Restart whole game</button>
     </div>
   </section>
@@ -82,7 +94,7 @@
     <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
     <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
   </section>
-  <footer>Thanatos Entertainment Universe • Educational Games • The Slip &amp; Return v0.1 — Back on the Path<br>
+  <footer>Thanatos Entertainment Universe • Educational Games • The Slip &amp; Return v0.2 — Back on the Path • Part 2: Deeper Waters<br>
   A slip is a moment, not an identity. The return is the recovery.<br>
   An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
 </main>
@@ -97,10 +109,10 @@ const CASES = [
   story:"Saturday night. An old friend, an old place, and before you really thought about it, you said yes. One drink. One use. It happened — and now the night is still going and the voice in your head is already deciding what it means.",
   signal:"Signal: a slip happened — one moment, not a whole life.",
   feeling:"A slip is a moment. It doesn't get to rename you.",
-  resp:["\"I slipped. That's a fact — it doesn't make me a failure, and it doesn't erase the days before it.\"","\"I've ruined everything. All those days are gone, I'm back to zero, I'm a failure.\"","\"It didn't count. It was only a little, it doesn't matter, forget it happened.\"","\"Nobody saw it, so it never happened. Keep it secret and move on.\""],
-  respCorrect:0,
-  move:["Stop, breathe, and get safe right now — leave the situation, go somewhere safe, and don't have another one.","Keep going — the night's already ruined, so it doesn't matter now.","Go home and punish yourself for it — skip meals, skip sleep, sit in it alone."],
-  moveCorrect:0,
+  resp:["\"I've ruined everything. All those days are gone, I'm back to zero, I'm a failure.\"","\"It didn't count. It was only a little, it doesn't matter, forget it happened.\"","\"I slipped. That's a fact — it doesn't make me a failure, and it doesn't erase the days before it.\"","\"Nobody saw it, so it never happened. Keep it secret and move on.\""],
+  respCorrect:2,
+  move:["Keep going — the night's already ruined, so it doesn't matter now.","Go home and punish yourself for it — skip meals, skip sleep, sit in it alone.","Stop, breathe, and get safe right now — leave the situation, go somewhere safe, and don't have another one."],
+  moveCorrect:2,
   teach:{name:"A slip is a moment, not an identity", what:"A slip is one thing that happened at one time. It is not a verdict on who you are, and it does not erase the days that came before it. \"I did\" is not \"I am\" — that's the language the whole Identity Patch game was about.", why:"Shame wants to turn one moment into a whole identity: \"I'm back to zero, I'm a failure.\" That's all-or-nothing thinking — the very first distortion in Thought Detective. Believing it is what turns one slip into a slide.", how:"Name it plainly, the way it is: \"I slipped.\" No bigger, no smaller. Then get safe — leave the situation, go somewhere safe, and don't have another one. The first job after a slip is to stop the slide.", example:"\"I slipped. That's a fact — it doesn't make me a failure.\" Said plainly, to yourself, in the moment — that's the return already starting."},
   hint1:"Shame says \"you are the slip.\" Kindness says \"the slip is one thing that happened.\" Which response names it plainly — no bigger, no smaller?",
   hint2:"The first job after a slip is to stop the slide. Which move gets you safe right now, instead of keeping you in the situation or punishing yourself?"},
@@ -108,10 +120,10 @@ const CASES = [
   story:"The morning after. Shame is loud now: you're a fraud, everyone will know, you may as well give up. The thoughts come in absolutes — always, never, everyone, nothing.",
   signal:"Signal: shame talking in absolutes — \"always\", \"never\", \"everyone\".",
   feeling:"Shame is a feeling, not a fact. Feelings pass. Facts stay.",
-  resp:["\"I feel ashamed right now. That's a feeling — it's loud, but it's not the truth about who I am.\"","\"I am a shameful person. This proves it.\"","\"I don't feel anything. I'm numb and I don't care.\"","\"Everyone already knows. There's no point trying anymore.\""],
-  respCorrect:0,
-  move:["Name it out loud to yourself — \"I feel shame\" — and do one small kind thing for yourself, like eating something and drinking water.","Hide in bed all day and don't answer anyone.","Prove you're fine by acting like nothing happened and overworking."],
-  moveCorrect:0,
+  resp:["\"I am a shameful person. This proves it.\"","\"I feel ashamed right now. That's a feeling — it's loud, but it's not the truth about who I am.\"","\"I don't feel anything. I'm numb and I don't care.\"","\"Everyone already knows. There's no point trying anymore.\""],
+  respCorrect:1,
+  move:["Hide in bed all day and don't answer anyone.","Name it out loud to yourself — \"I feel shame\" — and do one small kind thing for yourself, like eating something and drinking water.","Prove you're fine by acting like nothing happened and overworking."],
+  moveCorrect:1,
   teach:{name:"Feelings are information, not instructions", what:"Shame is a feeling, and feelings are information, not instructions. Guilt says \"I did something I regret\" — that's useful, it points at repair. Shame says \"I am bad\" — that's a story, not a fact, and it points nowhere but down.", why:"When a feeling runs the show, you act like the feeling is true. Naming it — \"I feel shame\" — puts a little space between you and it. In that space, you can choose what to do next instead of doing what the feeling says.", how:"Label it, out loud if you can: \"I feel ashamed right now.\" Then do one small kind thing for your body — eat, drink water, step outside. Kindness to yourself is not letting yourself off the hook. It's what makes the next right thing possible.", example:"\"I feel shame\" — three words — and then a glass of water and some food. The spiral doesn't survive being named and fed."},
   hint1:"One of these separates the feeling from the person: \"I feel ashamed\" is not \"I am shameful.\" Which one does that?",
   hint2:"Hiding feeds shame, and pretending feeds it too. Which move names the feeling — and does one small kind thing for yourself?"},
@@ -119,8 +131,8 @@ const CASES = [
   story:"You need to tell someone safe — your sponsor, a trusted friend — that you slipped. The fear is loud: they'll be disappointed, they'll drop you, they'll think less of you. The secret is the heaviest part right now.",
   signal:"Signal: the secret is the heaviest part. Telling breaks it.",
   feeling:"A slip told out loud gets smaller. A slip kept secret grows.",
-  resp:["\"I slipped last night. I'm telling you because I want to come back, not because I want to hide.\"","\"I'll tell them someday, when I've got more clean time again.\"","\"I'll tell someone who won't care, so it doesn't really count.\"","\"I'll lie and say I didn't — it's easier.\""],
-  respCorrect:0,
+  resp:["\"I'll tell them someday, when I've got more clean time again.\"","\"I'll tell someone who won't care, so it doesn't really count.\"","\"I'll lie and say I didn't — it's easier.\"","\"I slipped last night. I'm telling you because I want to come back, not because I want to hide.\""],
+  respCorrect:3,
   move:["Call them now, tell the truth plainly, and ask: \"Can you help me figure out what happened and what's next?\"","Send a vague text — \"had a rough night\" — and leave it there.","Tell them, but blame someone else for it."],
   moveCorrect:0,
   teach:{name:"Tell on the slip", what:"The moment a slip happens, tell someone safe about it. Don't carry it alone, don't wait until you've got more clean time, don't keep it secret. Say it out loud — to a person, not just in your head.", why:"A slip kept secret grows in the dark, and the secret becomes a second problem on top of the slip. Told out loud, it becomes a fact you can deal with — and now there's a second person in the room with it, helping you come back.", how:"Call a safe person and tell the truth in plain words: what happened, when, and that you want to come back. Then ask for help: \"Can you help me figure out what happened and what's next?\" No blame, no excuses — just the truth and a real ask.", example:"\"I slipped last night. I'm telling you because I want to come back.\" — said to a safe person, with a real ask at the end — is how a slip gets smaller instead of bigger."},
@@ -130,8 +142,8 @@ const CASES = [
   story:"The morning after telling someone. You're awake, sore, the day is in front of you. The old voice says the day is already ruined — so why bother with any of it?",
   signal:"Signal: a new morning, and a choice about what today is.",
   feeling:"Today is a new day. The slip was last night — today you choose the next right thing.",
-  resp:["\"Today is a new day. The slip was last night — today I choose the next right thing.\"","\"The day's already ruined. Might as well stay in bed.\"","\"I have to make up for it by doing everything perfectly today.\"","\"One slip means the whole week is lost.\""],
-  respCorrect:0,
+  resp:["\"The day's already ruined. Might as well stay in bed.\"","\"I have to make up for it by doing everything perfectly today.\"","\"Today is a new day. The slip was last night — today I choose the next right thing.\"","\"One slip means the whole week is lost.\""],
+  respCorrect:2,
   move:["Do the basics first — eat, drink water, get outside for a short walk, go to the meeting or call someone.","Skip eating and sleep all day to punish yourself.","Fill the whole day with busywork so you never have to feel anything."],
   moveCorrect:0,
   teach:{name:"The next right thing", what:"Recovery is built one small step at a time, and the morning after a slip is no different. You don't fix the whole week before breakfast. You do the next right thing — and then the one after that.", why:"\"The day's already ruined\" is all-or-nothing thinking again — one bad night becomes a bad day becomes a bad week. And \"I have to be perfect today\" is the same trap in a nicer coat: perfection is just another way to fail. Small, real steps are what actually move a day.", how:"Basics first — this is the HALT check from the Firewall game: hungry, angry, lonely, tired. Eat, drink water, get outside for a short walk, go to the meeting or call someone. One thing, then the next. A day is built the way a life is built.", example:"Eat, drink water, short walk, one call. Four small things, done on purpose — that's a morning that holds, even after the worst night."},
@@ -141,10 +153,10 @@ const CASES = [
   story:"The slip hurt someone else, too. You missed something you promised, broke your word, were somewhere you said you wouldn't be. They noticed. The gap between you is real, and you've been avoiding the conversation.",
   signal:"Signal: someone else felt it too. The gap is real.",
   feeling:"Avoiding it doesn't repair it. It just makes the gap wider.",
-  resp:["\"I slipped, and it meant I wasn't there when I said I would be. I own that, and I'm sorry.\"","\"It wasn't my fault — if they hadn't done that, I wouldn't have slipped.\"","\"They probably didn't even notice. Say nothing.\"","\"I'll make it up by buying them something expensive.\""],
-  respCorrect:0,
-  move:["Go to them directly, own it plainly without excuses, and ask what would make it right — then do that thing.","Apologise to someone else and hope word gets back.","Say sorry fast and change the subject."],
-  moveCorrect:0,
+  resp:["\"It wasn't my fault — if they hadn't done that, I wouldn't have slipped.\"","\"I slipped, and it meant I wasn't there when I said I would be. I own that, and I'm sorry.\"","\"They probably didn't even notice. Say nothing.\"","\"I'll make it up by buying them something expensive.\""],
+  respCorrect:1,
+  move:["Apologise to someone else and hope word gets back.","Go to them directly, own it plainly without excuses, and ask what would make it right — then do that thing.","Say sorry fast and change the subject."],
+  moveCorrect:1,
   teach:{name:"Make it right, don't just say sorry", what:"Repair is more than an apology. It's owning what happened, without excuses, and asking what would make it right — then doing that thing. You practised this in the Connection Crew — the repair goes to the person it involves, and it goes deeper now, because this time there's more to own.", why:"\"Sorry\" with an excuse attached isn't repair, it's defence. The other person hears the excuse, not the apology. And a gift doesn't repair trust — only honesty and follow-through do. Owning it fully is what lets trust start coming back.", how:"Name what you did, plainly. No \"but they started it\", no \"it wasn't that bad\". Then ask: \"What can I do to make it right?\" — and listen to the answer, even if it's not what you expected. Then do it.", example:"\"I slipped, and I wasn't there when I said I would be. I own that. What can I do to make it right?\" — no excuse, and a real question at the end."},
   hint1:"Blame, silence and a gift all dodge the repair. Which response owns what happened — and says sorry to the right person?",
   hint2:"A repair goes to the person it involves, directly, and it asks a real question. Which move does that — and then follows through?"},
@@ -152,8 +164,8 @@ const CASES = [
   story:"You're back. The plan you had — meetings, calls, routine — is still there, waiting. The voice says you don't deserve to come back, or that you need a brand-new perfect plan before you can start again.",
   signal:"Signal: the old plan is still yours. It's waiting, not broken.",
   feeling:"Return, don't restart. A slip is a detour, not a demolition.",
-  resp:["\"My plan still works — I slipped, I didn't break the plan. I go back to it, starting today.\"","\"I need a perfect new plan before I can start again.\"","\"The plan failed me, so I don't need one anymore.\"","\"I'll restart next Monday — a clean start.\""],
-  respCorrect:0,
+  resp:["\"I need a perfect new plan before I can start again.\"","\"The plan failed me, so I don't need one anymore.\"","\"I'll restart next Monday — a clean start.\"","\"My plan still works — I slipped, I didn't break the plan. I go back to it, starting today.\""],
+  respCorrect:3,
   move:["Pick the plan back up today: the meeting, the call, the routine — one step, not everything at once.","Do everything in the plan at once, all day, to catch up.","Keep the plan in your head but don't tell anyone you're back on it."],
   moveCorrect:0,
   teach:{name:"Return, don't restart", what:"A slip is a detour, not a demolition. Your plan didn't fail — you stepped off it for a moment, and the plan is still there. You don't need a new plan, a perfect plan, or a clean Monday. You need to go back to the one you have, today.", why:"\"I need a perfect plan first\" is just another way to wait — and waiting is how a detour becomes a new life in the old direction. The plan is a restore point, like in System Restore: you go back to the last good save and keep playing from there.", how:"Pick the plan back up with one step, not everything at once: today's meeting, today's call, today's routine. Tell someone you're back on it — a plan kept in your head is a plan nobody can help you keep.", example:"One meeting, one call, one routine — today. That's not starting over. That's returning."},
@@ -165,8 +177,8 @@ const CASES = [
   feeling:"Look back to learn, not to punish. The lesson is the point.",
   resp:["\"I want to understand what led to it, so I can spot it earlier next time.\"","\"There's nothing to learn. It just happened, out of nowhere.\"","\"I already know — I'm just weak, that's the whole story.\"","\"It was all their fault. Nothing to do with me.\""],
   respCorrect:0,
-  move:["Walk it back with someone safe: what was happening before — tired, hungry, lonely, stressed, the place, the people — and write down one warning sign for next time.","Replay the worst moment over and over until you feel awful again.","Decide you'll just try harder and never think about it again."],
-  moveCorrect:0,
+  move:["Replay the worst moment over and over until you feel awful again.","Decide you'll just try harder and never think about it again.","Walk it back with someone safe: what was happening before — tired, hungry, lonely, stressed, the place, the people — and write down one warning sign for next time."],
+  moveCorrect:2,
   teach:{name:"Look back to learn, not to punish", what:"A trigger review is not a trial. You look back at what led to the slip the way a detective looks at evidence — calmly, with someone safe, to find the warning sign you missed. The question is never \"what's wrong with me?\" It's \"what was happening, and what do I watch for next time?\"", why:"\"It just happened\" teaches nothing, \"I'm just weak\" teaches nothing, and \"it was all their fault\" teaches nothing. Replaying the worst moment only reopens it. But a real review — what was happening before, HALT, the place, the people — gives you one concrete thing to spot earlier next time.", how:"Walk it back with someone safe: the hours before, step by step. Check HALT — hungry, angry, lonely, tired — and the place and the people. Then write down one warning sign: \"When I'm tired and lonely on a Saturday night, I call my sponsor before I answer anyone else.\" One sign, one plan.", example:"\"Tired, lonely, Saturday, old friend's text\" — four facts, one warning sign, one plan. That's a review that protects the next Saturday."},
   hint1:"\"It just happened\" and \"I'm just weak\" both skip the learning. Which response wants to understand — so it can be spotted earlier?",
   hint2:"Replaying it to feel awful is punishment, and \"just try harder\" is a wish, not a plan. Which move walks it back with someone safe — and writes down one warning sign?"},
@@ -176,33 +188,155 @@ const CASES = [
   feeling:"The return is the recovery. Coming back is the skill.",
   resp:["\"I slipped, I came back, and I've kept coming back for thirty days. That's what recovery looks like.\"","\"Those thirty days don't count because of the slip before them.\"","\"I'm cured now — I don't need the plan anymore.\"","\"I got lucky. It wasn't really me doing it.\""],
   respCorrect:0,
-  move:["Mark it, share it with your crew, and keep going — the plan, the people, the next right thing.","Keep it secret so nobody can take it away.","Celebrate the old way, just this once."],
-  moveCorrect:0,
+  move:["Keep it secret so nobody can take it away.","Mark it, share it with your crew, and keep going — the plan, the people, the next right thing.","Celebrate the old way, just this once."],
+  moveCorrect:1,
   teach:{name:"The return is the recovery", what:"Nobody gets through recovery without falling down. The skill was never \"never slip\" — the skill is coming back, and coming back again, and coming back again. Thirty days of returns is thirty days of the skill, done on different days. That's the mastery rule: a skill counts when it's done more than once, on different days.", why:"\"Those days don't count\" is all-or-nothing thinking one last time — one slip erasing a month of returns. And \"I'm cured\" and \"I got lucky\" both take the work away from you: one says the plan is done, the other says you didn't do it. You did do it. Thirty days of next right things is yours.", how:"Mark it. Tell your crew. Let them be glad with you — a win shared is a win that holds, and you practised that in the Connection Crew. Then keep going: the plan, the people, the next right thing. You do not have to master every skill today — you just have to keep coming back.", example:"\"I slipped, I came back, and I've kept coming back for thirty days.\" — said out loud, to your crew, on the day it happened. That's the whole game."},
   hint1:"\"Don't count\", \"I'm cured\" and \"I got lucky\" all take the thirty days away from you. Which response owns the returns — all thirty of them?",
   hint2:"A win kept secret stays small, and celebrating the old way is the old way. Which move marks it, shares it with your crew — and keeps going?"}
 ];
-</script>
+
+/* ============ PART 2 CASES — DEEPER WATERS ============ */
+/* Harder post-slip returns: work, good news, a slip nobody saw, telling a
+   sponsor vs telling family, the second slip, the morning after — and the
+   long road back. Same two-step format as Part 1. */
+const CASES2 = [
+ {title:"Part 2 — Case 1 — The Slip at Work",
+  story:"A long shift, a bad day, and a coworker who offered a drink after work — and you said yes. Now you're at your desk the next morning, same people, same room, and the shame is wearing a tie: everyone can tell, everyone knows, you're about to be found out.",
+  signal:"Signal: shame at work — the fear that everyone can see it on you.",
+  feeling:"Nobody can see a slip on your face. Shame just tells you they can.",
+  resp:["\"Everyone at work can tell. I should quit before they find out.\"","\"It doesn't count — it happened after work, not on the job.\"","\"I slipped after work yesterday. It's a fact — and today I'm at work doing my job. The slip doesn't get to decide how I work today.\"","\"I'll work twice as hard today so nobody notices anything.\""],
+  respCorrect:2,
+  move:["Do your job, do the basics, and tell your sponsor after work — the slip gets told, just not to the whole office.","Tell your boss everything, right now, in the middle of the shift.","Avoid everyone at work all day and eat lunch alone in your car."],
+  moveCorrect:0,
+  teach:{name:"Shame wears a tie at work", what:"Work shame is the same shame, just dressed up. Nobody can see a slip on your face — shame tells you they can, and that's the story, not a fact. Guilt says \"I did something I regret\" — that's useful. Shame says \"everyone can see I'm bad\" — that's all-or-nothing thinking again, the very first distortion in Thought Detective.", why:"At work the stakes feel higher — your job, your name, your money — so shame shouts louder. But the office is not the place for the confession, and hiding in your car is not the return. The slip gets told to a safe person, and the job gets done one task at a time.", how:"Do the job, do the basics — eat, drink water, breathe — and tell your sponsor after work. The sponsor is the person who knows the road; the office is where you do the work. Keep the two conversations in the right rooms.", example:"\"I slipped after work yesterday. Today I'm doing my job — and tonight I'm telling my sponsor.\" Said plainly, in the right room, at the right time."},
+  hint1:"Shame says everyone can tell. Kindness says a slip is a fact, not a face. Which response names it plainly — and keeps today yours?",
+  hint2:"The office isn't the confession booth, and hiding in your car isn't the return. Which move does the job, does the basics — and tells the safe person after work?"},
+ {title:"Part 2 — Case 2 — Good News, Old Habit",
+  story:"Good news — the call back, the promotion, the test result you were waiting on. And right behind the joy, the old voice, warm as ever: \"You earned a celebration. The old way. Just this once — good news doesn't count as a trigger.\"",
+  signal:"Signal: a good day can be a trigger too — celebration is an old habit.",
+  feeling:"Good news doesn't make the old way safe. It just makes it louder.",
+  resp:["\"I earned this. One drink to celebrate doesn't count.\"","\"Good news means I'm cured — I don't have to watch it anymore.\"","\"If I don't celebrate the old way, the good news doesn't count.\"","\"I'm happy — and I know celebration was one of my old triggers. The good news deserves a good celebration, not the old one.\""],
+  respCorrect:3,
+  move:["Celebrate the old way, just this once — it's good news.","Celebrate the new way — call someone, share the news, do something good with it — and say the trigger out loud before it decides for you.","Hide the good news so nobody suggests celebrating."],
+  moveCorrect:1,
+  teach:{name:"Good news is a trigger too", what:"Triggers aren't only bad days. Celebration, relief, \"I earned it\" — those are old habits too, and the brain linked the old way to reward a long time ago. A good day can open the same door a bad day does.", why:"\"I earned it\" feels like a reward, not a warning — that's what makes it dangerous. The old celebration was never really about the good news; it was the habit wearing a party hat. Naming it out loud — \"celebration is a trigger for me\" — takes the decision back before the habit makes it.", how:"Say the trigger out loud, to yourself or to someone safe, before you decide anything. Then celebrate the new way: call someone, share the news, do something good with it. A win shared is a win that holds — you practised that in the Connection Crew.", example:"\"I got the call — and I know celebration is a trigger for me, so I'm calling you first.\" The good news still gets celebrated. Just not the old way."},
+  hint1:"\"I earned it\" and \"I'm cured\" both let the old habit decide. Which response is happy about the news — and still names the trigger?",
+  hint2:"The old way isn't a celebration, and hiding the news isn't one either. Which move shares the good news — and says the trigger out loud first?"},
+ {title:"Part 2 — Case 3 — Nobody Saw",
+  story:"Alone, late, nobody around. No witnesses, no consequences anyone can see, no one to disappoint. The secret is perfect — and that's what makes it dangerous. The only person who knows is you.",
+  signal:"Signal: a slip nobody saw — the only witness is you.",
+  feeling:"A secret slip is still a slip. You saw it — and you count.",
+  resp:["\"I slipped, and nobody saw it. That doesn't make it smaller — it makes telling someone matter more, not less.\"","\"Nobody saw it, so it never happened.\"","\"It doesn't count if there's no one to disappoint.\"","\"I'll just be extra good tomorrow and it'll balance out.\""],
+  respCorrect:0,
+  move:["Keep it secret forever — telling would only hurt people.","Tell someone safe anyway — the slip you tell is the slip that gets smaller, even when nobody would ever have known.","Punish yourself in private so it feels paid for."],
+  moveCorrect:1,
+  teach:{name:"The slip nobody saw", what:"This is the hardest test in the whole game, because there is no outside pressure — no one disappointed, no one watching, no consequence in sight. A slip with no witness still happened. And the secret becomes a second problem on top of the slip, the way it always does.", why:"\"Nobody saw\" is the voice that says it doesn't count — but recovery is about what you do when nobody's watching. That's the real test. The rule doesn't change when the room is empty: a slip told out loud gets smaller, a slip kept secret grows.", how:"Tell someone safe anyway — your sponsor, a trusted friend. The truth is the same truth whether or not anyone saw it, and you are a person who counts. Punishment doesn't pay for it; telling does.", example:"\"I slipped last night. Nobody saw it — and I'm telling you anyway, because I saw it.\" Said to a safe person, with no one else in the room — that's the return at its hardest, and its most real."},
+  hint1:"\"It never happened\" and \"it doesn't count\" both make the secret the whole story. Which response says you saw it — and you count?",
+  hint2:"Keeping it secret and punishing yourself both leave it in the dark. Which move tells it anyway — even though nobody would ever have known?"},
+ {title:"Part 2 — Case 4 — Telling the Sponsor",
+  story:"Time to tell your sponsor. Not family, not a friend — the sponsor, the person who knows the road. The fear is loud: they'll be disappointed, they'll think you're not serious, they'll drop you. The phone is in your hand and it feels heavier than it should.",
+  signal:"Signal: two different conversations — the sponsor gets the recovery truth.",
+  feeling:"Your sponsor has heard this before. That's the point of a sponsor.",
+  resp:["\"I'll wait until I have more clean time, then tell them.\"","\"I slipped. I'm telling you because you're my sponsor — you know the road, and I need help seeing what happened and what's next.\"","\"I'll tell them a smaller version so it doesn't sound so bad.\"","\"Sponsors are for people who are serious. I'm not, so I won't bother them.\""],
+  respCorrect:1,
+  move:["Text them something vague and hope they don't ask questions.","Tell them, but leave out the part where you enjoyed it.","Call them, tell the whole truth — what happened, when, what was happening before — and ask: \"What do you see that I don't?\""],
+  moveCorrect:2,
+  teach:{name:"Tell your sponsor the whole truth", what:"The sponsor conversation is the recovery conversation: what happened, when, and what was happening before — the whole truth, not a smaller version. Your sponsor is the person who knows the road, and they can't help you with half a story.", why:"A sponsor has heard this before — that's the point of a sponsor. Waiting for more clean time, shrinking the story, or deciding you're not serious enough to bother them are all ways to keep the secret. The secret is the heaviest part, and this is the person whose job is to help you put it down.", how:"Call them — a call, not a vague text — and tell it plain: what, when, what was happening before. Then ask the question only a sponsor can answer: \"What do you see that I don't?\" No blame, no smaller version — just the truth and a real ask.", example:"\"I slipped. I'm telling you because you're my sponsor — you know the road. What do you see that I don't?\" The whole truth, and a real question at the end."},
+  hint1:"Waiting, shrinking it, and not bothering them all keep the secret. Which response tells the whole truth — to the person who knows the road?",
+  hint2:"A vague text hides it, and leaving out the part you enjoyed is still hiding. Which move tells it all — and asks what they see that you don't?"},
+ {title:"Part 2 — Case 5 — Telling Family",
+  story:"Now the family conversation. They love you, they worry, they hover, they ask questions you don't want to answer. The fear: they'll panic, they'll watch you every minute, they'll never trust you again. And part of you wants to protect them from it.",
+  signal:"Signal: family hears it differently — love makes them afraid, not angry.",
+  feeling:"They're afraid because they love you. Honesty is what lets them stand down.",
+  resp:["\"Don't tell them — it would only worry them for nothing.\"","\"Tell them, but make it sound like it was nothing.\"","\"They'll never trust me again, so there's no point telling them.\"","\"I slipped, and I'm telling you because I love you and I don't want secrets between us. I'm back on my plan, and here's what I'm doing about it.\""],
+  respCorrect:3,
+  move:["Let them find out from someone else.","Tell them everything, all at once, including every worst thought you had.","Tell them plainly, say what you're doing about it, and ask for what helps — not hovering, not silence, just steady support."],
+  moveCorrect:2,
+  teach:{name:"Tell family with a plan attached", what:"Family hears a slip as danger — that's what love does. The truth plus the plan is what calms fear: \"I slipped, I'm back on my plan, and here's what I'm doing about it.\" The sponsor gets the recovery truth; family gets the human truth, with a plan attached.", why:"Silence lets fear write the story, and fear writes the worst version: hovering, panic, never trusting you again. But a plain truth with a plan in it tells them the thing they actually need to hear — that you're handling it, and that you trust them enough to say so.", how:"Tell them plainly, say what you're doing about it, and ask for what helps — not hovering, not silence, just steady support. That's a real ask, the way you practised in the Connection Crew: who to tell, and what to actually say.", example:"\"I slipped, and I'm telling you because I don't want secrets between us. I'm back on my plan — and what helps most is steady support, not watching me every minute.\" Truth, plan, and a clear ask."},
+  hint1:"Silence, shrinking it, and \"they'll never trust me\" all keep the secret. Which response tells the truth — with the plan attached?",
+  hint2:"Letting them find out second-hand and dumping every worst thought both hurt more than they help. Which move tells them plainly — and asks for what actually helps?"},
+ {title:"Part 2 — Case 6 — The Second Slip",
+  story:"A week after the first return, it happened again. The voice is different now — colder: \"See? The plan doesn't work. You're a lost cause. The first time was a slip — the second time is who you are.\"",
+  signal:"Signal: a second slip — the voice says the plan failed. It didn't.",
+  feeling:"A second slip is still a data point, not a verdict. The return works twice.",
+  resp:["\"I slipped again. That's two data points, not a verdict — and the return that worked last week can work again this week.\"","\"The plan doesn't work. I proved it twice.\"","\"I'm a lost cause — one slip was an accident, two is who I am.\"","\"It doesn't matter anymore. I'm already back to the old life.\""],
+  respCorrect:0,
+  move:["Go back to the plan again — the same plan, starting today — and tell your sponsor it happened twice, so you can look at the pattern together.","Throw the plan away and start from scratch with a perfect new one.","Hide this one — two slips is too many to admit."],
+  moveCorrect:0,
+  teach:{name:"The return works twice", what:"A second slip doesn't cancel the first return. The plan is a restore point, like in System Restore: you go back to the last good save and keep playing from there. The plan didn't fail — you stepped off it twice, and you're stepping back on.", why:"\"Two is who I am\" is all-or-nothing thinking again — the distortion that turns a data point into an identity. \"I did\" is not \"I am\" — that's the language the whole Identity Patch game was about. Two slips close together is information, not a verdict: it's a pattern you can look at, with someone safe.", how:"Same plan, today — not a perfect new one, not next Monday. And tell your sponsor it happened twice, so the two slips can be looked at together. That's how a pattern gets seen, and how the warning sign gets fixed.", example:"\"I slipped again. The plan didn't fail — I stepped off it twice, and I'm stepping back on.\" Said plainly, to your sponsor, the same day — the return, done twice."},
+  hint1:"\"The plan doesn't work\" and \"I'm a lost cause\" both turn two moments into a whole identity. Which response calls them what they are — two data points?",
+  hint2:"A perfect new plan and a hidden second slip both dodge the return. Which move goes back to the same plan, today — and tells your sponsor it happened twice?"},
+ {title:"Part 2 — Case 7 — The Morning After, Again",
+  story:"The morning after the second slip. Same sore morning, same choice — but now the plan needs adjusting. The warning sign you wrote down last time wasn't enough, or it was the wrong one. The voice says: just try harder this time.",
+  signal:"Signal: the plan gets adjusted, not abandoned — the warning sign needs work.",
+  feeling:"You don't need a new plan. You need the same plan, with a better warning sign.",
+  resp:["\"The plan failed twice. Time to throw it out.\"","\"I just need to try harder. Same plan, more willpower.\"","\"The plan still works — but my warning sign missed something. I go back to the plan, and I fix the sign, not the plan.\"","\"Mornings like this are just my life now.\""],
+  respCorrect:2,
+  move:["Do the basics, then sit with your sponsor and rewrite the warning sign — what was happening in the hours before, and what you'll do differently at that exact moment.","Skip the review — thinking about it only makes it worse.","Rewrite the whole plan from scratch before breakfast."],
+  moveCorrect:0,
+  teach:{name:"Fix the sign, not the plan", what:"A review after the second slip is a data review, not a trial — the same trigger review you did in Part 1, but sharper. What was happening in the hours before? HALT — hungry, angry, lonely, tired — the place, the people. The warning sign needs one concrete change.", why:"\"Just try harder\" is a wish, not a plan — and throwing out the whole plan throws out everything that worked. A slip is a data point: two slips close together tell you exactly where the sign was wrong. That's the lesson, and the lesson is the point.", how:"Basics first — eat, drink water, get outside. Then walk it back with someone safe, step by step, and change one thing at that exact moment: \"When I'm tired and lonely on a Saturday and the old friend texts, I call my sponsor before I answer anyone else.\" One sign, one plan.", example:"Last time the sign was \"tired and lonely on Saturday.\" This time the sign is \"tired, lonely, AND the old friend's text\" — and the plan at that moment is to call my sponsor first. That's a review that protects the next Saturday."},
+  hint1:"Throwing out the plan, \"just try harder\" and \"this is just my life\" all skip the learning. Which response keeps the plan — and fixes the sign?",
+  hint2:"Skipping the review is punishment by another name, and rewriting everything before breakfast is the same trap in a nicer coat. Which move does the basics — then rewrites one warning sign with your sponsor?"},
+ {title:"Part 2 — Case 8 — Ninety Days Later",
+  story:"Ninety days since the second return. Ninety days of coming back — the slip at work, the good news, the secret one, the two hard conversations, the second slip, the better warning sign. Today a newcomer at the meeting tells you they slipped last night, and they're sure they're done.",
+  signal:"Signal: ninety days of returns — and now someone else needs to hear it.",
+  feeling:"The return is the recovery — and now you get to hand it on.",
+  resp:["\"Those ninety days don't count because of the slips before them.\"","\"I slipped twice, I came back twice, and I've kept coming back for ninety days. If I can come back, you can too — and I'll walk it with you.\"","\"I'm cured now — I don't need the plan or the people anymore.\"","\"You should be ashamed. I never slipped that badly.\""],
+  respCorrect:1,
+  move:["Tell them to just try harder.","Tell them your story plainly — the slips, the returns, the warning signs — and offer to walk the next right thing with them, today.","Keep your story to yourself — it's private."],
+  moveCorrect:1,
+  teach:{name:"Hand the return on", what:"Ninety days of returns is the skill, done on different days — that's the mastery rule: a skill counts when it's done more than once, on different days. And the last step is handing it on. Your story is the proof someone else needs that the return works.", why:"Connection is the opposite of addiction — that's the whole point of the Connection Crew. The newcomer who hears \"I slipped twice and came back\" hears something no lecture can give them: that the return works, because the person saying it is standing right there, ninety days on.", how:"Tell it plainly — the slips, the returns, the warning signs — no shame in it, no hiding it. Then offer to walk the next right thing with them, today. You do not have to master every skill today — you just have to keep coming back, and help someone else do the same.", example:"\"I slipped, I came back, I slipped again, I came back again — ninety days now. Here's what worked for me. Want to walk the next one together?\" That's the whole game, handed on."},
+  hint1:"\"Don't count\", \"I'm cured\" and \"you should be ashamed\" all take the ninety days away — from you, or from them. Which response owns the returns — all ninety of them?",
+  hint2:"\"Just try harder\" is a wish, not a plan, and keeping your story private keeps the proof locked away. Which move tells it plainly — and walks the next step with them?"}
+];</script>
 <script>
 /* ============ GAME STATE ============ */
 const SAVE_KEY = "slipReturnV01";
+let part = 1; // 1 = Part 1, 2 = Part 2 (Deeper Waters)
 let caseIdx = 0;
 let score = 0;
 let stage = 0; // 0 = pick kind response, 1 = pick right move
 let hintsUsedThisCase = 0;
-let gameWon = false;
+let gameWon = false; // Part 1 done
+let part2Done = false; // Part 2 done
+/* Per-part progress, so switching parts never loses the other part's place. */
+let p1Idx = 0, p1Stage = 0, p1Hints = 0;
+let p2Idx = 0, p2Stage = 0, p2Hints = 0;
+
+function activeCases(){ return part === 2 ? CASES2 : CASES; }
+function partDone(){ return part === 2 ? part2Done : gameWon; }
+function syncPart(){
+  if(part === 2){ p2Idx = caseIdx; p2Stage = stage; p2Hints = hintsUsedThisCase; }
+  else { p1Idx = caseIdx; p1Stage = stage; p1Hints = hintsUsedThisCase; }
+}
+function loadPartState(){
+  if(part === 2){ caseIdx = p2Idx; stage = p2Stage; hintsUsedThisCase = p2Hints; }
+  else { caseIdx = p1Idx; stage = p1Stage; hintsUsedThisCase = p1Hints; }
+}
 
 function save(){
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({caseIdx, score, stage, hintsUsedThisCase, gameWon})); }catch(e){}
+  syncPart();
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({part, score, gameWon, part2Done, p1Idx, p1Stage, p1Hints, p2Idx, p2Stage, p2Hints})); }catch(e){}
 }
 function load(){
   try{
     const raw = localStorage.getItem(SAVE_KEY);
     if(!raw) return false;
     const s = JSON.parse(raw);
-    caseIdx = s.caseIdx||0; score = s.score||0; stage = s.stage||0;
-    hintsUsedThisCase = s.hintsUsedThisCase||0; gameWon = !!s.gameWon;
-    if(caseIdx >= CASES.length){ caseIdx = CASES.length - 1; }
+    score = s.score||0; gameWon = !!s.gameWon; part2Done = !!s.part2Done;
+    if(typeof s.part === "number"){
+      /* v0.2 save: per-part progress. */
+      part = s.part===2 ? 2 : 1;
+      p1Idx = s.p1Idx||0; p1Stage = s.p1Stage||0; p1Hints = s.p1Hints||0;
+      p2Idx = s.p2Idx||0; p2Stage = s.p2Stage||0; p2Hints = s.p2Hints||0;
+    } else {
+      /* v0.1 save: all progress was Part 1. Keep it exactly. */
+      part = 1;
+      p1Idx = s.caseIdx||0; p1Stage = s.stage||0; p1Hints = s.hintsUsedThisCase||0;
+      p2Idx = 0; p2Stage = 0; p2Hints = 0;
+    }
+    loadPartState();
+    if(caseIdx >= activeCases().length){ caseIdx = activeCases().length - 1; }
     return true;
   }catch(e){ return false; }
 }
@@ -212,6 +346,7 @@ function restartCase(){
   showFeedback("Case restarted. Fresh look, friend.", "ok");
 }
 function rankFor(s){
+  if(s>=1750) return "Legend of the Return";
   if(s>=850) return "Comeback Keeper";
   if(s>=700) return "Trusted Return";
   if(s>=500) return "Returning";
@@ -220,7 +355,7 @@ function rankFor(s){
   return "Rookie";
 }
 function updateProgress(){
-  document.getElementById("caseLabel").textContent = (Math.min(caseIdx+1,8)) + " / 8";
+  document.getElementById("caseLabel").textContent = "Part " + part + " — " + (Math.min(caseIdx+1,8)) + " / 8";
   document.getElementById("scoreLabel").textContent = score;
   document.getElementById("rankLabel").textContent = rankFor(score);
   const pct = Math.round(((caseIdx + (stage?0.5:0)) / 8)*100);
@@ -245,7 +380,7 @@ function showFeedback(text, kind){
 function clearFeedback(){ document.getElementById("feedbackArea").innerHTML = ""; }
 
 function renderCase(){
-  const c = CASES[caseIdx];
+  const c = activeCases()[caseIdx];
   document.getElementById("caseTitle").textContent = c.title;
   document.getElementById("caseStory").textContent = c.story;
   document.getElementById("caseSignal").textContent = c.signal;
@@ -273,17 +408,45 @@ function renderCase(){
     });
   }
   updateProgress(); save();
-  if(gameWon) showWin();
+  if(partDone()) showWin();
+}
+function showPartSelector(){
+  save();
+  document.getElementById("partPanel").style.display = "block";
+  document.getElementById("casePanel").style.display = "none";
+  document.getElementById("winPanel").style.display = "none";
+  const bits = [];
+  if(gameWon || p1Idx > 0 || score > 0) bits.push("Part 1: " + (gameWon ? "complete" : "case " + (p1Idx+1) + " of 8"));
+  if(part2Done || p2Idx > 0) bits.push("Part 2: " + (part2Done ? "complete" : "case " + (p2Idx+1) + " of 8"));
+  document.getElementById("resumeNote").textContent = bits.length
+    ? "Saved progress — " + bits.join(" • ") + ". Total score " + score + ". Pick a part to continue where you left off."
+    : "No saved progress yet — pick a part to begin. Your progress saves on this device, so you can come back any time.";
+}
+function startPart(p){
+  syncPart();
+  part = p;
+  loadPartState();
+  document.getElementById("partPanel").style.display = "none";
+  document.getElementById("casePanel").style.display = "block";
+  document.getElementById("winPanel").style.display = "none";
+  clearFeedback();
+  renderCase();
 }
 function showWin(){
+  if(part === 2){
+    document.getElementById("winTitle").textContent = "🔄 PART 2 COMPLETE — LEGEND OF THE RETURN";
+    document.getElementById("winText").innerHTML = "All 8 Part 2 cases closed. You slipped at work and went back the next morning, you celebrated the good news the new way, you told on the slip nobody saw, you had the two hard conversations — sponsor and family — you slipped a second time and came back again, you fixed the warning sign instead of throwing out the plan, and ninety days later you handed the return on to someone who needed it. That's not a failure story. That's a recovery story, twice over. A slip is a data point, not a verdict — and the return is the recovery. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+  } else {
+    document.getElementById("winTitle").textContent = "🔄 COMEBACK COMPLETE — COMEBACK KEEPER";
+    document.getElementById("winText").innerHTML = "All 8 cases closed. You slipped, you told someone, you did the basics, you made the repair, you went back to the plan, you learned the warning sign — and you kept coming back for thirty days. That's not a failure story. That's a recovery story. A slip is a moment, not an identity, and the return is the recovery. Part 2 — Deeper Waters — is waiting when you're ready: harder returns, a second slip, and the long road back. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+  }
   document.getElementById("winPanel").style.display = "block";
-  document.getElementById("winText").innerHTML = "All 8 cases closed. You slipped, you told someone, you did the basics, you made the repair, you went back to the plan, you learned the warning sign — and you kept coming back for thirty days. That's not a failure story. That's a recovery story. A slip is a moment, not an identity, and the return is the recovery. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
   document.getElementById("finalScore").textContent = score;
   document.getElementById("finalRank").textContent = rankFor(score);
   document.getElementById("barFill").style.width = "100%";
 }
 function pickResp(i, btn){
-  const c = CASES[caseIdx];
+  const c = activeCases()[caseIdx];
   if(i === c.respCorrect){
     score += 50;
     btn.classList.add("correct");
@@ -299,7 +462,7 @@ function pickResp(i, btn){
   }
 }
 function pickMove(i, btn){
-  const c = CASES[caseIdx];
+  const c = activeCases()[caseIdx];
   if(i === c.moveCorrect){
     score += 50;
     btn.classList.add("correct");
@@ -316,8 +479,9 @@ function pickMove(i, btn){
   }
 }
 function completeCase(){
-  if(caseIdx >= CASES.length - 1){
-    gameWon = true; save(); renderCase();
+  if(caseIdx >= activeCases().length - 1){
+    if(part === 2){ part2Done = true; } else { gameWon = true; }
+    save(); renderCase();
     return;
   }
   caseIdx++; stage = 0; hintsUsedThisCase = 0; save();
@@ -326,7 +490,7 @@ function completeCase(){
   showFeedback("— Next case unlocked. —", "ok");
 }
 function showHint(){
-  const c = CASES[caseIdx];
+  const c = activeCases()[caseIdx];
   score = Math.max(0, score - 10);
   hintsUsedThisCase++;
   const text = stage === 0 ? c.hint1 : c.hint2;
@@ -336,8 +500,11 @@ function showHint(){
 document.getElementById("btnHint").onclick = showHint;
 document.getElementById("btnRestartCase").onclick = restartCase;
 document.getElementById("btnRestartGame").onclick = restartGame;
+document.getElementById("btnPartSelect").onclick = showPartSelector;
+document.getElementById("btnPart1").onclick = function(){ startPart(1); };
+document.getElementById("btnPart2").onclick = function(){ startPart(2); };
 load();
-renderCase();
+showPartSelector();
 </script>
 </body>
 </html>

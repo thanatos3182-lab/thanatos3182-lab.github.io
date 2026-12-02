@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Thought Detective — The Case Files</title>
+<title>Thought Detective — The Case Files &amp; The Reframe Files</title>
 <style>
   *{box-sizing:border-box}
   :root{--green:#00ff66;--dim:#00cc44;--bg:#000;--panel:#050805;--border:#1a5c2e;--text:#c8ffd6;--muted:#7fb98a;--amber:#ffd75e;--red:#ff6b6b}
@@ -48,9 +48,10 @@
 </head>
 <body>
 <header>
-  <h1>🔍 THOUGHT DETECTIVE — The Case Files</h1>
-  <p>A CBT detective game. Spot the distortion. Rewrite the thought.</p>
+  <h1 id="gameTitle">🔍 THOUGHT DETECTIVE — The Case Files</h1>
+  <p id="gameSub">A CBT detective game. Spot the distortion. Rewrite the thought.</p>
   <div class="progress">
+    <span class="pill"><b id="partLabel">Part 1 — Case Files</b></span>
     <span class="pill">Case <b id="caseLabel">1 / 12</b></span>
     <span class="pill">Score <b id="scoreLabel">0</b></span>
     <span class="pill">Rank <b id="rankLabel">Rookie</b></span>
@@ -58,6 +59,17 @@
   </div>
 </header>
 <main>
+  <section class="panel" id="partPanel" style="display:none">
+    <h2>Choose your case files</h2>
+    <div class="story">Part 1 — The Case Files: the 12 original cases. Spot the distortion, pick the balanced reframe.</div>
+    <div class="story" style="margin-top:10px">Part 2 — The Reframe Files: 12 harder cases. Subtler distortions, evidence for and against the thought, and a behavioral experiment to test it.</div>
+    <div class="btns">
+      <button class="primary" onclick="switchPart(1)">Part 1 — The Case Files</button>
+      <button class="primary" onclick="switchPart(2)">Part 2 — The Reframe Files</button>
+    </div>
+    <p id="partProgressNote" style="color:var(--muted);font-size:13px;margin-top:12px"></p>
+  </section>
+
   <section class="panel" id="casePanel">
     <h2 id="caseTitle">Case 1</h2>
     <div class="story" id="caseStory"></div>
@@ -72,6 +84,7 @@
     <div class="btns">
       <button id="btnHint">💡 Hint (−10 pts)</button>
       <button id="btnRestartCase">↺ Restart case</button>
+      <button id="btnPartSelect">📂 Choose a part</button>
       <button id="btnRestartGame" class="danger">⟲ Restart whole game</button>
     </div>
   </section>
@@ -80,9 +93,9 @@
     <h2 id="winTitle">🔍 CASE CLOSED — THOUGHT DETECTIVE</h2>
     <p id="winText"></p>
     <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
-    <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
+    <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button><button onclick="showPartSelect()">📂 Choose a part</button></div>
   </section>
-  <footer>Thanatos Entertainment Universe • Educational Games • Thought Detective v0.1 — The Case Files<br>
+  <footer>Thanatos Entertainment Universe • Educational Games • Thought Detective v0.2 — The Case Files &amp; The Reframe Files<br>
   It's not the situation that caused the feeling — it's the meaning given to it.<br>
   An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
 </main>
@@ -233,25 +246,190 @@ const CASES = [
 ];
 </script>
 <script>
+/* ============ PART 2 CASES — THE REFRAME FILES ============ */
+/* Harder than Part 1: subtler distortions, and every case adds an evidence
+   check (evidence for / against the thought) and a behavioral experiment
+   to test the thought — the thought record in action. Same format as
+   Part 1: name the distortion, pick the balanced reframe. */
+const CASES2 = [
+ {title:"Case 1 — The Second Craving",
+  story:"At lunch a craving hit hard and you rode it out — breathed, waited, and it passed. At dinner a second craving hit and you gave in to it.",
+  thought:"\"I handled one and caved to the next, so I have no self-control at all. Nothing has changed.\"",
+  feeling:"Feeling: shame, defeated",
+  distortion:"all-or-nothing",
+  options:["labeling","all-or-nothing","emotional reasoning","minimization"],
+  reframes:["I have zero self-control and always will — the lunch win was a fluke.","I rode out one craving and gave in to the next. That's one win and one slip, not zero control. I can practice the same ride-it-out move again tomorrow.","I never give in to anything, I'm in total control now."],
+  reframeCorrect:1,
+  hint1:"One slip is being used to erase the win that came right before it. Black and white again — but quieter this time.",
+  hint2:"A balanced thought keeps both facts: the craving you rode out AND the one you didn't.",
+  evidence:"For the thought: you did give in at dinner. Against it: you rode out the lunch craving for ten minutes and it passed — that took real self-control, and it happened today.",
+  experiment:"Next craving, set a 10-minute timer and ride it out like you did at lunch. Write down what the craving feels like at minute 1 and at minute 10."},
+ {title:"Case 2 — The Missed Call-Back",
+  story:"Your sponsor usually calls back within the hour. Today you left a message this morning and heard nothing all day.",
+  thought:"\"People always let me down right when I need them. I can't count on anyone.\"",
+  feeling:"Feeling: lonely, resentful",
+  distortion:"overgeneralization",
+  options:["mind reading","personalization","overgeneralization","catastrophizing"],
+  reframes:["Nobody will ever be there for me, so I should stop reaching out.","He didn't call back today. That's one day, not every day — he's called back dozens of times before. I can text him again tomorrow and ask if he's okay.","He definitely called back, I just missed it, everything is perfect."],
+  reframeCorrect:1,
+  hint1:"\"Always\" and \"never\" are doing the work again — one missed call-back stretched into a rule about everyone.",
+  hint2:"Count the evidence: how many times did he call back before today?",
+  evidence:"For the thought: no call-back today. Against it: he has called back within the hour dozens of times, and he mentioned a long work shift this week.",
+  experiment:"Text him once: 'Hey, just checking you're okay.' Then write down what actually happens — don't decide the answer before you send it."},
+ {title:"Case 3 — The Yawn in the Third Row",
+  story:"You shared at the meeting. People nodded, two people thanked you afterwards, and one person in the third row yawned halfway through.",
+  thought:"\"My share was boring. Everyone was just being polite.\"",
+  feeling:"Feeling: embarrassed, small",
+  distortion:"mental filter",
+  options:["disqualifying the positive","mental filter","labeling","mind reading"],
+  reframes:["It was boring, I should never share again.","It was the best share anyone has ever given, everyone loved every word.","People nodded and two thanked me after. One person yawned — maybe they were tired. The share landed for the people it was for."],
+  reframeCorrect:2,
+  hint1:"One yawn is filling the whole picture. What got filtered out — the nods, the thank-yous?",
+  hint2:"A balanced thought holds the whole room, not just the one tired face.",
+  evidence:"For the thought: one person yawned. Against it: people nodded while you spoke, and two people thanked you afterwards and said it helped.",
+  experiment:"Next time you share, ask one person afterwards: 'What part landed for you?' Write down their exact words."},
+ {title:"Case 4 — The Friend Who Was There",
+  story:"A trigger hit hard at the store — the old aisle, the old brand, right there. You walked out without buying it, because your friend was with you and you talked it through.",
+  thought:"\"It doesn't count. I only made it because my friend was there. On my own I would have caved.\"",
+  feeling:"Feeling: flat, unworthy",
+  distortion:"disqualifying the positive",
+  options:["disqualifying the positive","minimization","should statements","personalization"],
+  reframes:["I walked out without it. My friend helped — and I still chose to walk out, I still used the plan. That counts.","It was pure luck, nothing I did mattered, anyone would have walked out.","I never need help, I can handle every trigger alone from now on."],
+  reframeCorrect:0,
+  hint1:"The win arrived — and got an excuse attached to it. Whose help is being used to cancel it out?",
+  hint2:"Help doesn't cancel a win. Using support IS the skill — name what you did yourself in that moment.",
+  evidence:"For the thought: your friend was there. Against it: you noticed the trigger, you told your friend, you chose to leave — those were your moves, and you can use them again.",
+  experiment:"Write down three things YOU did in that moment — not your friend, you. Read the list back the next time a win feels like it doesn't count."},
+ {title:"Case 5 — The Meeting Request",
+  story:"Your boss sends a message: 'Can I see you in my office at 3?' No reason given. You have been doing solid work for weeks.",
+  thought:"\"She must have heard about my past. She's decided I'm trouble and she's going to let me go.\"",
+  feeling:"Feeling: anxious, defensive",
+  distortion:"mind reading",
+  options:["fortune telling","mind reading","catastrophizing","labeling"],
+  reframes:["She's definitely firing me, I should quit before she can.","She probably wants to give me a promotion and a raise, obviously.","I don't know why she wants to see me. She's asked other people in for check-ins this week. I'll go at 3 and listen before I decide what it means."],
+  reframeCorrect:2,
+  hint1:"You're deciding what she's thinking — and what she knows — without a single fact. What do you actually know?",
+  hint2:"A balanced thought admits the blank: you don't know yet. The meeting itself is the evidence.",
+  evidence:"For the thought: none — no one has said anything about your past. Against it: your work has been solid for weeks, and she has called other people in for check-ins too.",
+  experiment:"Go to the meeting at 3 and just listen. Write down what she actually says before you decide what it means."},
+ {title:"Case 6 — The Family Dinner",
+  story:"Your family invited you to dinner on Sunday. The last dinner went fine — you stayed two hours, laughed, went home early. But the invite sits in your phone and your stomach knots up.",
+  thought:"\"I'll say something stupid, everyone will judge me, and I'll wish I never went.\"",
+  feeling:"Feeling: dread, urge to cancel",
+  distortion:"fortune telling",
+  options:["fortune telling","emotional reasoning","catastrophizing","all-or-nothing"],
+  reframes:["It'll be a disaster, so I should cancel now and never go again.","It will be perfect, everyone will love everything I say, no worries at all.","I don't know how Sunday will go. The last dinner was fine. I can go for an hour, with a plan to leave early if I need to, and see what actually happens."],
+  reframeCorrect:2,
+  hint1:"Sunday hasn't happened yet — but the thought is already describing it as a fact. What do you actually know about Sunday?",
+  hint2:"Stay in today: what can you plan now that makes Sunday survivable — a time limit, an exit, a ride?",
+  evidence:"For the thought: dinners used to be tense, years ago. Against it: the last dinner went fine, you stayed two hours and laughed — that happened, and it's recent.",
+  experiment:"Go for one hour with an exit plan — your own ride, a reason to leave. Rate your dread 0–10 before you go and after you get home. Compare the numbers."},
+ {title:"Case 7 — The Craving in the Store",
+  story:"You're in the store and a craving hits out of nowhere — strong, fast, your mouth waters. It passes in about ten minutes. But the rest of the day your head keeps running.",
+  thought:"\"If I keep feeling cravings like that, I'll relapse for sure. Then I'll lose my job, my place, everything.\"",
+  feeling:"Feeling: panic, dread",
+  distortion:"catastrophizing",
+  options:["overgeneralization","catastrophizing","fortune telling","emotional reasoning"],
+  reframes:["Cravings mean nothing, I'll never relapse, everything is totally safe.","The craving passed in ten minutes, like the others did. Feeling one doesn't mean I'll act on it — I've felt dozens and I'm still here. I can use the plan if another one comes.","You're right to panic — one craving means relapse is already happening."],
+  reframeCorrect:1,
+  hint1:"A ten-minute craving jumped straight to losing everything. Count the steps it skipped.",
+  hint2:"Walk it back to what actually happened — one craving, ten minutes, it passed. Feeling it is not the same as acting on it.",
+  evidence:"For the thought: the craving was strong. Against it: it passed in ten minutes, and you have felt dozens of cravings and ridden out every one of them — the record is on your side.",
+  experiment:"Urge-surf log: next craving, rate it 0–10 every two minutes until it fades. Watch the number fall on paper — cravings peak and pass, and the log proves it."},
+ {title:"Case 8 — The Newcomer",
+  story:"After the meeting, a newcomer looked lost. You walked over, said hello, told them where the coffee was and that the first weeks are the hardest. They smiled and said thanks — they came back the next week.",
+  thought:"\"That was nothing. Anyone would have said hello. It doesn't mean anything.\"",
+  feeling:"Feeling: flat, dismissive",
+  distortion:"minimization",
+  options:["labeling","minimization","disqualifying the positive","should statements"],
+  reframes:["It meant nothing, I should have done something much bigger, I'm behind.","I'm a hero, I saved that person single-handed, nobody else could have done it.","I said hello and made someone feel welcome on their hardest week. That's small — and it's real. They came back. That counts."],
+  reframeCorrect:2,
+  hint1:"Something real is being shrunk until it looks like nothing. What actually happened after you said hello?",
+  hint2:"A balanced thought names it honestly — not tiny, not heroic, just real. They came back.",
+  evidence:"For the thought: it was only a hello. Against it: the newcomer smiled, said thanks, and came back the next week — your hello was part of why.",
+  experiment:"Keep a 'wins I shrank' list for one week. Every time you catch yourself saying 'that was nothing', write down what you actually did. Read the list on Sunday."},
+ {title:"Case 9 — The Guilt That Won't Leave",
+  story:"You've been clean for months. You show up, you do the work, you help others. But most mornings you still wake up with guilt sitting on your chest like a weight.",
+  thought:"\"I feel guilty all the time, so I must still be a bad person deep down.\"",
+  feeling:"Feeling: shame, heavy",
+  distortion:"emotional reasoning",
+  options:["emotional reasoning","labeling","fortune telling","all-or-nothing"],
+  reframes:["I feel guilty, so it must be true — I am a bad person, that's just a fact.","I feel great about everything now, the past is completely gone, nothing to feel at all.","I feel guilty, and that feeling is real — but it's not proof of who I am. My actions this week tell a different story than the feeling does."],
+  reframeCorrect:2,
+  hint1:"A feeling is being treated as proof again — but quieter this time. Feelings are information, not instructions.",
+  hint2:"Keep the feeling and the fact separate. What have you actually DONE this week?",
+  evidence:"For the thought: the guilt is real and it shows up most mornings. Against it: your actions for months — showing up, doing the work, helping others — are facts, and they point the other way.",
+  experiment:"List five things you did this week that match the person you want to be. Put the list next to the feeling and compare: which one is the evidence, and which one is the noise?"},
+ {title:"Case 10 — Handling It Alone",
+  story:"A trigger hit you at work today and you almost caved. You called your sponsor from the parking lot and talked it down. Afterwards, a voice in your head started in.",
+  thought:"\"I should be able to handle my triggers alone by now. Needing help means I'm weak.\"",
+  feeling:"Feeling: ashamed, frustrated",
+  distortion:"should statements",
+  options:["should statements","labeling","personalization","minimization"],
+  reframes:["I'm weak for needing help, I should be past this by now.","I should never need anyone ever again — that's the real goal.","I called for help and it worked. Asking for help is the skill, not the failure — it's what the whole program is built on. There's no deadline on needing people."],
+  reframeCorrect:2,
+  hint1:"Listen for \"should\" — a rigid rule with a deadline nobody can meet. Who set that deadline?",
+  hint2:"A balanced thought drops the rule and keeps what worked: you called, it helped, you're still here.",
+  evidence:"For the thought: you did need help today. Against it: everyone in the program leans on other people — that is the program, not a shortcut around it — and calling worked.",
+  experiment:"Ask for help once this week on purpose — small, on your terms. Write down what actually happened when you asked, and compare it with what the 'should' said would happen."},
+ {title:"Case 11 — The Traffic Light",
+  story:"You're driving home, tired, and someone cuts you off. You slam the horn, shout, and your heart pounds for ten minutes. The rest of the week you stayed calm through far harder moments.",
+  thought:"\"I'm an angry person. That's just who I am — I can't change it.\"",
+  feeling:"Feeling: disgust, hopeless",
+  distortion:"labeling",
+  options:["personalization","labeling","overgeneralization","mental filter"],
+  reframes:["I lost my temper once in traffic. That's a moment I had — it isn't who I am. I stayed calm nine times this week.","I'm the calmest person alive, I never get angry, anger is for other people.","I am an angry person, it's in my nature, there's no point trying to change."],
+  reframeCorrect:0,
+  hint1:"One moment in traffic is being turned into a whole identity. What's the difference between \"I did an angry thing\" and \"I am an angry person\"?",
+  hint2:"Count the week, not the moment. How many hard moments did you handle calmly?",
+  evidence:"For the thought: you did lose your temper in traffic. Against it: you stayed calm through nine harder moments this week — the tally says calm is the pattern, not anger.",
+  experiment:"Keep a tally for one week: every hard moment, mark calm or angry. At the end of the week, look at the real ratio — not the one moment your head keeps replaying."},
+ {title:"Case 12 — The Quiet Room",
+  story:"You shared something honest at the group tonight — a hard truth about your first month. When you finished, the room went quiet. Nobody spoke for a while.",
+  thought:"\"I said something wrong. I made everyone uncomfortable. I ruined the group.\"",
+  feeling:"Feeling: guilty, exposed",
+  distortion:"personalization",
+  options:["mind reading","personalization","catastrophizing","fortune telling"],
+  reframes:["It was definitely me, I always ruin the group, I should stop sharing.","The room was quiet because my share was so powerful everyone was stunned into silence.","The room goes quiet after honest shares — it happened after two other people's shares tonight too. It might mean people were thinking, not judging. I can ask one person how it landed."],
+  reframeCorrect:2,
+  hint1:"A quiet room is being carried as if it's yours. What else could a quiet room mean?",
+  hint2:"A balanced thought leaves room for other reasons — and for simply asking. Quiet after an honest share usually means people are thinking.",
+  evidence:"For the thought: the room did go quiet after you spoke. Against it: the room went quiet after two other honest shares tonight too, and two people nodded while you were talking.",
+  experiment:"After the next meeting, ask one person: 'How did my share land?' Write down their exact words before your head gets to rewrite them."}
+];
+</script>
+<script>
 /* ============ GAME STATE ============ */
 const SAVE_KEY = "thoughtDetectiveV01";
+let part = 1; // 1 = The Case Files, 2 = The Reframe Files
+let partChosen = false;
 let caseIdx = 0;
 let score = 0;
 let stage = 0; // 0 = name the distortion, 1 = pick the reframe
 let hintsUsedThisCase = 0;
 let gameWon = false;
+/* Per-part progress, so switching parts never loses the other part's place. */
+let partState = {1:{caseIdx:0, stage:0, hints:0, won:false}, 2:{caseIdx:0, stage:0, hints:0, won:false}};
+function cases(){ return part === 2 ? CASES2 : CASES; }
+function syncOut(){ partState[part] = {caseIdx, stage, hints:hintsUsedThisCase, won:gameWon}; }
+function syncIn(){ const s = partState[part] || {caseIdx:0, stage:0, hints:0, won:false}; caseIdx = s.caseIdx; stage = s.stage; hintsUsedThisCase = s.hints; gameWon = !!s.won; }
 
 function save(){
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({caseIdx, score, stage, hintsUsedThisCase, gameWon})); }catch(e){}
+  try{ syncOut(); localStorage.setItem(SAVE_KEY, JSON.stringify({v:2, part, partChosen, score, parts: partState})); }catch(e){}
 }
 function load(){
   try{
     const raw = localStorage.getItem(SAVE_KEY);
     if(!raw) return false;
     const s = JSON.parse(raw);
-    caseIdx = s.caseIdx||0; score = s.score||0; stage = s.stage||0;
-    hintsUsedThisCase = s.hintsUsedThisCase||0; gameWon = !!s.gameWon;
-    if(caseIdx >= CASES.length){ caseIdx = CASES.length - 1; }
+    if(s.parts){ /* v0.2 save */
+      partState = s.parts; part = s.part || 1; partChosen = !!s.partChosen; score = s.score || 0;
+    } else { /* v0.1 save — migrate into Part 1, untouched */
+      partState[1] = {caseIdx:s.caseIdx||0, stage:s.stage||0, hints:s.hintsUsedThisCase||0, won:!!s.gameWon};
+      part = 1; partChosen = true; score = s.score || 0;
+    }
+    syncIn();
+    if(caseIdx >= cases().length){ caseIdx = cases().length - 1; }
     return true;
   }catch(e){ return false; }
 }
@@ -260,7 +438,24 @@ function restartCase(){
   stage = 0; hintsUsedThisCase = 0; save(); renderCase();
   showFeedback("Case restarted. Fresh look, Detective.", "ok");
 }
+function showPartSelect(){
+  save();
+  document.getElementById("partPanel").style.display = "block";
+  document.getElementById("casePanel").style.display = "none";
+  document.getElementById("winPanel").style.display = "none";
+  const p1 = partState[1], p2 = partState[2];
+  const fmt = function(p){ return p.won ? "complete ✓" : (p.caseIdx + " / 12 cases"); };
+  document.getElementById("partProgressNote").textContent = "Progress — Part 1: " + fmt(p1) + " • Part 2: " + fmt(p2) + " • Score: " + score;
+}
+function switchPart(p){
+  save(); part = p; partChosen = true; syncIn();
+  document.getElementById("partPanel").style.display = "none";
+  document.getElementById("casePanel").style.display = "block";
+  renderCase();
+}
 function rankFor(s){
+  if(s>=2700) return "Master Thought Detective";
+  if(s>=2000) return "Master Reframer";
   if(s>=1300) return "Thought Detective";
   if(s>=1100) return "Chief Detective";
   if(s>=900) return "Senior Detective";
@@ -269,6 +464,7 @@ function rankFor(s){
   return "Rookie";
 }
 function updateProgress(){
+  document.getElementById("partLabel").textContent = part === 2 ? "Part 2 — Reframe Files" : "Part 1 — Case Files";
   document.getElementById("caseLabel").textContent = (Math.min(caseIdx+1,12)) + " / 12";
   document.getElementById("scoreLabel").textContent = score;
   document.getElementById("rankLabel").textContent = rankFor(score);
@@ -282,9 +478,15 @@ function teachHTMLGeneral(){
 }
 function teachHTMLDistortion(key){
   const d = DISTORTIONS[key];
-  return "<p><b>" + d.name + "</b> — " + d.what + "</p>"
+  let html = "<p><b>" + d.name + "</b> — " + d.what + "</p>"
     + "<p><span style=\"color:var(--muted)\">Why it tricks you: " + d.why + "</span></p>"
     + "<p>Example: " + d.example + "</p>";
+  if(part === 2){
+    const c = cases()[caseIdx];
+    if(c.evidence) html += "<p><b>🔎 Evidence check</b> — " + c.evidence + "</p>";
+    if(c.experiment) html += "<p><b>🧪 Test it — behavioral experiment</b> — " + c.experiment + "</p>";
+  }
+  return html;
 }
 function showFeedback(text, kind){
   const el = document.getElementById("feedbackArea");
@@ -293,7 +495,9 @@ function showFeedback(text, kind){
 function clearFeedback(){ document.getElementById("feedbackArea").innerHTML = ""; }
 
 function renderCase(){
-  const c = CASES[caseIdx];
+  const c = cases()[caseIdx];
+  document.getElementById("gameTitle").textContent = part === 2 ? "🔍 THOUGHT DETECTIVE — The Reframe Files" : "🔍 THOUGHT DETECTIVE — The Case Files";
+  document.getElementById("gameSub").textContent = part === 2 ? "Harder cases. Test the thought — check the evidence, run the experiment." : "A CBT detective game. Spot the distortion. Rewrite the thought.";
   document.getElementById("caseTitle").textContent = c.title;
   document.getElementById("caseStory").textContent = c.story;
   document.getElementById("caseThought").textContent = c.thought;
@@ -325,13 +529,19 @@ function renderCase(){
 }
 function showWin(){
   document.getElementById("winPanel").style.display = "block";
-  document.getElementById("winText").innerHTML = "All 12 cases closed. You can spot a distortion, name it, and rewrite the thought — that is the skill, and you can practice it anywhere, not just in this game. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+  if(part === 2){
+    document.getElementById("winTitle").textContent = "🔍 CASE CLOSED — MASTER THOUGHT DETECTIVE";
+    document.getElementById("winText").innerHTML = "All 12 Reframe Files closed. You didn't just spot the distortion — you checked the evidence and tested the thought, and the balanced reframe held up. That is the thought record in action, and it works anywhere, not just in this game. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+  } else {
+    document.getElementById("winTitle").textContent = "🔍 CASE CLOSED — THOUGHT DETECTIVE";
+    document.getElementById("winText").innerHTML = "All 12 cases closed. You can spot a distortion, name it, and rewrite the thought — that is the skill, and you can practice it anywhere, not just in this game. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+  }
   document.getElementById("finalScore").textContent = score;
   document.getElementById("finalRank").textContent = rankFor(score);
   document.getElementById("barFill").style.width = "100%";
 }
 function pickDistortion(key, btn){
-  const c = CASES[caseIdx];
+  const c = cases()[caseIdx];
   if(key === c.distortion){
     score += 50;
     btn.classList.add("correct");
@@ -347,7 +557,7 @@ function pickDistortion(key, btn){
   }
 }
 function pickReframe(i, btn){
-  const c = CASES[caseIdx];
+  const c = cases()[caseIdx];
   if(i === c.reframeCorrect){
     score += 50;
     btn.classList.add("correct");
@@ -364,7 +574,7 @@ function pickReframe(i, btn){
   }
 }
 function completeCase(){
-  if(caseIdx >= CASES.length - 1){
+  if(caseIdx >= cases().length - 1){
     gameWon = true; save(); renderCase();
     return;
   }
@@ -374,7 +584,7 @@ function completeCase(){
   showFeedback("— Next case unlocked. —", "ok");
 }
 function showHint(){
-  const c = CASES[caseIdx];
+  const c = cases()[caseIdx];
   score = Math.max(0, score - 10);
   hintsUsedThisCase++;
   const text = stage === 0 ? c.hint1 : c.hint2;
@@ -384,8 +594,9 @@ function showHint(){
 document.getElementById("btnHint").onclick = showHint;
 document.getElementById("btnRestartCase").onclick = restartCase;
 document.getElementById("btnRestartGame").onclick = restartGame;
+document.getElementById("btnPartSelect").onclick = showPartSelect;
 load();
-renderCase();
+if(partChosen){ renderCase(); } else { showPartSelect(); }
 </script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Emotion Lab — The Control Room</title>
+<title>Emotion Lab — The Control Room • Part 2: The Second Shift</title>
 <style>
   *{box-sizing:border-box}
   :root{--green:#00ff66;--dim:#00cc44;--bg:#000;--panel:#050805;--border:#1a5c2e;--text:#c8ffd6;--muted:#7fb98a;--amber:#ffd75e;--red:#ff6b6b}
@@ -49,16 +49,29 @@
 <body>
 <header>
   <h1>🧪 EMOTION LAB — The Control Room</h1>
-  <p>A DBT skills game. Read the signal. Run the skill.</p>
+  <p>A DBT skills game. Read the signal. Run the skill. Part 2: The Second Shift — harder cases, with old distortions hiding inside them.</p>
   <div class="progress">
+    <span class="pill">Part <b id="partLabel">1</b></span>
     <span class="pill">Case <b id="caseLabel">1 / 8</b></span>
     <span class="pill">Score <b id="scoreLabel">0</b></span>
+    <span class="pill">Total <b id="totalLabel">0</b></span>
     <span class="pill">Rank <b id="rankLabel">Rookie</b></span>
     <div class="bar"><div id="barFill"></div></div>
   </div>
 </header>
 <main>
-  <section class="panel" id="casePanel">
+  <section class="panel" id="partPanel">
+    <h2>🧪 Choose your shift</h2>
+    <div class="story">Part 1 — The Control Room: 8 cases. Read the signal, pick the skill, run the move. Your Part 1 progress is saved — pick up right where you left off.
+Part 2 — The Second Shift: 8 harder cases. Same skills, tougher signals — and a distorted thought hiding inside each one. Spot the distortion, then run the skill.</div>
+    <div class="choices">
+      <button id="btnPart1">Part 1 — The Control Room</button>
+      <button id="btnPart2">Part 2 — The Second Shift</button>
+    </div>
+    <div class="teach" id="partStatus" style="margin-top:12px"></div>
+  </section>
+
+  <section class="panel" id="casePanel" style="display:none">
     <h2 id="caseTitle">Case 1</h2>
     <div class="story" id="caseStory"></div>
     <div class="signal" id="caseSignal"></div>
@@ -72,6 +85,7 @@
     <div class="btns">
       <button id="btnHint">💡 Hint (−10 pts)</button>
       <button id="btnRestartCase">↺ Restart case</button>
+      <button id="btnParts">⇤ Parts</button>
       <button id="btnRestartGame" class="danger">⟲ Restart whole game</button>
     </div>
   </section>
@@ -82,7 +96,7 @@
     <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
     <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
   </section>
-  <footer>Thanatos Entertainment Universe • Educational Games • Emotion Lab v0.1 — The Control Room<br>
+  <footer>Thanatos Entertainment Universe • Educational Games • Emotion Lab v0.2 — The Control Room • Part 2: The Second Shift<br>
   Emotions are information, not instructions. A skill is what you do with the signal.<br>
   An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
 </main>
@@ -188,34 +202,146 @@ const CASES = [
 ];
 </script>
 <script>
+/* ============ CASES — PART 2: THE SECOND SHIFT ============ */
+/* Same format as Part 1, harder signals. Each case also carries a
+   "distortion" from Thought Detective: the feeling is real, but the
+   thought underneath it is bent. Spot it, then run the skill. */
+const CASES2 = [
+ {title:"Case 1 — The Walk-Past",
+  story:"You're at a sober barbecue. A friend you know well walks straight past you without a word — no hello, no wave, nothing. Your stomach drops.",
+  signal:"Signal: hurt, embarrassment — and a thought doing mind-reading: \"They're ignoring me. They must be angry at me.\"",
+  feeling:"The feeling is real. The story about why it happened is a guess.",
+  skill:"label",
+  options:["label","opposite-shame","stop","tipp-breathing"],
+  moves:["Decide they're angry at you and spend the night avoiding them — you already know what they think.","Say it plainly: \"I'm hurt — and I'm guessing at what they're thinking. I don't actually know yet.\" Naming the feeling — and spotting the guess — is the move.","Pretend you feel nothing. If you don't name it, it can't touch you."],
+  moveCorrect:1,
+  hint1:"The feeling is loud, and the thought underneath it is a guess dressed up as a fact. What makes a feeling solvable? A name — and a check on the guess.",
+  hint2:"A good label names the feeling plainly and flags the mind-reading for what it is: a guess, not a fact.",
+  distortion:{name:"Mind reading", line:"Mind reading — deciding you know what someone else is thinking, usually the worst version, without checking. You react to a story you invented, not to what the person actually said or did. The label comes first; the check comes next."}},
+ {title:"Case 2 — The Wrong Email",
+  story:"You sent a work email to the wrong person — a small mistake, already done. But the thought grabs it and runs: fired, broke, everything ruined. Your heart is hammering, your hands are shaking.",
+  signal:"Signal: heart racing, hands shaking — and a thought catastrophizing: \"I'm going to lose everything.\"",
+  feeling:"The body is in overdrive, and the thought is writing the ending before it happens.",
+  skill:"tipp-temperature",
+  options:["tipp-breathing","tipp-temperature","improve-imagery","label"],
+  moves:["Splash cold water on your face and hold ice in your hands for a minute. Body first — the thinking brain can't reach a panicking body.","Keep replaying the email and planning for the worst — if you expect disaster, it can't surprise you.","Quit the job before they can fire you. Get ahead of it."],
+  moveCorrect:0,
+  hint1:"The thought is writing a disaster ending, and the body believes it. Thinking won't reach a panicking body — what resets the body first?",
+  hint2:"Cold is the fastest reset in the kit. Which move uses it before any thinking?",
+  distortion:{name:"Catastrophizing", line:"Catastrophizing — jumping to the worst possible ending and treating it as the likely one. A small problem becomes a disaster in your head, and the fear feels like proof. Reset the body first; the thought gets smaller once the heart rate comes down."}},
+ {title:"Case 3 — The Interview Tomorrow",
+  story:"Job interview tomorrow morning. All evening the thought loops: \"I'm going to freeze. They'll see through me. I'll fail.\" Your breathing is fast and shallow, and the faster it goes, the more certain the failure feels.",
+  signal:"Signal: fast, shallow breathing — and a thought fortune-telling: \"I'm going to fail.\"",
+  feeling:"Breathing and the prediction are chasing each other in a loop.",
+  skill:"tipp-breathing",
+  options:["tipp-temperature","stop","tipp-breathing","opposite-fear"],
+  moves:["Breathe in for 4, out for 6. Slow exhales, a few rounds — the prediction is a guess, and the breathing is the brake.","Cancel the interview now. The prediction is basically a fact — why walk into failure?","Breathe faster to get more air in before tomorrow."],
+  moveCorrect:0,
+  hint1:"The future hasn't happened, but the breathing is treating the prediction as fact. What flips the breathing around?",
+  hint2:"The exhale is the brake. Longer out than in — and a prediction is not a fact.",
+  distortion:{name:"Fortune telling", line:"Fortune telling — predicting the future will go badly, and treating the prediction as fact. If the ending is already decided, why bother trying? The prediction is a guess. The breathing is real, and it's the part you can change right now."}},
+ {title:"Case 4 — The Barbecue Invite",
+  story:"There's a sober barbecue this weekend and you've been invited. Fear says: don't go. You always mess up at social things — you always say the wrong thing, everyone always notices.",
+  signal:"Signal: fear, with an urge to avoid — and a thought overgeneralizing: \"I always mess up.\"",
+  feeling:"One bad memory is being sold as a life sentence.",
+  skill:"opposite-fear",
+  options:["opposite-fear","improve-one-thing","label","stop"],
+  moves:["Stay home. The pattern is fixed — always messing up means always will.","Go to the barbecue. Walk in, stay, talk to one person. One bad night isn't \"always\" — the fear doesn't fit the facts.","Go, but stay in the car and watch from the parking lot."],
+  moveCorrect:1,
+  hint1:"Fear's urge is to avoid, and the thought backing it up turns one event into a never-ending pattern. Check the facts: is \"always\" true?",
+  hint2:"The opposite of avoiding is approaching. Which move actually walks through the door?",
+  distortion:{name:"Overgeneralization", line:"Overgeneralization — taking one event and turning it into a never-ending pattern, \"always\" and \"never\". One bad moment becomes a life sentence, and you stop trying because the pattern feels fixed. One night is one night. The facts get a vote."}},
+ {title:"Case 5 — The Early Exit",
+  story:"At group last night you said something sharp, and someone left early. Now the thought says: they left because of you. It's your fault. Shame says: don't go back, don't answer, hide.",
+  signal:"Signal: shame, with an urge to hide — and a thought personalizing: \"They left because of me.\"",
+  feeling:"Shame wants you invisible, and the thought hands you the blame for someone else's evening.",
+  skill:"opposite-shame",
+  options:["opposite-shame","tipp-temperature","improve-imagery","label"],
+  moves:["Stop going to group. If you disappear, you can't make it worse.","Decide it was definitely your fault and apologize to everyone for everything, just in case.","Text them and own your part: \"I was sharp last night, I'm sorry. Are we okay?\" Hiding feeds shame — being seen shrinks it."],
+  moveCorrect:2,
+  hint1:"Shame's urge is to hide, and the thought underneath takes responsibility for something that might not be yours at all. What's the opposite of hiding?",
+  hint2:"Repair needs contact, not hiding — and a question, not a verdict. Which move reaches out and checks the facts?",
+  distortion:{name:"Personalization", line:"Personalization — taking responsibility for things that are not yours to carry, assuming it is about you. You end up apologizing for other people's moods, tired days, and bad news. Own your part — your words, not their whole evening — and ask."}},
+ {title:"Case 6 — The One Bad Slide",
+  story:"You gave a short talk at the community center. Ten people came up afterward to say it helped. One person looked bored. Now your mind is looping only the bored face, on repeat.",
+  signal:"Signal: a mental loop playing one negative detail — the other ten faces filtered out.",
+  feeling:"The loop needs a different channel — and the filter needs naming.",
+  skill:"improve-imagery",
+  options:["improve-imagery","stop","tipp-breathing","opposite-fear"],
+  moves:["Close your eyes and build a safe place in detail — the chair, the light, the sounds. Stay there for two minutes. The loop can't hold two channels at once.","Replay the bored face again and again until it stops stinging.","Decide the talk was a failure. One bored face is the only honest review."],
+  moveCorrect:0,
+  hint1:"The mind zoomed in on one negative detail and filtered out everything else. The loop needs a different channel — what fills it with something calm and vivid?",
+  hint2:"Detail is the point — a vague \"think happy thoughts\" won't hold. Which move builds the scene?",
+  distortion:{name:"Mental filter", line:"Mental filter — zooming in on one negative detail and filtering out everything else. The one bad bit fills the whole picture, so the good parts stop counting. Ten people said it helped. The filter kept one face and threw away nine."}},
+ {title:"Case 7 — Should Be Handling It",
+  story:"The mess, the messages, the bills, the job applications, the meeting tonight — all of it, right now. And underneath it, a rule: \"I should be able to handle all of this by now. I shouldn't feel overwhelmed.\" The rule makes the pile heavier.",
+  signal:"Signal: overwhelm — plus a \"should\" rule that punishes you for feeling it.",
+  feeling:"Overwhelm is a pile. A rule that says you shouldn't feel it just adds weight.",
+  skill:"improve-one-thing",
+  options:["stop","improve-one-thing","tipp-temperature","label"],
+  moves:["Try to do all of it at once to prove the rule wrong — if you push hard enough, you'll catch up.","Pick the next one thing — just the dishes. Do only that, fully, until it's done. Then pick the next. The rule can wait.","Give up and do nothing. If you can't handle all of it, you can't handle any of it."],
+  moveCorrect:1,
+  hint1:"Overwhelm is a pile, and the \"should\" on top of it is a rule no one can meet every day. What's the opposite of doing everything at once?",
+  hint2:"One thing, fully done, breaks the pile — and breaks the rule's grip with it. Which move picks just one?",
+  distortion:{name:"Should statements", line:"Should statements — rigid rules about how you \"should\" or \"must\" be, and guilt or anger when reality does not match. The rule sets a standard no one can meet every day, so you end up punishing yourself for being human. One thing done beats a rule obeyed."}},
+ {title:"Case 8 — The Label Before the Reply",
+  story:"A family member just texted something that stung. The label is already on your tongue: \"I'm a failure. They're a complete jerk.\" Your thumb is hovering over reply, and the words you want to send would burn the bridge — and prove the label right.",
+  signal:"Signal: anger and hurt — with a label stuck on you and on them, and an urge to fire back now.",
+  feeling:"The gap between trigger and response is where choice lives — and the label is trying to close it.",
+  skill:"stop",
+  options:["opposite-shame","stop","improve-imagery","tipp-breathing"],
+  moves:["Send it now while you're fired up — the label is true, so say it raw.","Put the phone down. Step back, breathe, notice the label for what it is — a word, not a fact — then reply, or don't, on purpose.","Delete the message and never speak to them again. Labels don't lie."],
+  moveCorrect:1,
+  hint1:"A label turns one action into a whole identity — and identities are hard to argue with. What skill builds a gap before the reply?",
+  hint2:"Stop, step back, observe, then proceed — on purpose, not on impulse. The label is a word, not a fact.",
+  distortion:{name:"Labeling", line:"Labeling — sticking a harsh label on yourself, or someone else, instead of describing what happened. A label turns one action into a whole identity. Describe what happened: one sharp text. That you can work with. \"Failure\" you can't."}}
+];
+</script>
+<script>
 /* ============ GAME STATE ============ */
 const SAVE_KEY = "emotionLabV01";
+const SAVE_KEY2 = "emotionLabV02";
+let part = 1;
+let otherPartScore = 0;
 let caseIdx = 0;
 let score = 0;
 let stage = 0; // 0 = pick the skill, 1 = pick the move
 let hintsUsedThisCase = 0;
 let gameWon = false;
 
-function save(){
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({caseIdx, score, stage, hintsUsedThisCase, gameWon})); }catch(e){}
-}
-function load(){
+function saveKey(){ return part===1 ? SAVE_KEY : SAVE_KEY2; }
+function curCases(){ return part===1 ? CASES : CASES2; }
+function totalScore(){ return score + otherPartScore; }
+function peekSave(key){
   try{
-    const raw = localStorage.getItem(SAVE_KEY);
-    if(!raw) return false;
-    const s = JSON.parse(raw);
+    const raw = localStorage.getItem(key);
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch(e){ return null; }
+}
+function peekScore(key){ const s = peekSave(key); return s ? (s.score||0) : 0; }
+function save(){
+  try{ localStorage.setItem(saveKey(), JSON.stringify({caseIdx, score, stage, hintsUsedThisCase, gameWon})); }catch(e){}
+}
+function loadPart(p){
+  part = p;
+  caseIdx = 0; score = 0; stage = 0; hintsUsedThisCase = 0; gameWon = false;
+  try{
+    const s = peekSave(saveKey());
+    if(!s) return false;
     caseIdx = s.caseIdx||0; score = s.score||0; stage = s.stage||0;
     hintsUsedThisCase = s.hintsUsedThisCase||0; gameWon = !!s.gameWon;
-    if(caseIdx >= CASES.length){ caseIdx = CASES.length - 1; }
+    if(caseIdx >= curCases().length){ caseIdx = curCases().length - 1; }
     return true;
   }catch(e){ return false; }
 }
-function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); }
+function restartGame(){ try{ localStorage.removeItem(saveKey()); }catch(e){} location.reload(); }
 function restartCase(){
   stage = 0; hintsUsedThisCase = 0; save(); renderCase();
   showFeedback("Case restarted. Fresh look, Operator.", "ok");
 }
 function rankFor(s){
+  if(s>=1750) return "Master Emotion Scientist";
   if(s>=850) return "Emotion Scientist";
   if(s>=700) return "Lab Operator";
   if(s>=500) return "Senior Operator";
@@ -224,23 +350,32 @@ function rankFor(s){
   return "Rookie";
 }
 function updateProgress(){
+  document.getElementById("partLabel").textContent = part;
   document.getElementById("caseLabel").textContent = (Math.min(caseIdx+1,8)) + " / 8";
   document.getElementById("scoreLabel").textContent = score;
-  document.getElementById("rankLabel").textContent = rankFor(score);
+  document.getElementById("totalLabel").textContent = totalScore();
+  document.getElementById("rankLabel").textContent = rankFor(totalScore());
   const pct = Math.round(((caseIdx + (stage?0.5:0)) / 8)*100);
   document.getElementById("barFill").style.width = Math.min(100,pct) + "%";
 }
 function teachHTMLGeneral(){
   return "<p><b>The core idea</b> — emotions are information, not instructions. A skill is what you do with the signal.</p>"
     + "<p>Each case has two steps: <b>1)</b> pick the skill that fits the signal, <b>2)</b> pick the right move — the skill done properly, not the watered-down version and not the harmful one.</p>"
-    + "<p>+50 points per step, +20 bonus if you finish the case with no hints. The skill names match the Guide — TIPP and IMPROVE are straight out of it.</p>";
+    + "<p>+50 points per step, +20 bonus if you finish the case with no hints. The skill names match the Guide — TIPP and IMPROVE are straight out of it.</p>"
+    + (part===2 ? "<p><b>Part 2 twist</b> — the signal in each case is tangled up with a distorted thought, the kind Thought Detective taught you to spot. The feeling is real. The thought underneath it might be bent. Spot the distortion, then pick the skill.</p>" : "");
+}
+function distortionHTML(){
+  const c = curCases()[caseIdx];
+  if(!c.distortion) return "";
+  return "<p><b>🔍 Distortion check — " + c.distortion.name + ":</b> " + c.distortion.line + "</p>";
 }
 function teachHTMLSkill(key){
   const s = SKILLS[key];
   return "<p><b>" + s.name + "</b> — " + s.what + "</p>"
     + "<p><span style=\"color:var(--muted)\">Why it works: " + s.why + "</span></p>"
     + "<p>How to run it: " + s.how + "</p>"
-    + "<p>Example: " + s.example + "</p>";
+    + "<p>Example: " + s.example + "</p>"
+    + distortionHTML();
 }
 function showFeedback(text, kind){
   const el = document.getElementById("feedbackArea");
@@ -249,7 +384,7 @@ function showFeedback(text, kind){
 function clearFeedback(){ document.getElementById("feedbackArea").innerHTML = ""; }
 
 function renderCase(){
-  const c = CASES[caseIdx];
+  const c = curCases()[caseIdx];
   document.getElementById("caseTitle").textContent = c.title;
   document.getElementById("caseStory").textContent = c.story;
   document.getElementById("caseSignal").textContent = c.signal;
@@ -281,13 +416,20 @@ function renderCase(){
 }
 function showWin(){
   document.getElementById("winPanel").style.display = "block";
-  document.getElementById("winText").innerHTML = "All 8 cases closed. You can read a signal, name the skill it calls for, and run the move — that is the skill, and it works anywhere, not just in this lab. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
-  document.getElementById("finalScore").textContent = score;
-  document.getElementById("finalRank").textContent = rankFor(score);
+  if(part===1){
+    document.getElementById("winTitle").textContent = "🧪 LAB CERTIFIED — EMOTION SCIENTIST";
+    document.getElementById("winText").innerHTML = "All 8 cases closed. You can read a signal, name the skill it calls for, and run the move — that is the skill, and it works anywhere, not just in this lab. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+    document.getElementById("finalScore").textContent = score;
+  } else {
+    document.getElementById("winTitle").textContent = "🧪 SECOND SHIFT COMPLETE";
+    document.getElementById("winText").innerHTML = "All 8 Part 2 cases closed — harder signals, bent thoughts spotted, skills run anyway. That is the whole lab now: 16 cases, every DBT skill in the kit, and Thought Detective's distortions caught hiding inside the feelings. Total across both parts: <b>" + totalScore() + "</b> pts. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+    document.getElementById("finalScore").textContent = totalScore();
+  }
+  document.getElementById("finalRank").textContent = rankFor(totalScore());
   document.getElementById("barFill").style.width = "100%";
 }
 function pickSkill(key, btn){
-  const c = CASES[caseIdx];
+  const c = curCases()[caseIdx];
   if(key === c.skill){
     score += 50;
     btn.classList.add("correct");
@@ -303,7 +445,7 @@ function pickSkill(key, btn){
   }
 }
 function pickMove(i, btn){
-  const c = CASES[caseIdx];
+  const c = curCases()[caseIdx];
   if(i === c.moveCorrect){
     score += 50;
     btn.classList.add("correct");
@@ -320,7 +462,7 @@ function pickMove(i, btn){
   }
 }
 function completeCase(){
-  if(caseIdx >= CASES.length - 1){
+  if(caseIdx >= curCases().length - 1){
     gameWon = true; save(); renderCase();
     return;
   }
@@ -330,7 +472,7 @@ function completeCase(){
   showFeedback("— Next case unlocked. —", "ok");
 }
 function showHint(){
-  const c = CASES[caseIdx];
+  const c = curCases()[caseIdx];
   score = Math.max(0, score - 10);
   hintsUsedThisCase++;
   const text = stage === 0 ? c.hint1 : c.hint2;
@@ -340,8 +482,30 @@ function showHint(){
 document.getElementById("btnHint").onclick = showHint;
 document.getElementById("btnRestartCase").onclick = restartCase;
 document.getElementById("btnRestartGame").onclick = restartGame;
-load();
-renderCase();
+document.getElementById("btnParts").onclick = backToParts;
+document.getElementById("btnPart1").onclick = function(){ choosePart(1); };
+document.getElementById("btnPart2").onclick = function(){ choosePart(2); };
+function partStatusText(p){
+  const s = peekSave(p===1 ? SAVE_KEY : SAVE_KEY2);
+  if(!s) return "Part " + p + ": not started yet.";
+  if(s.gameWon) return "Part " + p + ": ✓ complete — " + (s.score||0) + " pts.";
+  return "Part " + p + ": case " + Math.min((s.caseIdx||0)+1, 8) + " / 8 • " + (s.score||0) + " pts.";
+}
+function showPartPanel(){
+  document.getElementById("partPanel").style.display = "block";
+  document.getElementById("casePanel").style.display = "none";
+  document.getElementById("winPanel").style.display = "none";
+  document.getElementById("partStatus").innerHTML = "<p>" + partStatusText(1) + "<br>" + partStatusText(2) + "<br>Total across both parts: <b>" + (peekScore(SAVE_KEY) + peekScore(SAVE_KEY2)) + "</b> / 1,920 pts.</p>";
+}
+function choosePart(p){
+  otherPartScore = peekScore(p===1 ? SAVE_KEY2 : SAVE_KEY);
+  loadPart(p);
+  document.getElementById("partPanel").style.display = "none";
+  document.getElementById("casePanel").style.display = "block";
+  renderCase();
+}
+function backToParts(){ save(); showPartPanel(); }
+showPartPanel();
 </script>
 </body>
 </html>
