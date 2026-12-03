@@ -53,10 +53,10 @@
       <div class="card tap" data-tab="publishing" tabindex="0"><h3>📚 Publishing</h3><p>Books &amp; stories — Wattpad horror, recovery stories, Maximus stories.</p></div>
       <div class="card tap" data-tab="comics" tabindex="0"><h3>🐾 Comics</h3><p>Maximus universe + Welcome Back. Tap to open Comics.</p></div>
       <div class="card tap" data-tab="education" tabindex="0"><h3>🎓 Recovery Education</h3><p>Courses &amp; manuals — Recovery Learning Laboratory, The Science of Rebuilding Yourself.</p></div>
-      <div class="card tap" data-tab="edugames" tabindex="0"><h3>🕹️ Educational Games</h3><p>Learn by playing — SOC SIM, Linux Quest, Node-7 Breach, Thought Detective, Neural Network: Root Access, Emotion Lab, The Craving Firewall, Identity Patch, System Restore, The Connection Crew, The Next Chapter, The Trigger Map, The Slip &amp; Return, The Body Battery, Trigger Runner, Recovery Run, Recovery Quest, Recovery Kombat, The Hollow Temple, Specter Lab, and more coming.</p></div>
+      <div class="card tap" data-tab="edugames" tabindex="0"><h3>🕹️ Educational Games</h3><p>Learn by playing — SOC SIM, Linux Quest, Node-7 Breach, Thought Detective, Neural Network: Root Access, Emotion Lab, The Craving Firewall, Identity Patch, System Restore, The Connection Crew, The Next Chapter, The Trigger Map, The Slip &amp; Return, The Body Battery, Trigger Runner, Recovery Run, Recovery Quest, Recovery Kombat, The Hollow Temple, Specter Lab, Maximus Adventures, and more coming.</p></div>
       <div class="card"><h3>🎬 Productions</h3><p>Creative projects — Flintstones-style cartoon shorts.</p></div>
       <div class="card tap" data-tab="recovery" tabindex="0"><h3>🌱 Recovery Tech</h3><p>Chrysalis &amp; tools — one day at a time.</p></div>
-      <div class="card tap" data-tab="dev" tabindex="0"><h3>💻 Development</h3><p>Games &amp; software — Welcome Back game, Maximus Adventures, Thanatos OS.</p></div>
+      <div class="card tap" data-tab="dev" tabindex="0"><h3>💻 Development</h3><p>Games &amp; software — Welcome Back game, Thanatos OS.</p></div>
       <div class="card tap" data-tab="music" tabindex="0"><h3>🎵 Music — Shattered Cycle</h3><p>Self-titled debut, a recovery journey in 12 songs. Tap to open Music.</p></div>
       <div class="card tap" data-href="#forge" tabindex="0"><h3>🔥 The Forge</h3><p>Bring an idea, leave with it built. Pitch a game, a program, a story — we'll build it, and it joins the universe.</p></div>
       <div class="card tap" data-href="exposer.html" tabindex="0"><h3>✨ Thanatos Exposer</h3><p>New here? One page, everything in the Universe — games, music, comics, stories, apps, and The Forge.</p></div>
@@ -179,157 +179,178 @@
   </section>
   <section class="tab" id="tab-edugames"><h2>Educational Games</h2>
     <p>Learn by playing — real skills, real scenarios, no lectures.</p>
-    <div class="card">
+    <h3>🛡️ Cybersecurity & IT</h3>
+    <div class="grid">
+<div class="card">
       <h3>SOC SIM v0.4 — “Night Shift”</h3>
       <p>A terminal SOC learning game. Play BOTH sides of the same attack: Red Team first, then Blue Team as the SOC analyst. Real Linux commands, realistic logs, beginner friendly.</p>
       <p>19 missions — recon, phishing, break-in, detection, threat hunting, and the Incident Report. Red’s actions write the actual evidence Blue must discover, with a fresh attacker IP every campaign.</p>
       <span class="pill">Python 3, stdlib only</span><span class="pill">No internet needed</span><span class="pill">Runs in proot Ubuntu</span>
       <p>Run it: <code>python3 soc.py</code></p>
       <p>Download: <a href="https://github.com/thanatos3182-lab/soc-sim">soc-sim repo on GitHub →</a> · <a href="https://raw.githubusercontent.com/thanatos3182-lab/soc-sim/main/soc.py">Download soc.py directly →</a></p>
-    </div>
-    <div class="card">
+</div>
+<div class="card">
       <h3>🐧 Linux Quest v0.2 — “The Root Key” • Part 2: Field Ready</h3>
       <p>A terminal game with a story board — learn real Linux commands by playing. You're the new keeper of an old archive server: find the scattered files, read the logs, and hunt down the Root Key. Then Part 2 teaches you to download and run real games: curl, python3, git clone.</p>
       <p>12 missions — from pwd, ls and cd all the way to curl -O, python3, chmod +x, unzip and git clone. Every step explains the command, what each flag does, and why you use it, then you type the real command to pass. Finish it and you can download and run SOC SIM and Specter Lab for real.</p>
       <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">Beginner friendly</span>
       <p><a href="games/linux-quest/">▶ Play Linux Quest right here →</a></p>
-    </div>
-    <div class="card">
+</div>
+<div class="card">
       <h3>💀 Node-7 Breach v0.1 — “ROOT ACCESS”</h3>
       <p>A hacker-terminal game that teaches real Linux. You're ghost, and someone left a door open on NODE-7, a server that brokers satellite uplink time. Look around, dig up hidden files, hunt down keys, trace an attacker through the logs, and fix the permissions that block your way in. Then the tables turn and you have to defend the box.</p>
       <p>6 missions — pwd, ls, cd and cat, hidden files with ls -a, find, grep with pipes, chmod, and ps and kill. It runs a fake filesystem in your browser, so you type real commands safely. Each level has a hint system, XP and ranks.</p>
       <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">v0.1 Beta</span>
       <p><a href="games/root-access/">▶ Play Node-7 Breach right here →</a></p>
+</div>
+<div class="card">
+      <h3>🔍 Specter Lab</h3>
+      <p>Two story-driven cyber training campaigns in Python. Play the Attacker — 10 days as Reaper: hidden files, OSINT, nmap, Wi-Fi cracking, SSH, exfil — then flip to Detective and work the same evidence from the other side as Mara. Safe, fake evidence only, nothing touches a real network.</p>
+      <span class="pill">Python 3</span><span class="pill">Two campaigns</span><span class="pill">No internet needed</span>
+      <p>Run it: <code>python3 attacker.py</code> · <code>python3 detective.py</code></p>
+      <p>Download: <a href="https://github.com/thanatos3182-lab/specter-lab">specter-lab repo on GitHub →</a> · <a href="https://raw.githubusercontent.com/thanatos3182-lab/specter-lab/main/attacker.py">Download attacker.py →</a> · <a href="https://raw.githubusercontent.com/thanatos3182-lab/specter-lab/main/detective.py">Download detective.py →</a></p>
+</div>
     </div>
-    <div class="card">
+    <h3>🧠 Neuroscience & Psychology</h3>
+    <div class="grid">
+<div class="card">
       <h3>🔍 Thought Detective v0.2 — “The Case Files” • Part 2: The Reframe Files</h3>
       <p>A CBT detective game from the Recovery Learning Laboratory. You're a detective at the Thought Bureau: read the case, name the distortion bending the thought, then pick the balanced reframe. It's not the situation that caused the feeling — it's the meaning given to it.</p>
       <p>12 cases — all-or-nothing, overgeneralization, mind reading, catastrophizing, labeling, and 7 more. Every case teaches what the distortion is, why it tricks you, and how to rewrite the thought so it stays honest.</p>
       <p>Part 2 — The Reframe Files: 12 harder cases with evidence for and against the thought, plus a behavioral experiment to test it. Your Part 1 progress is kept.</p>
       <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">v0.2</span>
       <p><a href="games/thought-detective/">▶ Play Thought Detective right here →</a></p>
-    </div>
-    <div class="card">
-      <h3>🧠 Neural Network: Root Access v0.1 — “Boot Sequence”</h3>
-      <p>A neuroscience meets Linux adventure. Your brain is the system and you have root: pathways are running processes, memory is the archive, CBT is debugging faulty thought-processes, and recovery is a long-term system optimization project. The brain isn't literally a computer — the metaphors are teaching tools.</p>
-      <p>6 missions — boot the system, strengthen a pathway, find the first day in the memory archive, debug a distorted thought, give focus its priority, and build a brand-new pathway from nothing. Real Linux commands, real neuroscience from the Recovery Learning Laboratory.</p>
-      <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">v0.1 Beta</span>
-      <p><a href="games/neural-network-root-access/">▶ Play Neural Network: Root Access right here →</a></p>
-    </div>
-    <div class="card">
+</div>
+<div class="card">
       <h3>🧪 Emotion Lab v0.2 — “The Control Room” • Part 2: The Second Shift</h3>
       <p>A DBT skills game from the Recovery Learning Laboratory. You're the operator in the control room: emotions come in as signals on the board, and your job is to read the signal and run the right skill — not fight the signal. Emotions are information, not instructions.</p>
       <p>8 cases — label the emotion, TIPP (Temperature, Paced breathing), Opposite Action (fear, shame), IMPROVE (Imagery, One thing at a time), and STOP. Every case teaches what the skill is, why it works, and how to run it.</p>
       <p>Part 2 — The Second Shift: 8 harder cases, one per DBT skill, each with a CBT distortion hiding inside the feeling. Your Part 1 progress is kept.</p>
       <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">v0.2</span>
       <p><a href="games/emotion-lab/">▶ Play Emotion Lab right here →</a></p>
+</div>
+<div class="card">
+      <h3>🧠 Neural Network: Root Access v0.1 — “Boot Sequence”</h3>
+      <p>A neuroscience meets Linux adventure. Your brain is the system and you have root: pathways are running processes, memory is the archive, CBT is debugging faulty thought-processes, and recovery is a long-term system optimization project. The brain isn't literally a computer — the metaphors are teaching tools.</p>
+      <p>6 missions — boot the system, strengthen a pathway, find the first day in the memory archive, debug a distorted thought, give focus its priority, and build a brand-new pathway from nothing. Real Linux commands, real neuroscience from the Recovery Learning Laboratory.</p>
+      <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">v0.1 Beta</span>
+      <p><a href="games/neural-network-root-access/">▶ Play Neural Network: Root Access right here →</a></p>
+</div>
     </div>
-    <div class="card">
+    <h3>🎯 Recovery Skills</h3>
+    <div class="grid">
+<div class="card">
       <h3>🔥 The Craving Firewall v0.1 — “Intrusion Attempts”</h3>
       <p>A relapse-prevention game from the Recovery Learning Laboratory. You're the sysadmin of your own system: urges come in as intrusion attempts against your firewall, and your job is to hold the line without opening the port. An urge is a wave — it rises, crests, and falls whether you act on it or not.</p>
       <p>6 terminal missions — check the firewall, surf the urge, HALT, play the tape forward, delay &amp; distract, and write your backup plan. Every mission teaches the skill, why it works, and the real command to run it.</p>
       <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">v0.1 Beta</span>
       <p><a href="games/craving-firewall/">▶ Play The Craving Firewall right here →</a></p>
-    </div>
-    <div class="card">
-      <h3>🪪 Identity Patch v0.2 — “The Patch Notes” • Part 2: The Deep Patch</h3>
-      <p>A motivation, values and identity game from the Recovery Learning Laboratory. The story you tell about yourself becomes the person you are — so patch the story. "I did" vs "I am": a mistake is something you did, not something you are.</p>
-      <p>8 cases — the label, the compass, the why, the old scene, the story you tell, the repair, the ask, and the patch note to future you. Every case teaches the principle, why it works, and the move that lives it.</p>
-      <p>Part 2 — The Deep Patch: 8 harder cases, the same "I did" vs "I am" work tangled with a distortion or a distress moment. Your Part 1 progress is kept.</p>
-      <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">v0.2</span>
-      <p><a href="games/identity-patch/">▶ Play Identity Patch right here →</a></p>
-    </div>
-    <div class="card">
-      <h3>🔄 System Restore: 90-Day Uptime v0.2 — “Days 1–14”</h3>
-      <p>The capstone of the Recovery System games. Relapse prevention as a 90-day uptime challenge: daily missions with streaks, each day revisiting a skill from the earlier games — trigger log, thought check, name it, HALT, the language, the restore point — and a 90-day map that lights up as you go. v0.2 plays Days 1–14, the first two weeks.</p>
-      <p>7 daily missions — one skill a day, done more than once on different days, the way mastery works.</p>
-      <p>Part 2 adds Days 8–14 — seven more daily missions, harder triggers, every skill from the earlier games. Part 2 unlocks once Part 1 is won; your streak carries over.</p>
-      <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">v0.2</span>
-      <p><a href="games/system-restore-90-day-uptime/">▶ Play System Restore right here →</a></p>
-    </div>
-    <div class="card">
-      <h3>🤝 The Connection Crew v0.2 — “Reach Out” • Part 2: Reach Out Again</h3>
-      <p>A connection game from the Recovery Learning Laboratory. Connection is the opposite of addiction: when a tough moment hits, your job is to reach for a person instead of going it alone. Pick who to reach out to — and what to actually say.</p>
-      <p>8 cases — craving alone at night, shame after an argument, a lonely evening with an old number in your phone, needing a ride, repairing after you hurt someone, sharing a win, an old friend reaching out with a trigger, and checking on the strong one. Every case teaches who to call on, why it helps, and the words that open the door.</p>
-      <p>Part 2 — Reach Out Again: 8 harder cases — telling on a slip, asking for help when ashamed, the old number texting first, checking on the strong one a second time. Your Part 1 progress is kept.</p>
-      <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">v0.2</span>
-      <p><a href="games/connection-crew/">▶ Play The Connection Crew right here →</a></p>
-    </div>
-    <div class="card">
-      <h3>📖 The Next Chapter v0.2 — “Build Your Day” • Part 2: Harder Days</h3>
-      <p>A life-design game from the Recovery Learning Laboratory. Lab Phase 7, the part with no game until now: build a day, then a life — morning routine, work, housing and ID, money, body, boundaries, wind-down, and a 90-day plan for your future self.</p>
-      <p>8 cases — pick the priority, then pick the right move. Every case teaches the step that holds the day together and why it works, with the practical links from Chrysalis: jobs, housing, ID, banks.</p>
-      <p>Part 2 — Harder Days: 8 harder build-your-day scenarios — interview day, a money-tight week, moving in, a routine that breaks, the first week on the job, the rejection letter, a day as your future self, the day-90 check-in. Your Part 1 progress is kept.</p>
-      <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">v0.2</span>
-      <p><a href="games/next-chapter/">▶ Play The Next Chapter right here →</a></p>
-    </div>
-    <div class="card">
+</div>
+<div class="card">
       <h3>🗺️ The Trigger Map v0.2 — “Find Your Way Through” • Part 2: The Harder Day</h3>
       <p>A trigger-mapping game from the Recovery Learning Laboratory. A day full of triggers, and your job is to find your way through it: pick the skill you already learned, then pick the right move — the same skill, done again, harder, on a different day, the way mastery works.</p>
       <p>8 stops — an old friend texts, passing the old spot, stress at work, an argument, payday, a lonely evening, a party invite, and a craving spike. Every stop revisits a skill from Thought Detective, Emotion Lab, the Craving Firewall or the Connection Crew.</p>
       <p>Part 2 — The Harder Day: 8 new stops, triggers stacking two at a time, ending in a capstone stop where every trigger hits at once. Your Part 1 progress is kept.</p>
       <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">v0.2</span>
       <p><a href="games/trigger-map/">▶ Play The Trigger Map right here →</a></p>
-    </div>
-    <div class="card">
+</div>
+<div class="card">
+      <h3>🔄 System Restore: 90-Day Uptime v0.2 — “Days 1–14”</h3>
+      <p>The capstone of the Recovery System games. Relapse prevention as a 90-day uptime challenge: daily missions with streaks, each day revisiting a skill from the earlier games — trigger log, thought check, name it, HALT, the language, the restore point — and a 90-day map that lights up as you go. v0.2 plays Days 1–14, the first two weeks.</p>
+      <p>7 daily missions — one skill a day, done more than once on different days, the way mastery works.</p>
+      <p>Part 2 adds Days 8–14 — seven more daily missions, harder triggers, every skill from the earlier games. Part 2 unlocks once Part 1 is won; your streak carries over.</p>
+      <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">v0.2</span>
+      <p><a href="games/system-restore-90-day-uptime/">▶ Play System Restore right here →</a></p>
+</div>
+<div class="card">
+      <h3>🪪 Identity Patch v0.2 — “The Patch Notes” • Part 2: The Deep Patch</h3>
+      <p>A motivation, values and identity game from the Recovery Learning Laboratory. The story you tell about yourself becomes the person you are — so patch the story. "I did" vs "I am": a mistake is something you did, not something you are.</p>
+      <p>8 cases — the label, the compass, the why, the old scene, the story you tell, the repair, the ask, and the patch note to future you. Every case teaches the principle, why it works, and the move that lives it.</p>
+      <p>Part 2 — The Deep Patch: 8 harder cases, the same "I did" vs "I am" work tangled with a distortion or a distress moment. Your Part 1 progress is kept.</p>
+      <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">v0.2</span>
+      <p><a href="games/identity-patch/">▶ Play Identity Patch right here →</a></p>
+</div>
+<div class="card">
       <h3>🔄 The Slip &amp; Return v0.2 — “Back on the Path” • Part 2: Deeper Waters</h3>
       <p>A comeback game from the Recovery Learning Laboratory. What to do after a slip — and the first thing to know is that a slip is a moment, not an identity. Pick the kind response, then pick the right move that brings you back.</p>
       <p>8 cases — the slip, the shame spiral, telling someone, the next morning, repair, restarting the plan, reviewing the trigger, and thirty days later. Every case teaches returning, not punishing.</p>
       <p>Part 2 — Deeper Waters: 8 harder cases — a slip at work, a slip after good news, a slip nobody saw, the second slip, and handing the return on ninety days later. Your Part 1 progress is kept.</p>
       <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">v0.2</span>
       <p><a href="games/slip-return/">▶ Play The Slip &amp; Return right here →</a></p>
-    </div>
-    <div class="card">
+</div>
+<div class="card">
       <h3>🔋 The Body Battery v0.2 — “Check the Gauges” • Part 2: Mixed Signals</h3>
       <p>A body check-in game from the Recovery Learning Laboratory. HALT as a daily habit: read what your body is telling you, then pick the care move — sleep, food, movement, rest — before a low battery makes the day harder.</p>
       <p>8 cases — tired, hungry, angry, lonely, stressed, sick, restless, and overwhelmed. Every case teaches the signal, what it means, and the small care move that recharges you.</p>
       <p>Part 2 — Mixed Signals: 8 harder HALT cases — tired and hungry at once, lonely that feels like hunger, a craving hiding a tired body, the quiet flat battery. Your Part 1 progress is kept.</p>
       <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">v0.2</span>
       <p><a href="games/body-battery/">▶ Play The Body Battery right here →</a></p>
+</div>
     </div>
-    <div class="card">
-      <h3>🏃 Trigger Runner — “One Day At A Time”</h3>
-      <p>A side-scrolling boredom-killer from the Recovery Learning Laboratory. Run, jump, dodge — and when you hit a trigger, pick the right coping tool to beat it. Cravings, boredom, stress, guilt, and the final boss: the Relapse Dragon.</p>
-      <p>5 levels — Cravings Alley, Lonely Highway, Work Pressure Zone, Family Reunion, and New Life City. Every trigger teaches the skill that beats it.</p>
-      <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">5 Levels</span>
-      <p><a href="games/trigger-runner/">▶ Play Trigger Runner right here →</a></p>
-    </div>
-    <div class="card">
-      <h3>🌴 Recovery Run: Trigger Jungle — “Reach the Sunrise Gate”</h3>
-      <p>A side-scrolling runner from the Recovery Learning Laboratory. Run and jump through the jungle — and when a trigger blocks the path, answer it right to keep going. Cravings, the old spot, boredom, shame, anger: every trigger teaches the skill that beats it.</p>
-      <p>5 trigger gates — craving, the old spot, boredom, the slip, and anger. Reach the Sunrise Gate.</p>
-      <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">5 trigger gates</span>
-      <p><a href="games/recovery-run/">▶ Play Recovery Run right here →</a></p>
-    </div>
-    <div class="card">
+    <h3>🤝 Interactive Recovery</h3>
+    <div class="grid">
+<div class="card">
+      <h3>🤝 The Connection Crew v0.2 — “Reach Out” • Part 2: Reach Out Again</h3>
+      <p>A connection game from the Recovery Learning Laboratory. Connection is the opposite of addiction: when a tough moment hits, your job is to reach for a person instead of going it alone. Pick who to reach out to — and what to actually say.</p>
+      <p>8 cases — craving alone at night, shame after an argument, a lonely evening with an old number in your phone, needing a ride, repairing after you hurt someone, sharing a win, an old friend reaching out with a trigger, and checking on the strong one. Every case teaches who to call on, why it helps, and the words that open the door.</p>
+      <p>Part 2 — Reach Out Again: 8 harder cases — telling on a slip, asking for help when ashamed, the old number texting first, checking on the strong one a second time. Your Part 1 progress is kept.</p>
+      <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">v0.2</span>
+      <p><a href="games/connection-crew/">▶ Play The Connection Crew right here →</a></p>
+</div>
+<div class="card">
+      <h3>📖 The Next Chapter v0.2 — “Build Your Day” • Part 2: Harder Days</h3>
+      <p>A life-design game from the Recovery Learning Laboratory. Lab Phase 7, the part with no game until now: build a day, then a life — morning routine, work, housing and ID, money, body, boundaries, wind-down, and a 90-day plan for your future self.</p>
+      <p>8 cases — pick the priority, then pick the right move. Every case teaches the step that holds the day together and why it works, with the practical links from Chrysalis: jobs, housing, ID, banks.</p>
+      <p>Part 2 — Harder Days: 8 harder build-your-day scenarios — interview day, a money-tight week, moving in, a routine that breaks, the first week on the job, the rejection letter, a day as your future self, the day-90 check-in. Your Part 1 progress is kept.</p>
+      <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">v0.2</span>
+      <p><a href="games/next-chapter/">▶ Play The Next Chapter right here →</a></p>
+</div>
+<div class="card">
       <h3>⚔️ Recovery Quest — Level 1: Jungle</h3>
       <p>A Pitfall-style side-scrolling adventure from the Recovery Learning Laboratory. Triggers are monsters — Craving Clouds, Doubt Bats — and your coping skills are the weapons: Breathe blasts them back, Call stuns them. Memory doors, missions, extra lives, and a final boss waiting in the Temple.</p>
       <p>Level 1: Jungle — 4 trigger monsters, 6 coping orbs, a memory door to open, 3 missions. Levels 2–3 and the Addiction boss coming in v0.2.</p>
       <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">v0.1 Beta</span>
       <p><a href="games/recovery-quest/">▶ Play Recovery Quest right here →</a></p>
-    </div>
-    <div class="card">
+</div>
+<div class="card">
+      <h3>🌴 Recovery Run: Trigger Jungle — “Reach the Sunrise Gate”</h3>
+      <p>A side-scrolling runner from the Recovery Learning Laboratory. Run and jump through the jungle — and when a trigger blocks the path, answer it right to keep going. Cravings, the old spot, boredom, shame, anger: every trigger teaches the skill that beats it.</p>
+      <p>5 trigger gates — craving, the old spot, boredom, the slip, and anger. Reach the Sunrise Gate.</p>
+      <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">5 trigger gates</span>
+      <p><a href="games/recovery-run/">▶ Play Recovery Run right here →</a></p>
+</div>
+<div class="card">
       <h3>🥊 Recovery Kombat — v0.1</h3>
       <p>A Mortal Kombat-style fighting game where the opponents are triggers — Impulse, Craving, Shame, Rationalization, Isolation, Anger, Automatic Thinking, and The Old Habits. You don't win by punching them into oblivion. You win by learning their patterns, recognizing their attacks, and hitting them with the right counter: Breathe breaks a rush, Pause deflects a lunge, Name It reveals what's coming next.</p>
       <p>v0.1: the fighting engine plus the first two opponents — Impulse and Craving — with the pattern-learning loop and lesson cards. The other six and The Old Habits come in v0.2.</p>
       <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">v0.1 Beta</span>
       <p><a href="games/recovery-kombat/">▶ Play Recovery Kombat right here →</a></p>
+</div>
     </div>
-    <div class="card">
+    <h3>🎮 Entertainment</h3>
+    <div class="grid">
+<div class="card">
+      <h3>🐾 Maximus Adventures</h3>
+      <p>Side-view platformer starring Maximus, Gizmo and Chuck. Old Mario meets Pitfall: Mayan Adventures.</p>
+      <span class="pill">Plays in browser</span><span class="pill">2D platformer</span>
+      <p><a href="games/maximus-adventures/">▶ Play Maximus Adventures right here →</a></p>
+    </div>
+<div class="card">
       <h3>🏛️ The Hollow Temple — v0.1</h3>
       <p>A 5-level platform adventure down into the Hollow Temple, where a cocoon of light waits at the bottom of the dark. Triggers are creatures — a Stinger, a Swarm of worries, a Weaver's webs, the Hollow that follows when you're alone, an Ember Cat, a Gilded Idol — and your coping skills are the tools: Naming Stones shrink small hurts, the Slow Flute steadies a charge, the Still Flame shows what's really there. At the Heart waits The Voice, speaking in your own handwriting.</p>
       <p>5 levels — The Shallows, The Overgrowth, Ember Hall, The Flooded Halls, The Heart — 7 tools to find, a field journal that records what each creature teaches, and a final boss you beat by learning, not fighting.</p>
       <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">v0.1 Beta</span>
       <p><a href="games/hollow-temple/">▶ Play The Hollow Temple right here →</a></p>
+</div>
+<div class="card">
+      <h3>🏃 Trigger Runner — “One Day At A Time”</h3>
+      <p>A side-scrolling boredom-killer from the Recovery Learning Laboratory. Run, jump, dodge — and when you hit a trigger, pick the right coping tool to beat it. Cravings, boredom, stress, guilt, and the final boss: the Relapse Dragon.</p>
+      <p>5 levels — Cravings Alley, Lonely Highway, Work Pressure Zone, Family Reunion, and New Life City. Every trigger teaches the skill that beats it.</p>
+      <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">5 Levels</span>
+      <p><a href="games/trigger-runner/">▶ Play Trigger Runner right here →</a></p>
+</div>
     </div>
-    <div class="card">
-      <h3>🔍 Specter Lab</h3>
-      <p>Two story-driven cyber training campaigns in Python. Play the Attacker — 10 days as Reaper: hidden files, OSINT, nmap, Wi-Fi cracking, SSH, exfil — then flip to Detective and work the same evidence from the other side as Mara. Safe, fake evidence only, nothing touches a real network.</p>
-      <span class="pill">Python 3</span><span class="pill">Two campaigns</span><span class="pill">No internet needed</span>
-      <p>Run it: <code>python3 attacker.py</code> · <code>python3 detective.py</code></p>
-      <p>Download: <a href="https://github.com/thanatos3182-lab/specter-lab">specter-lab repo on GitHub →</a> · <a href="https://raw.githubusercontent.com/thanatos3182-lab/specter-lab/main/attacker.py">Download attacker.py →</a> · <a href="https://raw.githubusercontent.com/thanatos3182-lab/specter-lab/main/detective.py">Download detective.py →</a></p>
-    </div>
-    <p class="note">Welcome Back and Maximus Adventures now play in the browser too — find them on the Development tab.</p>
+    <p class="note">Welcome Back plays in the browser too — find it on the Development tab.</p>
   </section>
   <section class="tab" id="tab-recovery">
     <h2>Recovery Tech</h2>
@@ -362,12 +383,6 @@
         <span class="pill">Plays in browser</span><span class="pill">Horror escape</span>
         <p><a href="games/welcome-back/">Play Welcome Back →</a></p>
       </div>
-      <div class="card tap" data-href="games/maximus-adventures/" tabindex="0">
-        <h3>🐾 Maximus Adventures</h3>
-        <p>Side-view platformer starring Maximus, Gizmo and Chuck. Old Mario meets Pitfall: Mayan Adventures.</p>
-        <span class="pill">Plays in browser</span><span class="pill">2D platformer</span>
-        <p><a href="games/maximus-adventures/">Play Maximus Adventures →</a></p>
-      </div>
       <div class="card tap" data-href="downloads/MusicPlayer.apk" tabindex="0">
         <h3>🎵 Offline Music Player</h3>
         <p>Play your downloaded music offline — it remembers your songs, with sound tuning and strong shuffle.</p>
@@ -376,7 +391,7 @@
         <p>Beta / nightly test build — folder add and the sound engine are still being tested. If Play Protect warns the app is unrecognized, choose Install anyway. It's not in the Play Store.</p>
       </div>
     </div>
-    <p class="note">Both games are still in progress — what plays here is the current build, warts and all. Thanatos OS lives here too once it's ready. The Offline Music Player is here now as a beta test build.</p>
+    <p class="note">Welcome Back is still in progress — what plays here is the current build, warts and all. Maximus Adventures moved to Entertainment on the Educational Games tab. Thanatos OS lives here too once it's ready. The Offline Music Player is here now as a beta test build.</p>
   </section>
   <section class="card" id="forge">
     <h2>🔥 The Forge — Bring an Idea, Leave With It Built</h2>
