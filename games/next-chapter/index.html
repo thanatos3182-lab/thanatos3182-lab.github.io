@@ -62,11 +62,19 @@
   <section class="panel" id="partPanel">
     <h2>📖 Choose your part</h2>
     <div class="story">Part 1 — The First Days: build a day from the morning up — routine, work, home, money, body, boundaries, evening, and your 90-day plan.
-Part 2 — Harder Days: the same skill, harder — the interview itself, a money-tight week, moving in, a routine that breaks, the first week on the job, a no in writing, a day lived as your future self, and the day-90 check-in. Your Part 1 progress is kept — switching parts never loses it.</div>
+Part 2 — Harder Days: the same skill, harder — the interview itself, a money-tight week, moving in, a routine that breaks, the first week on the job, a no in writing, a day lived as your future self, and the day-90 check-in. Your Part 1 progress is kept — switching parts never loses it.
+Part 3 — The Life You're Building: harder still — the first holiday sober, a job loss with rent due, moving out on your own, a friend who relapses and asks for help, a medical bill, school while working, a relationship ending, and day 180. Part 3 unlocks when Part 2 is won.</div>
     <div class="btns">
       <button id="btnPart1" class="primary">Part 1 — The First Days</button>
       <button id="btnPart2">Part 2 — Harder Days</button>
+      <button id="btnPart3">Part 3 — The Life You're Building</button>
     </div>
+    <div class="btns">
+      <button id="btnReplay1">↻ Replay Part 1</button>
+      <button id="btnReplay2">↻ Replay Part 2</button>
+      <button id="btnReplay3">↻ Replay Part 3</button>
+    </div>
+    <div class="teach" id="partProgress" style="margin-top:12px"></div>
   </section>
 
   <section class="panel" id="casePanel">
@@ -91,9 +99,10 @@ Part 2 — Harder Days: the same skill, harder — the interview itself, a money
     <h2 id="winTitle">📖 CHAPTER COMPLETE — LIFE ARCHITECT</h2>
     <p id="winText"></p>
     <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
+    <p id="winProgress" style="font-size:14px"></p>
     <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
   </section>
-  <footer>Thanatos Entertainment Universe • Educational Games • The Next Chapter v0.2 — Build Your Day<br>
+  <footer>Thanatos Entertainment Universe • Educational Games • The Next Chapter v0.3 — Build Your Day<br>
   A day built on purpose is a life being built. You don't have to master every skill today.<br>
   An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
 </main>
@@ -289,31 +298,163 @@ const CASES2 = [
   hint1:"Calling it a failure, throwing it away, or pretending it all worked are three ways of not looking. Which priority looks honestly — and writes what's next?",
   hint2:"Minute-by-minute collapses, and nothing written down stays a wish. Which move keeps what worked, changes what didn't — and writes the next 90 days?"}
 ];
+
+/* ============ CASES — PART 3: THE LIFE YOU'RE BUILDING ============ */
+/* Same build-your-day format, harder life-design days: the first holiday
+   sober, a job loss with rent due, moving out on your own, a friend who
+   relapses and asks for help, a medical bill, starting school while
+   working, a relationship ending, and day 180. Teaches from the Guide and
+   the Recovery Learning Laboratory — CBT distortions, DBT skills, HALT,
+   values, life design. Correct answers are spread evenly across positions. */
+const CASES3 = [
+ {title:"Part 3 · Case 1 — The First Holiday Sober",
+  story:"The first big holiday sober. The family gathering, the drinks on every table, the old toast at dinner — and the voice saying one drink to take the edge off won't hurt, nobody will even notice.",
+  signal:"Signal: a celebration, drinks everywhere, and the old toast calling.",
+  feeling:"A holiday is a day. You can plan a day.",
+  prio:["Go and white-knuckle it — willpower alone will carry the night.","Skip the whole holiday and stay home alone so nothing can go wrong.","Go with a plan: your own drink in your hand, an ally who knows, and a time you leave.","Have one drink to take the edge off, then stop."],
+  prioCorrect:2,
+  move:["When the toast comes, raise a glass of whatever's nearest and hope nobody notices.","Keep your own drink in your hand, step outside for air when it gets loud, and leave at the time you set.","Stay till the very end to prove you can handle it."],
+  moveCorrect:1,
+  teach:{name:"Plan the hard day, don't just survive it", what:"A hard day is easier when it's planned before it starts: your own drink in your hand so nobody offers you one, an ally who knows what you're doing, and a time you leave — decided before you arrive, not when you're already tired.", why:"Willpower is thinnest when you're tired, hungry, or surrounded. A plan carries you when willpower won't — and leaving on time isn't quitting the holiday, it's keeping it yours.", how:"Before you go: pick your drink, tell one person your plan, set your leaving time. During: keep your own glass full, step outside for air when it gets loud, check in with your ally. After: notice that you did it — and write down how, so the next hard day has a plan too.", example:"Your own drink, an ally who knows, out the door at the time you set. That's not hiding from the holiday — that's enjoying it on your terms."},
+  hint1:"Willpower alone, hiding at home, or \"just one\" all hand the night to the old voice. Which priority walks in with a plan — a drink, an ally, and a leaving time?",
+  hint2:"Raising whatever's nearest and staying to prove a point both put the night in charge. Which move keeps your own drink in your hand — and leaves when you said you would?"},
+ {title:"Part 3 · Case 2 — Job Loss and the Rent Due",
+  story:"Laid off on Friday. Rent is due in ten days, the savings are thin, and the thought is already shouting: you'll lose the flat, you'll lose everything, it's all over. The thought feels like a fact.",
+  signal:"Signal: a job gone, rent due, and a thought shouting that it's all over.",
+  feeling:"A thought is not a fact — even when it shouts.",
+  prio:["Call the landlord today, explain, and ask what a short plan could look like — before rent is late.","Say nothing and hope the landlord doesn't notice.","Spend the last of the savings on a night out — you deserve it after that week.","Take the first cash loan offered, whatever the rate."],
+  prioCorrect:0,
+  move:["Apply for nothing until you feel ready again.","Borrow from a payday lender to cover the month.","Write the numbers down: what you have, what's due, who to call first — landlord, benefits, one job application today."],
+  moveCorrect:2,
+  teach:{name:"Check the thought against the facts", what:"\"I'll lose everything\" is a thought, not a fact — the Guide calls this catastrophising: the mind jumping to the worst ending and treating it as already true. You check a thought by looking at the real numbers: what you have, what's due, and who you can call.", why:"A thought treated as a fact makes you freeze or panic — and freezing is what turns a hard month into a lost flat. The facts are smaller than the fear: ten days, a real number, a landlord you can talk to before rent is late.", how:"Write the numbers down — what you have, what's due, what the gap really is. Then call early: the landlord first, then benefits, then one job application today. One call at a time, in order. The thought gets quieter when the facts get clearer.", example:"\"I have this much, rent is this much, the gap is this much — and I called the landlord on day one.\" That's a thought checked against facts — and a month you can walk through."},
+  hint1:"Silence, spending, or a fast loan all let the fear decide. Which priority faces the real numbers early — while there's still time to make a plan?",
+  hint2:"Waiting to feel ready and borrowing at any rate both make the gap bigger. Which move writes the numbers down — and makes the first call today?"},
+ {title:"Part 3 · Case 3 — Moving Out on Your Own",
+  story:"First place that's truly yours alone. No shared flat, no supported housing, no one else's rules. The first night: a mattress, two bags, and a quiet flat asking what kind of life happens here.",
+  signal:"Signal: keys, a quiet flat, and a life that's yours to design.",
+  feeling:"Alone isn't lonely when the life is yours.",
+  prio:["Fill the silence with noise all night — TV, phone, anything.","Don't unpack — if it stays bare, leaving is easy.","Invite everyone round on night one so you're never alone.","One evening routine for night one: a meal cooked here, the bed made, one thing on the wall."],
+  prioCorrect:3,
+  move:["One small anchor a day: cook here, walk the street, learn one neighbour's name.","Buy everything new on credit so it feels finished by the weekend.","Eat out every night until the kitchen feels like yours."],
+  moveCorrect:0,
+  teach:{name:"Design the life, one anchor at a time", what:"A place becomes yours by living in it on purpose, not by filling it fast. One evening routine for night one — a meal cooked here, the bed made, one thing on the wall. Then one small anchor a day: a walk down your street, a neighbour's name, a meal at your own table.", why:"Credit makes a finished-looking flat and a debt that follows you. Noise and crowds keep the quiet away, but the quiet is where the new life gets designed — and a life designed by you is a life that fits you.", how:"Night one: cook here, make the bed, put one thing on the wall. Then one anchor a day — small, real, repeated. When it starts to feel like yours, invite one person in. That's a home, built by habit, not by spending.", example:"A meal cooked here, a bed made, one picture on the wall. Tomorrow, a walk and a neighbour's name. Home grows by habit — and it's yours."},
+  hint1:"Noise, bare bags, or a crowd on night one all keep the flat from becoming yours. Which priority claims the first night — small, real, and yours?",
+  hint2:"Buying it all at once and eating out every night both skip the living-in part. Which move builds home by habit — one small anchor a day?"},
+ {title:"Part 3 · Case 4 — A Friend Relapses and Asks for Help",
+  story:"The call comes late: a friend has relapsed and is asking you to cover for them, lend money, hold something you don't want to hold. You care about them. You also know what saying yes to the wrong thing costs you.",
+  signal:"Signal: someone you care about, asking for the thing that could cost you both.",
+  feeling:"You can care without carrying. Helping isn't rescuing.",
+  prio:["Say yes to everything — if you don't, you're a bad friend.","Be honest about what you can and can't do — and offer the help that doesn't cost your own recovery.","Cut them off completely and never speak to them again.","Cover for them so nobody finds out — loyalty means silence."],
+  prioCorrect:1,
+  move:["\"Fine — but this is the last time.\"","Lend the money so they'll stop asking.","\"I can't hold that for you, but I'll sit with you and call the support line together.\""],
+  moveCorrect:2,
+  teach:{name:"Care without carrying", what:"Connection is the opposite of addiction — but connection doesn't mean carrying someone else's crisis on your own back. You can be honest about what you can and can't do, and still offer real help: sitting with them, calling the support line together, pointing to the people whose job it is to help.", why:"Saying yes to the wrong thing costs you both: your recovery, and their chance of getting real help. A clear, kind boundary keeps the friendship honest — and it keeps you steady enough to actually be there for them.", how:"Short and clear: name what you can't do, then name what you can. \"I can't hold that for you, but I'll sit with you while we call.\" No long excuse, no attack. If they push, hold the line — the boundary is the care.", example:"\"I can't hold that for you, but I'll sit with you and call the support line together.\" A no and a door, in the same sentence — for both of you."},
+  hint1:"Yes to everything, cutting them off, or covering it up all cost you — and cost them real help. Which priority is honest about the limit — and still offers something real?",
+  hint2:"\"Just this once\" is how it always starts, and lending the money buys silence, not help. Which move says no kindly — and sits with them while they get real help?"},
+ {title:"Part 3 · Case 5 — A Medical Bill Arrives",
+  story:"An envelope you weren't expecting: a medical bill, and the number on it is big. Your chest tightens. The thought arrives before the facts do: this ruins everything, you'll never pay it, don't even open it.",
+  signal:"Signal: a bill, a big number, and panic arriving before the facts.",
+  feeling:"Panic is fast. Facts are slower — and they help more.",
+  prio:["Throw it away unopened — if you don't see it, it isn't real.","Pay it in full today from the rent money and sort rent later.","Open it, read the real number, and call to ask what the options are — payment plan, help, time.","Assume the worst number and borrow it all tonight."],
+  prioCorrect:2,
+  move:["One call, one question: \"What help is there with this bill?\" — then write down the answer and the next step.","Ignore the calls from the billing office.","Put it on the highest-interest card and stop thinking about it."],
+  moveCorrect:0,
+  teach:{name:"STOP, then check the facts", what:"When panic hits, the DBT skill is STOP: Stop, Take a step back, Observe, Proceed mindfully. Step back, breathe, then look at the real number — not the number fear invented. Most bills have options nobody tells you about until you ask: a payment plan, help with the bill, more time.", why:"The thought \"this ruins everything\" is fortune-telling — the mind predicting the worst ending and treating it as already true. The facts are almost always smaller than the fear, and you can't find the options until you ask for them.", how:"STOP first: put the envelope down, breathe, step back. Then open it and read the real number. One call, one question: \"What help is there with this bill?\" Write down the answer and the next step. That's the bill becoming a plan instead of a panic.", example:"One call, one question — and the big number turns into a payment plan you can actually keep. Panic didn't pay the bill. The phone call did."},
+  hint1:"Hiding it, paying it from the rent money, or borrowing the worst-case number all let the panic decide. Which priority opens it, reads the real number — and asks what the options are?",
+  hint2:"Ignoring the calls and hiding it on a card both make it bigger. Which move makes one call, asks one question — and writes the answer down?"},
+ {title:"Part 3 · Case 6 — Starting School While Working",
+  story:"You enrolled in a course while working — a real step toward the work you want. First week: shifts and assignments collide, the reading piles up, and the voice says if you can't do it all perfectly, you should quit before you fail.",
+  signal:"Signal: shifts, assignments, and the voice saying all-or-nothing.",
+  feeling:"Learning is a value, not a performance. One hour counts.",
+  prio:["One honest hour: look at the shifts and the deadlines together, and block study time you can actually keep.","Quit the course — work comes first, always.","Do the whole first assignment in one all-nighter so it's out of the way.","Skip shifts until the course feels under control."],
+  prioCorrect:0,
+  move:["Study whenever you feel like it and hope the deadlines move.","Same small block every day — one hour, same time, phone away — and tick each day off.","Wait until you feel motivated, then start properly."],
+  moveCorrect:1,
+  teach:{name:"One hour, same time, every day", what:"A course alongside work isn't passed in one heroic night — it's passed in small blocks you can actually keep: one hour, same time, every day, phone away. That's the routine doing the work when motivation won't.", why:"\"If I can't do it all, I should quit\" is all-or-nothing thinking — the old pattern that turns one hard week into a closed door. But learning is a value, and values are lived in small steps, not perfect ones. One hour a day is a student.", how:"Look at the shifts and the deadlines together — on paper, not in your head. Block one hour a day you can actually keep, same time, phone away. Tick each day off. Motivation follows action; it almost never comes first.", example:"One hour, same time, phone away — ticked off, day after day. That's not just passing a course. That's a value, lived."},
+  hint1:"Quitting, one all-nighter, or skipping shifts all let the collision win. Which priority puts the shifts and the deadlines on the same page — and blocks time you can keep?",
+  hint2:"Waiting for motivation and hoping the deadlines move both leave the reading piled up. Which move is small, same-time, every day — and ticked off?"},
+ {title:"Part 3 · Case 7 — A Relationship Ends, the Apartment Is Yours Alone",
+  story:"It's over. They moved out, the flat is yours alone, and the quiet is loud. Grief, relief, anger, fear — sometimes all in the same hour. The voice says nobody will ever want this life, so why keep building it?",
+  signal:"Signal: a door closed, a flat that's yours alone, and grief asking what now.",
+  feeling:"Grief isn't failure. It's the price of having cared.",
+  prio:["Fill every evening out so you never have to sit in the flat.","Decide the whole future tonight — move, quit, start over, all of it.","Text them every day until it feels like before.","Let it hurt, keep the anchors — sleep, food, one walk, one call to someone who cares — and give it time."],
+  prioCorrect:3,
+  move:["Throw everything of theirs away tonight in one big clear-out.","One small step a day: one box, one meal cooked, one honest conversation — grief moves at its own speed.","Pretend it didn't happen and carry on exactly as before."],
+  moveCorrect:1,
+  teach:{name:"Let it hurt, keep the anchors", what:"Grief isn't a problem to solve in one night — it's something you walk through, one day at a time, with your anchors kept: sleep, food, a walk, one call to someone who cares. The voice saying \"nobody will ever want this life\" is fortune-telling, not a fact — and the life you're building was never theirs to approve.", why:"Deciding the whole future tonight, filling every hour, or pretending it didn't happen are all ways of not feeling it — and unfelt grief doesn't leave, it waits. Small steps, kept daily, carry you through what big gestures can't.", how:"Keep the anchors first: sleep at the same time, one real meal, one walk, one call. Then one small step a day — one box, one meal cooked, one honest conversation. Grief moves at its own speed, and that's not too slow. That's human.", example:"Sleep, food, a walk, a call. One box a day. That's not getting over it in a week — that's walking through it, on purpose, and coming out the other side still you."},
+  hint1:"Filling every hour, deciding everything tonight, or chasing what's gone all dodge the grief. Which priority lets it hurt — and keeps the anchors that carry you through it?",
+  hint2:"One big clear-out and pretending it never happened both skip the walking-through. Which move takes one small step a day — at grief's own speed?"},
+ {title:"Part 3 · Case 8 — Day 180: Planning the Next 90 Days",
+  story:"Day 180. The plan you wrote on day 90 is in front of you — some steps done, some moved, some never started. Time to look back honestly, keep what worked, and write the next 90 days — from what you learned, not from what you wish had happened.",
+  signal:"Signal: day 180, and a plan asking what the next chapter says now.",
+  feeling:"Six months of small steps is not small. Look at what got built.",
+  prio:["Write a bigger, harder plan — if it doesn't hurt, it doesn't count.","Look back honestly at the last 90 days, keep what worked, and write the next 90 from what you learned.","Copy the last plan exactly — changing it means it failed.","Don't write a plan at all. Six months in, you should just know."],
+  prioCorrect:1,
+  move:["Plan every hour of the next 90 days so nothing can slip.","Keep the plan in your head — writing it down makes it too real.","One step per area — work, home, health, people, learning — each with a date, and a weekly check-in to keep it alive."],
+  moveCorrect:2,
+  teach:{name:"Write the next chapter from what you learned", what:"Day 180 isn't a verdict — it's a check-in with six months behind it. Look back honestly: what got done, what moved, what never started. Keep what worked, change what didn't, and write the next 90 days the same way — one step per area, each with a date, and a weekly check-in to keep it alive.", why:"\"I should be further along by now\" is a should statement — a rule the old voice made up, not a fact. The facts are the steps that got done. A plan that changes is a plan that's alive, and the next chapter is written from what you learned, not from what you wish had happened.", how:"Go through the plan, step by step, and mark it honestly: done, moved, not started. No judgement — just the truth. Then write the next 90 days: one step for work, home, health, people, learning — each with a date. Check it every week. That's the skill — not a perfect plan, but a plan you keep.", example:"Some steps done, some moved, some not started — and a new plan written from all of it, with a weekly check-in. That's not the end of the story. That's the next chapter starting."},
+  hint1:"Bigger and harder, an exact copy, or no plan at all are three ways of not looking. Which priority looks back honestly — and writes the next 90 from what it learned?",
+  hint2:"Every hour planned collapses; a plan kept in your head stays a wish. Which move writes one step per area, with a date — and a check-in to keep it alive?"}
+];
 </script>
 <script>
 /* ============ GAME STATE ============ */
 const SAVE_KEY = "nextChapterV01";
-let part = 1; // 1 = The First Days, 2 = Harder Days
+const MAX_SCORE = 2880; /* 8 cases x 120 pts x 3 parts */
+let part = 1; // 1 = The First Days, 2 = Harder Days, 3 = The Life You're Building
 let caseIdx = 0;
-let score = 0;
+let score = 0; /* total = partScores[1] + partScores[2] + partScores[3] */
 let stage = 0; // 0 = pick the priority, 1 = pick the right move
 let hintsUsedThisCase = 0;
+let wrongThisCase = 0; /* wrong picks in the current case (clean bonus needs 0) */
+let stepWrong = false; /* a wrong pick has happened on the current step */
+let step1FirstTry = false; /* step 1 was finished on its first try — needed to undo it on a strict restart */
+let caseBonus = 0; /* clean bonus actually banked for the current case (0 or 20) — needed to refund it exactly if a won case is restarted (the wrong/hint counters can still move after the case is closed, so they can't be used to infer it) */
 let gameWon = false;
+/* Per-part scores: replaying a part resets its points so they are re-earned,
+   never double-counted. ALL score changes go through addScore(). */
+let partScores = {1:0, 2:0, 3:0};
+/* Earned unlocks: a set that only grows. Winning a part unlocks the next,
+   and a part once unlocked stays unlocked — replaying a part resets its
+   progress and its won flag but NEVER re-locks a later part. */
+let unlocked = {1:true, 2:false, 3:false};
+/* Learning progress: first-try accuracy = firstTryCorrect / stepsCompleted. */
+let stats = {totalPicks:0, firstTryCorrect:0, stepsCompleted:0};
+let runs = []; /* last 5 completed parts: {part, score, accuracy, date} */
+let bestTotal = 0;
 /* Per-part snapshots: switching parts never loses the other part's progress. */
-function freshPartState(){ return {caseIdx:0, stage:0, hintsUsedThisCase:0, gameWon:false}; }
+function freshPartState(){ return {caseIdx:0, stage:0, hintsUsedThisCase:0, wrongThisCase:0, stepWrong:false, step1FirstTry:false, caseBonus:0, gameWon:false}; }
 let savedP1 = freshPartState();
 let savedP2 = freshPartState();
-function activeCases(){ return part === 1 ? CASES : CASES2; }
-function snapshot(){ return {caseIdx, stage, hintsUsedThisCase, gameWon}; }
+let savedP3 = freshPartState();
+function activeCases(){ return part === 1 ? CASES : part === 2 ? CASES2 : CASES3; }
+function snapshot(){ return {caseIdx, stage, hintsUsedThisCase, wrongThisCase, stepWrong, step1FirstTry, caseBonus, gameWon}; }
 function restoreState(s){
   caseIdx = s.caseIdx||0; stage = s.stage||0;
-  hintsUsedThisCase = s.hintsUsedThisCase||0; gameWon = !!s.gameWon;
+  hintsUsedThisCase = s.hintsUsedThisCase||0; wrongThisCase = s.wrongThisCase||0;
+  stepWrong = !!s.stepWrong; step1FirstTry = !!s.step1FirstTry; caseBonus = s.caseBonus||0; gameWon = !!s.gameWon;
+}
+function totalScore(){ return (partScores[1]||0) + (partScores[2]||0) + (partScores[3]||0); }
+/* The one route for every score change. DEBT MODEL: penalties are real
+   debt inside the part bucket — partScores[part] may go negative, so a
+   wrong pick always costs −10 even when the total is 0 (a brute-forced
+   first case nets exactly 50, not 80). Only the DISPLAYED total floors
+   at 0, so the player never sees a negative score. */
+function addScore(delta){
+  partScores[part] = (partScores[part]||0) + delta;
+  score = Math.max(0, totalScore());
+  if(score > bestTotal) bestTotal = score;
+}
+function accuracy(){
+  return stats.stepsCompleted > 0 ? Math.round(100 * stats.firstTryCorrect / stats.stepsCompleted) : null;
 }
 
 function save(){
   try{
-    if(part === 1) savedP1 = snapshot(); else savedP2 = snapshot();
-    localStorage.setItem(SAVE_KEY, JSON.stringify({part, score, p1:savedP1, p2:savedP2}));
+    if(part === 1) savedP1 = snapshot();
+    else if(part === 2) savedP2 = snapshot();
+    else savedP3 = snapshot();
+    localStorage.setItem(SAVE_KEY, JSON.stringify({part, score, partScores, stats, runs, bestTotal, unlocked, p1:savedP1, p2:savedP2, p3:savedP3}));
   }catch(e){}
 }
 function load(){
@@ -321,35 +462,126 @@ function load(){
     const raw = localStorage.getItem(SAVE_KEY);
     if(!raw) return false;
     const s = JSON.parse(raw);
-    score = s.score||0;
     if(s.p1){ /* v0.2 save: per-part state */
-      part = s.part === 2 ? 2 : 1;
-      savedP1 = s.p1; savedP2 = s.p2 || freshPartState();
-      restoreState(part === 1 ? savedP1 : savedP2);
+      part = (s.part === 2 || s.part === 3) ? s.part : 1;
+      savedP1 = s.p1; savedP2 = s.p2 || freshPartState(); savedP3 = s.p3 || freshPartState();
     } else { /* v0.1 save: migrate — Part 1 progress kept as-is */
       part = 1;
-      savedP1 = {caseIdx:s.caseIdx||0, stage:s.stage||0, hintsUsedThisCase:s.hintsUsedThisCase||0, gameWon:!!s.gameWon};
-      savedP2 = freshPartState();
-      restoreState(savedP1);
+      savedP1 = {caseIdx:s.caseIdx||0, stage:s.stage||0, hintsUsedThisCase:s.hintsUsedThisCase||0, wrongThisCase:0, stepWrong:false, gameWon:!!s.gameWon};
+      savedP2 = freshPartState(); savedP3 = freshPartState();
     }
+    /* Part-score migration: old saves have one total and no partScores.
+       Attribute the whole old total to the highest part won (else the part
+       the player is on), so the total score and rank do not change. */
+    if(s.partScores){
+      partScores = {1:s.partScores[1]||0, 2:s.partScores[2]||0, 3:s.partScores[3]||0};
+    } else {
+      const old = s.score||0;
+      let attr = part;
+      if(savedP3.gameWon) attr = 3;
+      else if(savedP2.gameWon) attr = 2;
+      else if(savedP1.gameWon) attr = 1;
+      partScores = {1:0, 2:0, 3:0};
+      partScores[attr] = old;
+    }
+    score = Math.max(0, totalScore());
+    stats = s.stats || {totalPicks:0, firstTryCorrect:0, stepsCompleted:0};
+    runs = Array.isArray(s.runs) ? s.runs.slice(-5) : [];
+    bestTotal = s.bestTotal || score;
+    /* Earned unlocks: use the saved unlock set when it exists (v0.3+).
+       Older saves have none — derive it: a part is unlocked if the previous
+       part was won, or if the part itself was already started or won, or if
+       the player was on it. An unlock, once earned, is never taken away. */
+    if(s.unlocked){
+      unlocked = {1:true, 2:!!s.unlocked[2], 3:!!s.unlocked[3]};
+    } else {
+      unlocked = {1:true,
+        2:!!(savedP1.gameWon || savedP2.gameWon || savedP2.caseIdx > 0 || savedP2.stage > 0 || part === 2),
+        3:!!(savedP2.gameWon || savedP3.gameWon || savedP3.caseIdx > 0 || savedP3.stage > 0 || part === 3)};
+    }
+    /* Never restore into a part that is still locked. */
+    if(part === 2 && isLocked(2)) part = 1;
+    if(part === 3 && isLocked(3)) part = 2;
+    restoreState(part === 1 ? savedP1 : part === 2 ? savedP2 : savedP3);
     if(caseIdx >= activeCases().length){ caseIdx = activeCases().length - 1; }
     return true;
   }catch(e){ return false; }
 }
+/* A part is locked until it has been unlocked — by winning the previous
+   part, or by having been started before. Unlocks only grow: replaying
+   a part never re-locks a later part. */
+function isLocked(n){
+  if(n === 2) return !unlocked[2];
+  if(n === 3) return !unlocked[3];
+  return false;
+}
 function switchPart(n){
   if(n === part) return;
+  if(isLocked(n)) return; /* locked until the previous part is won */
   save(); /* snapshot the part being left */
   part = n;
-  restoreState(part === 1 ? savedP1 : savedP2);
+  restoreState(part === 1 ? savedP1 : part === 2 ? savedP2 : savedP3);
   clearFeedback();
   renderCase();
 }
+function replayPart(n){
+  if(isLocked(n)) return;
+  save(); /* snapshot the part being left, so nothing else is lost */
+  if(n === 1) savedP1 = freshPartState();
+  else if(n === 2) savedP2 = freshPartState();
+  else savedP3 = freshPartState();
+  partScores[n] = 0; /* points are re-earned, never double-counted — unlocks are NOT touched */
+  score = Math.max(0, totalScore());
+  if(n === part){
+    restoreState(n === 1 ? savedP1 : n === 2 ? savedP2 : savedP3);
+    clearFeedback();
+    renderCase();
+    showFeedback("Part " + n + " restarted — fresh run. Your other parts, total best score and learning progress are kept.", "ok");
+  }
+  save(); updateProgress();
+}
 function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); }
 function restartCase(){
-  stage = 0; hintsUsedThisCase = 0; save(); renderCase();
-  showFeedback("Case restarted. Fresh look — build it again, on purpose.", "ok");
+  /* STRICT restart (Identity Patch model): wrong picks and hints already
+     made in this case stay counted — the −10s stand and the clean bonus
+     stays out of reach for this case, even after a restart. Only the
+     step state resets. */
+  if(gameWon){
+    /* The part is already won, so this case is complete and its points
+       are banked for good. Refund EVERYTHING it earned — step 1 +50,
+       step 2 +50, and the clean bonus it actually banked (caseBonus) —
+       and undo both of its step stats, so replaying it re-earns those
+       points instead of double-counting them. The strict rule still
+       applies to the replay: wrong picks and hints already made on this
+       case stay counted (the counters are NOT reset), so a case that was
+       won dirty can never re-earn its clean bonus — the refund is exactly
+       what a replay can re-earn, and the total can never grow from this.
+       The part is un-won until the case is closed again. */
+    addScore(-50); /* step 1 */
+    addScore(-50); /* step 2 */
+    addScore(-caseBonus); /* clean bonus actually banked (0 or 20) */
+    stats.stepsCompleted = Math.max(0, stats.stepsCompleted - 2);
+    if(step1FirstTry) stats.firstTryCorrect = Math.max(0, stats.firstTryCorrect - 1);
+    if(!stepWrong) stats.firstTryCorrect = Math.max(0, stats.firstTryCorrect - 1);
+    step1FirstTry = false; caseBonus = 0;
+    gameWon = false;
+    stage = 0; stepWrong = false; save(); renderCase();
+    showFeedback("Case restarted. The points this case had banked were returned first, so replaying it re-earns them — never double-counts them. (Wrong picks and hints already made on this case still count.)", "ok");
+    return;
+  }
+  if(stage === 1){
+    /* Step 1 was already completed and banked: undo its +50 and its step
+       stats, so the same step can't be earned twice for one case. */
+    addScore(-50);
+    stats.stepsCompleted = Math.max(0, stats.stepsCompleted - 1);
+    if(step1FirstTry) stats.firstTryCorrect = Math.max(0, stats.firstTryCorrect - 1);
+    step1FirstTry = false;
+  }
+  stage = 0; stepWrong = false; save(); renderCase();
+  showFeedback("Case restarted. Fresh look — build it again, on purpose. (Wrong picks and hints from this attempt still count — the clean bonus stays out of reach for this case.)", "ok");
 }
 function rankFor(s){
+  if(s>=2650) return "Author of the Whole Story";
   if(s>=1700) return "Future Author";
   if(s>=850) return "Life Architect";
   if(s>=700) return "Steady Hand";
@@ -358,6 +590,30 @@ function rankFor(s){
   if(s>=150) return "Newcomer";
   return "Rookie";
 }
+function progressText(){
+  const acc = accuracy();
+  let line = "Total score: <b>" + score + "</b> (best: <b>" + bestTotal + "</b>) &nbsp;•&nbsp; Runs completed: <b>" + runs.length + "</b> &nbsp;•&nbsp; First-try accuracy: <b>" + (acc === null ? "—" : acc + "%") + "</b>";
+  if(runs.length >= 2){
+    const prev = runs[runs.length-2].accuracy, last = runs[runs.length-1].accuracy;
+    if(last > prev) line += " — up from " + prev + "% last run";
+    else if(last < prev) line += " — down from " + prev + "% last run";
+    else line += " — same as last run (" + prev + "%)";
+  } else if(runs.length === 1){
+    line += " — first run, no comparison yet";
+  }
+  return line;
+}
+function renderPartPanel(){
+  document.getElementById("btnPart2").disabled = isLocked(2);
+  document.getElementById("btnPart3").disabled = isLocked(3);
+  document.getElementById("btnPart2").textContent = isLocked(2) ? "🔒 Part 2 — Harder Days (win Part 1 to unlock)" : "Part 2 — Harder Days";
+  document.getElementById("btnPart3").textContent = isLocked(3) ? "🔒 Part 3 — The Life You're Building (win Part 2 to unlock)" : "Part 3 — The Life You're Building";
+  document.getElementById("btnReplay1").disabled = false;
+  document.getElementById("btnReplay2").disabled = isLocked(2);
+  document.getElementById("btnReplay3").disabled = isLocked(3);
+  document.getElementById("partProgress").innerHTML = "<b>Your progress</b> — " + progressText()
+    + "<br><span style=\"color:var(--muted)\">Part scores: Part 1 <b>" + Math.max(0, partScores[1]||0) + "</b> • Part 2 <b>" + Math.max(0, partScores[2]||0) + "</b> • Part 3 <b>" + Math.max(0, partScores[3]||0) + "</b> &nbsp;(max " + MAX_SCORE + "). Replaying a part resets its points — you re-earn them, never double-count them. Unlocked parts stay unlocked, even when you replay an earlier part.</span>";
+}
 function updateProgress(){
   document.getElementById("partLabel").textContent = part;
   document.getElementById("caseLabel").textContent = (Math.min(caseIdx+1,8)) + " / 8";
@@ -365,13 +621,23 @@ function updateProgress(){
   document.getElementById("rankLabel").textContent = rankFor(score);
   document.getElementById("btnPart1").classList.toggle("primary", part === 1);
   document.getElementById("btnPart2").classList.toggle("primary", part === 2);
+  document.getElementById("btnPart3").classList.toggle("primary", part === 3);
   const pct = Math.round(((caseIdx + (stage?0.5:0)) / 8)*100);
   document.getElementById("barFill").style.width = Math.min(100,pct) + "%";
+  /* Once the part is won, Restart Case has no legitimate use: the case is
+     already closed and its points are banked. Replaying a won part goes
+     through the Replay button, which resets the part's points first. */
+  document.getElementById("btnRestartCase").disabled = gameWon;
+  /* Same for the Hint button: a hint after the part is won would deduct
+     10 points per click from a score that is already final, with no
+     restart — draining a clean-won score and possibly dropping its rank. */
+  document.getElementById("btnHint").disabled = gameWon;
+  renderPartPanel();
 }
 function teachHTMLGeneral(){
   return "<p><b>The core idea</b> — a life is built the way a day is built: one small step, done on purpose, repeated. Every case here has two steps: <b>1)</b> pick the right priority, <b>2)</b> pick the right move — small, real, and done.</p>"
     + "<p>Routine beats willpower. The musts come first — rent, food, sleep, ID — and what's left after that is yours. Small is the point: small is what repeats.</p>"
-    + "<p>+50 points per step, +20 bonus if you finish the case with no hints. The lessons come from the Recovery Learning Laboratory and the Guide — life design, and the practical steps in Chrysalis: jobs, housing, ID, money, routine.</p>";
+    + "<p>+50 points per step, +20 clean bonus — no wrong picks, no hints — if you finish the case with zero wrong picks and no hints. A wrong pick costs −10 points. The lessons come from the Recovery Learning Laboratory and the Guide — life design, and the practical steps in Chrysalis: jobs, housing, ID, money, routine.</p>";
 }
 function teachHTMLCase(c){
   const t = c.teach;
@@ -419,7 +685,10 @@ function renderCase(){
   else document.getElementById("winPanel").style.display = "none";
 }
 function showWin(){
-  if(part === 2){
+  if(part === 3){
+    document.getElementById("winTitle").textContent = "📖 PART 3 COMPLETE — AUTHOR OF THE WHOLE STORY";
+    document.getElementById("winText").innerHTML = "All 8 hardest days closed — the first holiday sober, a job loss faced with the facts, a place that's yours alone, a friend helped without losing yourself, a bill turned into a plan, school alongside work, a goodbye walked through, and day 180 written from what you learned. Three parts, 24 days, one life built step by step: CBT thoughts checked against facts, DBT skills used when it hurt, HALT heard before it shouted, and a plan you keep. That's the whole story — and you're the one writing it. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+  } else if(part === 2){
     document.getElementById("winTitle").textContent = "📖 PART 2 COMPLETE — FUTURE AUTHOR";
     document.getElementById("winText").innerHTML = "All 8 harder days closed — the interview, the tight week, the new flat, the broken routine rebuilt, the first week on the job, the no that didn't stop you, a day lived as your future self, and the day-90 check-in. You didn't just build days. You built a life that can bend without breaking — and then you wrote the next 90 days of it. That's the skill. A life is built the way a day is built: one small step, done on purpose, repeated. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
   } else {
@@ -429,54 +698,74 @@ function showWin(){
   document.getElementById("winPanel").style.display = "block";
   document.getElementById("finalScore").textContent = score;
   document.getElementById("finalRank").textContent = rankFor(score);
+  document.getElementById("winProgress").innerHTML = progressText();
   document.getElementById("barFill").style.width = "100%";
 }
 function pickPrio(i, btn){
+  if(gameWon) return; /* part already won — the case panel stays visible, but no more points can be banked from it */
   const c = activeCases()[caseIdx];
   if(i === c.prioCorrect){
-    score += 50;
+    stats.totalPicks++; stats.stepsCompleted++;
+    if(!stepWrong) stats.firstTryCorrect++;
+    step1FirstTry = !stepWrong;
+    addScore(50);
     btn.classList.add("correct");
     document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
     showFeedback("✓ That's the priority — the musts first, the rest after. +50 pts\nNow step 2: pick the right move. Small, real, and done.", "ok");
-    stage = 1;
+    stage = 1; stepWrong = false;
     setTimeout(renderCase, 900);
   } else {
+    stats.totalPicks++; stepWrong = true; wrongThisCase++;
+    addScore(-10);
     btn.classList.add("wrong");
     btn.disabled = true;
-    showFeedback("Not quite — that one puts the wrong thing first, or lets the day drift. What actually matters most here — the must that the rest of the day stands on?", "no");
+    showFeedback("Not quite — −10 pts. That one puts the wrong thing first, or lets the day drift. What actually matters most here — the must that the rest of the day stands on?", "no");
     updateProgress(); save();
   }
 }
 function pickMove(i, btn){
+  if(gameWon) return; /* part already won — the case panel stays visible, but no more points can be banked from it */
   const c = activeCases()[caseIdx];
   if(i === c.moveCorrect){
-    score += 50;
+    stats.totalPicks++; stats.stepsCompleted++;
+    if(!stepWrong) stats.firstTryCorrect++;
+    addScore(50);
     btn.classList.add("correct");
     document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
-    const bonus = hintsUsedThisCase === 0 ? 20 : 0;
-    score += bonus;
-    showFeedback("✓ Case closed! +50 pts" + (bonus ? " +20 no-hint bonus!" : "") + "\nThe move: \"" + c.move[c.moveCorrect] + "\"", "ok");
+    const bonus = (hintsUsedThisCase === 0 && wrongThisCase === 0) ? 20 : 0;
+    addScore(bonus);
+    caseBonus = bonus; /* remember exactly what this case banked, for an exact refund on a won-case restart */
+    showFeedback("✓ Case closed! +50 pts" + (bonus ? " +20 clean bonus — no wrong picks, no hints!" : "") + "\nThe move: \"" + c.move[c.moveCorrect] + "\"", "ok");
     setTimeout(function(){ completeCase(); }, 1100);
   } else {
+    stats.totalPicks++; stepWrong = true; wrongThisCase++;
+    addScore(-10);
     btn.classList.add("wrong");
     btn.disabled = true;
-    showFeedback("Not the right move. One of the other two leaves it to chance, the other makes it bigger than it needs to be. Read all three again — which one is small, real, and done?", "no");
+    showFeedback("Not quite — −10 pts. One of the other two leaves it to chance, the other makes it bigger than it needs to be. Read all three again — which one is small, real, and done?", "no");
     updateProgress(); save();
   }
 }
+function recordRun(){
+  runs.push({part, score: partScores[part]||0, accuracy: accuracy(), date: new Date().toISOString().slice(0,10)});
+  runs = runs.slice(-5); /* keep the last 5 runs */
+}
 function completeCase(){
   if(caseIdx >= activeCases().length - 1){
-    gameWon = true; save(); renderCase();
+    gameWon = true;
+    if(part < 3) unlocked[part + 1] = true; /* winning a part unlocks the next, for good */
+    recordRun(); save(); renderCase();
     return;
   }
-  caseIdx++; stage = 0; hintsUsedThisCase = 0; save();
+  caseIdx++; stage = 0; hintsUsedThisCase = 0; wrongThisCase = 0; stepWrong = false; step1FirstTry = false; caseBonus = 0; save();
   clearFeedback();
   renderCase();
   showFeedback("— Next case unlocked. —", "ok");
 }
 function showHint(){
+  if(gameWon) return; /* part already won — the score is final; a hint must not drain it */
   const c = activeCases()[caseIdx];
-  score = Math.max(0, score - 10);
+  addScore(-10);
   hintsUsedThisCase++;
   const text = stage === 0 ? c.hint1 : c.hint2;
   document.getElementById("hintArea").innerHTML = "<div class=\"hint-box\">💡 HINT (−10 pts)\n" + text + "</div>";
@@ -487,6 +776,10 @@ document.getElementById("btnRestartCase").onclick = restartCase;
 document.getElementById("btnRestartGame").onclick = restartGame;
 document.getElementById("btnPart1").onclick = function(){ switchPart(1); };
 document.getElementById("btnPart2").onclick = function(){ switchPart(2); };
+document.getElementById("btnPart3").onclick = function(){ switchPart(3); };
+document.getElementById("btnReplay1").onclick = function(){ replayPart(1); };
+document.getElementById("btnReplay2").onclick = function(){ replayPart(2); };
+document.getElementById("btnReplay3").onclick = function(){ replayPart(3); };
 load();
 renderCase();
 </script>

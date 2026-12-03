@@ -54,9 +54,9 @@
 <body>
 <header>
   <h1>💾 SYSTEM RESTORE — 90-Day Uptime</h1>
-  <p>The capstone. Fourteen days up, one skill at a time. One day at a time is how 90 gets built.</p>
+  <p>The capstone. Twenty-one days up, one skill at a time. One day at a time is how 90 gets built.</p>
   <div class="progress">
-    <span class="pill">Day <b id="dayLabel">1 / 7</b></span>
+    <span class="pill">Day <b id="dayLabel">1 / 21</b></span>
     <span class="pill">Score <b id="scoreLabel">0</b></span>
     <span class="pill">Rank <b id="rankLabel">Rookie</b></span>
     <div class="bar"><div id="barFill"></div></div>
@@ -65,10 +65,17 @@
 <main>
   <section class="panel" id="partPanel">
     <h2>🗂️ Choose your part</h2>
-    <p style="color:var(--muted);font-size:13px;margin:0 0 4px">Part 1 is Days 1–7, the first week. Part 2 is Days 8–14 — the same skills, harder triggers. Your score and streak carry across both parts. Finish Part 1 to unlock Part 2.</p>
+    <p style="color:var(--muted);font-size:13px;margin:0 0 4px">Part 1 is Days 1–7, the first week. Part 2 is Days 8–14 — the same skills, harder triggers. Part 3 is Days 15–21 — deeper skills on harder days. Your score carries across all three parts. Finish Part 1 to unlock Part 2, and Part 2 to unlock Part 3.</p>
+    <div id="progressBox" style="font-size:13px;margin:8px 0"></div>
     <div class="btns">
       <button id="btnPart1" class="primary">Part 1 — Days 1–7</button>
       <button id="btnPart2" disabled>Part 2 — Days 8–14 🔒</button>
+      <button id="btnPart3" disabled>Part 3 — Days 15–21 🔒</button>
+    </div>
+    <div class="btns">
+      <button id="btnReplay1" disabled>↻ Replay Part 1</button>
+      <button id="btnReplay2" disabled>↻ Replay Part 2</button>
+      <button id="btnReplay3" disabled>↻ Replay Part 3</button>
     </div>
   </section>
 
@@ -92,7 +99,7 @@
 
   <section class="panel" id="mapPanel">
     <h2>📅 The 90-Day Map</h2>
-    <p style="color:var(--muted);font-size:13px;margin:0 0 4px">Every day you finish lights up green. Days 15–90 open in a future update.</p>
+    <p style="color:var(--muted);font-size:13px;margin:0 0 4px">Every day you finish lights up green. Days 22–90 open in a future update.</p>
     <div class="map" id="dayMap"></div>
     <p style="font-size:12px;color:var(--muted);margin:10px 0 0"><span style="color:var(--green)">■</span> done &nbsp; <span style="color:var(--amber)">■</span> today &nbsp; <span>■</span> coming later</p>
   </section>
@@ -101,9 +108,10 @@
     <h2 id="winTitle">💾 WEEK ONE COMPLETE — SYSTEM RESTORED</h2>
     <p id="winText"></p>
     <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
+    <p id="winProgress" style="font-size:14px"></p>
     <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
   </section>
-  <footer>Thanatos Entertainment Universe • Educational Games • System Restore: 90-Day Uptime v0.2 — Days 1–14: The First Two Weeks<br>
+  <footer>Thanatos Entertainment Universe • Educational Games • System Restore: 90-Day Uptime v0.3 — Days 1–21: The First Three Weeks<br>
   One day at a time is how 90 gets built.<br>
   An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
 </main>
@@ -127,6 +135,9 @@ const SKILLS = {
  "stop": {name:"STOP", what:"Stop. Take a step back. Observe. Proceed mindfully.", why:"The gap between trigger and response is where choice lives. STOP builds that gap on purpose.", how:"Stop what you're doing. Step back — put the phone down, walk away. Observe: what do I feel, what do I actually want? Then proceed — on purpose, not on impulse.", example:"About to send the angry text — put the phone down first."},
  "identity-language": {name:"The Language You Use", what:"The words you use about yourself are the story you live in — \"I am a failure\" vs \"I had a hard day.\"", why:"\"I am\" language locks you in: a failure has nowhere to go. \"I had\" language leaves room: a hard day is something that happened, and tomorrow is a new day.", how:"Swap \"I am\" for \"I had\" or \"I did\". Say what happened, not what you are.", example:"\"I am a failure\" becomes \"I had a hard day.\" Same day, different future."},
  "backup-plan": {name:"The Restore Point", what:"Your backup plan, written down and verified: who to call, where to go, what to do first.", why:"The worst moment is the worst time to decide what to do. A restore point means you don't decide — you restore.", how:"Read the plan back. Three names, one place, one first step. And keep a backup copy.", example:"Call Marcus, go to the meeting, text my sponsor — three names, one place."},
+ "fortune-telling": {name:"Fortune Telling", what:"The distortion that predicts the future as if it is already settled — \"I already know how this will go.\"", why:"A prediction feels like a fact, but it hasn't happened yet. Treating a guess as settled stops you from testing it.", how:"Name it, then test the prediction with one small, safe step — and see what actually happens.", example:"\"I'll mess it up, so why go\" becomes \"I don't know how it will go — I'll prepare one answer and show up.\""},
+ "check-the-facts": {name:"Check the Facts", what:"Ask whether the emotion — and its intensity — fit the facts as you know them.", why:"A feeling is real; the story attached to it may need checking. Checking the facts creates a pause between feeling and action.", how:"Ask: what actually happened? What did people actually say or do? What is the evidence for and against the story?", example:"\"I'm about to be fired\" becomes \"One mistake, no warning, the boss said fix it and move on.\""},
+ "dear-man": {name:"DEAR MAN", what:"Ask for what you need, or say no, clearly: Describe, Express, Assert, Reinforce — stay Mindful, Appear confident, Negotiate.", why:"Clear asking protects both the relationship and your self-respect. Hinting, hiding, or exploding all cost more.", how:"Describe the facts, say how you feel, ask clearly, explain why it matters, stay on the goal, and be willing to discuss alternatives.", example:"\"When plans change at the last minute, I have trouble arranging transportation. Please let me know as soon as you can if the plan changes.\""},
  "streak-review": {name:"The Week in Review", what:"Look back at the week: seven days up, seven skills used, one streak built.", why:"A streak you can see is proof the system works — and proof you can trust yourself with tomorrow. Celebration isn't vanity, it's maintenance.", how:"Mark the days green. Name what worked. Commit to the next day — one day at a time is how 90 gets built.", example:"Seven days up. The map is green, the streak is real, Day 8 starts tomorrow."}
 };
 </script>
@@ -150,9 +161,9 @@ const DAYS = [
   signal:"Signal: the thought — \"one slip ruins everything.\" One slip, one total failure. That's the distortion talking.",
   feeling:"The thought feels like a fact. Check it before you believe it.",
   skill:"all-or-nothing",
-  options:["all-or-nothing","catastrophizing","mind-reading","labeling"],
-  moves:["You're right, everything is ruined, so why bother keeping score.","One slip is one slip. It doesn't erase the days that came before it — use the plan and keep going.","Just don't think about it at all — push the thought away and it'll go away."],
-  moveCorrect:1,
+  options:["catastrophizing","all-or-nothing","mind-reading","labeling"],
+  moves:["You're right, everything is ruined, so why bother keeping score.","Just don't think about it at all — push the thought away and it'll go away.","One slip is one slip. It doesn't erase the days that came before it — use the plan and keep going."],
+  moveCorrect:2,
   hint1:"The thought turns one slip into a total failure — everything or nothing, no middle ground. Which distortion does that?",
   hint2:"All-or-nothing has no middle ground. The balanced reframe keeps the middle: one slip is one slip."},
  {title:"Day 3 — Name It",
@@ -160,9 +171,9 @@ const DAYS = [
   signal:"Signal: tight chest, fast shallow breathing, a feeling with no name on it yet.",
   feeling:"Name it first. Then breathe.",
   skill:"tipp-breathing",
-  options:["tipp-breathing","tipp-temperature","opposite-fear","stop"],
-  moves:["Breathe as fast as you can to get more air in.","Just push through and ignore the feeling — feelings pass on their own.","Say it plainly — \"I'm anxious\" — then breathe in for 4, out for 6, until the breathing slows down."],
-  moveCorrect:2,
+  options:["tipp-temperature","opposite-fear","tipp-breathing","stop"],
+  moves:["Say it plainly — \"I'm anxious\" — then breathe in for 4, out for 6, until the breathing slows down.","Breathe as fast as you can to get more air in.","Just push through and ignore the feeling — feelings pass on their own."],
+  moveCorrect:0,
   hint1:"The feeling has no name, and the breathing is feeding the anxiety. What do you do first — name it, or change the breathing?",
   hint2:"Name it plainly, then slow the exhale: in for 4, out for 6. Which move does both?"},
  {title:"Day 4 — HALT Check",
@@ -170,9 +181,9 @@ const DAYS = [
   signal:"Signal: a loud craving, and four ports to check — Hungry, Angry, Lonely, Tired. One of them is open.",
   feeling:"The craving is loud because a port is open. Find it.",
   skill:"halt-check",
-  options:["halt-check","trigger-log","urge-surfing","improve-one-thing"],
-  moves:["Skip the check — knowing which port is open won't change the urge.","Fix the wrong port: eat a huge meal, even though the open port is tired.","Check all four ports honestly. Tired is open — the fix is real sleep tonight, not another late night."],
-  moveCorrect:2,
+  options:["trigger-log","urge-surfing","improve-one-thing","halt-check"],
+  moves:["Skip the check — knowing which port is open won't change the urge.","Check all four ports honestly. Tired is open — the fix is real sleep tonight, not another late night.","Fix the wrong port: eat a huge meal, even though the open port is tired."],
+  moveCorrect:1,
   hint1:"Four ports, one open. The craving is loud because the system is already weakened. What finds the open port?",
   hint2:"HALT is the check: Hungry, Angry, Lonely, Tired. The open one is tired — which move closes it?"},
  {title:"Day 5 — The Language",
@@ -190,9 +201,9 @@ const DAYS = [
   signal:"Signal: the backup plan — call Marcus, go to the meeting, text my sponsor. Written down, but not verified since Day 1.",
   feeling:"A plan you haven't checked is a hope. Verify it.",
   skill:"backup-plan",
-  options:["backup-plan","halt-check","trigger-log","play-the-tape"],
-  moves:["The plan's in your head somewhere — good enough, you wrote it down once.","Throw the plan away — needing a plan means you're weak.","Read the plan back: call Marcus, go to the meeting, text my sponsor. Three names, one place — and the backup copy is saved too."],
-  moveCorrect:2,
+  options:["halt-check","backup-plan","trigger-log","play-the-tape"],
+  moves:["Read the plan back: call Marcus, go to the meeting, text my sponsor. Three names, one place — and the backup copy is saved too.","The plan's in your head somewhere — good enough, you wrote it down once.","Throw the plan away — needing a plan means you're weak."],
+  moveCorrect:0,
   hint1:"The plan was written on Day 1 and never checked again. What makes a hope into a plan?",
   hint2:"Read it back and verify it: three names, one place, backup copy saved. Which move does that?"},
  {title:"Day 7 — The Week in Review",
@@ -200,9 +211,9 @@ const DAYS = [
   signal:"Signal: a 7-day streak, a green map, and a choice — celebrate it, or shrug it off like it was nothing.",
   feeling:"Seven days is proof the system works. Say so.",
   skill:"streak-review",
-  options:["streak-review","identity-language","tipp-breathing","all-or-nothing"],
-  moves:["Seven days is nothing — don't celebrate until you hit 90.","The streak doesn't matter, just forget the week and move on.","Mark all seven days green, celebrate the streak — seven days up — and commit to Day 8 tomorrow. One day at a time is how 90 gets built."],
-  moveCorrect:2,
+  options:["identity-language","tipp-breathing","streak-review","all-or-nothing"],
+  moves:["Seven days is nothing — don't celebrate until you hit 90.","Mark all seven days green, celebrate the streak — seven days up — and commit to Day 8 tomorrow. One day at a time is how 90 gets built.","The streak doesn't matter, just forget the week and move on."],
+  moveCorrect:1,
   hint1:"Seven days up, seven skills used. The streak is proof — what do you do with proof?",
   hint2:"Celebration is maintenance, not vanity. Which move marks the week green and commits to Day 8?"}
 ];
@@ -219,9 +230,9 @@ const DAYS2 = [
   signal:"Signal: the old route home, the old number in your phone, and a Friday night with nothing planned. Same triggers, louder knock.",
   feeling:"The log isn't a one-time form. Update it.",
   skill:"trigger-log",
-  options:["trigger-log","urge-surfing","halt-check","play-the-tape"],
-  moves:["The old triggers are back — just ignore the log, you already did that on Day 1.","Update the log: the old route, the old number, the empty Friday night — and write the plan next to each one this time.","Delete the old log and start fresh — the old triggers don't matter anymore."],
-  moveCorrect:1,
+  options:["urge-surfing","halt-check","play-the-tape","trigger-log"],
+  moves:["Update the log: the old route, the old number, the empty Friday night — and write the plan next to each one this time.","The old triggers are back — just ignore the log, you already did that on Day 1.","Delete the old log and start fresh — the old triggers don't matter anymore."],
+  moveCorrect:0,
   hint1:"Day 1's triggers came back louder. What turns a returning threat into a plan you can work with?",
   hint2:"A living log gets updated — and this time the plan goes next to each trigger. Which move does that?"},
  {title:"Day 9 — The Whisper",
@@ -230,8 +241,8 @@ const DAYS2 = [
   feeling:"The whisper only shows the first minute. Watch the whole wave.",
   skill:"urge-surfing",
   options:["urge-surfing","play-the-tape","tipp-breathing","stop"],
-  moves:["Give in a little — just one won't hurt, the whisper says so.","Argue with the whisper until it goes away — fight it head-on.","Ride the wave: watch it rise, crest, and fall on its own. Don't act, don't fight — just ride it out. The wave passes whether you act on it or not."],
-  moveCorrect:2,
+  moves:["Give in a little — just one won't hurt, the whisper says so.","Ride the wave: watch it rise, crest, and fall on its own. Don't act, don't fight — just ride it out. The wave passes whether you act on it or not.","Argue with the whisper until it goes away — fight it head-on."],
+  moveCorrect:1,
   hint1:"The whisper sounds like you, but it only shows the first minute. What do you do with a wave — fight it, or ride it?",
   hint2:"Don't act, don't fight — ride it out. The wave falls on its own. Which move does that?"},
  {title:"Day 10 — The Worst-Case Spiral",
@@ -239,9 +250,9 @@ const DAYS2 = [
   signal:"Signal: the thought — \"this will be a disaster.\" One short email, and the mind already wrote the ending.",
   feeling:"A guess about the future is not a fact. Check it.",
   skill:"catastrophizing",
-  options:["catastrophizing","all-or-nothing","mind-reading","labeling"],
-  moves:["Start planning for the disaster — better to be ready for the worst.","Name it: catastrophizing. Ask what actually happened last time, and what's most likely — not worst possible.","Assume the worst is certain and quit before it happens."],
-  moveCorrect:1,
+  options:["all-or-nothing","catastrophizing","mind-reading","labeling"],
+  moves:["Start planning for the disaster — better to be ready for the worst.","Assume the worst is certain and quit before it happens.","Name it: catastrophizing. Ask what actually happened last time, and what's most likely — not worst possible."],
+  moveCorrect:2,
   hint1:"One short email became a total disaster in your head. Which distortion jumps straight to the worst possible ending?",
   hint2:"Name it, then ask: what's most likely, not worst possible? Which move does that?"},
  {title:"Day 11 — Cold Water, Hot Moment",
@@ -249,9 +260,9 @@ const DAYS2 = [
   signal:"Signal: panic spiking — heart hammering, hands shaking. The body is running the show right now, not the mind.",
   feeling:"Cold water first, thinking second.",
   skill:"tipp-temperature",
-  options:["tipp-temperature","tipp-breathing","opposite-fear","stop"],
-  moves:["Try to think your way calm — reason with the panic until it listens.","Splash cold water on your face, or hold ice for a minute. Let the heart rate come down before you try to think.","Leave the gathering and never come back — avoiding it is the only fix."],
-  moveCorrect:1,
+  options:["tipp-breathing","opposite-fear","tipp-temperature","stop"],
+  moves:["Splash cold water on your face, or hold ice for a minute. Let the heart rate come down before you try to think.","Try to think your way calm — reason with the panic until it listens.","Leave the gathering and never come back — avoiding it is the only fix."],
+  moveCorrect:0,
   hint1:"Heart hammering, hands shaking — the body is running the show. What resets a panicking body?",
   hint2:"Cold triggers the dive reflex: heart rate drops, the body downshifts. Which move uses cold first?"},
  {title:"Day 12 — The Apology",
@@ -259,7 +270,7 @@ const DAYS2 = [
   signal:"Signal: shame after snapping at a friend. The urge is to hide, delete, disappear.",
   feeling:"Hiding feeds shame. Being seen in it is what shrinks it.",
   skill:"opposite-shame",
-  options:["opposite-shame","identity-language","labeling","stop"],
+  options:["identity-language","labeling","stop","opposite-shame"],
   moves:["Hide — don't text back, don't show up, wait until they forget.","Text them back and own it: apologize for the sharp word, repair it, be seen. Don't delete, don't disappear.","Tell yourself you're a bad friend and that's just who you are now."],
   moveCorrect:1,
   hint1:"Shame's urge is to hide. What does opposite action say to do when shame says disappear?",
@@ -279,55 +290,252 @@ const DAYS2 = [
   signal:"Signal: a 14-day streak, a two-week green map, and a choice — celebrate it, or shrug it off like it was nothing.",
   feeling:"Fourteen days is proof the system works. Say so.",
   skill:"streak-review",
-  options:["streak-review","backup-plan","identity-language","all-or-nothing"],
-  moves:["Fourteen days is nothing — don't celebrate until you hit 90.","The streak doesn't matter, just forget the two weeks and move on.","Mark all fourteen days green, celebrate the streak — fourteen days up, every skill done twice — and commit to Day 15 tomorrow. One day at a time is how 90 gets built."],
-  moveCorrect:2,
+  options:["backup-plan","streak-review","identity-language","all-or-nothing"],
+  moves:["Mark all fourteen days green, celebrate the streak — fourteen days up, every skill done twice — and commit to Day 15 tomorrow. One day at a time is how 90 gets built.","Fourteen days is nothing — don't celebrate until you hit 90.","The streak doesn't matter, just forget the two weeks and move on."],
+  moveCorrect:0,
   hint1:"Fourteen days up, every skill done twice on different days. The streak is proof — what do you do with proof?",
   hint2:"Celebration is maintenance, not vanity. Which move marks two weeks green and commits to Day 15?"}
 ];
 </script>
+
+<script>
+/* ============ DAYS — PART 3 (v0.3) ============ */
+/* Days 15–21. Deeper skills on harder days — the mastery rule again:
+   CBT distortions (mind reading, fortune telling), HALT with two ports
+   open, DBT Check the Facts, Opposite Action for fear, and DEAR MAN
+   for asking clearly. Same shape as DAYS / DAYS2: story, signal,
+   feeling, skill key, 4 skill options, moves (3 options) with
+   moveCorrect index, and a hint for each step.
+   Correct positions are spread per part: skills 2,3,0,1,2,3,0 and
+   moves 2,0,1,2,0,1,2 — no position dominates. */
+const DAYS3 = [
+ {title:"Day 15 — The Silence",
+  story:"Day 15. Week three starts with a quiet phone. You texted a friend yesterday and they haven't replied — not all day. The thought arrived fast and certain: \"They're angry. They don't want me around.\" It feels like a fact. It's a guess about what someone else thinks.",
+  signal:"Signal: one unanswered message, and a thought — \"they're angry and don't want me around.\" No evidence, just silence.",
+  feeling:"Silence isn't evidence. Check it before you believe it.",
+  skill:"mind-reading",
+  options:["catastrophizing","labeling","mind-reading","all-or-nothing"],
+  moves:["Assume they're angry — the silence proves it. Stop texting them first from now on.","Demand an answer right now — send three more messages until they reply.","Check the facts: they've replied late before, they may be working, and silence isn't evidence of anger. Wait, or check in calmly — don't treat the guess as a fact."],
+  moveCorrect:2,
+  hint1:"The silence feels like proof — but is it a fact, or a guess about what someone else thinks?",
+  hint2:"Mind reading fills in the worst. What did they actually say or do?"},
+ {title:"Day 16 — Already Decided",
+  story:"Day 16. An interview tomorrow — or a meeting, a call, a room full of people — and the mind has already written the ending: \"I'll mess it up. I always do. It's already decided.\" The future hasn't happened yet. The prediction is wearing a fact's clothes.",
+  signal:"Signal: the thought — \"I'll mess it up, it's already decided.\" A prediction about tomorrow, stated like a fact about today.",
+  feeling:"A prediction isn't a fact. Test it.",
+  skill:"fortune-telling",
+  options:["catastrophizing","mind-reading","all-or-nothing","fortune-telling"],
+  moves:["Name it: fortune telling. A prediction isn't a fact — test it with one small step: prepare one answer, show up, and see what actually happens.","Cancel — if the future is already decided, there's no point going.","Just tell yourself it will go perfectly — replace the bad prediction with a good one and don't prepare at all."],
+  moveCorrect:0,
+  hint1:"The future feels already decided. Which distortion predicts the future as if it is already settled?",
+  hint2:"A balanced thought makes room for evidence — and a small test beats a settled prediction. Which move does that?"},
+ {title:"Day 17 — Two Ports Open",
+  story:"Day 17. A long week, late nights, and no real conversation with anyone in days. The craving is knocking again — louder, because this time two ports are standing open at once: Lonely and Tired. One open port makes every knock louder. Two make it feel unstoppable.",
+  signal:"Signal: a loud craving, and four ports to check — Hungry, Angry, Lonely, Tired. This time two of them are open.",
+  feeling:"Two ports open. Close them both, with real fixes.",
+  skill:"halt-check",
+  options:["halt-check","trigger-log","urge-surfing","improve-one-thing"],
+  moves:["Fix it with a quick scroll and an energy drink — stay up later, it'll pass.","Check all four ports honestly. Lonely and Tired are both open — the fix is a real conversation today and real sleep tonight, not willpower.","Skip the check — two open ports is too much to fix, just white-knuckle it."],
+  moveCorrect:1,
+  hint1:"Two ports open at once, and the craving is loud because of it. What finds the open ports?",
+  hint2:"HALT again, honestly: Lonely and Tired. Which move closes both with real fixes?"},
+ {title:"Day 18 — Check the Facts",
+  story:"Day 18. A mistake at work — a wrong number in a report, caught in front of the team — and the feeling hit 90 out of 100: \"I'm about to be fired. Everyone thinks I'm useless.\" The feeling is real. The story attached to it needs checking.",
+  signal:"Signal: shame at 90/100, and a story with it — \"I'm about to be fired.\" One mistake, one story, no facts checked yet.",
+  feeling:"The feeling is real. The story may not be.",
+  skill:"check-the-facts",
+  options:["catastrophizing","check-the-facts","mind-reading","labeling"],
+  moves:["Trust the feeling completely — if it feels 90 out of 100 true, it must be true.","Dismiss the feeling entirely — feelings are meaningless, just ignore it.","Check the facts: one mistake, no warning, the boss said fix it and move on. The feeling is real; the story — 'I'm about to be fired' — doesn't fit the facts. Fix the mistake and move on."],
+  moveCorrect:2,
+  hint1:"The feeling is real and intense — but does the story attached to it fit the facts?",
+  hint2:"Check the facts: what actually happened, and what did people actually say? Which move does that?"},
+ {title:"Day 19 — Walk Through the Door",
+  story:"Day 19. Tonight there's a recovery meeting — people you know, a room you've sat in before. And the fear is saying don't go: they'll judge you, you'll say something stupid, you'll be the odd one out. The facts say otherwise: you've been before, it was safe, people were kind. Fear's urge is to avoid. Do the opposite.",
+  signal:"Signal: fear before the meeting — \"don't go, they'll judge you.\" The facts: you went before, it was safe, people were kind.",
+  feeling:"Avoidance teaches the brain the fear was right. Go anyway.",
+  skill:"opposite-fear",
+  options:["tipp-breathing","stop","opposite-fear","tipp-temperature"],
+  moves:["Check the facts — it was safe last time — then do the opposite of avoiding: go, stay, walk through the door. Approaching teaches the fear it was wrong.","Skip it — avoiding it is the only way to stay safe.","Go, but sit in the car outside and never go in — that counts as facing it."],
+  moveCorrect:0,
+  hint1:"Fear's urge is to avoid. What do the facts say — and what does opposite action do when the facts say it's safe?",
+  hint2:"Approaching teaches the brain the fear was wrong. Which move actually walks through the door?"},
+ {title:"Day 20 — Ask Clearly",
+  story:"Day 20. Plans changed at the last minute again — the meeting moved, and now you can't arrange transportation. You've been coping quietly and resenting it quietly. Nobody can read your mind. Ask for what you need — clearly, and without an explosion.",
+  signal:"Signal: a last-minute plan change, no transport arranged, and a need nobody knows about because you haven't said it.",
+  feeling:"Hinting costs more than asking. Ask clearly.",
+  skill:"dear-man",
+  options:["opposite-shame","stop","identity-language","dear-man"],
+  moves:["Say nothing and just cope — asking for what you need is selfish.","Ask clearly, DEAR MAN style: describe the facts, say how it affects you, ask for earlier notice, explain it helps you plan — and agree a backup plan if they can't.","Demand it angrily and threaten to quit the group if they change plans again."],
+  moveCorrect:1,
+  hint1:"You need something, and the other person can't read your mind. Which skill asks clearly while keeping the relationship and your self-respect?",
+  hint2:"Describe, Express, Assert, Reinforce — then stay mindful and negotiate a backup. Which move asks that way?"},
+ {title:"Day 21 — Three Weeks Up",
+  story:"Day 21. Twenty-one days up. Twenty-one skills used, three times over, on different days — that's the mastery rule, and you just lived it a third time. The map is green for three weeks, the restore point is verified, and the streak is real. Mark it, celebrate it, and commit to Day 22 — in line with what matters to you.",
+  signal:"Signal: a 21-day streak, a three-week green map, and a choice — celebrate it, or shrug it off like it was nothing.",
+  feeling:"Twenty-one days is proof the system works. Say so.",
+  skill:"streak-review",
+  options:["streak-review","backup-plan","identity-language","all-or-nothing"],
+  moves:["Twenty-one days is nothing — don't celebrate until you hit 90.","The streak doesn't matter, just forget the three weeks and move on.","Mark all twenty-one days green, celebrate the streak — twenty-one days up, every skill done three times — and commit to Day 22 tomorrow, in line with what matters to you. One day at a time is how 90 gets built."],
+  moveCorrect:2,
+  hint1:"Twenty-one days up, every skill done three times on different days. The streak is proof — what do you do with proof?",
+  hint2:"Celebration is maintenance, not vanity. Which move marks three weeks green and commits to Day 22?"}
+];
+</script>
+
 <script>
 /* ============ GAME STATE ============ */
 const SAVE_KEY = "systemRestoreV01";
-let part = 1; // 1 = Days 1-7, 2 = Days 8-14
+const MAX_SCORE = 2520; // 7 days x 120 pts x 3 parts
+let part = 1; // 1 = Days 1-7, 2 = Days 8-14, 3 = Days 15-21
 let dayIdx = 0; // index within the current part
 let dayIdx1 = 0; // resume index for Part 1
 let dayIdx2 = 0; // resume index for Part 2
-let score = 0;
+let dayIdx3 = 0; // resume index for Part 3
+let score = 0; // total = sum of partScores (derived, never set directly except in load/migration)
+let partScores = {1:0, 2:0, 3:0}; // per-part points; replaying a part zeroes its entry
+let bestScore = 0; // best total ever reached (survives replays)
 let stage = 0; // 0 = pick the skill, 1 = pick the move
 let hintsUsedThisDay = 0;
+let wrongPicksToday = 0; // wrong picks on the current day (clean bonus needs 0)
+let stepFirstTry = true; // true until a wrong pick on the current step
+let totalPicks = 0; // every pick made, right or wrong
+let totalSteps = 0; // steps completed (correct picks)
+let firstTryCorrect = 0; // steps completed on the first try
+let runs = []; // last 5 completed-part runs: {part, score, accuracy, date}
 let gameWon = false; // Part 1 complete
 let gameWon2 = false; // Part 2 complete
-function curDays(){ return part === 2 ? DAYS2 : DAYS; }
-function partWon(){ return part === 2 ? gameWon2 : gameWon; }
+let gameWon3 = false; // Part 3 complete
+// Earned unlocks: a separate set that only grows. Winning Part 1 unlocks
+// Part 2, winning Part 2 unlocks Part 3 — and replaying a part NEVER
+// re-locks a later part, so a part that was ever started stays open.
+let unlockedParts = {1:true, 2:false, 3:false};
+function isUnlocked(n){ return n === 1 || !!unlockedParts[n]; }
+// Per-day clean record, keyed by global day number (1-21): true once that
+// day has had a wrong pick or a hint. A restart does NOT clear it, so the
+// clean bonus cannot be re-earned by restarting the day. Cleared only when
+// the whole part is replayed (points reset, days honestly re-earned).
+let cleanLostDays = {};
+// Per-day step credit, keyed by global day number (1-21): {skill, move}
+// once a step's +50 has been paid. A restart does NOT clear it, so redoing
+// a step after a restart doesn't pay the same step twice.
+let dayCredit = {};
+function globalDayNum(){ return part === 3 ? 14 + dayIdx + 1 : part === 2 ? 7 + dayIdx + 1 : dayIdx + 1; }
+function cleanLostToday(){ const g = globalDayNum(); return !!(cleanLostDays[g] || wrongPicksToday > 0 || hintsUsedThisDay > 0); }
+function curDays(){ return part === 3 ? DAYS3 : part === 2 ? DAYS2 : DAYS; }
+function partWon(){ return part === 3 ? gameWon3 : part === 2 ? gameWon2 : gameWon; }
+// True when the current day is the last day of a part already won. The
+// win flag proves that day was finished — this is the backstop for saves
+// migrated from before dayCredit existed, where the per-day record is
+// empty but the day was still completed.
+function wonLastDay(){ return partWon() && dayIdx === curDays().length - 1; }
+function partWonN(n){ return n === 3 ? gameWon3 : n === 2 ? gameWon2 : gameWon; }
+function partDayIdx(n){ return n === 3 ? dayIdx3 : n === 2 ? dayIdx2 : dayIdx1; }
+// All score changes go through here: writes to the current part's bucket.
+// A bucket may go negative mid-day (a penalty at 0 points is a debt the
+// part owes, not a freebie) — that is what makes the brute-force arithmetic
+// exact: clean − 10×(wrong picks), no clean bonus. Only the DISPLAYED
+// total is floored at 0, so the score a player sees never goes below 0.
+// A completed day always nets at least +50, so buckets are back in the
+// black at every day boundary; replaying a part zeroes its bucket.
+function addScore(delta){
+  partScores[part] = (partScores[part]||0) + delta;
+  score = Math.max(0, totalScore());
+  if(score > bestScore) bestScore = score;
+}
+function totalScore(){ return (partScores[1]||0) + (partScores[2]||0) + (partScores[3]||0); }
+function accuracyPct(){
+  return totalSteps ? Math.round((firstTryCorrect / totalSteps) * 100) : null;
+}
 
 function save(){
-  if(part === 1) dayIdx1 = dayIdx; else dayIdx2 = dayIdx;
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({dayIdx, score, stage, hintsUsedThisDay, gameWon, part, dayIdx1, dayIdx2, gameWon2})); }catch(e){}
+  if(part === 1) dayIdx1 = dayIdx; else if(part === 2) dayIdx2 = dayIdx; else dayIdx3 = dayIdx;
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({dayIdx, score, stage, hintsUsedThisDay, wrongPicksToday, gameWon, part, dayIdx1, dayIdx2, dayIdx3, gameWon2, gameWon3, partScores, bestScore, totalPicks, totalSteps, firstTryCorrect, runs, unlockedParts, cleanLostDays, dayCredit})); }catch(e){}
 }
 function load(){
   try{
     const raw = localStorage.getItem(SAVE_KEY);
     if(!raw) return false;
     const s = JSON.parse(raw);
-    score = s.score||0; stage = s.stage||0;
-    hintsUsedThisDay = s.hintsUsedThisDay||0; gameWon = !!s.gameWon;
+    stage = s.stage||0;
+    hintsUsedThisDay = s.hintsUsedThisDay||0;
+    wrongPicksToday = s.wrongPicksToday||0;
+    gameWon = !!s.gameWon;
     gameWon2 = !!s.gameWon2;
-    part = s.part === 2 ? 2 : 1;
+    gameWon3 = !!s.gameWon3;
+    part = (s.part === 3) ? 3 : (s.part === 2 ? 2 : 1);
     // v0.1 saves have no part fields: dayIdx was the Part 1 index.
     dayIdx1 = (s.dayIdx1 !== undefined) ? s.dayIdx1 : (s.dayIdx||0);
     dayIdx2 = s.dayIdx2||0;
-    dayIdx = part === 2 ? dayIdx2 : dayIdx1;
+    dayIdx3 = s.dayIdx3||0;
+    dayIdx = part === 3 ? dayIdx3 : part === 2 ? dayIdx2 : dayIdx1;
     if(dayIdx >= curDays().length){ dayIdx = curDays().length - 1; }
+    totalPicks = s.totalPicks||0;
+    totalSteps = s.totalSteps||0;
+    firstTryCorrect = s.firstTryCorrect||0;
+    runs = Array.isArray(s.runs) ? s.runs.slice(-5) : [];
+    bestScore = s.bestScore||0;
+    if(s.unlockedParts && typeof s.unlockedParts === "object"){
+      unlockedParts = {1:true, 2:!!s.unlockedParts[2], 3:!!s.unlockedParts[3]};
+    } else {
+      // MIGRATION (no unlock record): derive from progress. A part counts
+      // as unlocked if it was ever won into, or ever started — winning
+      // Part 1 unlocks Part 2, winning Part 2 unlocks Part 3, and any part
+      // with progress (or the part the save is sitting on) stays open, so
+      // a player who started Part 2 without winning Part 1 keeps Part 2.
+      unlockedParts = {1:true, 2:!!(gameWon || gameWon2 || part === 2 || dayIdx2 > 0), 3:!!(gameWon2 || gameWon3 || part === 3 || dayIdx3 > 0)};
+    }
+    cleanLostDays = (s.cleanLostDays && typeof s.cleanLostDays === "object") ? s.cleanLostDays : {};
+    dayCredit = (s.dayCredit && typeof s.dayCredit === "object") ? s.dayCredit : {};
+    // A mid-day older save that already had wrong picks or hints on the
+    // current day still blocks that day's clean bonus.
+    if(wrongPicksToday > 0 || hintsUsedThisDay > 0) cleanLostDays[globalDayNum()] = true;
+    if(s.partScores && typeof s.partScores === "object"){
+      partScores = {1: s.partScores[1]||0, 2: s.partScores[2]||0, 3: s.partScores[3]||0};
+    } else {
+      // MIGRATION (v0.2 and earlier): one total score, no per-part buckets.
+      // Attribute the whole old total to the highest part won (or the part
+      // the player is on), so the total score and rank do not change.
+      const oldTotal = s.score||0;
+      const target = gameWon2 ? 2 : gameWon ? 1 : part;
+      partScores = {1:0, 2:0, 3:0};
+      partScores[target] = oldTotal;
+    }
+    score = Math.max(0, totalScore());
+    if(score > bestScore) bestScore = score;
     return true;
   }catch(e){ return false; }
 }
 function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); }
 function restartDay(){
-  stage = 0; hintsUsedThisDay = 0; save(); renderDay();
-  showFeedback("Day restarted. Fresh look, Operator.", "ok");
+  // Strict restart: the day starts over, but nothing is refunded or
+  // forgotten. Wrong picks and hints already made STAY counted — the
+  // per-day clean record (cleanLostDays) and the step credit (dayCredit)
+  // are not reset, and neither are the day's counters — so the clean
+  // bonus cannot be re-earned by restarting, and a step already paid
+  // for is not paid twice.
+  stage = 0; stepFirstTry = true; save(); renderDay();
+  showFeedback("Day restarted. Fresh look, Operator. (Points already lost stay lost — restarting doesn't refund them — and a wrong pick or hint from before the restart still blocks the clean bonus.)", "ok");
+}
+function replayPart(n){
+  if(!isUnlocked(n)) return;
+  partScores[n] = 0;
+  // Honest re-earn: the part's days start clean again, so clear this
+  // part's per-day records — but NEVER touch unlockedParts. Replaying
+  // Part 1 does not re-lock Part 2, replaying Part 2 does not re-lock
+  // Part 3.
+  const base = n === 3 ? 14 : n === 2 ? 7 : 0;
+  for(let d = 1; d <= 7; d++){ delete cleanLostDays[base + d]; delete dayCredit[base + d]; }
+  if(n === 1){ dayIdx1 = 0; gameWon = false; }
+  if(n === 2){ dayIdx2 = 0; gameWon2 = false; }
+  if(n === 3){ dayIdx3 = 0; gameWon3 = false; }
+  score = Math.max(0, totalScore());
+  part = n; dayIdx = 0; stage = 0; hintsUsedThisDay = 0; wrongPicksToday = 0; stepFirstTry = true;
+  document.getElementById("winPanel").style.display = "none";
+  save(); clearFeedback(); renderDay();
+  showFeedback("Part " + n + " replayed — its days and points are reset, so you re-earn them. Your best total (" + bestScore + ") is kept. Note: the map counts days completed per part, not one unbroken streak — replaying a part un-lights its days until you finish them again.", "ok");
 }
 function rankFor(s){
+  if(s>=2320) return "Uptime Legend";
   if(s>=1560) return "Uptime Master";
   if(s>=780) return "System Restored";
   if(s>=650) return "Senior Operator";
@@ -337,19 +545,50 @@ function rankFor(s){
   return "Rookie";
 }
 function updateProgress(){
-  const globalDay = part === 2 ? 7 + dayIdx + 1 : dayIdx + 1;
-  document.getElementById("dayLabel").textContent = globalDay + " / 14";
+  const globalDay = part === 3 ? 14 + dayIdx + 1 : part === 2 ? 7 + dayIdx + 1 : dayIdx + 1;
+  document.getElementById("dayLabel").textContent = globalDay + " / 21";
   document.getElementById("scoreLabel").textContent = score;
   document.getElementById("rankLabel").textContent = rankFor(score);
-  const doneDays = part === 2 ? 7 + dayIdx : dayIdx;
-  const pct = Math.round(((doneDays + (stage?0.5:0)) / 14)*100);
+  const doneDays = part === 3 ? 14 + dayIdx : part === 2 ? 7 + dayIdx : dayIdx;
+  const pct = Math.round(((doneDays + (stage?0.5:0)) / 21)*100);
   document.getElementById("barFill").style.width = Math.min(100,pct) + "%";
+  // Once this part is won, the day panel sits on the won last day and the
+  // Restart Day button has no legitimate job left — it exists to retry
+  // the current day mid-attempt. Replaying a won part goes through the
+  // Replay button, which resets the part's points first. Disabled here
+  // (not just in showWin) because updateProgress runs on every render.
+  document.getElementById("btnRestartDay").disabled = partWon();
+  // Same for the Hint button: once this part is won, the day panel sits
+  // on the won last day and Hint has no legitimate job left — showHint()
+  // deducts -10 per click, so a live Hint button would drain a
+  // clean-won score (and its rank) with no restart. Uses wonLastDay()
+  // (partWon && on the last day), matching the showHint() guard below;
+  // replayPart() clears the won flag, so Hint re-enables on replay.
+  document.getElementById("btnHint").disabled = wonLastDay();
+  renderProgressBox();
+}
+function progressText(){
+  const acc = accuracyPct();
+  const accStr = acc === null ? "no steps yet" : acc + "%";
+  let cmp = "";
+  if(runs.length >= 2){
+    const last = runs[runs.length-1].accuracy, prev = runs[runs.length-2].accuracy;
+    if(last > prev) cmp = " — up from " + prev + "% last run";
+    else if(last < prev) cmp = " — down from " + prev + "% last run";
+    else cmp = " — same as last run (" + prev + "%)";
+  }
+  return "Total score: <b>" + score + "</b> (best: <b>" + bestScore + "</b> / " + MAX_SCORE + ") &nbsp;•&nbsp; Runs completed: <b>" + runs.length + "</b> &nbsp;•&nbsp; First-try accuracy: <b>" + accStr + "</b>" + cmp;
+}
+function renderProgressBox(){
+  const el = document.getElementById("progressBox");
+  if(el) el.innerHTML = progressText();
 }
 function teachHTMLGeneral(){
   return "<p><b>The core idea</b> — relapse prevention is maintenance: one day at a time, one skill at a time. Each day revisits a skill from an earlier game in the line — the Firewall, the Detective, the Lab, the Patch — and uses it for real.</p>"
     + "<p>Part 2 (Days 8–14) revisits the same skills with harder triggers — the mastery rule: a skill counts when it's done more than once, on different days.</p>"
+    + "<p>Part 3 (Days 15–21) goes deeper — the same skills on harder days, plus checking the facts, testing predictions, and asking clearly for what you need (DEAR MAN).</p>"
     + "<p>Each day has two steps: <b>1)</b> pick the skill that fits the day, <b>2)</b> pick the right move — the skill done properly, not the watered-down version and not the harmful one.</p>"
-    + "<p>+50 points per step, +20 bonus if you finish the day with no hints. Every day you finish lights up green on the 90-day map below.</p>";
+    + "<p>+50 points per step. A wrong pick costs −10 points. +20 clean bonus — no wrong picks, no hints — if you finish the day clean. A hint costs −10 points. Every day you finish lights up green on the 90-day map below.</p>";
 }
 function teachHTMLSkill(key){
   const s = SKILLS[key];
@@ -367,11 +606,12 @@ function clearFeedback(){ document.getElementById("feedbackArea").innerHTML = ""
 function renderMap(){
   const mapEl = document.getElementById("dayMap");
   mapEl.innerHTML = "";
-  let done;
-  if(gameWon2) done = 14;
-  else if(part === 2) done = 7 + dayIdx;
-  else done = gameWon ? 7 : dayIdx;
-  const current = done >= 14 ? 0 : done + 1;
+  // Honest per-part count: days actually completed in each part.
+  // Replaying a part un-lights its days until they are finished again —
+  // the map shows days completed, not one unbroken streak.
+  let done = (gameWon ? 7 : dayIdx1) + (gameWon2 ? 7 : dayIdx2) + (gameWon3 ? 7 : dayIdx3);
+  if(done > 21) done = 21;
+  const current = done >= 21 ? 0 : done + 1;
   for(let d = 1; d <= 90; d++){
     const cell = document.createElement("div");
     let cls = "cell";
@@ -380,7 +620,7 @@ function renderMap(){
     else cls += " future";
     cell.className = cls;
     cell.textContent = d;
-    if(d > 14) cell.title = "Coming later";
+    if(d > 21) cell.title = "Coming later";
     mapEl.appendChild(cell);
   }
 }
@@ -419,65 +659,140 @@ function renderDay(){
 }
 function showWin(){
   document.getElementById("winPanel").style.display = "block";
-  if(part === 2){
+  if(part === 3){
+    document.getElementById("winTitle").textContent = "💾 THREE WEEKS UP — SYSTEM RESTORED";
+    document.getElementById("winText").innerHTML = "Twenty-one days up. You caught the mind reading in the silence, tested the already-decided prediction, closed two HALT ports at once, checked the facts on a 90-out-of-100 feeling, walked through the door the fear said to avoid, and asked clearly for what you needed. Every skill from every game, done three times, on different days — that's the mastery rule, and you just lived it a third time. Days 22–90 open in a future update. One day at a time.";
+  } else if(part === 2){
     document.getElementById("winTitle").textContent = "💾 TWO WEEKS UP — SYSTEM RESTORED";
-    document.getElementById("winText").innerHTML = "Fourteen days up. You logged the returning triggers, rode the whisper wave, caught the worst-case spiral, reset a panicking body with cold water, owned the apology, broke the pile into one thing, and marked two weeks green. Every skill from every game, done twice, on different days — that's the mastery rule, and you just lived it. Days 15–90 open in a future update. One day at a time.";
+    document.getElementById("winText").innerHTML = "Fourteen days up. You logged the returning triggers, rode the whisper wave, caught the worst-case spiral, reset a panicking body with cold water, owned the apology, broke the pile into one thing, and marked two weeks green. Every skill from every game, done twice, on different days — that's the mastery rule, and you just lived it. Part 3 (Days 15–21) is open now. One day at a time.";
   } else {
     document.getElementById("winTitle").textContent = "💾 WEEK ONE COMPLETE — SYSTEM RESTORED";
     document.getElementById("winText").innerHTML = "Seven days up. You logged your triggers, caught the all-or-nothing thought, named the feeling and breathed through it, closed the open HALT port, chose language that leaves room to grow, and verified your restore point. That's the whole line in one week — every skill from every game, used for real. Days 8–14 open in Part 2. One day at a time.";
   }
   document.getElementById("finalScore").textContent = score;
   document.getElementById("finalRank").textContent = rankFor(score);
+  document.getElementById("winProgress").innerHTML = progressText();
   document.getElementById("barFill").style.width = "100%";
 }
 function pickSkill(key, btn){
+  // Won-state guard: once this part is won, the last day is finished, so
+  // clicks here are fully inert — no award, no deduction, no counter
+  // changes. The correct branches already blocked re-awards via
+  // alreadyPaid, but the wrong branches had no won-state check and
+  // deducted -10 per click, draining a clean-won score (and its rank).
+  // restartDay() does NOT clear the won flag, so a restarted won day
+  // stays inert; the legitimate replay path is replayPart(), which
+  // clears the won flag first. Placed before totalPicks++ so the click
+  // leaves no trace at all.
+  if(wonLastDay()) return;
   const c = curDays()[dayIdx];
+  totalPicks++;
   if(key === c.skill){
-    score += 50;
+    const g = globalDayNum();
+    // wonLastDay() covers saves migrated from before dayCredit existed:
+    // the win flag proves this day was already finished.
+    const alreadyPaid = !!(dayCredit[g] && dayCredit[g].skill) || wonLastDay();
+    if(!alreadyPaid){
+      if(stepFirstTry) firstTryCorrect++;
+      totalSteps++;
+      addScore(50);
+      dayCredit[g] = dayCredit[g] || {};
+      dayCredit[g].skill = true;
+    }
+    stepFirstTry = true;
     btn.classList.add("correct");
     document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
-    showFeedback("✓ That's it — " + SKILLS[key].name + ". +50 pts\nNow step 2: pick the right move. Not the watered-down one, not the harmful one — the skill done properly.", "ok");
+    showFeedback("✓ That's it — " + SKILLS[key].name + ". " + (alreadyPaid ? "(Step already counted — restarting a day doesn't pay the same step twice.)" : "+50 pts") + "\nNow step 2: pick the right move. Not the watered-down one, not the harmful one — the skill done properly.", "ok");
     stage = 1;
     setTimeout(renderDay, 900);
   } else {
+    stepFirstTry = false;
+    wrongPicksToday++;
+    cleanLostDays[globalDayNum()] = true;
+    addScore(-10);
     btn.classList.add("wrong");
     btn.disabled = true;
-    showFeedback("Not quite — that's " + SKILLS[key].name + ", and this day calls for a different skill. Read the signal again. What is the day actually asking for?", "no");
+    showFeedback("Not quite — −10 pts. That's " + SKILLS[key].name + ", and this day calls for a different skill. Read the signal again. What is the day actually asking for?", "no");
     updateProgress(); save();
   }
 }
 function pickMove(i, btn){
+  // Won-state guard: same as pickSkill — once this part is won, the last
+  // day is finished and clicks here are fully inert. The correct branch
+  // already blocked re-awards via alreadyPaid, but the wrong branch had
+  // no won-state check and deducted -10 per click. Placed before
+  // totalPicks++ so the click leaves no trace at all.
+  if(wonLastDay()) return;
   const c = curDays()[dayIdx];
+  totalPicks++;
   if(i === c.moveCorrect){
-    score += 50;
+    const g = globalDayNum();
+    // wonLastDay() covers saves migrated from before dayCredit existed:
+    // the win flag proves this day was already finished.
+    const alreadyPaid = !!(dayCredit[g] && dayCredit[g].move) || wonLastDay();
+    if(!alreadyPaid){
+      if(stepFirstTry) firstTryCorrect++;
+      totalSteps++;
+      addScore(50);
+      dayCredit[g] = dayCredit[g] || {};
+      dayCredit[g].move = true;
+    }
+    stepFirstTry = true;
     btn.classList.add("correct");
     document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
-    const bonus = hintsUsedThisDay === 0 ? 20 : 0;
-    score += bonus;
-    showFeedback("✓ Day complete! +50 pts" + (bonus ? " +20 no-hint bonus!" : "") + "\nThe move: \"" + c.moves[c.moveCorrect] + "\"", "ok");
+    // DEFENSE IN DEPTH: a day that is already complete pays nothing on
+    // replay. The step credit above already blocks the +50; this blocks
+    // the +20 clean bonus. alreadyPaid was captured BEFORE this pick
+    // paid the step above (a fresh dayCredit read here would be true on
+    // every first completion and kill the bonus entirely). A mid-attempt
+    // restart is unaffected — the move step hasn't been paid yet then,
+    // so the bonus still applies when the day is finished cleanly.
+    const bonus = (cleanLostToday() || alreadyPaid) ? 0 : 20;
+    addScore(bonus);
+    const lostReason = alreadyPaid
+      ? "this day was already completed, so replaying it doesn't pay again"
+      : (wrongPicksToday || hintsUsedThisDay)
+      ? "the day had " + wrongPicksToday + " wrong pick" + (wrongPicksToday === 1 ? "" : "s") + (hintsUsedThisDay ? " and " + hintsUsedThisDay + " hint" + (hintsUsedThisDay === 1 ? "" : "s") : "")
+      : "an earlier wrong pick or hint on this day";
+    showFeedback("✓ Day complete! " + (alreadyPaid ? "(Move already counted — restarting a day doesn't pay the same step twice.) " : "+50 pts") + (bonus ? " +20 clean bonus — no wrong picks, no hints!" : " (no clean bonus — " + lostReason + ")") + "\nThe move: \"" + c.moves[c.moveCorrect] + "\"", "ok");
     setTimeout(function(){ completeDay(); }, 1100);
   } else {
+    stepFirstTry = false;
+    wrongPicksToday++;
+    cleanLostDays[globalDayNum()] = true;
+    addScore(-10);
     btn.classList.add("wrong");
     btn.disabled = true;
-    showFeedback("Not the right move. One of the other two dodges the skill, the other makes it worse. Read all three again and pick the skill done properly.", "no");
+    showFeedback("Not the right move — −10 pts. One of the other two dodges the skill, the other makes it worse. Read all three again and pick the skill done properly.", "no");
     updateProgress(); save();
   }
 }
 function completeDay(){
   if(dayIdx >= curDays().length - 1){
-    if(part === 2) gameWon2 = true; else gameWon = true;
+    if(part === 3) gameWon3 = true; else if(part === 2){ gameWon2 = true; unlockedParts[3] = true; } else { gameWon = true; unlockedParts[2] = true; }
+    const acc = accuracyPct();
+    runs.push({part: part, score: score, accuracy: acc === null ? 0 : acc, date: new Date().toISOString().slice(0,10)});
+    runs = runs.slice(-5);
     save(); renderDay();
     return;
   }
-  dayIdx++; stage = 0; hintsUsedThisDay = 0; save();
+  dayIdx++; stage = 0; hintsUsedThisDay = 0; wrongPicksToday = 0; stepFirstTry = true; save();
   clearFeedback();
   renderDay();
   showFeedback("— Next day unlocked. —", "ok");
 }
 function showHint(){
+  // Won-state guard: once this part is won, the last day is finished, so
+  // Hint is fully inert — no -10 deduction, no hintsUsedThisDay increment,
+  // no cleanLostDays mark. Without this, each Hint click drained 10 pts
+  // from a clean-won score (840 -> 830 -> 820 -> 810). restartDay() does
+  // NOT clear the won flag, so a restarted won day stays inert; the
+  // legitimate replay path is replayPart(), which clears the won flag.
+  if(wonLastDay()) return;
   const c = curDays()[dayIdx];
-  score = Math.max(0, score - 10);
+  addScore(-10);
   hintsUsedThisDay++;
+  cleanLostDays[globalDayNum()] = true;
   const text = stage === 0 ? c.hint1 : c.hint2;
   document.getElementById("hintArea").innerHTML = "<div class=\"hint-box\">💡 HINT (−10 pts)\n" + text + "</div>";
   updateProgress(); save();
@@ -485,27 +800,50 @@ function showHint(){
 function renderPartButtons(){
   const b1 = document.getElementById("btnPart1");
   const b2 = document.getElementById("btnPart2");
+  const b3 = document.getElementById("btnPart3");
   b1.classList.toggle("primary", part === 1);
   b2.classList.toggle("primary", part === 2);
+  b3.classList.toggle("primary", part === 3);
   b1.textContent = "Part 1 — Days 1–7" + (gameWon ? " ✓" : "");
-  if(gameWon){
+  // Part buttons follow earned unlocks, not won flags: replaying Part 1
+  // never re-locks Part 2, replaying Part 2 never re-locks Part 3.
+  if(isUnlocked(2)){
     b2.disabled = false;
     b2.textContent = "Part 2 — Days 8–14" + (gameWon2 ? " ✓" : "");
   } else {
     b2.disabled = true;
     b2.textContent = "Part 2 — Days 8–14 🔒 (finish Part 1 first)";
   }
+  if(isUnlocked(3)){
+    b3.disabled = false;
+    b3.textContent = "Part 3 — Days 15–21" + (gameWon3 ? " ✓" : "");
+  } else {
+    b3.disabled = true;
+    b3.textContent = "Part 3 — Days 15–21 🔒 (finish Part 2 first)";
+  }
+  // Replay is offered only for unlocked parts with progress to reset.
+  document.getElementById("btnReplay1").disabled = !(dayIdx1 > 0 || gameWon);
+  document.getElementById("btnReplay2").disabled = !isUnlocked(2) || !(dayIdx2 > 0 || gameWon2);
+  document.getElementById("btnReplay3").disabled = !isUnlocked(3) || !(dayIdx3 > 0 || gameWon3);
+  renderProgressBox();
 }
 function selectPart(n){
-  if(n === 2 && !gameWon) return;
+  if(!isUnlocked(n)) return;
   part = n;
-  dayIdx = n === 2 ? dayIdx2 : dayIdx1;
-  stage = 0; hintsUsedThisDay = 0;
+  dayIdx = n === 3 ? dayIdx3 : n === 2 ? dayIdx2 : dayIdx1;
+  // The day's transient counters reset on a part switch, but the
+  // per-day clean record (cleanLostDays) does not — returning to a day
+  // with an earlier wrong pick or hint still blocks its clean bonus.
+  stage = 0; hintsUsedThisDay = 0; wrongPicksToday = 0; stepFirstTry = true;
   document.getElementById("winPanel").style.display = "none";
   save(); clearFeedback(); renderDay();
 }
 document.getElementById("btnPart1").onclick = function(){ selectPart(1); };
 document.getElementById("btnPart2").onclick = function(){ selectPart(2); };
+document.getElementById("btnPart3").onclick = function(){ selectPart(3); };
+document.getElementById("btnReplay1").onclick = function(){ replayPart(1); };
+document.getElementById("btnReplay2").onclick = function(){ replayPart(2); };
+document.getElementById("btnReplay3").onclick = function(){ replayPart(3); };
 document.getElementById("btnHint").onclick = showHint;
 document.getElementById("btnRestartDay").onclick = restartDay;
 document.getElementById("btnRestartGame").onclick = restartGame;

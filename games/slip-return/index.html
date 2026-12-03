@@ -61,12 +61,21 @@
   <section class="panel" id="partPanel">
     <h2>Choose your part</h2>
     <div class="story">Part 1 — The Slip &amp; Return: the first slip, the shame spiral, telling someone, getting back on the plan. 8 cases, max 960 points.</div>
-    <div class="story" style="margin-top:10px">Part 2 — Deeper Waters: harder returns — a slip at work, a slip after good news, a slip nobody saw, telling a sponsor and telling family, a second slip, and the long road back. 8 cases, max 960 points. Both parts together: 1,920 points, top rank Legend of the Return.</div>
+    <div class="story" style="margin-top:10px">Part 2 — Deeper Waters: harder returns — a slip at work, a slip after good news, a slip nobody saw, telling a sponsor and telling family, a second slip, and the long road back. 8 cases, max 960 points.</div>
+    <div class="story" style="margin-top:10px">Part 3 — The Long Return: harder still — a slip after a year clean, disappearing on your circle, a slip in front of your kids, a third slip in a month, a long absence from meetings, a milestone day, helping someone else while you're shaky, and the plan that holds. 8 cases, max 960 points. All three parts together: 2,880 points, top rank Legend of the Long Return.</div>
     <p id="resumeNote" style="color:var(--muted);font-size:14px"></p>
+    <p id="progressNote" style="color:var(--text);font-size:14px"></p>
     <div class="btns">
       <button class="primary" id="btnPart1">▶ Part 1 — The Slip &amp; Return</button>
       <button class="primary" id="btnPart2">▶ Part 2 — Deeper Waters</button>
+      <button class="primary" id="btnPart3">▶ Part 3 — The Long Return</button>
     </div>
+    <div class="btns">
+      <button id="btnReplay1">↻ Replay Part 1</button>
+      <button id="btnReplay2">↻ Replay Part 2</button>
+      <button id="btnReplay3">↻ Replay Part 3</button>
+    </div>
+    <p style="color:var(--muted);font-size:13px">Replay resets that part only — its cases, its win, and its points — so you can earn them again. Your other parts, your best total, and your learning progress stay put. Part 2 unlocks when Part 1 is won; Part 3 unlocks when Part 2 is won.</p>
   </section>
 
   <section class="panel" id="casePanel" style="display:none">
@@ -92,9 +101,10 @@
     <h2 id="winTitle">🔄 COMEBACK COMPLETE — COMEBACK KEEPER</h2>
     <p id="winText"></p>
     <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
+    <p id="winProgress" style="font-size:14px"></p>
     <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
   </section>
-  <footer>Thanatos Entertainment Universe • Educational Games • The Slip &amp; Return v0.2 — Back on the Path • Part 2: Deeper Waters<br>
+  <footer>Thanatos Entertainment Universe • Educational Games • The Slip &amp; Return v0.3 — Back on the Path • Part 3: The Long Return<br>
   A slip is a moment, not an identity. The return is the recovery.<br>
   An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
 </main>
@@ -288,64 +298,270 @@ const CASES2 = [
   teach:{name:"Hand the return on", what:"Ninety days of returns is the skill, done on different days — that's the mastery rule: a skill counts when it's done more than once, on different days. And the last step is handing it on. Your story is the proof someone else needs that the return works.", why:"Connection is the opposite of addiction — that's the whole point of the Connection Crew. The newcomer who hears \"I slipped twice and came back\" hears something no lecture can give them: that the return works, because the person saying it is standing right there, ninety days on.", how:"Tell it plainly — the slips, the returns, the warning signs — no shame in it, no hiding it. Then offer to walk the next right thing with them, today. You do not have to master every skill today — you just have to keep coming back, and help someone else do the same.", example:"\"I slipped, I came back, I slipped again, I came back again — ninety days now. Here's what worked for me. Want to walk the next one together?\" That's the whole game, handed on."},
   hint1:"\"Don't count\", \"I'm cured\" and \"you should be ashamed\" all take the ninety days away — from you, or from them. Which response owns the returns — all ninety of them?",
   hint2:"\"Just try harder\" is a wish, not a plan, and keeping your story private keeps the proof locked away. Which move tells it plainly — and walks the next step with them?"}
-];</script>
+];
+/* ============ PART 3 CASES — THE LONG RETURN ============ */
+/* Harder returns: a year clean, disappearing on your circle, a slip in
+   front of your kids, a third slip in a month, a long absence from meetings,
+   a milestone day, helping someone else while shaky, and the plan that holds.
+   Same two-step format. Teach boxes draw on the Guide: CBT thinking traps
+   (all-or-nothing, mind reading, fortune telling, overgeneralizing, should
+   statements, labelling, discounting positives, emotional reasoning,
+   personalization), DBT STOP / opposite action / check the facts, HALT and
+   PLEASE basics, and the mastery rule. */
+const CASES3 = [
+ {title:"Part 3 — Case 1 — A Year Clean, Then a Slip",
+  story:"A year clean. The chip, the people who watched you earn it, the life you built one day at a time. Then a family gathering, an old offer, a tired moment — and you slipped. The voice is instant: a whole year, gone. Back to zero. All of it wasted.",
+  signal:"Signal: a year of practice — and a voice saying one slip erases it.",
+  feeling:"A year still happened. One slip doesn't get to unhappen it.",
+  resp:["\"A whole year, gone. I'm back to zero — all of it wasted.\"","\"I slipped after a year clean. The year still happened — a year of returns, a year of practice. One slip doesn't erase it.\"","\"It doesn't count. It was only a little, and it was a special occasion.\"","\"I'm back to zero forever. People like me don't get a year twice.\""],
+  respCorrect:1,
+  move:["Hide the slip — a year is too much to lose by telling anyone.","Throw the whole plan away. It clearly didn't work.","Tell your sponsor today, do the basics, and go back to the plan — the same plan that carried a whole year."],
+  moveCorrect:2,
+  teach:{name:"Discounting positives — the year still counts", what:"Two thinking traps team up here. All-or-nothing thinking says a year is either perfect or worthless. Discounting positives says the year of practice, the meetings, the calls, the hard days you got through — none of that counts now. Both traps are in the Guide's list, and both are wrong the same way: they throw away real evidence.", why:"\"Back to zero\" feels true because the shame is loud — that's emotional reasoning: \"I feel it, therefore it must be true.\" But a feeling is real and the story attached to it still needs checking. The evidence is a year of days you chose the next right thing. One slip is one data point, not a verdict.", how:"Check the facts the way the Guide teaches: what is the evidence? A year clean is a year of practice, and practice is what built the skill. Then do what the plan says — tell your sponsor today, do the basics, go back to the plan. The plan that carried a year can carry today.", example:"\"I slipped after a year clean. The year still happened.\" Said plainly, to your sponsor, the same day — that's a year of practice doing its job."},
+  hint1:"\"Back to zero\" and \"it doesn't count\" both throw away a year of evidence. Which response keeps the year — and names the slip plainly?",
+  hint2:"Hiding it and throwing the plan away both lose the year. Which move goes back to the plan that carried a whole year — starting today?"},
+ {title:"Part 3 — Case 2 — Disappearing on Your Circle",
+  story:"After the slip you went quiet. No meetings, no sponsor calls, no texts back. Weeks now. The longer it goes, the harder it feels to come back — and the voice has a ready story: they're angry, they've given up on you, they knew you'd fail.",
+  signal:"Signal: weeks of silence — and a story about what they think, written by shame.",
+  feeling:"You don't know what they think. You only know you went quiet.",
+  resp:["\"They've forgotten me by now. There's nobody left to come back to.\"","\"I'll come back when I'm perfect again, so they never have to see the mess.\"","\"They're angry with me — I know it. I can tell without even asking.\"","\"I went quiet because I was ashamed. I don't know what they think — I haven't told them. I can reach out today.\""],
+  respCorrect:3,
+  move:["Send one honest message: \"I slipped, I went quiet, I want to come back — can we talk?\"","Wait a little longer, until the shame fades on its own.","Show up to a meeting and pretend nothing happened."],
+  moveCorrect:0,
+  teach:{name:"Mind reading — and the opposite action", what:"\"They're angry, I know it\" is mind reading: assuming you know what another person thinks. The Guide names it as a thinking trap, and the question that breaks it is always the same — what is the evidence? You have no evidence. You have silence, and silence is what shame wrote, not what they said.", why:"Shame urges hiding — the Guide says so plainly — and hiding is exactly what makes the silence longer. The opposite action for shame is to acknowledge it and make amends: reach out, tell the truth, come back. Connection is the opposite of addiction, and the circle is still there. It didn't move. You did.", how:"One honest message, plain and short: what happened, that you went quiet, that you want to come back — and a real ask: \"Can we talk?\" You don't have to fix weeks of silence in one text. You just have to break it.", example:"\"I slipped, I went quiet, I want to come back — can we talk?\" One message, sent today, is the whole return from disappearing."},
+  hint1:"\"They've forgotten me\" and \"they're angry\" are both stories written without evidence. Which response admits what you actually know — and what you don't?",
+  hint2:"Waiting for shame to fade and pretending nothing happened both keep the silence. Which move breaks it with one honest message?"},
+ {title:"Part 3 — Case 3 — A Slip in Front of Your Kids",
+  story:"Your kids saw it. Not the whole story — but enough. They were scared, or confused, or quiet in a way that scared you more. The voice says you're a bad parent now, full stop — and part of you wants to either pretend it never happened or tell them everything to make yourself feel better.",
+  signal:"Signal: your kids saw something — and they need steady, not perfect.",
+  feeling:"They don't need a perfect parent. They need an honest, steady one.",
+  resp:["\"I made a mistake last night, and I'm sorry you saw that. I'm getting help and I'm back on my plan — and you didn't cause it.\"","\"Pretend they didn't see anything. Kids forget.\"","\"Tell them every detail, so they understand how bad I feel.\"","\"I'm a bad parent, that's all there is to it. I'm just a bad parent.\""],
+  respCorrect:0,
+  move:["Buy them something expensive to make up for it.","Keep it simple and steady: answer what they ask honestly, keep their routines, show them the plan working — and talk the grown-up part through with a safe adult, not with them.","Promise them it will never, ever happen again, and never speak of it again."],
+  moveCorrect:1,
+  teach:{name:"Labelling — \"bad parent\" is a label, not a fact", what:"\"I'm a bad parent\" is labelling: sticking a whole identity on one moment, the way \"I'm a failure\" did in Part 1. A label feels final, and that's the trap — it leaves no room to do anything next. What happened is a fact: they saw something scary. What you do next is also a fact, and it's still yours to choose.", why:"Kids don't need the adult details, and they don't need a performance of guilt either. They need the truth at their size, steady routines, and a parent who is visibly back on the plan. Repair goes to the person it involves — plainly, without excuses — and the grown-up part of the story belongs with a safe adult, not with them.", how:"Answer what they ask, honestly and simply. Don't blame them, don't burden them with details, don't buy the repair. Keep their routines steady, let them see the plan working, and talk the rest through with your sponsor or a safe adult. That's repair they can actually feel.", example:"\"I made a mistake, I'm sorry you saw that, I'm getting help — and you didn't cause it.\" Simple, honest, and theirs to understand — with the grown-up part kept where it belongs."},
+  hint1:"Pretending, dumping every detail, and \"bad parent\" all dodge the repair. Which response owns it simply — and tells them it wasn't their fault?",
+  hint2:"A gift isn't repair, and a forever-promise isn't a plan. Which move keeps it simple and steady — and keeps the grown-up part with a safe adult?"},
+ {title:"Part 3 — Case 4 — The Third Slip in a Month",
+  story:"Three slips in one month. The first one you told on, the second one you came back from — and now a third. The voice is cold and certain: three is a pattern, and the pattern is you. Just try harder, it says. Or don't bother trying at all.",
+  signal:"Signal: three slips in a month — a pattern to look at, not a verdict.",
+  feeling:"Three data points make a pattern. A pattern is information, not an identity.",
+  resp:["\"Three slips means I'm hopeless. That's just who I am now.\"","\"I just need to try harder. More willpower, that's the whole fix.\"","\"Three slips in a month is a pattern I can look at — same tired, same lonely, same Saturday. A pattern is information, not a verdict.\"","\"It's my sponsor's fault for not checking on me more.\""],
+  respCorrect:2,
+  move:["STOP first — stop, step back, observe what was happening, then proceed mindfully: call your sponsor, look at the pattern together, and change one thing at the exact moment it happens.","White-knuckle it alone until the month is over.","Rewrite your whole life from scratch before breakfast."],
+  moveCorrect:0,
+  teach:{name:"STOP — and the pattern is the lesson", what:"Three slips close together is a pattern, and a pattern is the best teacher in the whole game — if you look at it instead of wearing it. \"I'm hopeless\" is overgeneralizing: turning three events into a rule about everything. \"Just try harder\" is a wish, not a plan. The Guide's STOP skill is built for exactly this moment: Stop, Take a step back, Observe, Proceed mindfully.", why:"STOP creates a pause between the urge and the action, so a safer response gets a chance. Then the review does the real work: what was happening in the hours before, all three times? HALT — hungry, angry, lonely, tired — the place, the people, the hour. Three slips with the same shape tell you exactly where the warning sign was wrong.", how:"Stop first — don't act on the first urge. Step back, observe what was happening, then proceed mindfully: call your sponsor, lay the three slips side by side, and change one thing at the exact moment it happens. One sign, one plan — fixed where it actually broke.", example:"\"Tired, lonely, Saturday, old friend's text — three times.\" Laid side by side with your sponsor, the pattern stops being a verdict and starts being a plan."},
+  hint1:"\"I'm hopeless\" turns three events into a whole identity, and \"try harder\" is a wish. Which response calls the pattern what it is — information?",
+  hint2:"White-knuckling it alone and rewriting your whole life both skip the review. Which move stops first — then looks at the pattern with your sponsor?"},
+ {title:"Part 3 — Case 5 — Returning to a Meeting After a Long Absence",
+  story:"Months since your last meeting. You drove here, and now you're sitting in the car outside, engine off, hands on the wheel. The voice has the whole scene written already: everyone will stare, everyone will judge you, everyone already knows you failed and left.",
+  signal:"Signal: sitting in the car outside — the whole scene already written by fear.",
+  feeling:"Fear already wrote the scene. You haven't walked in yet to check it.",
+  resp:["\"Everyone will stare and judge me. I know exactly how it will go.\"","\"I'll go when I feel ready. One day the fear will just be gone.\"","\"I don't belong there anymore. That room is for people who stayed.\"","\"I don't know what they'll think — that's mind reading. I know why I'm going: I need my people, and the door is for people coming back.\""],
+  respCorrect:3,
+  move:["Sit in the car until the meeting is over, then drive home.","Arrive late, leave early, and don't talk to anyone.","Walk in, sit down, and if it's hard, say the simple true thing: \"I'm back after a while, and I'm glad to be here.\""],
+  moveCorrect:2,
+  teach:{name:"Mind reading, fortune telling — and checking the facts", what:"Two traps are running this scene. Mind reading: \"everyone will judge me.\" Fortune telling: \"I know exactly how it will go.\" Both predict the future as if it were already settled — and both fall to the same question from the Guide: what is the evidence? You have none. You haven't walked in yet.", why:"Unfounded fear urges avoidance, and the Guide's answer is opposite action: approaching a manageable situation gradually, instead of doing what the fear says. The car is the avoidance. The room is the experiment — a safe, planned action that tests the prediction. And the room is full of people who came back themselves. That's what the room is for.", how:"Check the facts, then walk in. Sit down. If it's hard, say the simple true thing — \"I'm back after a while, and I'm glad to be here\" — and let the room answer the prediction for you. You don't have to feel ready. You just have to walk in.", example:"\"I'm back after a while, and I'm glad to be here.\" Said out loud, in the room, on the day you came back — that's the prediction tested, and the fear answered."},
+  hint1:"\"Everyone will judge me\" and \"I know how it will go\" are both predictions without evidence. Which response names the traps — and remembers what the door is for?",
+  hint2:"Sitting in the car and slipping in and out both keep you outside the room. Which move walks in — and says the simple true thing?"},
+ {title:"Part 3 — Case 6 — A Slip on a Milestone Day",
+  story:"Your birthday. Your sobriety anniversary week. A day that was supposed to mean something — and instead it holds a slip. The hurt is sharper because of the day, and the voice knows it: you should have been stronger, you should have known better, a day like this should have protected you.",
+  signal:"Signal: a milestone day — the hurt is sharper because the day mattered.",
+  feeling:"The hurt is real. The story about what it means still needs checking.",
+  resp:["\"A milestone day made it hurt more — but the hurt is a feeling, not a fact about the year. I can be disappointed and still come back today.\"","\"I should have been stronger. I should have known better. I should have —\"","\"Milestone days are cursed for me. It was always going to happen today.\"","\"Celebrate the old way, just this once, to fix the day.\""],
+  respCorrect:0,
+  move:["Punish yourself for ruining the day — skip meals, skip sleep, sit in it alone.","Name the feeling, do one kind thing for yourself, and mark the milestone honestly — the year of practice still counts, and today is a new day to add to it.","Pretend the milestone never happened and never mention it again."],
+  moveCorrect:1,
+  teach:{name:"Should statements — and talking to yourself like a friend", what:"\"I should have been stronger\" is a should statement: a rigid rule that creates shame. The Guide names it as a thinking trap, and it always sounds like a verdict. Next to it sits emotional reasoning — \"I feel it, therefore it must be true\" — because the hurt is real, so the story about the hurt feels real too. But a feeling is real, and the story attached to it still needs checking.", why:"The Guide's question for a trap like this is: what would you say to someone you care about? You would not tell a friend their whole year was worthless because one milestone day hurt. You would tell them the year still counts, the hurt makes sense, and today is still theirs. Talk to yourself the way you'd talk to them — that's not letting yourself off the hook. It's what makes the next right thing possible.", how:"Name the feeling — disappointed, ashamed, sad — and do one small kind thing for yourself: eat, drink water, step outside. Then mark the milestone honestly: the year of practice still counts, and today is a new day to add to it. Disappointment and a comeback can both be true at once.", example:"\"The day hurt, and the year still counts. I'm disappointed — and I'm coming back today.\" Said to yourself the way you'd say it to a friend."},
+  hint1:"\"Should have\" is a rigid rule, not a fact — and \"cursed\" predicts a future nobody can know. Which response lets the hurt be real without letting it rewrite the year?",
+  hint2:"Punishment and pretending both dodge the day. Which move names the feeling, does one kind thing — and marks the milestone honestly?"},
+ {title:"Part 3 — Case 7 — Helping Someone Else Return While You're Shaky",
+  story:"A newcomer at the meeting pulls you aside: they slipped last night, they're sure they're done, and they heard you came back once. They want your help. And you're shaky yourself this week — tired, stretched thin, one bad day from wobbling. The voice says you have to fix them, perfectly, or you're failing them too.",
+  signal:"Signal: someone needs your help — and you're shaky yourself this week.",
+  feeling:"You don't have to be steady to be useful. You do have to be honest.",
+  resp:["\"I have to fix them, or I'm failing them too. Their recovery is on me now.\"","\"I can be honest about where I am and still walk with them — I don't have to be perfect to be useful, and I don't have to carry what isn't mine.\"","\"I'm too shaky to help anyone. I'm useless to them.\"","\"I'll tell them my whole story, every detail, to prove I understand.\""],
+  respCorrect:1,
+  move:["Check HALT and your own plan first, be honest about your limits, and walk the next step together — and call your own sponsor after.","Take on their whole recovery for them — their calls, their plan, their choices.","Send them away. Shaky people shouldn't help anyone."],
+  moveCorrect:0,
+  teach:{name:"Personalization — you can't carry what isn't yours", what:"\"Their recovery is on me\" is personalization: taking responsibility for things outside your control. The Guide names it as a thinking trap. You can walk with someone. You cannot recover for them — and trying to will empty you out, which helps nobody, least of all you.", why:"Helping works when it's honest about limits. The Guide's PLEASE reminder says to care for physical health first — eat, sleep, rest — because a stretched-thin helper is a wobbling helper. HALT first: hungry, angry, lonely, tired. Check your own basics, say plainly where you are, and offer what you can actually give: the next step, walked together.", how:"Check your own HALT and your own plan first. Be honest about your limits — \"I'm shaky this week too, and here's what I can do\" — then walk the next right thing together, today. And call your own sponsor after. Helpers need their people too.", example:"\"I'm shaky this week too — and I can still walk the next step with you. Let's call my sponsor's suggestion together, and I'll call mine after.\" Honest limits, shared step."},
+  hint1:"\"I have to fix them\" carries what isn't yours, and \"I'm useless\" throws away what you can give. Which response is honest about both — your limits and your help?",
+  hint2:"Taking on their whole recovery and sending them away both dodge the real help. Which move checks your own basics first — then walks the next step together?"},
+ {title:"Part 3 — Case 8 — The Return That Sticks",
+  story:"Here you are. A year clean and a slip, a circle you disappeared on and came back to, your kids, a third slip in a month, a meeting after a long absence, a milestone day that hurt, a newcomer you helped while you were shaky. Now the question isn't whether you can come back. It's how you build the return so it holds.",
+  signal:"Signal: not whether you can come back — how the return holds.",
+  feeling:"The return that sticks is the one that's written, shared, and practised.",
+  resp:["\"I need a perfect new plan before I can start again.\"","\"I'll just be strong from now on. Willpower is the whole plan.\"","\"The plan that holds is the one I've practised: warning signs, who I call, what I do at that exact moment — written down, shared, and used more than once.\"","\"Plans don't work for people like me.\""],
+  respCorrect:2,
+  move:["Keep the plan in your head, where it's safe from anyone judging it.","Write it down, share it with your sponsor and one safe person, and rehearse it — walk through the hard moment before it comes, so the next step is already decided.","Wait for the next slip to test whether the plan works."],
+  moveCorrect:1,
+  teach:{name:"The plan that holds — written, shared, rehearsed", what:"A plan that holds is not a perfect plan. It's a practised one: the warning signs, who you call, and what you do at that exact moment — written down, shared with your sponsor and one safe person, and used more than once, on different days. That's the mastery rule from the whole game: a skill counts when it's done more than once, on different days.", why:"A plan kept in your head is a plan nobody can help you keep — and \"just be strong\" is a wish, not a plan. Rehearsing the hard moment before it comes means the next step is already decided when the moment arrives: tired, lonely, Saturday, the old friend's text — call my sponsor before I answer anyone else. Decided now, not decided in the moment.", how:"Write it down. Share it. Rehearse it — walk through the hard moment out loud, with your sponsor, before it happens. Then use it, and when it works, use it again. The return is the recovery — and a return you can repeat is a return that sticks.", example:"Warning signs, who I call, what I do at that exact moment — written down, shared, rehearsed, used twice. That's not a perfect plan. That's a plan that holds."},
+  hint1:"A perfect new plan, willpower alone, and \"plans don't work for me\" all skip the practice. Which response names the plan that actually holds?",
+  hint2:"A plan in your head can't be helped with, and waiting for the next slip is testing it the hardest way. Which move writes it, shares it — and rehearses it before the moment comes?"}
+];
+</script>
 <script>
 /* ============ GAME STATE ============ */
 const SAVE_KEY = "slipReturnV01";
-let part = 1; // 1 = Part 1, 2 = Part 2 (Deeper Waters)
+let part = 1; // 1 = Part 1, 2 = Part 2 (Deeper Waters), 3 = Part 3 (The Long Return)
 let caseIdx = 0;
-let score = 0;
+let score = 0; // total score = sum of partScores, kept in sync by addScore()
 let stage = 0; // 0 = pick kind response, 1 = pick right move
 let hintsUsedThisCase = 0;
+let caseWrongPicks = 0; // wrong picks in the current case — gates the clean bonus
+let stepWrong = false; // a wrong pick already happened on the current step
 let gameWon = false; // Part 1 done
 let part2Done = false; // Part 2 done
+let part3Done = false; // Part 3 done
+/* Earned unlocks: a set that only grows. Winning a part unlocks the next;
+   replaying a part resets its win flag but NEVER its unlock — a part
+   already started stays open, and an earned unlock is never taken back. */
+let unlocked = {1:true, 2:false, 3:false};
 /* Per-part progress, so switching parts never loses the other part's place. */
-let p1Idx = 0, p1Stage = 0, p1Hints = 0;
-let p2Idx = 0, p2Stage = 0, p2Hints = 0;
+let p1Idx = 0, p1Stage = 0, p1Hints = 0, p1Wrong = 0, p1StepWrong = 0;
+let p2Idx = 0, p2Stage = 0, p2Hints = 0, p2Wrong = 0, p2StepWrong = 0;
+let p3Idx = 0, p3Stage = 0, p3Hints = 0, p3Wrong = 0, p3StepWrong = 0;
+/* Per-part scores: replaying a part resets only that part's points. */
+let partScores = {1:0, 2:0, 3:0};
+let bestScore = 0;
+/* Learning progress: first-try accuracy over all steps ever completed. */
+let totalPicks = 0;
+let firstTryCorrect = 0;
+let stepsCompleted = 0;
+let runs = []; // last 5 completed parts: {part, score, accuracy, date}
 
-function activeCases(){ return part === 2 ? CASES2 : CASES; }
-function partDone(){ return part === 2 ? part2Done : gameWon; }
+function activeCases(){ return part === 3 ? CASES3 : part === 2 ? CASES2 : CASES; }
+function partDone(){ return part === 3 ? part3Done : part === 2 ? part2Done : gameWon; }
 function syncPart(){
-  if(part === 2){ p2Idx = caseIdx; p2Stage = stage; p2Hints = hintsUsedThisCase; }
-  else { p1Idx = caseIdx; p1Stage = stage; p1Hints = hintsUsedThisCase; }
+  if(part === 3){ p3Idx = caseIdx; p3Stage = stage; p3Hints = hintsUsedThisCase; p3Wrong = caseWrongPicks; p3StepWrong = stepWrong ? 1 : 0; }
+  else if(part === 2){ p2Idx = caseIdx; p2Stage = stage; p2Hints = hintsUsedThisCase; p2Wrong = caseWrongPicks; p2StepWrong = stepWrong ? 1 : 0; }
+  else { p1Idx = caseIdx; p1Stage = stage; p1Hints = hintsUsedThisCase; p1Wrong = caseWrongPicks; p1StepWrong = stepWrong ? 1 : 0; }
 }
 function loadPartState(){
-  if(part === 2){ caseIdx = p2Idx; stage = p2Stage; hintsUsedThisCase = p2Hints; }
-  else { caseIdx = p1Idx; stage = p1Stage; hintsUsedThisCase = p1Hints; }
+  if(part === 3){ caseIdx = p3Idx; stage = p3Stage; hintsUsedThisCase = p3Hints; caseWrongPicks = p3Wrong; stepWrong = !!p3StepWrong; }
+  else if(part === 2){ caseIdx = p2Idx; stage = p2Stage; hintsUsedThisCase = p2Hints; caseWrongPicks = p2Wrong; stepWrong = !!p2StepWrong; }
+  else { caseIdx = p1Idx; stage = p1Stage; hintsUsedThisCase = p1Hints; caseWrongPicks = p1Wrong; stepWrong = !!p1StepWrong; }
+}
+function totalScore(){ return (partScores[1]||0) + (partScores[2]||0) + (partScores[3]||0); }
+/* ALL score changes go through here. partScores may go negative: the debt
+   is real, so a wrong pick always costs −10 even when the total is 0 — a
+   penalty at 0 does not vanish, it is paid off by the next points earned
+   in that part. Only the DISPLAYED total floors at 0, so the player never
+   sees a negative. */
+function addScore(delta){
+  partScores[part] = (partScores[part]||0) + delta;
+  score = Math.max(0, totalScore());
+  if(score > bestScore) bestScore = score;
+}
+function accuracyPct(){ return stepsCompleted ? Math.round((firstTryCorrect / stepsCompleted) * 100) : null; }
+function progressHTML(){
+  const acc = accuracyPct();
+  let s = "Total score <b>" + score + "</b> &nbsp;•&nbsp; Best total <b>" + bestScore + "</b> &nbsp;•&nbsp; Runs completed <b>" + runs.length + "</b>";
+  if(acc === null){ s += " &nbsp;•&nbsp; First-try accuracy — no steps completed yet"; }
+  else {
+    s += " &nbsp;•&nbsp; First-try accuracy <b>" + acc + "%</b>";
+    if(runs.length >= 2){
+      const last = runs[runs.length-1].accuracy, prev = runs[runs.length-2].accuracy;
+      s += " — last run " + last + "%" + (last > prev ? ", up from " + prev + "% the run before" : last < prev ? ", down from " + prev + "% the run before" : ", same as the run before (" + prev + "%)");
+    } else if(runs.length === 1){
+      s += " — last run " + runs[0].accuracy + "% (first run recorded)";
+    }
+  }
+  return s;
 }
 
 function save(){
   syncPart();
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({part, score, gameWon, part2Done, p1Idx, p1Stage, p1Hints, p2Idx, p2Stage, p2Hints})); }catch(e){}
+  if(score > bestScore) bestScore = score;
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({part, score, gameWon, part2Done, part3Done, unlocked, p1Idx, p1Stage, p1Hints, p1Wrong, p1StepWrong, p2Idx, p2Stage, p2Hints, p2Wrong, p2StepWrong, p3Idx, p3Stage, p3Hints, p3Wrong, p3StepWrong, partScores, bestScore, totalPicks, firstTryCorrect, stepsCompleted, runs})); }catch(e){}
 }
 function load(){
   try{
     const raw = localStorage.getItem(SAVE_KEY);
     if(!raw) return false;
     const s = JSON.parse(raw);
-    score = s.score||0; gameWon = !!s.gameWon; part2Done = !!s.part2Done;
+    score = s.score||0; gameWon = !!s.gameWon; part2Done = !!s.part2Done; part3Done = !!s.part3Done;
+    bestScore = s.bestScore||0; totalPicks = s.totalPicks||0; firstTryCorrect = s.firstTryCorrect||0; stepsCompleted = s.stepsCompleted||0;
+    runs = Array.isArray(s.runs) ? s.runs.slice(-5) : [];
     if(typeof s.part === "number"){
       /* v0.2 save: per-part progress. */
-      part = s.part===2 ? 2 : 1;
-      p1Idx = s.p1Idx||0; p1Stage = s.p1Stage||0; p1Hints = s.p1Hints||0;
-      p2Idx = s.p2Idx||0; p2Stage = s.p2Stage||0; p2Hints = s.p2Hints||0;
+      part = (s.part===2 || s.part===3) ? s.part : 1;
+      p1Idx = s.p1Idx||0; p1Stage = s.p1Stage||0; p1Hints = s.p1Hints||0; p1Wrong = s.p1Wrong||0; p1StepWrong = s.p1StepWrong||0;
+      p2Idx = s.p2Idx||0; p2Stage = s.p2Stage||0; p2Hints = s.p2Hints||0; p2Wrong = s.p2Wrong||0; p2StepWrong = s.p2StepWrong||0;
+      p3Idx = s.p3Idx||0; p3Stage = s.p3Stage||0; p3Hints = s.p3Hints||0; p3Wrong = s.p3Wrong||0; p3StepWrong = s.p3StepWrong||0;
     } else {
       /* v0.1 save: all progress was Part 1. Keep it exactly. */
       part = 1;
-      p1Idx = s.caseIdx||0; p1Stage = s.stage||0; p1Hints = s.hintsUsedThisCase||0;
-      p2Idx = 0; p2Stage = 0; p2Hints = 0;
+      p1Idx = s.caseIdx||0; p1Stage = s.stage||0; p1Hints = s.hintsUsedThisCase||0; p1Wrong = 0; p1StepWrong = 0;
+      p2Idx = 0; p2Stage = 0; p2Hints = 0; p2Wrong = 0; p2StepWrong = 0;
+      p3Idx = 0; p3Stage = 0; p3Hints = 0; p3Wrong = 0; p3StepWrong = 0;
     }
     loadPartState();
+    /* MIGRATION: old saves have one total score and no partScores. Attribute
+       the whole old total to the highest part won (or the part in progress),
+       so the total score and rank do not change on upgrade. */
+    if(s.partScores && typeof s.partScores === "object"){
+      partScores = {1: s.partScores[1]||0, 2: s.partScores[2]||0, 3: s.partScores[3]||0};
+    } else {
+      const target = part2Done ? 2 : gameWon ? 1 : part;
+      partScores = {1:0, 2:0, 3:0};
+      partScores[target] = score;
+    }
+    /* UNLOCKS MIGRATION: old saves have no unlock set — derive it from
+       what the player actually did, so nobody loses access they already
+       had. A part is unlocked if the previous part was won OR the part
+       was already started (any progress, points, or the part in progress).
+       In particular, a save that started Part 2 without winning Part 1
+       keeps Part 2 open. */
+    if(s.unlocked && typeof s.unlocked === "object"){
+      unlocked = {1:true, 2:!!s.unlocked[2], 3:!!s.unlocked[3]};
+    } else {
+      unlocked = {1:true,
+        2: gameWon || part2Done || p2Idx > 0 || p2Stage > 0 || p2Hints > 0 || p2Wrong > 0 || (partScores[2]||0) !== 0 || part === 2,
+        3: part2Done || part3Done || p3Idx > 0 || p3Stage > 0 || p3Hints > 0 || p3Wrong > 0 || (partScores[3]||0) !== 0 || part === 3};
+    }
+    score = Math.max(0, totalScore());
+    if(score > bestScore) bestScore = score;
     if(caseIdx >= activeCases().length){ caseIdx = activeCases().length - 1; }
     return true;
   }catch(e){ return false; }
 }
 function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); }
 function restartCase(){
-  stage = 0; hintsUsedThisCase = 0; save(); renderCase();
-  showFeedback("Case restarted. Fresh look, friend.", "ok");
+  /* DEFENSE IN DEPTH (restart-farm fix): if the current case was already
+     completed — the last case of a won part, where caseIdx never advances
+     past it — refund its FULL banked points (step 1 +50, step 2 +50, clean
+     bonus +20 if earned) before resetting, and un-win the part until the
+     case is closed again, so the refund can only happen once. Unlocks stay:
+     an earned unlock is never taken back. Hints and wrong picks already
+     made stay counted against the clean bonus — restarting a case does not
+     wash them away. */
+  const completed = partDone() && caseIdx >= activeCases().length - 1;
+  if(completed){
+    const clean = caseWrongPicks === 0 && hintsUsedThisCase === 0;
+    addScore(-(100 + (clean ? 20 : 0)));
+    if(part === 3){ part3Done = false; } else if(part === 2){ part2Done = false; } else { gameWon = false; }
+  } else if(stage === 1){
+    /* Step 1 was already scored if we are on step 2: take those 50 back so
+       the step can be re-earned, never double-counted. */
+    addScore(-50);
+  }
+  stage = 0; stepWrong = false; save(); renderCase();
+  showFeedback(completed ? "Case restarted. Its full banked points were taken back so you re-earn them — no double-counting." : "Case restarted. Fresh look, friend. (Step 1 points were taken back so you re-earn them — no double-counting.)", "ok");
+}
+/* Replay one part only: its cases, its win flag and its points reset.
+   Other parts, best total and learning progress are untouched. */
+function replayPart(p){
+  syncPart();
+  partScores[p] = 0;
+  if(p === 1){ p1Idx = 0; p1Stage = 0; p1Hints = 0; p1Wrong = 0; p1StepWrong = 0; gameWon = false; }
+  else if(p === 2){ p2Idx = 0; p2Stage = 0; p2Hints = 0; p2Wrong = 0; p2StepWrong = 0; part2Done = false; }
+  else { p3Idx = 0; p3Stage = 0; p3Hints = 0; p3Wrong = 0; p3StepWrong = 0; part3Done = false; }
+  score = Math.max(0, totalScore());
+  if(part === p){ caseIdx = 0; stage = 0; hintsUsedThisCase = 0; caseWrongPicks = 0; stepWrong = false; }
+  save(); showPartSelector();
 }
 function rankFor(s){
+  if(s>=2680) return "Legend of the Long Return";
   if(s>=1750) return "Legend of the Return";
   if(s>=850) return "Comeback Keeper";
   if(s>=700) return "Trusted Return";
@@ -358,13 +574,24 @@ function updateProgress(){
   document.getElementById("caseLabel").textContent = "Part " + part + " — " + (Math.min(caseIdx+1,8)) + " / 8";
   document.getElementById("scoreLabel").textContent = score;
   document.getElementById("rankLabel").textContent = rankFor(score);
+  /* PRIMARY restart-farm fix: once the part is won, Restart Case is
+     disabled — the legitimate replay is the Replay button, which resets
+     the part's points. Restart Case is only for retrying a case
+     mid-attempt. */
+  document.getElementById("btnRestartCase").disabled = partDone();
+  /* HINT-DRAIN fix (same layer as the Restart button): once the part is
+     won, the Hint button is disabled — a won part's last case must not
+     keep deducting 10 pts per hint click with no restart. The legitimate
+     replay is the Replay button, which clears the won flag and
+     re-enables the button through updateProgress(). */
+  document.getElementById("btnHint").disabled = partDone();
   const pct = Math.round(((caseIdx + (stage?0.5:0)) / 8)*100);
   document.getElementById("barFill").style.width = Math.min(100,pct) + "%";
 }
 function teachHTMLGeneral(){
   return "<p><b>The core idea</b> — a slip is a moment, not an identity. Every case here has two steps: <b>1)</b> pick the kind response — what you say to yourself about what happened, <b>2)</b> pick the right move — what you do next.</p>"
     + "<p>Shame says \"you are the slip.\" Kindness says \"the slip is one thing that happened.\" Telling someone, doing the basics, and going back to the plan — that's the return, and the return is the recovery.</p>"
-    + "<p>+50 points per step, +20 bonus if you finish the case with no hints. The lessons come from the Recovery Learning Laboratory and the Guide — self-compassion, repair, and coming back.</p>";
+    + "<p>+50 points per step. Finish a case with no wrong picks and no hints and you earn a +20 clean bonus — no wrong picks, no hints. A wrong pick costs &minus;10 points, and a hint costs &minus;10 points. The score you see never goes below 0 — a penalty at 0 is a debt the next points in that part pay off. The lessons come from the Recovery Learning Laboratory and the Guide — CBT, DBT, HALT, self-compassion, repair, and coming back.</p>";
 }
 function teachHTMLCase(c){
   const t = c.teach;
@@ -409,6 +636,7 @@ function renderCase(){
   }
   updateProgress(); save();
   if(partDone()) showWin();
+  else document.getElementById("winPanel").style.display = "none";
 }
 function showPartSelector(){
   save();
@@ -416,13 +644,22 @@ function showPartSelector(){
   document.getElementById("casePanel").style.display = "none";
   document.getElementById("winPanel").style.display = "none";
   const bits = [];
-  if(gameWon || p1Idx > 0 || score > 0) bits.push("Part 1: " + (gameWon ? "complete" : "case " + (p1Idx+1) + " of 8"));
+  if(gameWon || p1Idx > 0 || (partScores[1]||0) > 0) bits.push("Part 1: " + (gameWon ? "complete" : "case " + (p1Idx+1) + " of 8"));
   if(part2Done || p2Idx > 0) bits.push("Part 2: " + (part2Done ? "complete" : "case " + (p2Idx+1) + " of 8"));
+  if(part3Done || p3Idx > 0) bits.push("Part 3: " + (part3Done ? "complete" : "case " + (p3Idx+1) + " of 8"));
   document.getElementById("resumeNote").textContent = bits.length
     ? "Saved progress — " + bits.join(" • ") + ". Total score " + score + ". Pick a part to continue where you left off."
     : "No saved progress yet — pick a part to begin. Your progress saves on this device, so you can come back any time.";
+  document.getElementById("progressNote").innerHTML = progressHTML();
+  const b2 = document.getElementById("btnPart2"), b3 = document.getElementById("btnPart3");
+  b2.disabled = !unlocked[2];
+  b2.textContent = unlocked[2] ? "▶ Part 2 — Deeper Waters" : "🔒 Part 2 — Deeper Waters (finish Part 1 to unlock)";
+  b3.disabled = !unlocked[3];
+  b3.textContent = unlocked[3] ? "▶ Part 3 — The Long Return" : "🔒 Part 3 — The Long Return (finish Part 2 to unlock)";
 }
 function startPart(p){
+  if(p === 2 && !unlocked[2]) return;
+  if(p === 3 && !unlocked[3]) return;
   syncPart();
   part = p;
   loadPartState();
@@ -433,7 +670,10 @@ function startPart(p){
   renderCase();
 }
 function showWin(){
-  if(part === 2){
+  if(part === 3){
+    document.getElementById("winTitle").textContent = "🔄 PART 3 COMPLETE — LEGEND OF THE LONG RETURN";
+    document.getElementById("winText").innerHTML = "All 8 Part 3 cases closed. You slipped after a year clean and kept the year, you came back to your circle after disappearing on them, you faced your kids honestly and stayed steady, you looked at the third slip as a pattern and fixed the warning sign, you walked back into the meeting after a long absence, you let a milestone day hurt without letting it rewrite the year, you helped someone else return while you were shaky yourself — and you built the plan that holds: written down, shared, rehearsed, used more than once. That's not a failure story. That's a recovery story, three times over. The return is the recovery — and a return you can repeat is a return that sticks. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+  } else if(part === 2){
     document.getElementById("winTitle").textContent = "🔄 PART 2 COMPLETE — LEGEND OF THE RETURN";
     document.getElementById("winText").innerHTML = "All 8 Part 2 cases closed. You slipped at work and went back the next morning, you celebrated the good news the new way, you told on the slip nobody saw, you had the two hard conversations — sponsor and family — you slipped a second time and came back again, you fixed the warning sign instead of throwing out the plan, and ninety days later you handed the return on to someone who needed it. That's not a failure story. That's a recovery story, twice over. A slip is a data point, not a verdict — and the return is the recovery. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
   } else {
@@ -441,57 +681,100 @@ function showWin(){
     document.getElementById("winText").innerHTML = "All 8 cases closed. You slipped, you told someone, you did the basics, you made the repair, you went back to the plan, you learned the warning sign — and you kept coming back for thirty days. That's not a failure story. That's a recovery story. A slip is a moment, not an identity, and the return is the recovery. Part 2 — Deeper Waters — is waiting when you're ready: harder returns, a second slip, and the long road back. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
   }
   document.getElementById("winPanel").style.display = "block";
+  document.getElementById("btnRestartCase").disabled = true;
+  document.getElementById("btnHint").disabled = true;
   document.getElementById("finalScore").textContent = score;
   document.getElementById("finalRank").textContent = rankFor(score);
+  document.getElementById("winProgress").innerHTML = progressHTML();
   document.getElementById("barFill").style.width = "100%";
 }
 function pickResp(i, btn){
+  /* LIVE-CHOICES guard: after the part is won, renderCase() still rebuilds
+     the last case's choices live, so a click here must award nothing.
+     partDone() is per current part (gameWon only covers Part 1). The
+     legitimate replay is restartCase()/replayPart(), which clear the won
+     flag first, so replayed cases still play normally. */
+  if(partDone()) return;
   const c = activeCases()[caseIdx];
+  totalPicks++;
   if(i === c.respCorrect){
-    score += 50;
+    if(!stepWrong) firstTryCorrect++;
+    stepsCompleted++;
+    addScore(50);
+    stepWrong = false;
     btn.classList.add("correct");
     document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
     showFeedback("✓ That's the kind response — the truth, said kindly, with room to come back. +50 pts\nNow step 2: pick the right move. What do you do next?", "ok");
     stage = 1;
+    updateProgress(); save();
     setTimeout(renderCase, 900);
   } else {
+    addScore(-10);
+    stepWrong = true;
+    caseWrongPicks++;
     btn.classList.add("wrong");
     btn.disabled = true;
-    showFeedback("Not quite — that one is shame talking, or hiding, or blaming. Shame turns one moment into a whole identity. Read all four again — which one tells the truth, kindly, and leaves room to come back?", "no");
+    showFeedback("Not quite — \u221210 pts. That one is shame talking, or hiding, or blaming. Shame turns one moment into a whole identity. Read all four again — which one tells the truth, kindly, and leaves room to come back?", "no");
     updateProgress(); save();
   }
 }
 function pickMove(i, btn){
+  /* LIVE-CHOICES guard: see pickResp — a won part's last case must not
+     re-award points on a re-click, with no restart involved. */
+  if(partDone()) return;
   const c = activeCases()[caseIdx];
+  totalPicks++;
   if(i === c.moveCorrect){
-    score += 50;
+    if(!stepWrong) firstTryCorrect++;
+    stepsCompleted++;
+    addScore(50);
+    stepWrong = false;
     btn.classList.add("correct");
     document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
-    const bonus = hintsUsedThisCase === 0 ? 20 : 0;
-    score += bonus;
-    showFeedback("✓ Case closed! +50 pts" + (bonus ? " +20 no-hint bonus!" : "") + "\nThe move: \"" + c.move[c.moveCorrect] + "\"", "ok");
+    /* Clean bonus: only with zero wrong picks AND zero hints in this case. */
+    const clean = caseWrongPicks === 0 && hintsUsedThisCase === 0;
+    const bonus = clean ? 20 : 0;
+    addScore(bonus);
+    showFeedback("✓ Case closed! +50 pts" + (bonus ? " +20 clean bonus — no wrong picks, no hints!" : " (no clean bonus — " + (caseWrongPicks > 0 ? "wrong picks this case" : "a hint was used") + ")") + "\nThe move: \"" + c.move[c.moveCorrect] + "\"", "ok");
+    updateProgress(); save();
     setTimeout(function(){ completeCase(); }, 1100);
   } else {
+    addScore(-10);
+    stepWrong = true;
+    caseWrongPicks++;
     btn.classList.add("wrong");
     btn.disabled = true;
-    showFeedback("Not the right move. One of the other two hides what's happening, the other makes it worse. Read all three again — which one moves you back toward people, the plan, and the next right thing?", "no");
+    showFeedback("Not the right move — \u221210 pts. One of the other two hides what's happening, the other makes it worse. Read all three again — which one moves you back toward people, the plan, and the next right thing?", "no");
     updateProgress(); save();
   }
 }
 function completeCase(){
   if(caseIdx >= activeCases().length - 1){
-    if(part === 2){ part2Done = true; } else { gameWon = true; }
+    /* Winning a part unlocks the next — and the unlock is earned for
+       good: replaying the part later never takes it back. */
+    if(part === 3){ part3Done = true; } else if(part === 2){ part2Done = true; unlocked[3] = true; } else { gameWon = true; unlocked[2] = true; }
+    const acc = accuracyPct();
+    runs.push({part: part, score: score, accuracy: acc === null ? 0 : acc, date: new Date().toISOString().slice(0,10)});
+    runs = runs.slice(-5);
     save(); renderCase();
     return;
   }
-  caseIdx++; stage = 0; hintsUsedThisCase = 0; save();
+  caseIdx++; stage = 0; hintsUsedThisCase = 0; caseWrongPicks = 0; stepWrong = false; save();
   clearFeedback();
   renderCase();
   showFeedback("— Next case unlocked. —", "ok");
 }
 function showHint(){
+  /* HINT-DRAIN guard: after the part is won, a hint must cost nothing —
+     the won part's last case is still on screen and showHint() had no
+     won-state check, so each click drained 10 pts with no restart and
+     could drop the score-based rank after the part was already won.
+     partDone() is per current part. The legitimate replay is
+     restartCase()/replayPart(), which clear the won flag first, so
+     hints mid-attempt still cost 10 as designed. */
+  if(partDone()) return;
   const c = activeCases()[caseIdx];
-  score = Math.max(0, score - 10);
+  addScore(-10);
   hintsUsedThisCase++;
   const text = stage === 0 ? c.hint1 : c.hint2;
   document.getElementById("hintArea").innerHTML = "<div class=\"hint-box\">💡 HINT (−10 pts)\n" + text + "</div>";
@@ -503,6 +786,10 @@ document.getElementById("btnRestartGame").onclick = restartGame;
 document.getElementById("btnPartSelect").onclick = showPartSelector;
 document.getElementById("btnPart1").onclick = function(){ startPart(1); };
 document.getElementById("btnPart2").onclick = function(){ startPart(2); };
+document.getElementById("btnPart3").onclick = function(){ startPart(3); };
+document.getElementById("btnReplay1").onclick = function(){ replayPart(1); };
+document.getElementById("btnReplay2").onclick = function(){ replayPart(2); };
+document.getElementById("btnReplay3").onclick = function(){ replayPart(3); };
 load();
 showPartSelector();
 </script>

@@ -49,7 +49,7 @@
 <body>
 <header>
   <h1>🗺️ THE TRIGGER MAP — Find Your Way Through</h1>
-  <p>A recovery game about days full of triggers — and the skills you already know. Two days on the map: Part 1, the first day, and Part 2, the harder day.</p>
+  <p>A recovery game about days full of triggers — and the skills you already know. Three days on the map: Part 1, the first day; Part 2, the harder day; and Part 3, the longest day.</p>
   <div class="progress">
     <span class="pill">Stop <b id="caseLabel">1 / 8</b></span>
     <span class="pill">Score <b id="scoreLabel">0</b></span>
@@ -60,12 +60,20 @@
 <main>
   <section class="panel" id="partPanel" style="display:none">
     <h2>🗺️ Choose your day</h2>
-    <div class="story">Two days on the map. Part 1 is the first day — eight stops, one trigger at a time. Part 2 is the harder day — the same skills, but the triggers stack and come two at once. Play either day, in either order. Your progress on each day is saved.</div>
+    <div class="story">Three days on the map. Part 1 is the first day — eight stops, one trigger at a time. Part 2 is the harder day — the same skills, but the triggers stack and come two at once. Part 3 is the longest day — three triggers at once, and a capstone where every trigger hits at once. Each day unlocks when the one before it is finished, and once a day is open it stays open — replaying an earlier day never locks it again. Your progress on each day is saved.</div>
     <div class="choices" style="margin-top:14px">
       <button id="btnPart1" class="primary">Part 1 — The First Day<span id="part1Status"></span></button>
       <button id="btnPart2" class="primary">Part 2 — The Harder Day<span id="part2Status"></span></button>
+      <button id="btnPart3" class="primary">Part 3 — The Longest Day<span id="part3Status"></span></button>
     </div>
-    <p style="color:var(--muted);font-size:13px">Part 2 revisits every skill — CBT, DBT, urge surfing, HALT, connection, identity — and asks for the right one at the right moment, under pressure.</p>
+    <div class="btns">
+      <button id="btnReplay1">↻ Replay Part 1</button>
+      <button id="btnReplay2">↻ Replay Part 2</button>
+      <button id="btnReplay3">↻ Replay Part 3</button>
+    </div>
+    <p style="color:var(--muted);font-size:13px">Replay resets that day's points and progress, so you re-earn them — the total can never count the same points twice.</p>
+    <div class="teach" id="progressBox"></div>
+    <p style="color:var(--muted);font-size:13px">Part 2 revisits every skill — CBT, DBT, urge surfing, HALT, connection, identity — and asks for the right one at the right moment, under pressure. Part 3 adds the rest of the map — Check the Facts, Self-Soothe, DEAR MAN, Pros and Cons, Wise Mind, and three more distortions — on the longest day of all.</p>
   </section>
 
   <section class="panel" id="casePanel">
@@ -91,10 +99,11 @@
     <h2 id="winTitle">🗺️ MAP COMPLETE — PATHFINDER</h2>
     <p id="winText"></p>
     <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
+    <div class="teach" id="winProgress" style="text-align:left"></div>
     <div class="btns" style="justify-content:center" id="winPartBtns"></div>
     <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
   </section>
-  <footer>Thanatos Entertainment Universe • Educational Games • The Trigger Map v0.2 — Find Your Way Through • Part 2: The Harder Day<br>
+  <footer>Thanatos Entertainment Universe • Educational Games • The Trigger Map v0.3 — Find Your Way Through • Part 3: The Longest Day<br>
   Triggers are predictable. Map them, and you can walk through them instead of into them.<br>
   An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
 </main>
@@ -288,30 +297,171 @@ const CASES2 = [
   hint1:"The pile is too big to fix all at once. Which skill hits pause — so you can choose one thing?",
   hint2:"The invite and the secrecy both feed the pile. Which move fixes the body first — then calls someone — then rides the wave?"}
 ];
+/* ============ STOPS — PART 3: THE LONGEST DAY ============ */
+/* Same format as Parts 1 and 2, but the triggers stack three at a time,
+   and the capstone is the longest day: work stress, loneliness, an old
+   contact and a celebration, all in one stop, under time pressure.
+   New skills from the curriculum: Check the Facts, Self-Soothe, DEAR MAN,
+   Pros and Cons, Wise Mind (DBT) — plus three more CBT distortions:
+   should statements, all-or-nothing thinking, catastrophizing. */
+const CASES3 = [
+ {title:"Stop 1 — The Promotion",
+  story:"Good news at work — a promotion, finally. Coworkers want to celebrate at the old bar tonight. Then the old friend texts: \"Drinks on me, you earned it.\" You're tired, you skipped lunch, and the thought arrives right on time: you earned a real celebration, the old way.",
+  signal:"Signal: a celebration, an old contact, and two HALT letters lit — three triggers, one evening.",
+  feeling:"You earned a celebration. You didn't earn a relapse. Check what you actually know.",
+  skill:["Agree — you earned a real celebration, the old way.","Check the Facts — what do I actually know about tonight?","Pretend the promotion didn't happen.","Decide you're cured now — work is going well, so the old rules don't apply."],
+  skillCorrect:1,
+  move:["\"Go to the bar to prove you can handle it.\"","\"Say yes to the drinks and hope for the best.\"","\"Celebrate on purpose: dinner with a safe person, and a clear no to the old friend.\""],
+  moveCorrect:2,
+  teach:{name:"Check the Facts (DBT)", what:"Check the Facts means separating what you actually know from the story your mind adds. Fact: you got a promotion, the bar is a trigger, the old friend means well. Story: \"I deserve a real celebration\" and \"one drink won't count.\" Act on the fact, not the story.", why:"A thought that feels true runs the whole evening before the evening happens. Checking the facts puts a gap between the thought and you — and in that gap, you can choose a celebration that doesn't cost you the promotion you just earned.", how:"Ask three questions: What do I actually know? What am I adding to it? What would I do if I only believed the facts? Then do that: celebrate on purpose, with a safe person, and give the old friend a clear no.", example:"\"The promotion is real. The bar is a trigger. One drink won't count is a story\" — checked, and the evening gets celebrated with dinner instead of a bar."},
+  hint1:"The thought says \"you earned it.\" Which skill separates the fact — a promotion — from the story — that the old way is the reward?",
+  hint2:"Going to prove it and hoping for the best both obey the thought. Which move celebrates on purpose — with a safe person?"},
+ {title:"Stop 2 — The Phone at Midnight",
+  story:"1 a.m. You can't sleep. The house is quiet, the loneliness is thick, the evening was empty — and the phone is in your hand, the old number still saved under a nickname. The craving is loud, and arguing with it is only making it louder.",
+  signal:"Signal: loneliness, boredom, an old number in reach — three triggers, one dark hour.",
+  feeling:"You can't argue a 1 a.m. craving quiet. You can soothe the body until it settles.",
+  skill:["Scroll until you fall asleep with the phone in your hand.","Text the old number — just to talk, just this once.","Lie there and argue with the craving until you're exhausted.","Self-Soothe — comfort the senses so the body can settle."],
+  skillCorrect:3,
+  move:["\"Warm drink, slow breaths, a calm playlist, phone across the room — soothe first, sleep second.\"","\"Get up and clean the whole house to stay busy.\"","\"Keep the phone in your hand 'just in case'.\""],
+  moveCorrect:0,
+  teach:{name:"Self-Soothe (DBT)", what:"Self-Soothe is a distress-tolerance skill: when you can't fix the cause of the distress right now, you comfort the body through the five senses — vision, hearing, smell, taste, touch. A warm drink, a soft blanket, calm music, dim light. Kindness to the senses lowers the alarm.", why:"At 1 a.m. the problem isn't a decision — it's a body running on alarm, lonely and tired. Arguing with the craving feeds the alarm. Soothing gives the body something kind to listen to instead, and the alarm turns down on its own.", how:"Pick one sense at a time: taste — a warm drink; touch — a soft blanket; hearing — a calm playlist; vision — dim the light. Put the phone across the room. Soothe first, sleep second — you don't have to solve the night, just settle the body.", example:"Warm drink, slow breaths, calm music, phone across the room — and the 1 a.m. hour passes without a message sent."},
+  hint1:"You can't fix 1 a.m. loneliness by arguing with it. Which skill comforts the body through the senses?",
+  hint2:"Cleaning the whole house and keeping the phone close both keep the alarm on. Which move soothes first — then lets sleep come?"},
+ {title:"Stop 3 — The Should Storm",
+  story:"A setback today — a missed meeting, a routine slipped — and the shoulds arrive in a storm: \"I should be further along by now. I should have this figured out. I should never struggle.\" Each one sounds like motivation. Each one lands like shame.",
+  signal:"Signal: a setback, and a storm of shoulds turning it into a verdict.",
+  feeling:"A should that sounds like motivation but lands like shame isn't motivation. It's a rule that punishes.",
+  skill:["Name the distortion — should statements: rules that punish, not help.","Agree with the shoulds — they're true, so they must be helpful.","Add more shoulds until the list is perfect.","Decide the setback proves you'll never get there."],
+  skillCorrect:0,
+  move:["\"Keep the shoulds as your daily rules.\"","\"Reframe them: 'I wish I were further along — and I'm still here, still going. What's one small next step?'\"","\"Quit the routine so there are no more shoulds to break.\""],
+  moveCorrect:1,
+  teach:{name:"Name the distortion — should statements", what:"Should statements are a CBT distortion: \"should\", \"must\", \"ought\" turn a wish into a rule — \"I should be further along by now\" — and then the rule measures you and finds you failing. Naming it means seeing the rule for what it is: a punishment dressed as motivation.", why:"Shoulds sound like they push you forward, but they work like shame: they measure you against a rule nobody could meet every day, and the gap becomes proof you're failing. A wish plus a next step moves you forward. A should just keeps score.", how:"Catch the should. Name it: \"that's a should statement.\" Ask: is that a rule, or a wish? Turn it back into a wish — \"I wish I were further along\" — and add one small next step you can actually do today.", example:"\"I should be further along\" becomes \"I wish I were further along — and I'm still here, still going. One small step today.\" The wish moves. The should only punishes."},
+  hint1:"Three sentences that all start with \"should\" — rules that punish. Which skill names them?",
+  hint2:"Keeping the shoulds and quitting both obey the rule. Which move turns the rule back into a wish — and takes one small step?"},
+ {title:"Stop 4 — The Old Contact at the Celebration",
+  story:"A family celebration. Food, music, everyone there — and the old contact, smiling, holding out a drink: \"Come on, one won't hurt.\" Everyone is watching. You haven't eaten all day, and the pressure says: take it to keep the peace.",
+  signal:"Signal: a drink in reach, family pressure, an empty stomach — three triggers, one moment.",
+  feeling:"Keeping the peace by breaking your own promise isn't peace. It's a trade you'll regret.",
+  skill:["Take the drink to keep the peace and deal with it later.","Shout at them — make a scene so nobody offers again.","DEAR MAN — a clear, calm, assertive no.","Say yes now and deal with it later."],
+  skillCorrect:2,
+  move:["\"'No thanks, I'm good — I've got my soda right here.' Said calmly, once, no apology tour.\"","\"Explain your whole recovery story to the whole table.\"","\"Leave without a word and let them wonder.\""],
+  moveCorrect:0,
+  teach:{name:"DEAR MAN (DBT)", what:"DEAR MAN is the DBT skill for asking for what you need — or saying no — clearly and kindly: Describe the situation plainly. Express what you need. Assert it clearly. Reinforce it. Stay Mindful — repeat the no if pressed. Appear confident — steady voice, eye contact. Negotiate only where you can.", why:"Giving in breaks your promise. Shouting breaks the relationship. DEAR MAN protects both: a clear no, said calmly, once — \"No thanks, I'm good\" — is a full sentence. It doesn't need an apology tour or a whole life story behind it.", how:"Describe it plainly, express what you need, assert the no: \"No thanks, I'm good — I've got my soda right here.\" Reinforce it by staying and enjoying the celebration. If pressed, stay mindful and repeat the same no, same calm voice.", example:"\"No thanks, I'm good\" — said once, calmly, soda in hand — and the celebration goes on, with you in it, promise intact."},
+  hint1:"Giving in breaks the promise, shouting breaks the relationship. Which skill says a clear no and keeps both?",
+  hint2:"A long explanation and a silent exit both dodge the moment. Which move says the no once, calmly, and stays?"},
+ {title:"Stop 5 — The Slip Thought",
+  story:"You slipped in a small way today — one old habit, one moment, and you caught yourself after. And now the voice arrives, absolute and certain: \"You already ruined it. Might as well go all the way. Start over on Monday.\"",
+  signal:"Signal: one small slip, and a voice turning it into a whole verdict.",
+  feeling:"One slip is an event. \"It's all ruined\" is a verdict — and verdicts lie.",
+  skill:["Agree — it's ruined, go all the way.","Name the distortion — all-or-nothing thinking: one slip is not a whole relapse.","Hide the slip so nobody knows.","Punish yourself until the shame goes away."],
+  skillCorrect:1,
+  move:["\"Wait until Monday to start over.\"","\"Keep it secret and hope nobody notices.\"","\"Tell someone safe now, get back on the plan this hour — a slip is a data point, not a verdict.\""],
+  moveCorrect:2,
+  teach:{name:"Name the distortion — all-or-nothing thinking", what:"All-or-nothing thinking is a CBT distortion: seeing everything in black and white — perfect or ruined, clean or failed. One slip becomes \"everything is ruined,\" and \"ruined\" is a permission slip to keep going. Naming it means separating the event from the verdict: a slip is one event, and what happens next is still a choice.", why:"\"It's all ruined\" feels like honesty, but it's the distortion talking — and the distortion only ever points one way, toward more of the slip. The truth has somewhere to go: tell someone safe, get back on the plan this hour, not Monday.", how:"Catch the absolute words — \"ruined\", \"always\", \"never\", \"might as well\". Name it: \"that's all-or-nothing thinking.\" Say the event instead: \"I slipped once today.\" Then tell someone safe and return to the plan immediately — this hour.", example:"\"I slipped once today, I told someone, and I'm back on the plan\" — said the same day — is how a slip stays a data point instead of becoming a relapse."},
+  hint1:"One event became a whole verdict — perfect or ruined. Which skill names the black-and-white thinking?",
+  hint2:"Monday and secrecy both let the slip grow. Which move tells someone now — and gets back on the plan this hour?"},
+ {title:"Stop 6 — The 2 a.m. Bill",
+  story:"2 a.m. A bill you can't pay yet, and your mind is racing: \"I'll lose the apartment, lose the job, lose everything.\" You're tired, you're hungry, you're alone with it — and every ending your mind writes is the worst one.",
+  signal:"Signal: a bill, a tired and hungry body, and a mind writing only worst endings.",
+  feeling:"At 2 a.m., tired and hungry, every problem looks like the end. It isn't the end. It's the hour.",
+  skill:["Believe the worst ending — it feels certain, so it must be true.","Stay up all night solving everything at once.","Decide the bill proves you're a failure.","Name the distortion — catastrophizing: the worst ending is a prediction, not a fact."],
+  skillCorrect:3,
+  move:["\"Pay every bill tonight, right now, at 2 a.m.\"","\"Check the facts, fix the body first — eat, rest — then one call in the morning about the bill.\"","\"Ignore the bill forever and hope it goes away.\""],
+  moveCorrect:1,
+  teach:{name:"Name the distortion — catastrophizing", what:"Catastrophizing is a CBT distortion: jumping to the worst possible ending — \"I'll lose everything\" — and treating the prediction as a fact. Naming it means asking what you actually know: one bill, not yet paid, is a problem to solve — not a whole life ending.", why:"At 2 a.m., tired and hungry, the brain's alarm is at full volume — every problem looks like the end. Naming the distortion puts a gap between the thought and the fact. And fixing the body first — eat, rest — turns the alarm down before you try to solve anything.", how:"Catch the worst ending. Name it: \"that's catastrophizing.\" Ask: what do I actually know? Fix the body first — something to eat, some rest. Then one fact-based step in the morning: one call, one plan, one bill at a time.", example:"\"One bill I can't pay yet\" — named, eaten, slept on — becomes one call in the morning, not a whole life ending."},
+  hint1:"One bill became losing everything — the worst ending, treated as certain. Which skill names it?",
+  hint2:"Paying everything at 2 a.m. and ignoring it both obey the panic. Which move fixes the body first — then takes one real step in the morning?"},
+ {title:"Stop 7 — The Empty Evening, Again",
+  story:"Friday evening. Nothing planned, nobody around, the loneliness settling in — and the old number surfacing in your mind like it never left. The thought is smooth and simple: \"One call wouldn't hurt. Just to talk.\"",
+  signal:"Signal: an empty evening, loneliness, and the old number — three triggers, one quiet room.",
+  feeling:"The urge only ever shows you one side — the relief. Write out all four sides before it decides.",
+  skill:["Pros and Cons — write both sides before the urge decides.","Call the number — just to talk.","White-knuckle it alone until the evening passes.","Decide the loneliness means nobody cares."],
+  skillCorrect:0,
+  move:["\"Act on the urge now and sort it out later.\"","\"Wait for someone to notice you're struggling.\"","\"Read the list out loud to a safe person, then do the skillful side: one call to them instead.\""],
+  moveCorrect:2,
+  teach:{name:"Pros and Cons (DBT)", what:"Pros and Cons is a DBT distress-tolerance skill: when the urge is loud, write out four boxes — the pros of acting on the urge, the cons of acting, the pros of tolerating the distress, the cons of tolerating it. Read the list out loud to a safe person. Then choose the skillful side.", why:"The urge only ever shows you one side: the relief, right now. Writing all four sides makes the real cost visible — tonight, tomorrow morning, day 2 — and reading it out loud makes it real instead of a thought you can argue away in your head.", how:"Four boxes, honestly filled: pros and cons of the call, pros and cons of not calling. Read it to a safe person — out loud, not in your head. Then do the skillful side: one call to them instead, and let the evening be shared instead of survived.", example:"The list says: one call feels good for ten minutes and costs the whole weekend. Read out loud, the choice makes itself — call the safe person instead."},
+  hint1:"The urge is only showing you one side — the relief. Which skill writes out all four sides before deciding?",
+  hint2:"Acting now and waiting to be noticed both skip the list. Which move reads it out loud — then calls the safe person instead?"},
+ {title:"Stop 8 — The Longest Day",
+  story:"The longest day. It started before dawn — a brutal shift, the boss on your case, no lunch, no break. Now it's evening: you're lonely, tired, hungry — and the phone buzzes. The old contact, inviting you to a celebration at the old place, tonight, right now. Ten minutes to decide. Every trigger you know, all in one stop, all at once.",
+  signal:"Signal: work stress, no lunch, loneliness, and the old contact — four triggers, one stop, ten minutes.",
+  feeling:"The longest day doesn't ask for the perfect skill. It asks for the whole map — one step at a time.",
+  skill:["Give in — four triggers at once is too much for anyone.","Reason it out cold — ignore what you're feeling entirely.","Wise Mind — pause, let the feeling and the facts sit together, then choose.","Follow the loudest feeling and go."],
+  skillCorrect:2,
+  move:["\"STOP, eat something real, text your safe person the whole pile, surf the wave, walk in with a plan — or not at all.\"","\"Answer the invite — one night will fix the whole day.\"","\"Keep it all secret and hope the wave passes.\""],
+  moveCorrect:0,
+  teach:{name:"Wise Mind — the whole map in one stop (DBT)", what:"Wise Mind is the DBT middle between Emotion Mind — feelings run everything — and Reasonable Mind — facts only, feelings ignored. Wise Mind holds both at once: \"I'm exhausted and lonely AND the old place is a trigger.\" The feeling is real and the facts are real, and the choice comes from both together.", why:"On the longest day, Emotion Mind says \"go, it'll fix everything\" and Reasonable Mind says \"feel nothing, push through\" — both are half the truth. Wise Mind is the quiet middle where the plan writes itself: the body first, then a person, then the wave.", how:"STOP first — stop, step back, breathe. Name the feeling: lonely, tired, stressed. Name the facts: no lunch, the old place, ten minutes. Then run the map in order: eat something real, text your safe person the whole pile, surf the wave, and walk in with a plan and a ride home — or don't walk in at all.", example:"Eat, text, breathe, surf — the whole map, one step at a time — and the longest day on the map is a day you walked through, not a day that walked through you."},
+  hint1:"One voice says \"go, it'll fix everything.\" Another says \"feel nothing.\" Which skill lets the feeling and the facts sit together?",
+  hint2:"The invite and the secrecy both feed the pile. Which move uses the whole map — body first, then a person, then the wave?"}
+];
 </script>
 <script>
 /* ============ GAME STATE ============ */
 const SAVE_KEY = "triggerMapV02";
 const SAVE_KEY_V01 = "triggerMapV01";
 let part = 1;
-/* Per-part progress. P1/P2 hold each day's own score and position so
-   switching days never wipes the other day; total score = P1.score + P2.score. */
-let P1 = {caseIdx:0, score:0, stage:0, hints:0, done:false};
-let P2 = {caseIdx:0, score:0, stage:0, hints:0, done:false};
-function cases(){ return part === 2 ? CASES2 : CASES; }
-function curProg(){ return part === 2 ? P2 : P1; }
-function baseScore(){ return part === 2 ? P1.score : 0; }
+/* Per-part progress. P1/P2/P3 hold each day's own score and position so
+   switching days never wipes the other day. The displayed total is the
+   sum of the three part scores — never one running number — so replaying
+   a part re-earns its points instead of double-counting them.
+   A part score may go NEGATIVE: penalties are real debt inside the part
+   bucket, and only the displayed total floors at 0. */
+let P1 = {caseIdx:0, score:0, stage:0, hints:0, done:false, wrong:0, sw:0, s1f:0, rf:0};
+let P2 = {caseIdx:0, score:0, stage:0, hints:0, done:false, wrong:0, sw:0, s1f:0, rf:0};
+let P3 = {caseIdx:0, score:0, stage:0, hints:0, done:false, wrong:0, sw:0, s1f:0, rf:0};
+/* Earned unlocks — a set that only grows. Winning a part unlocks the next
+   one, and starting a part unlocks it too. Replaying an earlier part
+   resets that part's won flag but NEVER clears unlocks, so a later part
+   that is already open stays open. Kept separate from the won flags. */
+let unlocks = {2:false, 3:false};
+function cases(){ return part === 3 ? CASES3 : part === 2 ? CASES2 : CASES; }
+function curProg(){ return part === 3 ? P3 : part === 2 ? P2 : P1; }
+/* partScores is the single source of truth for points: one score per
+   part, summed for the displayed total. */
+function partScores(){ return {1:P1.score||0, 2:P2.score||0, 3:P3.score||0}; }
+/* The DISPLAYED total floors at 0 — the player never sees a negative —
+   but the part buckets themselves may go negative (real debt), so a
+   wrong pick always costs −10 even from zero points. */
+function totalScore(){ return Math.max(0, (P1.score||0) + (P2.score||0) + (P3.score||0)); }
+/* Per-step learning stats, kept across parts and replays. */
+let stats = {picks:0, firstTry:0, steps:0};
+let runs = []; /* last 5 completed parts: {part, score, accuracy, date} */
+let best = 0; /* best total score ever reached — survives replays */
 let caseIdx = 0;
-let score = 0;
+let score = 0; /* displayed total = sum of partScores */
 let stage = 0; // 0 = pick the skill, 1 = pick the right move
 let hintsUsedThisCase = 0;
+let wrongPicksThisCase = 0; /* wrong picks on this stop — kills the clean bonus */
+let stepWrong = false; /* this step already had a wrong pick — no first-try credit */
+let step1FirstTry = false; /* step 1 of this stop was answered first-try — undone by a restart */
 let gameWon = false;
+/* The won last stop's points were already refunded by a restart (see
+   restartCase): the stop is banked no longer, so a second restart must
+   NOT refund again — it follows the normal mid-attempt path instead.
+   Persisted per part (rf) so it survives part switches and reloads. */
+let wonStopRefunded = false;
+
+/* ALL score changes go through here, written to the current part's score
+   only. The part bucket may go negative — the debt is real, so a wrong
+   pick always costs −10 even when the total is 0. The displayed total is
+   re-summed and floored at 0 in totalScore(). */
+function addScore(delta){
+  const cp = curProg();
+  cp.score = (cp.score||0) + delta;
+  score = totalScore();
+}
+function accuracyPct(){
+  if(!stats.steps) return null;
+  return Math.round(100 * stats.firstTry / stats.steps);
+}
 
 function save(){
   const cp = curProg();
-  cp.caseIdx = caseIdx; cp.score = Math.max(0, score - baseScore());
-  cp.stage = stage; cp.hints = hintsUsedThisCase; cp.done = gameWon;
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({part:part, p1:P1, p2:P2})); }catch(e){}
+  cp.caseIdx = caseIdx; cp.stage = stage; cp.hints = hintsUsedThisCase;
+  cp.wrong = wrongPicksThisCase; cp.sw = stepWrong ? 1 : 0; cp.s1f = step1FirstTry ? 1 : 0; cp.done = gameWon;
+  cp.rf = wonStopRefunded ? 1 : 0;
+  best = Math.max(best, totalScore());
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({part:part, p1:P1, p2:P2, p3:P3, partScores:partScores(), unlocks:unlocks, stats:stats, runs:runs, best:best})); }catch(e){}
 }
 function load(){
   try{
@@ -321,33 +471,95 @@ function load(){
       const old = localStorage.getItem(SAVE_KEY_V01);
       if(!old) return false;
       const s = JSON.parse(old);
-      P1 = {caseIdx:s.caseIdx||0, score:s.score||0, stage:s.stage||0, hints:s.hintsUsedThisCase||0, done:!!s.gameWon};
+      P1 = {caseIdx:s.caseIdx||0, score:s.score||0, stage:s.stage||0, hints:s.hintsUsedThisCase||0, done:!!s.gameWon, wrong:0, sw:0, s1f:0, rf:0};
       part = 1;
+      if(P1.done) unlocks[2] = true;
       return true;
     }
     const s = JSON.parse(raw);
-    part = s.part === 2 ? 2 : 1;
-    if(s.p1) P1 = {caseIdx:s.p1.caseIdx||0, score:s.p1.score||0, stage:s.p1.stage||0, hints:s.p1.hints||0, done:!!s.p1.done};
-    if(s.p2) P2 = {caseIdx:s.p2.caseIdx||0, score:s.p2.score||0, stage:s.p2.stage||0, hints:s.p2.hints||0, done:!!s.p2.done};
+    part = s.part === 3 ? 3 : s.part === 2 ? 2 : 1;
+    if(s.p1) P1 = {caseIdx:s.p1.caseIdx||0, score:s.p1.score||0, stage:s.p1.stage||0, hints:s.p1.hints||0, done:!!s.p1.done, wrong:s.p1.wrong||0, sw:s.p1.sw||0, s1f:s.p1.s1f||0, rf:s.p1.rf||0};
+    if(s.p2) P2 = {caseIdx:s.p2.caseIdx||0, score:s.p2.score||0, stage:s.p2.stage||0, hints:s.p2.hints||0, done:!!s.p2.done, wrong:s.p2.wrong||0, sw:s.p2.sw||0, s1f:s.p2.s1f||0, rf:s.p2.rf||0};
+    if(s.p3) P3 = {caseIdx:s.p3.caseIdx||0, score:s.p3.score||0, stage:s.p3.stage||0, hints:s.p3.hints||0, done:!!s.p3.done, wrong:s.p3.wrong||0, sw:s.p3.sw||0, s1f:s.p3.s1f||0, rf:s.p3.rf||0};
+    /* Migration: v0.2 saves have per-part scores but no partScores
+       object — the per-part scores ARE the partScores, so the total is
+       preserved exactly. A save with only a single total gets that
+       total attributed to the part being played (or the highest won). */
+    if(s.partScores){
+      P1.score = s.partScores[1]||0; P2.score = s.partScores[2]||0; P3.score = s.partScores[3]||0;
+    } else if(typeof s.score === "number" && !s.p1 && !s.p2){
+      const target = part === 3 ? P3 : part === 2 ? P2 : P1;
+      target.score = s.score;
+    }
+    if(s.stats) stats = {picks:s.stats.picks||0, firstTry:s.stats.firstTry||0, steps:s.stats.steps||0};
+    if(Array.isArray(s.runs)) runs = s.runs.slice(-5);
+    best = Math.max(s.best||0, totalScore());
+    /* Remember-unlocks: earned unlocks load as saved, and any part already
+       won or already started counts as unlocked — so an older save where
+       Part 2 was started without Part 1 won keeps access to Part 2. */
+    if(s.unlocks){ unlocks = {2:!!s.unlocks[2], 3:!!s.unlocks[3]}; }
+    if(P1.done) unlocks[2] = true;
+    if(P2.done) unlocks[3] = true;
+    if(P2.caseIdx > 0 || P2.stage > 0 || (P2.score||0) !== 0) unlocks[2] = true;
+    if(P3.caseIdx > 0 || P3.stage > 0 || (P3.score||0) !== 0) unlocks[3] = true;
     return true;
   }catch(e){ return false; }
 }
 function applyPart(){
   const cp = curProg();
   caseIdx = cp.caseIdx||0; stage = cp.stage||0;
-  hintsUsedThisCase = cp.hints||0; gameWon = !!cp.done;
-  score = baseScore() + (cp.score||0);
+  hintsUsedThisCase = cp.hints||0; wrongPicksThisCase = cp.wrong||0;
+  stepWrong = !!cp.sw; step1FirstTry = !!cp.s1f; gameWon = !!cp.done;
+  wonStopRefunded = !!cp.rf;
+  score = totalScore();
   if(caseIdx >= cases().length){ caseIdx = cases().length - 1; }
 }
 function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY_V01); }catch(e){} location.reload(); }
 function restartCase(){
-  stage = 0; hintsUsedThisCase = 0; save(); renderCase();
-  showFeedback("Stop restarted. Fresh look, friend.", "ok");
+  /* DEFENSE IN DEPTH: the only stop that can be both current and already
+     completed is the won last stop of a finished part (completing any
+     other stop advances caseIdx). Restarting it used to re-earn its
+     points on top of what was already banked — +70 a time, without
+     limit. So a restart of a still-banked won stop refunds its FULL
+     banked points first: step 1 +50, step 2 +50, and the +20 clean bonus
+     if the stop was finished clean (wrongPicksThisCase / hints are the
+     stop's own counters, kept by completeCase for exactly this check).
+     Replaying it clean then re-earns exactly what was refunded — net
+     zero, never more. wonStopRefunded stops a second restart refunding
+     again before the stop is re-earned; once the stop is completed again,
+     completeCase() clears the flag and the points are banked anew. */
+  if(gameWon && caseIdx >= cases().length - 1 && !wonStopRefunded){
+    addScore(-100);
+    if(wrongPicksThisCase === 0 && hintsUsedThisCase === 0) addScore(-20);
+    stats.steps = Math.max(0, stats.steps - 2);
+    if(step1FirstTry) stats.firstTry = Math.max(0, stats.firstTry - 1);
+    if(!stepWrong) stats.firstTry = Math.max(0, stats.firstTry - 1);
+    step1FirstTry = false;
+    wonStopRefunded = true;
+    stage = 0; stepWrong = false; save(); renderCase();
+    showFeedback("Stop restarted. Fresh look, friend. (This stop was already banked, so its points were refunded first — replay it to re-earn them. Wrong picks and hints from this stop still count — the clean bonus stays out of reach.)", "ok");
+    return;
+  }
+  /* Strict restart: wrong picks and hints already made on this stop STAY
+     counted — the −10s stand and the clean bonus stays out of reach for
+     this stop, even after a restart. Only the step state resets. If step 1
+     was already answered, its +50 is refunded (and its step stat undone)
+     so the stop can't pay twice. */
+  if(stage === 1){
+    addScore(-50);
+    stats.steps = Math.max(0, stats.steps - 1);
+    if(step1FirstTry) stats.firstTry = Math.max(0, stats.firstTry - 1);
+    step1FirstTry = false;
+  }
+  stage = 0; stepWrong = false; save(); renderCase();
+  showFeedback("Stop restarted. Fresh look, friend. (Wrong picks and hints from this stop still count — the clean bonus stays out of reach.)", "ok");
 }
 function rankFor(s, p){
   p = p || part;
-  if(p === 2){
-    /* Part 2 ranks on the combined total: max 1,920 across both days. */
+  if(p >= 2){
+    /* Combined-total ranks: max 2,880 across all three days.
+       Every threshold below is unchanged from v0.2. */
+    if(s>=2650) return "Grandmaster Pathfinder";
     if(s>=1700) return "Master Pathfinder";
     if(s>=1400) return "Pathfinder";
     if(s>=1100) return "Map Reader";
@@ -367,14 +579,30 @@ function updateProgress(){
   document.getElementById("caseLabel").textContent = "P" + part + " • " + (Math.min(caseIdx+1,8)) + " / 8";
   document.getElementById("scoreLabel").textContent = score;
   document.getElementById("rankLabel").textContent = rankFor(score);
+  /* The Restart button retries the current stop mid-attempt. Once the
+     part is won, the stop is banked and the legitimate replay is the
+     Replay button (which resets the part's points) — so the button is
+     disabled in the won state, here in updateProgress() because every
+     render path goes through it. restartCase() itself guards the same
+     case, so the points stay safe even if the button is reached anyway. */
+  document.getElementById("btnRestartCase").disabled = gameWon;
+  /* Same won-state rule for the Hint button, with the same expression
+     the pick guards use: once the part is won the stop is banked, so a
+     Hint click would just drain −10 a time with no restart. After a
+     restart has refunded the stop (wonStopRefunded), the stop is being
+     legitimately replayed and hints work again. showHint() itself
+     guards the same case, so the deduction stays safe even if the
+     button is reached anyway. */
+  document.getElementById("btnHint").disabled = gameWon && !wonStopRefunded;
   const pct = Math.round(((caseIdx + (stage?0.5:0)) / 8)*100);
   document.getElementById("barFill").style.width = Math.min(100,pct) + "%";
 }
 function teachHTMLGeneral(){
   return "<p><b>The core idea</b> — triggers are predictable. This whole day is a map: every stop is a trigger you've met before, and every stop has a skill you already know. Two steps each: <b>1)</b> pick the skill, <b>2)</b> pick the right move. The hard part isn't learning a new skill — it's using the old one, harder, when it counts.</p>"
     + "<p>The skills come back from your other games: telling on a trigger and reaching out (Connection Crew), urge surfing, HALT and playing the tape forward (Craving Firewall), TIPP breathing, STOP and Opposite Action (Emotion Lab), naming the distortion (Thought Detective). Mastery means doing each one more than once, on different days.</p>"
-    + "<p>+50 points per step, +20 bonus if you finish the stop with no hints. The lessons come from the Recovery Learning Laboratory and the Guide.</p>"
-    + (part === 2 ? "<p><b>Part 2 — the harder day:</b> same skills, but the triggers stack and come two at once. The right skill at the right moment — that's the test now.</p>" : "");
+    + "<p>+50 points per step, +20 clean bonus — no wrong picks, no hints — if you finish the stop clean. A wrong pick costs −10 points. The lessons come from the Recovery Learning Laboratory and the Guide.</p>"
+    + (part === 2 ? "<p><b>Part 2 — the harder day:</b> same skills, but the triggers stack and come two at once. The right skill at the right moment — that's the test now.</p>" : "")
+    + (part === 3 ? "<p><b>Part 3 — the longest day:</b> three triggers at once, and a capstone where every trigger hits at once under time pressure. The whole map, one stop at a time.</p>" : "");
 }
 function teachHTMLCase(c){
   const t = c.teach;
@@ -418,14 +646,49 @@ function renderCase(){
     });
   }
   updateProgress(); save();
+  if(gameWon && !wonStopRefunded){
+    /* Won stop, still banked: its choices are inert — the stop is done,
+       and the legitimate replay is the Replay button. Without this,
+       clicking the correct move on the won last stop would re-award its
+       points. (Once a restart has refunded the stop, wonStopRefunded is
+       true and the choices stay live so the stop can be replayed.) */
+    choicesEl.querySelectorAll("button").forEach(function(b){ b.disabled = true; });
+  }
   if(gameWon) showWin();
+}
+function progressHTML(){
+  const total = totalScore();
+  const acc = accuracyPct();
+  let accLine = "First-try accuracy: ";
+  if(acc === null){ accLine += "— (no steps played yet)"; }
+  else {
+    accLine += "<b>" + acc + "%</b>";
+    /* Compare the latest completed run with the one before it, so the
+       line reads e.g. "97% — down from 100% last run". */
+    let prev = null;
+    if(runs.length >= 2) prev = runs[runs.length-2].accuracy;
+    else if(runs.length === 1 && runs[0].accuracy !== acc) prev = runs[0].accuracy;
+    if(prev !== null && prev !== undefined){
+      if(acc > prev) accLine += " — up from " + prev + "% last run";
+      else if(acc < prev) accLine += " — down from " + prev + "% last run";
+      else accLine += " — same as last run (" + prev + "%)";
+    }
+  }
+  return "<p>Total score: <b>" + total + "</b> &nbsp;•&nbsp; Best total: <b>" + best + "</b> &nbsp;•&nbsp; Runs completed: <b>" + runs.length + "</b><br>" + accLine + "</p>";
 }
 function showWin(){
   document.getElementById("winPanel").style.display = "block";
   document.getElementById("winPartBtns").innerHTML = "";
-  if(part === 2){
+  if(part === 3){
+    document.getElementById("winTitle").textContent = "🗺️ MAP COMPLETE — THE LONGEST DAY WALKED";
+    document.getElementById("winText").innerHTML = "All 8 stops of the longest day walked. Three triggers at once, and then the longest day itself — work stress, loneliness, an old contact, a celebration, all in one stop — and you answered every one with the whole map: Check the Facts, Self-Soothe, DEAR MAN, Pros and Cons, Wise Mind, and every skill from the days before. Three days walked, the whole map is yours now. Keep it with you: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+    addWinBtn("Play Part 1 again", function(){ startPart(1); });
+    addWinBtn("Play Part 2 again", function(){ startPart(2); });
+    addWinBtn("Play Part 3 again", function(){ startPart(3); });
+  } else if(part === 2){
     document.getElementById("winTitle").textContent = "🗺️ MAP COMPLETE — MASTER PATHFINDER";
-    document.getElementById("winText").innerHTML = "All 8 stops of the harder day walked. The triggers stacked and came two at once — a glamorized story, a hidden number, an empty afternoon, shame, family pressure, a grief anniversary, a bargain, the whole pile at once — and you answered every one with a skill you already knew, used harder than the first time. That's mastery: the same skill, done again, on a harder day. Both days walked, the whole map is yours now. Keep it with you: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+    document.getElementById("winText").innerHTML = "All 8 stops of the harder day walked. The triggers stacked and came two at once — a glamorized story, a hidden number, an empty afternoon, shame, family pressure, a grief anniversary, a bargain, the whole pile at once — and you answered every one with a skill you already knew, used harder than the first time. That's mastery: the same skill, done again, on a harder day. Two days walked — Part 3, the longest day, is open now. Keep the map with you: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+    addWinBtn("▶ Play Part 3 — The Longest Day", function(){ startPart(3); });
     addWinBtn("Play Part 1 again", function(){ startPart(1); });
     addWinBtn("Play Part 2 again", function(){ startPart(2); });
   } else {
@@ -436,6 +699,7 @@ function showWin(){
   }
   document.getElementById("finalScore").textContent = score;
   document.getElementById("finalRank").textContent = rankFor(score);
+  document.getElementById("winProgress").innerHTML = progressHTML();
   document.getElementById("barFill").style.width = "100%";
 }
 function addWinBtn(label, fn){
@@ -444,59 +708,104 @@ function addWinBtn(label, fn){
   document.getElementById("winPartBtns").appendChild(b);
 }
 function pickSkill(i, btn){
+  if(gameWon && !wonStopRefunded) return; /* won stop, still banked — inert, see renderCase */
   const c = cases()[caseIdx];
+  stats.picks++;
   if(i === c.skillCorrect){
-    score += 50;
+    addScore(50);
+    stats.steps++;
+    if(!stepWrong) stats.firstTry++;
+    step1FirstTry = !stepWrong;
     btn.classList.add("correct");
     document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
     showFeedback("✓ That's the skill — the one you already know, used here on purpose. +50 pts\nNow step 2: pick the right move. Make it concrete, make it doable, make it now.", "ok");
-    stage = 1;
+    stage = 1; stepWrong = false;
     setTimeout(renderCase, 900);
   } else {
+    addScore(-10);
+    stepWrong = true; wrongPicksThisCase++;
     btn.classList.add("wrong");
     btn.disabled = true;
-    showFeedback("Not quite — that move gives the trigger what it wants. Read all four again: which one is a skill you already learned, used on purpose?", "no");
+    showFeedback("Not quite — that move gives the trigger what it wants. −10 pts. Read all four again: which one is a skill you already learned, used on purpose?", "no");
     updateProgress(); save();
   }
 }
 function pickMove(i, btn){
+  if(gameWon && !wonStopRefunded) return; /* won stop, still banked — inert, see renderCase */
   const c = cases()[caseIdx];
+  stats.picks++;
   if(i === c.moveCorrect){
-    score += 50;
+    addScore(50);
+    stats.steps++;
+    if(!stepWrong) stats.firstTry++;
     btn.classList.add("correct");
     document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
-    const bonus = hintsUsedThisCase === 0 ? 20 : 0;
-    score += bonus;
-    showFeedback("✓ Stop cleared! +50 pts" + (bonus ? " +20 no-hint bonus!" : "") + "\nThe move: \"" + c.move[c.moveCorrect] + "\"", "ok");
+    const bonus = (wrongPicksThisCase === 0 && hintsUsedThisCase === 0) ? 20 : 0;
+    if(bonus) addScore(bonus);
+    let bonusNote = "";
+    if(bonus){ bonusNote = " +20 clean bonus — no wrong picks, no hints!"; }
+    else {
+      const bits = [];
+      if(wrongPicksThisCase) bits.push(wrongPicksThisCase + " wrong pick" + (wrongPicksThisCase>1?"s":""));
+      if(hintsUsedThisCase) bits.push(hintsUsedThisCase + " hint" + (hintsUsedThisCase>1?"s":""));
+      if(bits.length) bonusNote = " (no clean bonus — " + bits.join(", ") + ")";
+    }
+    showFeedback("✓ Stop cleared! +50 pts" + bonusNote + "\nThe move: \"" + c.move[c.moveCorrect] + "\"", "ok");
     setTimeout(function(){ completeCase(); }, 1100);
   } else {
+    addScore(-10);
+    stepWrong = true; wrongPicksThisCase++;
     btn.classList.add("wrong");
     btn.disabled = true;
-    showFeedback("Not the right move. One of the other two hides from the trigger, the other feeds it. Read all three again — which one is concrete, doable, and right now?", "no");
+    showFeedback("Not the right move. −10 pts. One of the other two hides from the trigger, the other feeds it. Read all three again — which one is concrete, doable, and right now?", "no");
     updateProgress(); save();
   }
 }
 function completeCase(){
   if(caseIdx >= cases().length - 1){
-    gameWon = true; save(); renderCase();
+    gameWon = true;
+    wonStopRefunded = false; /* the last stop's points are banked anew */
+    /* Winning a part earns the unlock for the next one — recorded in the
+       unlock set, which replaying never clears. */
+    if(part === 1) unlocks[2] = true;
+    if(part === 2) unlocks[3] = true;
+    const acc = accuracyPct();
+    runs.push({part:part, score:curProg().score, accuracy:acc, date:new Date().toISOString().slice(0,10)});
+    runs = runs.slice(-5);
+    save(); renderCase();
     return;
   }
-  caseIdx++; stage = 0; hintsUsedThisCase = 0; save();
+  caseIdx++; stage = 0; hintsUsedThisCase = 0; wrongPicksThisCase = 0; stepWrong = false; step1FirstTry = false; wonStopRefunded = false; save();
   clearFeedback();
   renderCase();
   showFeedback("— Next stop on the map. —", "ok");
 }
 function showHint(){
+  if(gameWon && !wonStopRefunded) return; /* won stop, still banked — inert, see renderCase */
   const c = cases()[caseIdx];
-  score = Math.max(0, score - 10);
+  addScore(-10);
   hintsUsedThisCase++;
   const text = stage === 0 ? c.hint1 : c.hint2;
   document.getElementById("hintArea").innerHTML = "<div class=\"hint-box\">💡 HINT (−10 pts)\n" + text + "</div>";
   updateProgress(); save();
 }
+/* A day unlocks when the day before it is finished — and stays unlocked.
+   Earned unlocks live in `unlocks`, separate from the won flags, so
+   replaying an earlier day never re-locks a later one; any day already
+   started stays open too. */
+function partLocked(p){
+  if(p <= 1) return false;
+  if(unlocks[p]) return false;
+  const prev = p === 2 ? P1 : P2;
+  if(prev.done) return false;
+  const cur = p === 2 ? P2 : P3;
+  if(cur.done || cur.caseIdx > 0 || cur.stage > 0 || (cur.score||0) !== 0) return false;
+  return true;
+}
 function partStatus(p){
-  const pr = p === 2 ? P2 : P1;
-  if(pr.done) return " — ✓ Complete (" + pr.score + " pts)";
+  const pr = p === 3 ? P3 : p === 2 ? P2 : P1;
+  if(partLocked(p)) return " — 🔒 Locked (finish Part " + (p-1) + " first)";
+  if(pr.done) return " — ✓ Complete (" + Math.max(0, pr.score) + " pts)";
   if(pr.caseIdx > 0 || pr.stage > 0 || pr.score > 0) return " — In progress (Stop " + (pr.caseIdx+1) + " / 8)";
   return " — Not started";
 }
@@ -507,16 +816,35 @@ function showPartSelect(){
   document.getElementById("partPanel").style.display = "block";
   document.getElementById("part1Status").textContent = partStatus(1);
   document.getElementById("part2Status").textContent = partStatus(2);
-  const total = P1.score + P2.score;
+  document.getElementById("part3Status").textContent = partStatus(3);
+  document.getElementById("btnPart2").disabled = partLocked(2);
+  document.getElementById("btnPart3").disabled = partLocked(3);
+  document.getElementById("btnReplay2").disabled = partLocked(2);
+  document.getElementById("btnReplay3").disabled = partLocked(3);
+  document.getElementById("progressBox").innerHTML = progressHTML();
+  const total = totalScore();
   document.getElementById("caseLabel").textContent = "— / —";
   document.getElementById("scoreLabel").textContent = total;
-  document.getElementById("rankLabel").textContent = rankFor(total, (P1.done || P2.done) ? 2 : 1);
+  document.getElementById("rankLabel").textContent = rankFor(total, (P1.done || P2.done || P3.done) ? 2 : 1);
   document.getElementById("barFill").style.width = "0%";
 }
+function replayPart(p){
+  if(partLocked(p)) return;
+  const t = p === 3 ? P3 : p === 2 ? P2 : P1;
+  /* Replay resets that part's points and progress, so its points are
+     re-earned, never double-counted. Earned unlocks are NOT touched —
+     replaying never re-locks a later part. */
+  t.caseIdx = 0; t.score = 0; t.stage = 0; t.hints = 0; t.wrong = 0; t.sw = 0; t.s1f = 0; t.rf = 0; t.done = false;
+  save();
+  startPart(p);
+}
 function startPart(p){
-  const target = p === 2 ? P2 : P1;
+  if(partLocked(p)) return;
+  /* Starting a part earns its unlock, so it stays open from here on. */
+  if(p > 1) unlocks[p] = true;
+  const target = p === 3 ? P3 : p === 2 ? P2 : P1;
   if(target.done){ /* Replaying a finished day starts it fresh. */
-    target.caseIdx = 0; target.score = 0; target.stage = 0; target.hints = 0; target.done = false;
+    target.caseIdx = 0; target.score = 0; target.stage = 0; target.hints = 0; target.wrong = 0; target.sw = 0; target.s1f = 0; target.rf = 0; target.done = false;
   }
   part = p;
   applyPart();
@@ -532,6 +860,10 @@ document.getElementById("btnRestartGame").onclick = restartGame;
 document.getElementById("btnSwitchPart").onclick = showPartSelect;
 document.getElementById("btnPart1").onclick = function(){ startPart(1); };
 document.getElementById("btnPart2").onclick = function(){ startPart(2); };
+document.getElementById("btnPart3").onclick = function(){ startPart(3); };
+document.getElementById("btnReplay1").onclick = function(){ replayPart(1); };
+document.getElementById("btnReplay2").onclick = function(){ replayPart(2); };
+document.getElementById("btnReplay3").onclick = function(){ replayPart(3); };
 const hadSave = load();
 if(hadSave && !curProg().done){
   document.getElementById("partPanel").style.display = "none";

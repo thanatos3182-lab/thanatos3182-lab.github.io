@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Thought Detective — The Case Files &amp; The Reframe Files</title>
+<title>Thought Detective — The Case Files, The Reframe Files &amp; The Deep Files</title>
 <style>
   *{box-sizing:border-box}
   :root{--green:#00ff66;--dim:#00cc44;--bg:#000;--panel:#050805;--border:#1a5c2e;--text:#c8ffd6;--muted:#7fb98a;--amber:#ffd75e;--red:#ff6b6b}
@@ -63,11 +63,17 @@
     <h2>Choose your case files</h2>
     <div class="story">Part 1 — The Case Files: the 12 original cases. Spot the distortion, pick the balanced reframe.</div>
     <div class="story" style="margin-top:10px">Part 2 — The Reframe Files: 12 harder cases. Subtler distortions, evidence for and against the thought, and a behavioral experiment to test it.</div>
+    <div class="story" style="margin-top:10px">Part 3 — The Deep Files: the 12 hardest cases. HALT, DBT skills, values and repair — the thought record under real pressure.</div>
     <div class="btns">
-      <button class="primary" onclick="switchPart(1)">Part 1 — The Case Files</button>
-      <button class="primary" onclick="switchPart(2)">Part 2 — The Reframe Files</button>
+      <button class="primary" id="btnPart1" onclick="switchPart(1)">Part 1 — The Case Files</button>
+      <button class="primary" id="btnPart2" onclick="switchPart(2)">Part 2 — The Reframe Files</button>
+      <button class="primary" id="btnPart3" onclick="switchPart(3)">Part 3 — The Deep Files</button>
     </div>
     <p id="partProgressNote" style="color:var(--muted);font-size:13px;margin-top:12px"></p>
+    <p id="progressStats" style="color:var(--text);font-size:13px;margin-top:8px"></p>
+    <h3>↻ Replay a part</h3>
+    <p style="color:var(--muted);font-size:13px">Replaying a part resets its cases and its points — you re-earn them, never double-count them. Your other parts are untouched.</p>
+    <div class="btns" id="replayBtns"></div>
   </section>
 
   <section class="panel" id="casePanel">
@@ -93,9 +99,10 @@
     <h2 id="winTitle">🔍 CASE CLOSED — THOUGHT DETECTIVE</h2>
     <p id="winText"></p>
     <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
+    <p id="winStats" style="font-size:13px;color:var(--muted)"></p>
     <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button><button onclick="showPartSelect()">📂 Choose a part</button></div>
   </section>
-  <footer>Thanatos Entertainment Universe • Educational Games • Thought Detective v0.2 — The Case Files &amp; The Reframe Files<br>
+  <footer>Thanatos Entertainment Universe • Educational Games • Thought Detective v0.3 — The Case Files, The Reframe Files &amp; The Deep Files<br>
   It's not the situation that caused the feeling — it's the meaning given to it.<br>
   An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
 </main>
@@ -128,7 +135,7 @@ const CASES = [
   thought:"\"I blew it. One missed day and the whole week is ruined. I'm a failure.\"",
   feeling:"Feeling: shame, hopeless",
   distortion:"all-or-nothing",
-  options:["labeling","all-or-nothing","fortune telling","mind reading"],
+  options:["labeling","fortune telling","mind reading","all-or-nothing"],
   reframes:["Yeah, the week is ruined. I may as well quit the routine for good.","One missed day doesn't erase six good ones. I can go back to the routine tomorrow.","I'm perfect and nothing can ever go wrong — I don't need a routine at all."],
   reframeCorrect:1,
   hint1:"Look for black-and-white words: \"ruined\", \"failure\". One slip became the whole story.",
@@ -139,8 +146,8 @@ const CASES = [
   feeling:"Feeling: dread, defeated",
   distortion:"overgeneralization",
   options:["mental filter","catastrophizing","overgeneralization","emotional reasoning"],
-  reframes:["Interviews are easy, I'll definitely ace the next one for sure.","One interview went badly. That doesn't mean every interview will. I can practice that question.","See? I'll never work again, so I should stop applying."],
-  reframeCorrect:1,
+  reframes:["Interviews are easy, I'll definitely ace the next one for sure.","See? I'll never work again, so I should stop applying.","One interview went badly. That doesn't mean every interview will. I can practice that question."],
+  reframeCorrect:2,
   hint1:"Watch for \"always\" and \"never\". One event is being stretched into a forever pattern.",
   hint2:"Keep it to this one interview — what actually happened, and what can you do next time?"},
  {title:"Case 3 — Ten Likes, One Critic",
@@ -148,9 +155,9 @@ const CASES = [
   thought:"\"Everyone hated it. The whole thing is bad.\"",
   feeling:"Feeling: embarrassed, small",
   distortion:"mental filter",
-  options:["disqualifying the positive","mental filter","labeling","personalization"],
-  reframes:["They're right, the whole thing is garbage, I should delete it.","Everyone loved it, it was flawless, that one person is just jealous.","Ten people liked it and one found a part confusing. I can fix that part and keep the rest."],
-  reframeCorrect:2,
+  options:["disqualifying the positive","labeling","mental filter","personalization"],
+  reframes:["Ten people liked it and one found a part confusing. I can fix that part and keep the rest.","They're right, the whole thing is garbage, I should delete it.","Everyone loved it, it was flawless, that one person is just jealous."],
+  reframeCorrect:0,
   hint1:"One negative detail is filling the whole picture. What got filtered out?",
   hint2:"A balanced thought holds the ten good responses AND the one criticism."},
  {title:"Case 4 — \"Just Being Nice\"",
@@ -168,7 +175,7 @@ const CASES = [
   thought:"\"She's angry at me. She hates me now.\"",
   feeling:"Feeling: anxious, guilty",
   distortion:"mind reading",
-  options:["fortune telling","mind reading","personalization","catastrophizing"],
+  options:["fortune telling","personalization","catastrophizing","mind reading"],
   reframes:["She hates me, I knew it, I should never text anyone again.","I don't know why she hasn't replied. She might be busy. I can check in tomorrow if I want to.","She definitely loves me and thinks I'm amazing, no doubt at all."],
   reframeCorrect:1,
   hint1:"You're deciding what she's thinking without any evidence. What do you actually know?",
@@ -188,7 +195,7 @@ const CASES = [
   thought:"\"I'm going to get fired. Then I'll lose my place, and I'll end up with nothing.\"",
   feeling:"Feeling: panic, dread",
   distortion:"catastrophizing",
-  options:["overgeneralization","catastrophizing","should statements","mental filter"],
+  options:["overgeneralization","should statements","catastrophizing","mental filter"],
   reframes:["It's a typo. I can fix it and apologize if needed. Getting fired over one typo is very unlikely.","Nothing bad ever happens, mistakes don't matter at all.","You're right to panic — one typo ruins a career, it's all over."],
   reframeCorrect:0,
   hint1:"A small problem is jumping straight to the worst ending. How many steps did it skip?",
@@ -198,9 +205,9 @@ const CASES = [
   thought:"\"Thirty days is nothing. Anyone could do that. It doesn't mean anything.\"",
   feeling:"Feeling: flat, unworthy",
   distortion:"minimization",
-  options:["labeling","minimization","should statements","personalization"],
-  reframes:["It's nothing, I should have done a year already, I'm behind.","Thirty days took real effort, day by day. That counts — I earned it.","Thirty days makes me a hero, better than everyone."],
-  reframeCorrect:1,
+  options:["labeling","should statements","personalization","minimization"],
+  reframes:["It's nothing, I should have done a year already, I'm behind.","Thirty days makes me a hero, better than everyone.","Thirty days took real effort, day by day. That counts — I earned it."],
+  reframeCorrect:2,
   hint1:"Something real is being shrunk until it looks like nothing. What actually happened in those 30 days?",
   hint2:"A balanced thought names the effort honestly — not tiny, not heroic, just real."},
  {title:"Case 9 — The Crowded Room",
@@ -257,7 +264,7 @@ const CASES2 = [
   thought:"\"I handled one and caved to the next, so I have no self-control at all. Nothing has changed.\"",
   feeling:"Feeling: shame, defeated",
   distortion:"all-or-nothing",
-  options:["labeling","all-or-nothing","emotional reasoning","minimization"],
+  options:["labeling","emotional reasoning","minimization","all-or-nothing"],
   reframes:["I have zero self-control and always will — the lunch win was a fluke.","I rode out one craving and gave in to the next. That's one win and one slip, not zero control. I can practice the same ride-it-out move again tomorrow.","I never give in to anything, I'm in total control now."],
   reframeCorrect:1,
   hint1:"One slip is being used to erase the win that came right before it. Black and white again — but quieter this time.",
@@ -269,7 +276,7 @@ const CASES2 = [
   thought:"\"People always let me down right when I need them. I can't count on anyone.\"",
   feeling:"Feeling: lonely, resentful",
   distortion:"overgeneralization",
-  options:["mind reading","personalization","overgeneralization","catastrophizing"],
+  options:["overgeneralization","mind reading","personalization","catastrophizing"],
   reframes:["Nobody will ever be there for me, so I should stop reaching out.","He didn't call back today. That's one day, not every day — he's called back dozens of times before. I can text him again tomorrow and ask if he's okay.","He definitely called back, I just missed it, everything is perfect."],
   reframeCorrect:1,
   hint1:"\"Always\" and \"never\" are doing the work again — one missed call-back stretched into a rule about everyone.",
@@ -281,9 +288,9 @@ const CASES2 = [
   thought:"\"My share was boring. Everyone was just being polite.\"",
   feeling:"Feeling: embarrassed, small",
   distortion:"mental filter",
-  options:["disqualifying the positive","mental filter","labeling","mind reading"],
-  reframes:["It was boring, I should never share again.","It was the best share anyone has ever given, everyone loved every word.","People nodded and two thanked me after. One person yawned — maybe they were tired. The share landed for the people it was for."],
-  reframeCorrect:2,
+  options:["disqualifying the positive","labeling","mental filter","mind reading"],
+  reframes:["People nodded and two thanked me after. One person yawned — maybe they were tired. The share landed for the people it was for.","It was boring, I should never share again.","It was the best share anyone has ever given, everyone loved every word."],
+  reframeCorrect:0,
   hint1:"One yawn is filling the whole picture. What got filtered out — the nods, the thank-yous?",
   hint2:"A balanced thought holds the whole room, not just the one tired face.",
   evidence:"For the thought: one person yawned. Against it: people nodded while you spoke, and two people thanked you afterwards and said it helped.",
@@ -305,9 +312,9 @@ const CASES2 = [
   thought:"\"She must have heard about my past. She's decided I'm trouble and she's going to let me go.\"",
   feeling:"Feeling: anxious, defensive",
   distortion:"mind reading",
-  options:["fortune telling","mind reading","catastrophizing","labeling"],
-  reframes:["She's definitely firing me, I should quit before she can.","She probably wants to give me a promotion and a raise, obviously.","I don't know why she wants to see me. She's asked other people in for check-ins this week. I'll go at 3 and listen before I decide what it means."],
-  reframeCorrect:2,
+  options:["fortune telling","catastrophizing","labeling","mind reading"],
+  reframes:["She's definitely firing me, I should quit before she can.","I don't know why she wants to see me. She's asked other people in for check-ins this week. I'll go at 3 and listen before I decide what it means.","She probably wants to give me a promotion and a raise, obviously."],
+  reframeCorrect:1,
   hint1:"You're deciding what she's thinking — and what she knows — without a single fact. What do you actually know?",
   hint2:"A balanced thought admits the blank: you don't know yet. The meeting itself is the evidence.",
   evidence:"For the thought: none — no one has said anything about your past. Against it: your work has been solid for weeks, and she has called other people in for check-ins too.",
@@ -318,8 +325,8 @@ const CASES2 = [
   feeling:"Feeling: dread, urge to cancel",
   distortion:"fortune telling",
   options:["fortune telling","emotional reasoning","catastrophizing","all-or-nothing"],
-  reframes:["It'll be a disaster, so I should cancel now and never go again.","It will be perfect, everyone will love everything I say, no worries at all.","I don't know how Sunday will go. The last dinner was fine. I can go for an hour, with a plan to leave early if I need to, and see what actually happens."],
-  reframeCorrect:2,
+  reframes:["I don't know how Sunday will go. The last dinner was fine. I can go for an hour, with a plan to leave early if I need to, and see what actually happens.","It'll be a disaster, so I should cancel now and never go again.","It will be perfect, everyone will love everything I say, no worries at all."],
+  reframeCorrect:0,
   hint1:"Sunday hasn't happened yet — but the thought is already describing it as a fact. What do you actually know about Sunday?",
   hint2:"Stay in today: what can you plan now that makes Sunday survivable — a time limit, an exit, a ride?",
   evidence:"For the thought: dinners used to be tense, years ago. Against it: the last dinner went fine, you stayed two hours and laughed — that happened, and it's recent.",
@@ -329,7 +336,7 @@ const CASES2 = [
   thought:"\"If I keep feeling cravings like that, I'll relapse for sure. Then I'll lose my job, my place, everything.\"",
   feeling:"Feeling: panic, dread",
   distortion:"catastrophizing",
-  options:["overgeneralization","catastrophizing","fortune telling","emotional reasoning"],
+  options:["overgeneralization","fortune telling","catastrophizing","emotional reasoning"],
   reframes:["Cravings mean nothing, I'll never relapse, everything is totally safe.","The craving passed in ten minutes, like the others did. Feeling one doesn't mean I'll act on it — I've felt dozens and I'm still here. I can use the plan if another one comes.","You're right to panic — one craving means relapse is already happening."],
   reframeCorrect:1,
   hint1:"A ten-minute craving jumped straight to losing everything. Count the steps it skipped.",
@@ -341,7 +348,7 @@ const CASES2 = [
   thought:"\"That was nothing. Anyone would have said hello. It doesn't mean anything.\"",
   feeling:"Feeling: flat, dismissive",
   distortion:"minimization",
-  options:["labeling","minimization","disqualifying the positive","should statements"],
+  options:["labeling","disqualifying the positive","should statements","minimization"],
   reframes:["It meant nothing, I should have done something much bigger, I'm behind.","I'm a hero, I saved that person single-handed, nobody else could have done it.","I said hello and made someone feel welcome on their hardest week. That's small — and it's real. They came back. That counts."],
   reframeCorrect:2,
   hint1:"Something real is being shrunk until it looks like nothing. What actually happened after you said hello?",
@@ -353,7 +360,7 @@ const CASES2 = [
   thought:"\"I feel guilty all the time, so I must still be a bad person deep down.\"",
   feeling:"Feeling: shame, heavy",
   distortion:"emotional reasoning",
-  options:["emotional reasoning","labeling","fortune telling","all-or-nothing"],
+  options:["labeling","emotional reasoning","fortune telling","all-or-nothing"],
   reframes:["I feel guilty, so it must be true — I am a bad person, that's just a fact.","I feel great about everything now, the past is completely gone, nothing to feel at all.","I feel guilty, and that feeling is real — but it's not proof of who I am. My actions this week tell a different story than the feeling does."],
   reframeCorrect:2,
   hint1:"A feeling is being treated as proof again — but quieter this time. Feelings are information, not instructions.",
@@ -365,7 +372,7 @@ const CASES2 = [
   thought:"\"I should be able to handle my triggers alone by now. Needing help means I'm weak.\"",
   feeling:"Feeling: ashamed, frustrated",
   distortion:"should statements",
-  options:["should statements","labeling","personalization","minimization"],
+  options:["labeling","should statements","personalization","minimization"],
   reframes:["I'm weak for needing help, I should be past this by now.","I should never need anyone ever again — that's the real goal.","I called for help and it worked. Asking for help is the skill, not the failure — it's what the whole program is built on. There's no deadline on needing people."],
   reframeCorrect:2,
   hint1:"Listen for \"should\" — a rigid rule with a deadline nobody can meet. Who set that deadline?",
@@ -377,7 +384,7 @@ const CASES2 = [
   thought:"\"I'm an angry person. That's just who I am — I can't change it.\"",
   feeling:"Feeling: disgust, hopeless",
   distortion:"labeling",
-  options:["personalization","labeling","overgeneralization","mental filter"],
+  options:["personalization","overgeneralization","labeling","mental filter"],
   reframes:["I lost my temper once in traffic. That's a moment I had — it isn't who I am. I stayed calm nine times this week.","I'm the calmest person alive, I never get angry, anger is for other people.","I am an angry person, it's in my nature, there's no point trying to change."],
   reframeCorrect:0,
   hint1:"One moment in traffic is being turned into a whole identity. What's the difference between \"I did an angry thing\" and \"I am an angry person\"?",
@@ -399,61 +406,381 @@ const CASES2 = [
 ];
 </script>
 <script>
+/* ============ PART 3 CASES — THE DEEP FILES ============ */
+/* Hardest set: the thought record under real pressure — HALT, DBT skills
+   (distress tolerance, TIPP, opposite action), values, and repair.
+   Same format as Parts 1–2, with evidence for/against and a behavioral
+   experiment per case. Correct answers are spread evenly across positions:
+   distortion step 3/3/3/3, reframe step 4/4/4. */
+const CASES3 = [
+ {title:"Case 1 — Empty Tank",
+  story:"You skipped lunch, you've been up since 5am, and it's 9pm. A craving hits and your head starts talking.",
+  thought:"\"I feel wiped out, so I can't handle tonight. I'm going to cave — I just know it.\"",
+  feeling:"Feeling: exhausted, shaky, sure of failure",
+  distortion:"emotional reasoning",
+  options:["fortune telling","catastrophizing","emotional reasoning","mind reading"],
+  reframes:["I'm definitely going to cave, there's no point trying tonight.","I feel wiped out — and that feeling is real. But it's my empty tank talking, not the future. I can eat, drink some water, rest twenty minutes, and then see how the night looks.","I feel amazing, nothing can touch me, cravings don't exist."],
+  reframeCorrect:1,
+  hint1:"Check the body before you believe the thought. Hungry, Angry, Lonely, Tired — HALT. Which one is running right now?",
+  hint2:"A balanced thought keeps the feeling AND the empty tank in the same sentence.",
+  evidence:"For the thought: you do feel wiped out, and the craving is real. Against it: you have handled evenings like this after eating and resting — the feeling tracks the empty stomach, not the danger.",
+  experiment:"HALT check: eat something, drink water, rest twenty minutes. Rate the urge 0–10 before and after. Watch what the body does to the thought."},
+ {title:"Case 2 — Five Years",
+  story:"At the meeting, someone shares about their five years clean — the job, the family back, the life rebuilt. You have ninety days.",
+  thought:"\"I should be that far along by now. I'm behind. I'm doing this wrong.\"",
+  feeling:"Feeling: small, behind, envious",
+  distortion:"should statements",
+  options:["should statements","labeling","overgeneralization","personalization"],
+  reframes:["I'm a failure for only having ninety days, I should quit trying.","I'll have five years tomorrow, no problem, I'm basically there already.","They have five years — and they started at day one, just like me. Ninety days is my rung on the ladder, not theirs. My next step is one small rung, not five years at once."],
+  reframeCorrect:2,
+  hint1:"Listen for \"should\" — a rule with a deadline nobody set. Whose timeline is this?",
+  hint2:"A balanced thought drops the comparison and keeps your own rung: what is YOUR next step?",
+  evidence:"For the thought: they do have five years and you have ninety days. Against it: they started at day one too, and ninety days ago you couldn't get through a single one.",
+  experiment:"Write down YOUR next rung — one small step this week, not theirs. A goal ladder climbs one rung at a time."},
+ {title:"Case 3 — The Apology That Landed",
+  story:"Months ago you snapped at your sister and said something cruel. You apologized the next day, you changed the pattern, and you've shown up steady ever since.",
+  thought:"\"I'm a selfish person. That's just who I am — one apology doesn't change that.\"",
+  feeling:"Feeling: shame, stuck in the past",
+  distortion:"labeling",
+  options:["overgeneralization","personalization","mental filter","labeling"],
+  reframes:["I snapped once. That's a thing I did — it isn't who I am. I apologized, I changed how I show up, and I've stayed steady since. Repair is what I did about it.","I'm the most selfish person alive and nothing I do will ever matter.","I never snapped at anyone, it never happened, I'm perfect."],
+  reframeCorrect:0,
+  hint1:"One action is being turned into a whole identity again — but now the repair is in the story too. What's the difference between \"I did a selfish thing\" and \"I am a selfish person\"?",
+  hint2:"Describe what happened AND what you did about it. Repair is an action, not a label.",
+  evidence:"For the thought: you did snap, and it was cruel. Against it: you apologized, you changed the pattern, and you have shown up steady for months — the record since then points the other way.",
+  experiment:"Ask your sister how things feel between you now — and write down her exact words before your head gets to rewrite them."},
+ {title:"Case 4 — The Checkout Line",
+  story:"You're standing in the checkout line and a wave of panic hits out of nowhere — heart pounding, hands shaking, air feeling thin.",
+  thought:"\"This feeling will never stop. I can't stand it. Something terrible is happening to me.\"",
+  feeling:"Feeling: panic, trapped",
+  distortion:"catastrophizing",
+  options:["emotional reasoning","catastrophizing","fortune telling","mind reading"],
+  reframes:["Panic means I'm dying, I have to run out of here right now.","Nothing is wrong, panic doesn't exist, I'm totally fine.","This is a panic wave — it feels terrible, and it will peak and pass, like every one before it. I can ride it out: cold water on my wrists, slow breaths out, two minutes. It ends."],
+  reframeCorrect:2,
+  hint1:"A wave is being treated as a flood that never ends. How many panic waves have you actually ridden out — and how did each one end?",
+  hint2:"Walk it back to what is happening right now: a feeling, in a line, that peaks and passes. What skill fits a wave — fighting it, or riding it?",
+  evidence:"For the thought: the panic is real, strong, and frightening. Against it: every panic wave so far has peaked and passed — none of them lasted forever, and you are still here after all of them.",
+  experiment:"TIPP, distress tolerance: splash cold water on your face or hold something cold, breathe out slow for two minutes. Rate the panic 0–10 before and after — watch the number fall on paper."},
+ {title:"Case 5 — The Barbecue Invite",
+  story:"A sober friend invites you to a barbecue on Saturday — by name, twice — and asks you to bring the playlist. You barely know anyone who will be there.",
+  thought:"\"They only invited me out of pity. Nobody actually wants me there.\"",
+  feeling:"Feeling: unwanted, urge to stay home",
+  distortion:"mind reading",
+  options:["fortune telling","personalization","mind reading","catastrophizing"],
+  reframes:["Nobody wants me anywhere, I should stop going out entirely.","I don't know what everyone there thinks of me — but I do know I was invited by name, twice, and asked to bring the music. I'll go for thirty minutes and see what actually happens.","Everyone there is obsessed with me and can't wait to meet me."],
+  reframeCorrect:1,
+  hint1:"You're deciding what a whole barbecue full of people thinks — without a single fact. What do you actually know?",
+  hint2:"A balanced thought admits the blank and names the evidence you DO have: invited by name, twice.",
+  evidence:"For the thought: you barely know anyone there. Against it: you were invited by name, twice, and asked to bring the playlist — pity doesn't ask for the playlist.",
+  experiment:"Opposite action: the feeling says hide, so go anyway — thirty minutes, talk to two people. Write down what actually happened before your head gets to rewrite it."},
+ {title:"Case 6 — One Slip, 120 Days",
+  story:"You had 120 clean days. At a wedding, one slip. You used the return plan the same night — called your sponsor, went to a meeting the next morning.",
+  thought:"\"I slipped once, so I'm back to zero. All 120 days are gone. I have to start over from nothing.\"",
+  feeling:"Feeling: devastated, erased",
+  distortion:"all-or-nothing",
+  options:["all-or-nothing","labeling","emotional reasoning","minimization"],
+  reframes:["The slip happened — and the 120 days happened too. A slip is one event, not a whole erased life. What matters now is the return, and I already started it last night.","One slip erases everything. The 120 days never happened. I'm back to nothing.","Slips don't count at all, nothing I do has consequences."],
+  reframeCorrect:0,
+  hint1:"One slip is being used to erase 120 days. Black and white again — but this time the stakes are the whole recovery. What did those 120 days actually contain?",
+  hint2:"A balanced thought keeps both facts: the slip AND the 120 days of practice that are still yours.",
+  evidence:"For the thought: the slip happened, and it matters. Against it: 120 days of practice, tools, and clean days didn't vanish — and you used the return plan the same night, which is the skill working.",
+  experiment:"Count tomorrow as day 1 of the return — not day 0 of nothing. Write down three tools from those 120 days that you still have, and use one of them tonight."},
+ {title:"Case 7 — Two Flat Meetings",
+  story:"The last two meetings felt flat — same shares, same room, you left feeling nothing. You used to leave lighter.",
+  thought:"\"Meetings never help. They never did anything for me.\"",
+  feeling:"Feeling: cynical, done with it",
+  distortion:"overgeneralization",
+  options:["mind reading","mental filter","catastrophizing","overgeneralization"],
+  reframes:["Meetings are magic, every single one changes my life, I should go to five a day.","Meetings are useless and always were, I'm done forever.","Two meetings felt flat. That's two evenings — not every meeting ever. The Tuesday meeting carried me through my worst week. I can try a different meeting before I decide they never help."],
+  reframeCorrect:2,
+  hint1:"\"Never\" is doing the work again — two flat evenings stretched into a rule about every meeting. How many meetings have there actually been?",
+  hint2:"Count the evidence, not the mood: which meetings helped, and when?",
+  evidence:"For the thought: the last two meetings felt flat. Against it: the Tuesday meeting helped you through your worst week, and you left lighter far more times than you left flat.",
+  experiment:"Go to three different meetings this week and rate each one 0–10. Collect the real pattern before you decide what the pattern is."},
+ {title:"Case 8 — The Review",
+  story:"Your performance review is in writing: nine strengths, and one area to improve. Your manager also mentioned the raise you got last quarter.",
+  thought:"\"The whole review was bad. I'm failing at work. They just don't want to say it.\"",
+  feeling:"Feeling: exposed, failing",
+  distortion:"mental filter",
+  options:["disqualifying the positive","mental filter","labeling","mind reading"],
+  reframes:["The review was terrible, I'm about to be fired, it's obvious.","Nine strengths in writing, one thing to work on, and a raise last quarter. The one improvement note is real — and so are the nine strengths. I can work on the one and keep the rest.","It was a perfect review, I'm flawless, nobody could ever improve me."],
+  reframeCorrect:1,
+  hint1:"One line is filling the whole page. What got filtered out — the nine strengths, the raise?",
+  hint2:"A balanced thought holds the whole review, not just the one line that stings.",
+  evidence:"For the thought: the improvement note is real. Against it: nine strengths in writing, and a raise last quarter — the record says you are doing well at work.",
+  experiment:"Read the review out loud to your sponsor and ask what they hear. Write down their words — the filter changes when someone else reads the page."},
+ {title:"Case 9 — \"Just Their Job\"",
+  story:"After the meeting, your sponsor pulls you aside: your share helped a newcomer stay, they said so themselves. The newcomer came back the next week and sat next to you.",
+  thought:"\"They only say that because it's their job to encourage people. It doesn't mean my share actually helped.\"",
+  feeling:"Feeling: flat, unconvinced",
+  distortion:"disqualifying the positive",
+  options:["minimization","should statements","disqualifying the positive","personalization"],
+  reframes:["My share helped — the newcomer said so, and they came back and sat next to me. My sponsor named the exact part that landed. That counts, even if part of me wants to wave it away.","It was pure luck, nothing I said mattered, anyone's share would have done it.","I'm the greatest speaker alive, I saved that person single-handed."],
+  reframeCorrect:0,
+  hint1:"The good news arrived — and got a job description attached to it. Whose words are being used to cancel it out?",
+  hint2:"Let the compliment land as it was said. The newcomer came back — that is the evidence, not the excuse.",
+  evidence:"For the thought: sponsors do encourage people, that's part of the role. Against it: the newcomer said it themselves, named the part that helped, and came back the next week and sat next to you.",
+  experiment:"Write the compliment down word for word and read it again tomorrow — before your head gets to decide it doesn't count."},
+ {title:"Case 10 — The One-Year Rule",
+  story:"Your one-year mark is coming up. You still go to meetings three times a week — and lately, you catch yourself helping newcomers find their footing.",
+  thought:"\"I should never need a meeting again by now. Needing one means I'm failing at recovery.\"",
+  feeling:"Feeling: ashamed, behind",
+  distortion:"should statements",
+  options:["should statements","labeling","all-or-nothing","personalization"],
+  reframes:["I'm weak for still needing meetings, I should be past this by now.","I should never need anyone ever again — that's the real goal.","There's no rule that says a year means done. People with decades clean still go — and now I'm the one newcomers look for. Needing the room and helping the room are the same thing."],
+  reframeCorrect:2,
+  hint1:"Listen for \"should\" — a rigid rule with a deadline nobody set. Who set the one-year deadline?",
+  hint2:"A balanced thought drops the rule and keeps what is true: you go, it helps, and now you help others there too.",
+  evidence:"For the thought: you do still go to meetings. Against it: people with decades clean still go, the meetings are where you help newcomers now, and going is the program — not a failure of it.",
+  experiment:"Chair a meeting this month. Notice who you help by being there — the room needs you in it, not past it."},
+ {title:"Case 11 — Ninety Days, Ten Years",
+  story:"You hit ninety days. At the meeting, someone with ten years shares about the life they rebuilt. Your ninety days suddenly feels small.",
+  thought:"\"Ninety days is nothing. Anyone could do ninety days. It doesn't mean anything.\"",
+  feeling:"Feeling: flat, small",
+  distortion:"minimization",
+  options:["labeling","disqualifying the positive","should statements","minimization"],
+  reframes:["Ninety days is nothing, I should have ten years already, I'm behind.","Ninety days took ninety choices, one day at a time — and ninety days ago I couldn't get through one. That's small next to ten years, and it's real. Both are true.","I'm a hero, ninety days makes me better than everyone in the room."],
+  reframeCorrect:1,
+  hint1:"Something real is being shrunk until it looks like nothing — because someone else has more. What actually happened in those ninety days?",
+  hint2:"A balanced thought names it honestly — not tiny, not heroic, just real. Compare today with day one, not with year ten.",
+  evidence:"For the thought: ninety days is less than ten years. Against it: ninety days ago you couldn't get through a single day, and every one of those ninety took a choice you made.",
+  experiment:"List ten things that are different now than on day one. Read the list out loud — that's what ninety days looks like from the inside."},
+ {title:"Case 12 — The Honest Share",
+  story:"You've been carrying something heavy: a craving last week you almost acted on. Tonight you could tell the group — the honest share, the one that might actually help someone else too.",
+  thought:"\"If I tell them, they'll judge me. I'll lose everyone's respect. I'll have to leave the group.\"",
+  feeling:"Feeling: exposed, terrified",
+  distortion:"catastrophizing",
+  options:["overgeneralization","catastrophizing","fortune telling","emotional reasoning"],
+  reframes:["Sharing feels risky — and the group has heard harder truths and stayed. Two people thanked the last honest share. I can say it once, and watch what actually happens in the room.","One honest sentence and my whole recovery falls apart — the group, the respect, all of it, gone in a night.","If I tell them, they'll definitely think I'm amazing and give me an award."],
+  reframeCorrect:0,
+  hint1:"One honest sentence is jumping straight to losing the whole group. Count the steps it skipped.",
+  hint2:"Walk it back to what actually happened before — honest shares, and a room that stayed. What does the record say?",
+  evidence:"For the thought: honesty does feel risky, and you can't control what people think. Against it: the group has heard harder truths and stayed, and two people thanked the last honest share — the record says the room can hold it.",
+  experiment:"Share it once. Then write down what actually happened in the room — who nodded, who stayed, what was said after — before your head gets to rewrite it."}
+];
+</script>
+<script>
 /* ============ GAME STATE ============ */
 const SAVE_KEY = "thoughtDetectiveV01";
-let part = 1; // 1 = The Case Files, 2 = The Reframe Files
+const MAX_SCORE = 4320; /* 12 cases x 120 pts x 3 parts */
+let part = 1; // 1 = The Case Files, 2 = The Reframe Files, 3 = The Deep Files
 let partChosen = false;
 let caseIdx = 0;
-let score = 0;
+let score = 0; // displayed total — always the sum of partScores, never stored alone
 let stage = 0; // 0 = name the distortion, 1 = pick the reframe
+let caseStep1Done = false; // step 1 already earned this case (for honest case restart)
+let caseStep1FirstTry = false; // step 1 was earned first-try (reversed with it on restart)
 let hintsUsedThisCase = 0;
+let wrongPicksThisCase = 0; // wrong picks in the current case (both steps) — drives the clean bonus
+let wrongThisStep = false; // a wrong pick already made on the current step — drives first-try stats
 let gameWon = false;
 /* Per-part progress, so switching parts never loses the other part's place. */
-let partState = {1:{caseIdx:0, stage:0, hints:0, won:false}, 2:{caseIdx:0, stage:0, hints:0, won:false}};
-function cases(){ return part === 2 ? CASES2 : CASES; }
-function syncOut(){ partState[part] = {caseIdx, stage, hints:hintsUsedThisCase, won:gameWon}; }
-function syncIn(){ const s = partState[part] || {caseIdx:0, stage:0, hints:0, won:false}; caseIdx = s.caseIdx; stage = s.stage; hintsUsedThisCase = s.hints; gameWon = !!s.won; }
+let partState = {1:{caseIdx:0, stage:0, hints:0, won:false}, 2:{caseIdx:0, stage:0, hints:0, won:false}, 3:{caseIdx:0, stage:0, hints:0, won:false}};
+/* Per-part scores. The total is the sum — replaying a part zeroes only that
+   part's score, so points are re-earned, never double-counted. */
+let partScores = {1:0, 2:0, 3:0};
+/* Clean-bonus loss, per part per case: cleanLost[p][caseIdx] is true once
+   that case has had a wrong pick or a hint. It survives restartCase() —
+   a restart can never re-earn the +20 clean bonus — and it survives part
+   switches and reloads (it is saved with the game). Only replayPart(),
+   which resets the whole part, or restartGame() clears it. */
+let cleanLost = {1:{}, 2:{}, 3:{}};
+function markCaseNotClean(){ cleanLost[part][caseIdx] = true; }
+function caseCleanLost(){ return !!(cleanLost[part] && cleanLost[part][caseIdx]); }
+/* Banked points for a completed case, per part per case: {pts, s2f}.
+   Set when step 2 is answered correctly — at that point both steps and
+   the clean bonus (if earned) are banked, so pts is 100 or 120 and s2f
+   records whether step 2 was first-try. Cleared by restartCase() when it
+   refunds those points, by replayPart() (whole part resets), and by
+   restartGame() (fresh load). It is what lets restartCase() refund a WON
+   case in full: the old code only ever refunded step 1, because
+   completeCase() cleared the step-1 flags. A case with no banked record
+   is mid-attempt, and the old strict step-1-only refund still applies. */
+let caseBanked = {1:{}, 2:{}, 3:{}};
+/* Learning progress: every pick, and every step finished on its first try. */
+let stats = {picks:0, firstTry:0, steps:0};
+let runs = []; /* {part, score, accuracy, date} — last 5 completed parts */
+let bestTotal = 0;
+function cases(){ return part === 3 ? CASES3 : part === 2 ? CASES2 : CASES; }
+function partName(p){ return p === 3 ? "The Deep Files" : p === 2 ? "The Reframe Files" : "The Case Files"; }
+function recomputeTotal(){
+  score = Math.max(0, (partScores[1]||0) + (partScores[2]||0) + (partScores[3]||0));
+  if(score > bestTotal) bestTotal = score;
+}
+/* ALL score changes go through here. partScores may go negative: the debt
+   is real, so a wrong pick always costs −10 even when the total is 0 —
+   that is what makes the worked example hold (3 wrong distortions + 2
+   wrong reframes = +50 for the case, not 120). The DISPLAYED total is
+   floored at 0 in recomputeTotal, so the player never sees a negative. */
+function addScore(delta){
+  partScores[part] = (partScores[part]||0) + delta;
+  recomputeTotal();
+}
+function accuracy(){ return stats.steps > 0 ? Math.round((stats.firstTry / stats.steps) * 100) : null; }
+function syncOut(){ partState[part] = {caseIdx, stage, hints:hintsUsedThisCase, won:gameWon, s1:caseStep1Done, s1f:caseStep1FirstTry}; }
+function syncIn(){ const s = partState[part] || {caseIdx:0, stage:0, hints:0, won:false}; caseIdx = s.caseIdx; stage = s.stage; hintsUsedThisCase = s.hints; gameWon = !!s.won; caseStep1Done = !!s.s1; caseStep1FirstTry = !!s.s1f; }
 
 function save(){
-  try{ syncOut(); localStorage.setItem(SAVE_KEY, JSON.stringify({v:2, part, partChosen, score, parts: partState})); }catch(e){}
+  try{ syncOut(); localStorage.setItem(SAVE_KEY, JSON.stringify({v:3, part, partChosen, score, partScores, parts: partState, cleanLost, caseBanked, stats, runs, bestTotal})); }catch(e){}
 }
 function load(){
   try{
     const raw = localStorage.getItem(SAVE_KEY);
     if(!raw) return false;
     const s = JSON.parse(raw);
-    if(s.parts){ /* v0.2 save */
-      partState = s.parts; part = s.part || 1; partChosen = !!s.partChosen; score = s.score || 0;
+    if(s.parts){ /* v0.2 / v0.3 save */
+      partState = s.parts;
+      if(!partState[3]) partState[3] = {caseIdx:0, stage:0, hints:0, won:false}; /* v0.3 adds Part 3 */
+      part = s.part || 1; partChosen = !!s.partChosen; score = s.score || 0;
+      if(s.partScores){
+        partScores = s.partScores;
+        if(partScores[3] === undefined) partScores[3] = 0;
+      } else {
+        /* v0.2 save: one total score, no per-part scores — attribute the
+           whole old total to the highest part won (or the part in
+           progress), so the total score and rank do not change on upgrade. */
+        partScores = {1:0, 2:0, 3:0};
+        let target = part;
+        if(partState[2] && partState[2].won) target = 2;
+        else if(partState[1] && partState[1].won) target = 1;
+        partScores[target] = score;
+      }
+      if(s.stats) stats = s.stats;
+      if(s.cleanLost) cleanLost = s.cleanLost; /* v0.2 saves have none — a fresh, empty flag set is correct */
+      if(!cleanLost[1]) cleanLost[1] = {}; if(!cleanLost[2]) cleanLost[2] = {}; if(!cleanLost[3]) cleanLost[3] = {};
+      if(s.caseBanked) caseBanked = s.caseBanked; /* saves from before this fix have none — a won case then falls back to the gameWon inference in restartCase() */
+      if(!caseBanked[1]) caseBanked[1] = {}; if(!caseBanked[2]) caseBanked[2] = {}; if(!caseBanked[3]) caseBanked[3] = {};
+      if(Array.isArray(s.runs)) runs = s.runs;
+      bestTotal = s.bestTotal || score;
+      recomputeTotal();
     } else { /* v0.1 save — migrate into Part 1, untouched */
       partState[1] = {caseIdx:s.caseIdx||0, stage:s.stage||0, hints:s.hintsUsedThisCase||0, won:!!s.gameWon};
       part = 1; partChosen = true; score = s.score || 0;
+      partScores = {1:score, 2:0, 3:0}; bestTotal = score;
     }
     syncIn();
+    /* A part already won before this fix has no banked record on disk.
+       Rebuild one for its won last case, so restartCase() can still
+       refund it in full and the pick guards still recognise it as
+       completed: both steps + the bonus if the case was clean
+       (cleanLost remembers that). s2f is unknown for those saves, so it
+       stays false — step 2's first-try is not undone, the replay
+       re-earns it. */
+    [1,2,3].forEach(function(p){
+      if(partState[p] && partState[p].won && caseBanked[p] && !caseBanked[p][11]){
+        caseBanked[p][11] = {pts: 100 + (!(cleanLost[p] && cleanLost[p][11]) ? 20 : 0), s2f: false};
+      }
+    });
     if(caseIdx >= cases().length){ caseIdx = cases().length - 1; }
     return true;
   }catch(e){ return false; }
 }
 function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); }
+/* A part is locked until the previous part is won — except a part already
+   started stays open, so an older save is never stranded behind a lock. */
+function partLocked(p){
+  if(p <= 1) return false;
+  const prev = partState[p-1], cur = partState[p];
+  if(prev && prev.won) return false;
+  if(cur && (cur.won || cur.caseIdx > 0)) return false;
+  return true;
+}
+function replayPart(p){
+  partState[p] = {caseIdx:0, stage:0, hints:0, won:false};
+  partScores[p] = 0;
+  cleanLost[p] = {}; /* replay re-earns honestly from scratch — a fresh part has no not-clean cases */
+  caseBanked[p] = {}; /* a fresh part has no completed cases, so its points can be re-earned */
+  if(part === p){ syncIn(); wrongPicksThisCase = 0; wrongThisStep = false; caseStep1Done = false; caseStep1FirstTry = false; }
+  recomputeTotal(); save(); showPartSelect();
+}
 function restartCase(){
-  stage = 0; hintsUsedThisCase = 0; save(); renderCase();
-  showFeedback("Case restarted. Fresh look, Detective.", "ok");
+  /* Strict restart: wrong picks and hints already made on this case STAY
+     counted — the −10s stand and the clean bonus stays out of reach for
+     this case, even after a restart (cleanLost remembers them). Only the
+     step state resets. If step 1 was already answered correctly, its +50
+     is refunded (and its step/first-try stats undone) so the fresh attempt
+     re-earns it honestly — the case can never pay step 1 twice. The flag
+     clears here, so a second restart reverses nothing.
+     COMPLETED case (e.g. the won last case, reached by calling this
+     handler directly — the button itself is disabled once the part is
+     won): refund EVERYTHING the case banked — both steps + the clean
+     bonus — before resetting, and undo both steps' stats, so a replay
+     re-earns exactly what was refunded and can never add net points.
+     The banked record is deleted here, so a restart mid-replay falls
+     through to the ordinary step-1-only refund below. */
+  const banked = caseBanked[part] && caseBanked[part][caseIdx];
+  if(banked){
+    addScore(-banked.pts);
+    stats.steps = Math.max(0, stats.steps - 2);
+    if(caseStep1FirstTry) stats.firstTry = Math.max(0, stats.firstTry - 1);
+    if(banked.s2f) stats.firstTry = Math.max(0, stats.firstTry - 1);
+    delete caseBanked[part][caseIdx];
+    caseStep1Done = false; caseStep1FirstTry = false;
+    /* The part is no longer won while its last case is unfinished — the
+       replay must re-win it. This also re-opens the pick handlers (their
+       gameWon guard) and the Restart Case button for the replay, and
+       save() below persists the unwon state. */
+    gameWon = false;
+  } else if(caseStep1Done){
+    addScore(-50);
+    stats.steps = Math.max(0, stats.steps - 1);
+    if(caseStep1FirstTry) stats.firstTry = Math.max(0, stats.firstTry - 1);
+    caseStep1Done = false; caseStep1FirstTry = false;
+  }
+  stage = 0; hintsUsedThisCase = 0; wrongPicksThisCase = 0; wrongThisStep = false; save(); renderCase();
+  showFeedback("Case restarted. Fresh look, Detective. (Points already lost stay lost — and a wrong pick or hint from before the restart still costs you the clean bonus. No wiping the slate on that one.)", "ok");
+}
+/* One shared progress line for the part-select screen and the win screen. */
+function progressLine(){
+  const acc = accuracy();
+  let line = "Total score: " + score + " / " + MAX_SCORE + " • Best total: " + bestTotal + " • Runs completed: " + runs.length;
+  if(acc !== null){
+    line += " • First-try accuracy: " + acc + "%";
+    if(runs.length >= 2){
+      const prev = runs[runs.length - 2].accuracy;
+      if(prev !== null && prev !== undefined){
+        const diff = acc - prev;
+        line += diff > 0 ? " — up from " + prev + "% last run" : diff < 0 ? " — down from " + prev + "% last run" : " — same as last run (" + prev + "%)";
+      }
+    }
+  }
+  return line;
 }
 function showPartSelect(){
   save();
   document.getElementById("partPanel").style.display = "block";
   document.getElementById("casePanel").style.display = "none";
   document.getElementById("winPanel").style.display = "none";
-  const p1 = partState[1], p2 = partState[2];
   const fmt = function(p){ return p.won ? "complete ✓" : (p.caseIdx + " / 12 cases"); };
-  document.getElementById("partProgressNote").textContent = "Progress — Part 1: " + fmt(p1) + " • Part 2: " + fmt(p2) + " • Score: " + score;
+  document.getElementById("partProgressNote").textContent = "Progress — Part 1: " + fmt(partState[1]) + " • Part 2: " + fmt(partState[2]) + " • Part 3: " + fmt(partState[3]) + " • Score: " + score;
+  document.getElementById("progressStats").textContent = progressLine();
+  [1,2,3].forEach(function(p){
+    const b = document.getElementById("btnPart" + p);
+    const locked = partLocked(p);
+    b.disabled = locked;
+    b.textContent = locked ? "🔒 Part " + p + " — " + partName(p) + " (finish Part " + (p-1) + " first)" : "Part " + p + " — " + partName(p);
+  });
+  const rb = document.getElementById("replayBtns");
+  rb.innerHTML = "";
+  [1,2,3].forEach(function(p){
+    const b = document.createElement("button");
+    b.textContent = "↻ Replay Part " + p + " — " + partName(p);
+    b.onclick = function(){ replayPart(p); };
+    rb.appendChild(b);
+  });
 }
 function switchPart(p){
+  if(partLocked(p)){
+    document.getElementById("partProgressNote").textContent = "Part " + p + " is locked — finish Part " + (p-1) + " first.";
+    return;
+  }
   save(); part = p; partChosen = true; syncIn();
   document.getElementById("partPanel").style.display = "none";
   document.getElementById("casePanel").style.display = "block";
   renderCase();
 }
 function rankFor(s){
+  if(s>=4000) return "Grandmaster Thought Detective";
   if(s>=2700) return "Master Thought Detective";
   if(s>=2000) return "Master Reframer";
   if(s>=1300) return "Thought Detective";
@@ -464,24 +791,34 @@ function rankFor(s){
   return "Rookie";
 }
 function updateProgress(){
-  document.getElementById("partLabel").textContent = part === 2 ? "Part 2 — Reframe Files" : "Part 1 — Case Files";
+  document.getElementById("partLabel").textContent = "Part " + part + " — " + partName(part);
   document.getElementById("caseLabel").textContent = (Math.min(caseIdx+1,12)) + " / 12";
   document.getElementById("scoreLabel").textContent = score;
   document.getElementById("rankLabel").textContent = rankFor(score);
+  /* Restart Case is for retrying the current case mid-attempt. Once the
+     part is won, the legitimate replay is the Replay button (which resets
+     the part's points) — so the button is disabled here, and restartCase()
+     itself still guards against a completed case if it is ever reached. */
+  document.getElementById("btnRestartCase").disabled = gameWon;
+  /* Same for the Hint button: once the part is won, a hint would deduct
+     −10 with no restart, draining a clean-won score (and possibly the
+     rank) after the part is already closed. updateProgress() re-enables
+     it when restartCase() clears gameWon for a legitimate replay. */
+  document.getElementById("btnHint").disabled = gameWon;
   const pct = Math.round(((caseIdx + (stage?0.5:0)) / 12)*100);
   document.getElementById("barFill").style.width = Math.min(100,pct) + "%";
 }
 function teachHTMLGeneral(){
   return "<p><b>The core idea</b> — it is not the situation that caused the feeling. It is the meaning given to it.</p>"
     + "<p>A <b>cognitive distortion</b> is a thought shortcut that feels true but bends the facts. Spot it, name it, then rewrite the thought so it stays honest — not rosy, not cruel, just balanced.</p>"
-    + "<p>Each case has two steps: <b>1)</b> name the distortion, <b>2)</b> pick the balanced reframe. +50 points per step, +20 bonus if you finish the case with no hints.</p>";
+    + "<p>Each case has two steps: <b>1)</b> name the distortion, <b>2)</b> pick the balanced reframe. +50 points per step, +20 clean bonus if you finish the case with no wrong picks and no hints. A wrong pick costs −10 points — guessing through every option costs you, so spot it first try.</p>";
 }
 function teachHTMLDistortion(key){
   const d = DISTORTIONS[key];
   let html = "<p><b>" + d.name + "</b> — " + d.what + "</p>"
     + "<p><span style=\"color:var(--muted)\">Why it tricks you: " + d.why + "</span></p>"
     + "<p>Example: " + d.example + "</p>";
-  if(part === 2){
+  if(part >= 2){
     const c = cases()[caseIdx];
     if(c.evidence) html += "<p><b>🔎 Evidence check</b> — " + c.evidence + "</p>";
     if(c.experiment) html += "<p><b>🧪 Test it — behavioral experiment</b> — " + c.experiment + "</p>";
@@ -496,8 +833,8 @@ function clearFeedback(){ document.getElementById("feedbackArea").innerHTML = ""
 
 function renderCase(){
   const c = cases()[caseIdx];
-  document.getElementById("gameTitle").textContent = part === 2 ? "🔍 THOUGHT DETECTIVE — The Reframe Files" : "🔍 THOUGHT DETECTIVE — The Case Files";
-  document.getElementById("gameSub").textContent = part === 2 ? "Harder cases. Test the thought — check the evidence, run the experiment." : "A CBT detective game. Spot the distortion. Rewrite the thought.";
+  document.getElementById("gameTitle").textContent = "🔍 THOUGHT DETECTIVE — " + partName(part).toUpperCase();
+  document.getElementById("gameSub").textContent = part === 3 ? "The deep files. HALT, DBT skills, values and repair — the hardest cases yet." : part === 2 ? "Harder cases. Test the thought — check the evidence, run the experiment." : "A CBT detective game. Spot the distortion. Rewrite the thought.";
   document.getElementById("caseTitle").textContent = c.title;
   document.getElementById("caseStory").textContent = c.story;
   document.getElementById("caseThought").textContent = c.thought;
@@ -525,11 +862,16 @@ function renderCase(){
     });
   }
   updateProgress(); save();
-  if(gameWon) showWin();
+  if(gameWon){ showWin(); } else { document.getElementById("winPanel").style.display = "none"; /* no stale CASE CLOSED banner while a case is in progress (e.g. after restarting a won case) */ }
 }
 function showWin(){
   document.getElementById("winPanel").style.display = "block";
-  if(part === 2){
+  document.getElementById("btnRestartCase").disabled = true; /* part won — see updateProgress() */
+  document.getElementById("btnHint").disabled = true; /* part won — a hint must not drain a won score */
+  if(part === 3){
+    document.getElementById("winTitle").textContent = "🔍 CASE CLOSED — GRANDMASTER THOUGHT DETECTIVE";
+    document.getElementById("winText").innerHTML = "All 12 Deep Files closed. You spotted the distortion under real pressure — HALT, DBT skills, values and repair — and the balanced reframe held up. That is the thought record in action, and it works anywhere, not just in this game. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+  } else if(part === 2){
     document.getElementById("winTitle").textContent = "🔍 CASE CLOSED — MASTER THOUGHT DETECTIVE";
     document.getElementById("winText").innerHTML = "All 12 Reframe Files closed. You didn't just spot the distortion — you checked the evidence and tested the thought, and the balanced reframe held up. That is the thought record in action, and it works anywhere, not just in this game. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
   } else {
@@ -538,55 +880,101 @@ function showWin(){
   }
   document.getElementById("finalScore").textContent = score;
   document.getElementById("finalRank").textContent = rankFor(score);
+  document.getElementById("winStats").textContent = progressLine();
   document.getElementById("barFill").style.width = "100%";
 }
 function pickDistortion(key, btn){
   const c = cases()[caseIdx];
+  /* After a part is won the case panel still renders the last case's
+     choices live. A won case pays nothing twice: no re-pick, no
+     re-award. (restartCase() clears gameWon when it refunds a completed
+     case, so a legitimate replay after a restart still gets through.) */
+  if(gameWon) return;
+  /* The win screen leaves the case panel visible, so a completed case's
+     choices are still on screen. A completed case pays nothing twice —
+     its points are banked until restartCase() refunds them. */
+  if(caseBanked[part] && caseBanked[part][caseIdx]){ showFeedback("Case already closed — its points are banked. Replay the part to play it again.", "ok"); return; }
+  stats.picks++;
   if(key === c.distortion){
-    score += 50;
+    if(!wrongThisStep) stats.firstTry++;
+    stats.steps++;
+    caseStep1Done = true; caseStep1FirstTry = !wrongThisStep;
+    addScore(50);
     btn.classList.add("correct");
     document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
     showFeedback("✓ That's it — " + DISTORTIONS[key].name + ". +50 pts\nNow step 2: pick the balanced reframe. Not the rosiest one, not the cruelest one — the honest one.", "ok");
-    stage = 1;
+    stage = 1; wrongThisStep = false;
     setTimeout(renderCase, 900);
   } else {
+    wrongThisStep = true; wrongPicksThisCase++;
+    markCaseNotClean(); /* the case can no longer earn the clean bonus — even after a restart */
+    addScore(-10);
     btn.classList.add("wrong");
     btn.disabled = true;
-    showFeedback("Not quite — that's " + DISTORTIONS[key].name + ", and this thought bends a different way. Read the thought again. What is it doing with the facts?", "no");
+    showFeedback("Not quite — −10 pts. That's " + DISTORTIONS[key].name + ", and this thought bends a different way. Read the thought again. What is it doing with the facts?", "no");
     updateProgress(); save();
   }
 }
 function pickReframe(i, btn){
   const c = cases()[caseIdx];
+  /* See pickDistortion(): a won case pays nothing twice. */
+  if(gameWon) return;
+  /* See pickDistortion(): a completed case pays nothing twice. */
+  if(caseBanked[part] && caseBanked[part][caseIdx]){ showFeedback("Case already closed — its points are banked. Replay the part to play it again.", "ok"); return; }
+  stats.picks++;
   if(i === c.reframeCorrect){
-    score += 50;
+    if(!wrongThisStep) stats.firstTry++;
+    stats.steps++;
+    addScore(50);
     btn.classList.add("correct");
     document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
-    const bonus = hintsUsedThisCase === 0 ? 20 : 0;
-    score += bonus;
-    showFeedback("✓ Case closed! +50 pts" + (bonus ? " +20 no-hint bonus!" : "") + "\nBalanced thought: \"" + c.reframes[c.reframeCorrect] + "\"", "ok");
+    /* Clean bonus: only a case finished with zero wrong picks AND zero
+       hints earns it. Guessing through the options costs the bonus — and
+       restarting the case does not wipe it: caseCleanLost() remembers a
+       wrong pick or hint from before the restart. */
+    const bonus = (wrongPicksThisCase === 0 && hintsUsedThisCase === 0 && !caseCleanLost()) ? 20 : 0;
+    addScore(bonus);
+    /* Bank the case's full gross (both steps + bonus) so restartCase()
+       can refund a completed case in full. s2f records step 2 first-try
+       for the stats undo on restart. */
+    caseBanked[part][caseIdx] = {pts: 100 + bonus, s2f: !wrongThisStep};
+    showFeedback("✓ Case closed! +50 pts" + (bonus ? " +20 clean bonus — no wrong picks, no hints!" : "") + "\nBalanced thought: \"" + c.reframes[c.reframeCorrect] + "\"", "ok");
     setTimeout(function(){ completeCase(); }, 1100);
   } else {
+    wrongThisStep = true; wrongPicksThisCase++;
+    markCaseNotClean(); /* the case can no longer earn the clean bonus — even after a restart */
+    addScore(-10);
     btn.classList.add("wrong");
     btn.disabled = true;
-    showFeedback("Not the balanced one. One of the other two stays bent, the other swings too far the other way — pretending everything is perfect is a distortion too. Read all three again and pick the honest middle.", "no");
+    showFeedback("Not quite — −10 pts. One of the other two stays bent, the other swings too far the other way — pretending everything is perfect is a distortion too. Read all three again and pick the honest middle.", "no");
     updateProgress(); save();
   }
 }
 function completeCase(){
   if(caseIdx >= cases().length - 1){
-    gameWon = true; save(); renderCase();
+    gameWon = true;
+    runs.push({part: part, score: partScores[part], accuracy: accuracy(), date: new Date().toISOString().slice(0,10)});
+    if(runs.length > 5) runs = runs.slice(-5);
+    save(); renderCase();
     return;
   }
-  caseIdx++; stage = 0; hintsUsedThisCase = 0; save();
+  caseIdx++; stage = 0; hintsUsedThisCase = 0; wrongPicksThisCase = 0; wrongThisStep = false; caseStep1Done = false; caseStep1FirstTry = false; save();
   clearFeedback();
   renderCase();
   showFeedback("— Next case unlocked. —", "ok");
 }
 function showHint(){
   const c = cases()[caseIdx];
-  score = Math.max(0, score - 10);
+  /* After a part is won the case panel still renders the last case with
+     the Hint button visible. A hint after the win would deduct −10 per
+     click with no restart, draining a clean-won score (and possibly the
+     rank) after the part is already closed. (restartCase() clears
+     gameWon when it refunds a completed case, so a legitimate hint
+     during a replay after a restart still gets through.) */
+  if(gameWon) return;
+  addScore(-10);
   hintsUsedThisCase++;
+  markCaseNotClean(); /* a hint costs the clean bonus too — and a restart does not bring it back */
   const text = stage === 0 ? c.hint1 : c.hint2;
   document.getElementById("hintArea").innerHTML = "<div class=\"hint-box\">💡 HINT (−10 pts)\n" + text + "</div>";
   updateProgress(); save();

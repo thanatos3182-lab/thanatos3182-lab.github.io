@@ -63,10 +63,19 @@
     <h2>🔋 Choose your part</h2>
     <div class="story">Part 1 — Check the Gauges: the eight basic body signals — tired, hungry, angry, lonely, stressed, sick, restless, overwhelmed. Read the signal, then pick the care move.
 
-Part 2 — Mixed Signals: harder cases. Two gauges low at once, signals hiding behind a craving, and a body running on empty for days. Same two steps — read the signal, pick the care move — but the signals don't come one at a time anymore.</div>
+Part 2 — Mixed Signals: harder cases. Two gauges low at once, signals hiding behind a craving, and a body running on empty for days. Same two steps — read the signal, then pick the care move — but the signals don't come one at a time anymore.
+
+Part 3 — Harder Still: the signals that lie to you. Two gauges low at once AND a craving hiding behind them, tired that looks like hunger, loneliness that looks like boredom, and the gauges lying after a big win. Same two steps — read the signal, pick the care move — with thought-checking and DBT skills in the mix. Part 3 unlocks when Part 2 is won.</div>
+    <div class="teach" id="partProgress" style="margin:12px 0"></div>
     <div class="btns">
-      <button class="primary" onclick="choosePart(1)">Part 1 — Check the Gauges</button>
-      <button class="primary" onclick="choosePart(2)">Part 2 — Mixed Signals</button>
+      <button class="primary" id="btnPart1" onclick="choosePart(1)">Part 1 — Check the Gauges</button>
+      <button class="primary" id="btnPart2" onclick="choosePart(2)">Part 2 — Mixed Signals</button>
+      <button class="primary" id="btnPart3" onclick="choosePart(3)">Part 3 — Harder Still</button>
+    </div>
+    <div class="btns">
+      <button id="btnReplay1" onclick="replayPart(1)">↻ Replay Part 1</button>
+      <button id="btnReplay2" onclick="replayPart(2)">↻ Replay Part 2</button>
+      <button id="btnReplay3" onclick="replayPart(3)">↻ Replay Part 3</button>
     </div>
   </section>
 
@@ -93,9 +102,10 @@ Part 2 — Mixed Signals: harder cases. Two gauges low at once, signals hiding b
     <h2 id="winTitle">🔋 FULLY CHARGED</h2>
     <p id="winText"></p>
     <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
-    <div class="btns" style="justify-content:center"><button class="primary" id="btnPlayPart2" onclick="playPart2()" style="display:none">Play Part 2 — Mixed Signals</button><button class="primary" onclick="restartGame()">Play again</button></div>
+    <p id="winProgress" style="font-size:14px"></p>
+    <div class="btns" style="justify-content:center"><button class="primary" id="btnPlayPart2" onclick="playPart2()" style="display:none">Play Part 2 — Mixed Signals</button><button class="primary" id="btnPlayPart3" onclick="choosePart(3)" style="display:none">Play Part 3 — Harder Still</button><button class="primary" onclick="restartGame()">Play again</button></div>
   </section>
-  <footer>Thanatos Entertainment Universe • Educational Games • The Body Battery v0.2 — Mixed Signals<br>
+  <footer>Thanatos Entertainment Universe • Educational Games • The Body Battery v0.3 — Harder Still<br>
   Your body is not the enemy. It is the dashboard — and it has been trying to tell you what it needs all along.<br>
   An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
 </main>
@@ -291,55 +301,264 @@ const CASES2 = [
   hint1:"Nothing dramatic happened — and that's the clue. What has been quietly running down, all four gauges at once?",
   hint2:"\"I'm fine\" is the flat battery talking. Which care move checks all four gauges — and reaches out?"}
 ];
+
+/* ============ CASES — PART 3: HARDER STILL ============ */
+/* Harder than Part 2: two gauges low at once AND a craving hiding
+   behind them, signals that look like one thing but are another, and
+   the gauges lying to you. Same format — read the signal, then pick
+   the care move. Lessons from the Recovery Learning Laboratory and
+   the Guide: HALT, CBT thought-checking, DBT skills, rest, food,
+   movement, and asking for help. */
+const CASES3 = [
+ {title:"Case 17 — Tired or Hungry After a Bad Night",
+  story:"You slept about three hours — mind racing, phone in your hand — and you skipped dinner last night too. This morning your head is foggy, your stomach is growling, and everything feels hard. Your brain says: eat a huge breakfast and you'll be fine. But you ate plenty yesterday and the fog was still there.",
+  signal:"Signal: foggy head after three hours of sleep, stomach growling — which gauge is actually flat?",
+  feeling:"A tired brain points at the fridge. Check which gauge is really low before you believe it.",
+  signalOptions:["Hungry — the growling stomach is the whole problem, food will fix it.","Tired — three hours of sleep is the real problem; the hunger is riding on top of it.","Lonely — I just need someone to talk to, that's all this is.","Angry — I'm in a bad mood and food and sleep have nothing to do with it."],
+  signalCorrect:1,
+  care:["Eat a huge sugary breakfast and push through the day on sugar.","Skip food and sleep — just power through on coffee until tonight.","Lie down for a real rest first, then eat something real when you wake — rest is the missing charge, food is second."],
+  careCorrect:2,
+  teach:{name:"Tired wearing hunger's clothes — check the evidence", what:"After a bad night, tired and hungry blur together: foggy head, growling stomach, everything hard. The brain points at the nearest fix — food — but food can't replace sleep. The fog is the tired gauge, and the hunger is riding on top of it.", why:"This is a thought to check, not a fact to obey. The CBT check is simple: what is the evidence? You slept three hours. That is evidence the battery is flat. Eating fixes hunger; it does not fix three hours of sleep. Naming the thought — \"food will fix it\" — and checking it against the evidence stops you fixing the wrong gauge.", how:"Rest first, then eat. A real rest now — even twenty minutes, phone off, lights low — then something real to eat when you wake. And tonight, protect the sleep: same time, dark room, no screens in bed. Check the gauges in order: which one is actually flat?", example:"Rest first, food second. The fog lifts with sleep — the meal just makes the waking-up easier."},
+  hint1:"You slept three hours and skipped dinner — two gauges are low, but one is driving the fog. Which one?",
+  hint2:"Food can't replace sleep. Which care move rests first — and eats second?"},
+ {title:"Case 18 — Lonely or Bored on a Sunday",
+  story:"It's Sunday afternoon and the house is quiet. You've scrolled everything, watched everything, and the restlessness is still there. Nothing sounds good. Nobody has called. You tell yourself you're just bored — but you've been \"bored\" every Sunday for a month, and doing more things never fixes it.",
+  signal:"Signal: a quiet Sunday, nothing sounds good, nobody has called — restless, but doing things never fills it.",
+  feeling:"Boredom is wanting something to do. Loneliness is wanting someone. They feel alike — and they need different fixes.",
+  signalOptions:["Bored — I just need something to do, a show or a game will fix it.","Tired — I should just nap and the afternoon will pass.","Hungry — I probably just need a snack, that's all this is.","Lonely — the empty feeling is missing connection, and another show won't fill it."],
+  signalCorrect:3,
+  care:["Reach out to one safe person — a call, a message, a meeting — and say the truth: \"I'm lonely today.\"","Scroll more and find a better show to fill the afternoon.","Nap until the feeling passes on its own."],
+  careCorrect:0,
+  teach:{name:"Lonely wearing boredom's clothes — opposite action", what:"Loneliness and boredom feel alike: restless, empty, nothing sounds good. The difference is what fills it. Boredom fills with something to do. Loneliness only fills with someone — and doing more things alone never fixes it, which is why every Sunday feels the same.", why:"When you're lonely, the urge is to withdraw — stay in, scroll, wait for someone to call. The DBT skill is opposite action: do the opposite of what the lonely urge says. Reach out even though the urge says don't. The urge is the loneliness talking, not the truth.", how:"Reach out to one safe person and tell the truth: \"I'm lonely today.\" A call, a message, a meeting — any of them count. You don't need a reason or a plan. The honest sentence is the whole move. And notice what happens after: the afternoon changes shape when a real person is in it.", example:"One honest call on a quiet Sunday does what a hundred scrolled posts never will."},
+  hint1:"Doing more things never fixes it — every Sunday feels the same. What is the empty feeling actually asking for?",
+  hint2:"The urge says stay in and scroll. Which care move does the opposite — and adds a real person to the day?"},
+ {title:"Case 19 — Angry or HALT-Stacked After a Long Week",
+  story:"It's Friday after a long week: short sleep every night, skipped meals, no real conversation with anyone, and a deadline that never moved. Then one small comment — nothing, really — and the fury is instant. Your jaw is clenched, your hands are tight, and you're sure the person meant it. You want to fire back, right now.",
+  signal:"Signal: instant fury at one small comment — after a week of short sleep, skipped meals, and no connection.",
+  feeling:"One small comment, one huge reaction — that gap is the clue. The anger is real, but it's standing on a stack.",
+  signalOptions:["HALT-stacked — angry on top of hungry, tired and lonely: a whole week of low gauges, and the comment just lit it.","Just angry — the person meant it, and the week has nothing to do with it.","Just stressed — it's the deadline, not my body.","Craving — this is the old stuff calling, nothing else."],
+  signalCorrect:0,
+  care:["Fire back right now, while the heat is up — they need to hear it.","Swallow it completely and say nothing, ever. Anger is bad, so the feeling has to go away.","Step away and cool down first, check the gauges — HALT: eat, rest, reach out — then respond when the heat has dropped."],
+  careCorrect:1,
+  teach:{name:"HALT-stacked — STOP before you speak", what:"HALT-stacked means the anger is real, but it is standing on a stack: hungry, tired, lonely, and a week of short sleep underneath it. One small comment gets a huge reaction because the battery was already flat — the comment just lit it. The gap between the comment and the fury is the clue.", why:"The DBT skill here is STOP: Stop, Take a step back, Observe, Proceed mindfully. Stopping first lets the thinking part come back online — and checking HALT finds the gauges underneath the anger. The anger is information about the week, not instructions about the person.", how:"Step away and cool the body: walk, slow breaths out, cold water on your wrists. Then check the gauges — eat something real, rest, reach out to one safe person. Then, with the battery up, respond to the comment itself — the small thing it actually was — not the whole week behind it.", example:"Cool down, check HALT, then answer the comment — not the week. The words you say after the heat drops are the ones you'll still stand by."},
+  hint1:"One small comment, one huge reaction — that gap is the clue. What is the anger standing on?",
+  hint2:"Firing back now answers the whole week, not the comment. Which care move cools down and checks the gauges first?"},
+ {title:"Case 20 — A Craving That Is Really Thirst and Exhaustion",
+  story:"It's a hot day, you've had no water since morning, and you slept badly again. Suddenly the craving hits hard — for the old fix, for sugar, for anything fast. It feels like it came out of nowhere. But look closer: dry mouth, headache starting, eyes heavy. The craving arrived right on schedule — with the empty bottle and the empty battery.",
+  signal:"Signal: a sudden hard craving — dry mouth, headache starting, heavy eyes, no water since morning, bad sleep.",
+  feeling:"A craving is a signal too. Ask what it's standing on before you believe what it's selling.",
+  signalOptions:["Craving — this is just the old stuff calling, my body has nothing to do with it.","Hungry — I just need a big meal, that's the whole problem.","Thirsty and exhausted — no water since morning and bad sleep: the craving is riding on thirst and a flat battery.","Lonely — I need someone to talk to, that's all this is."],
+  signalCorrect:2,
+  care:["Give in a little, just this once, to take the edge off.","White-knuckle it and push through on an empty battery, no water, no rest.","Drink a big glass of water, eat something real, and rest — meet the thirst and the tiredness, and let the craving pass with the battery recharged."],
+  careCorrect:2,
+  teach:{name:"Thirst and exhaustion wearing a craving's clothes", what:"A craving can hide thirst and exhaustion. Dry mouth, a headache starting, heavy eyes, no water since morning, bad sleep — the body needs water and rest, and the craving is the loudest word it has for \"something is missing\". The need is real; the fix the craving sells is not.", why:"This is the DBT PLEASE skill in action: treat the body right and the emotions get steadier. Balanced eating, balanced sleep, water — the physical basics are the floor the rest stands on. When the floor is gone, every feeling gets louder, including cravings. Put the floor back first.", how:"Drink a big glass of water, slowly. Eat something real. Rest — even a short one. Then check again: is the craving still there, or did it leave with the thirst and the tiredness? Most of the time it fades, because the need behind it got met. If a craving stays strong after the body is cared for, reach out to a safe person and say so — that's what support is for.", example:"Water, real food, a real rest — and watch the craving lose its reason to be there."},
+  hint1:"Dry mouth, headache starting, heavy eyes, no water since morning. What is underneath the craving?",
+  hint2:"The craving sells a fast fix. Which care move gives the body the real things — water, food, rest?"},
+ {title:"Case 21 — HALT Signals During Illness",
+  story:"You're ill — fever coming on, throat sore, body aching — and you've been in bed all day, alone. You haven't eaten, you slept in broken pieces, and nobody knows you're ill. The flat, grey feeling is back, and the old thoughts are starting to sound reasonable. Part of you says: it's just the illness, ride it out alone. Part of you says: push through, don't be a burden.",
+  signal:"Signal: fever and aches, no real food, broken sleep, alone all day — the illness and the gauges low together.",
+  feeling:"Being ill lowers every gauge at once. Rest is the medicine — and asking for help is part of the dose.",
+  signalOptions:["Just sick — the fever is the whole story, food and sleep and people have nothing to do with it.","Just tired — a nap will fix it, it's nothing serious.","Lazy — I'm making excuses because I don't want to get up.","Sick and HALT-low — the illness plus hungry, tired and lonely together: the body is fighting, and every gauge is down."],
+  signalCorrect:3,
+  care:["Push through at full speed and pretend nothing is wrong.","Rest properly — fluids, real food, sleep — and let one safe person know you're ill and need to slow down today.","Take something to mask it and keep going without stopping."],
+  careCorrect:1,
+  teach:{name:"Illness plus HALT — rest, fuel, and tell someone", what:"Illness lowers every gauge at once: fever burns energy, broken sleep leaves you tired, no appetite leaves you hungry, and being alone in bed leaves you lonely. The flat, grey feeling is all of it together — not one problem, but a stack. Rest is the medicine, and asking for help is part of the dose.", why:"The body can't fight an illness on an empty battery. Fluids, real food and sleep give it the energy to do the job — and telling one safe person means you're not carrying it alone. \"Don't be a burden\" is a thought to check: the evidence is that the people around you would rather know today than pick up the pieces tomorrow.", how:"Rest properly: fluids, real food, sleep. Tell one safe person you're ill and need to slow down today. And if the fever gets worse, or doesn't lift, or anything feels wrong in a new way — get checked by someone who knows medicine. This game can't diagnose anything — a real clinician can.", example:"One honest day of rest, with food and fluids and one person who knows. That's how a sick body gets its battery back."},
+  hint1:"Fever and aches — and no food, broken sleep, alone all day. That's not one problem. What is the stack?",
+  hint2:"Pushing through and masking it both borrow from tomorrow. Which care move rests, fuels — and tells someone?"},
+ {title:"Case 22 — HALT at Work Under Deadline",
+  story:"The deadline is tomorrow and the pile hasn't moved. You skipped lunch, you slept four hours, your shoulders are up around your ears and your breathing is shallow. A message pings — another problem — and the thought arrives, whole and certain: \"I'll be fired, everything will collapse, there's no point.\" The old fix is whispering that it would make it all stop.",
+  signal:"Signal: deadline tomorrow, lunch skipped, four hours of sleep, shoulders up, shallow breath — and the thought \"everything will collapse\".",
+  feeling:"The alarm is real. The catastrophe is a thought. Check the thought, care for the body, then do one small thing.",
+  signalOptions:["Stressed and HALT-low — the alarm ringing on an empty battery: skipped meals, no sleep, and a deadline pile.","Just lazy — I need to snap out of it and work harder.","Just angry at the boss — someone did this to me, that's the problem.","Fine — it's not that bad, I'm overreacting."],
+  signalCorrect:0,
+  care:["Slow your breathing down, eat something real, loosen the body — then pick one small thing on the pile and do only that.","Try to fix the whole pile at once, right now, before the feeling gets worse.","Ignore it and keep pushing at full speed until the deadline passes."],
+  careCorrect:0,
+  teach:{name:"Deadline HALT — check the thought, then one thing", what:"Under a deadline, stress and HALT stack: skipped lunch, four hours of sleep, shoulders up, shallow breath — and then the thought arrives whole and certain: \"I'll be fired, everything will collapse.\" That thought is catastrophizing — a CBT distortion where the brain jumps from one hard day to the worst ending, with no evidence in between.", why:"The alarm is real, but the catastrophe is a thought, not a fact. Check it against the evidence: one deadline, one hard day — not a firing, not a collapse. And the body is the place to start, because a hungry, tired brain can't tell a real problem from a catastrophe. Care for the body first, and the thought gets smaller.", how:"Slow the body down: long breaths out, shoulders down, cold water on your wrists — a DBT TIPP skill for turning the alarm down fast. Eat something real. Then pick one small thing on the pile and do only that. One thing done is evidence against the catastrophe — and evidence is what breaks it.", example:"Five slow breaths out, a real meal, one small thing done. The pile gets smaller from the bottom — and the catastrophe gets smaller with it."},
+  hint1:"Shoulders up, shallow breath, lunch skipped, four hours of sleep — the alarm is ringing on an empty battery. What's the stack?",
+  hint2:"Fixing everything at once is the alarm talking. Which care move slows the body, eats — then does one small thing?"},
+ {title:"Case 23 — The Gauges Lying After a Big Win",
+  story:"Something big went right — a month clean, a promotion, a project finished, the thing you worked for all year. You feel invincible. Sleep feels optional, meals feel like a waste of time, and the check-ins feel unnecessary — you've got this now, obviously. The basics start slipping, quietly. The old voice is patient: it can wait until the battery is flat again.",
+  signal:"Signal: a big win, feeling invincible — and sleep, food and check-ins quietly slipping.",
+  feeling:"A win feels like a full battery. It isn't. The basics don't stop working when things go well.",
+  signalOptions:["Charged — a big win means the battery is full, the basics did their job and now they're done.","Tired — I just need sleep, that's all this is.","Running low underneath the win — the win feels like charge, but sleep, food and support have all slipped.","Hungry — I just need a big meal to celebrate."],
+  signalCorrect:2,
+  care:["Celebrate by skipping sleep and meals — you've earned a break from all of it.","Keep the basics anyway — regular sleep, real food, check-ins — and celebrate in a safe way, with people who know what the win cost.","Push harder for the next win right away, before the feeling fades."],
+  careCorrect:1,
+  teach:{name:"The win trap — all-or-nothing in reverse", what:"A big win can lie to the gauges. Feeling invincible after a month clean, a promotion, a finished project — the win feels like a full battery, so sleep feels optional, meals feel like a waste of time, and check-ins feel unnecessary. But the win didn't charge the battery. The basics did. And the basics stop working the moment you stop doing them.", why:"This is all-or-nothing thinking in reverse: \"I won, so I'm fixed now.\" The evidence says otherwise — the win came from the basics, repeated daily, not from one big day. Dropping the basics after a win is how a flat battery sneaks back in wearing a celebration's clothes. The old voice is patient; it can wait.", how:"Keep the basics anyway — especially on the good days. Regular sleep, real food, movement, check-ins. Celebrate the win in a safe way, with people who know what it cost. And keep checking HALT, even when nothing feels wrong: the gauges matter most exactly when they feel unnecessary.", example:"The win came from the basics. Keep the basics, and the win keeps working."},
+  hint1:"Feeling invincible — and sleep, food and check-ins all slipping. What is the win hiding?",
+  hint2:"Skipping the basics is the celebration talking. Which care move keeps them — and celebrates safely, with people?"},
+ {title:"Case 24 — Reading the Gauges Right for a Full Week",
+  story:"Look back at the whole week. Monday you caught the tiredness early and went to bed on time. Wednesday the craving showed up and you checked HALT — hungry, so you ate. Friday the flat feeling started and you reached out instead of withdrawing. You moved a little every day, ate real food, slept regular hours. Today, Sunday, you feel steady — not perfect, not invincible, just steady. And you know exactly why.",
+  signal:"Signal: a steady Sunday — after a week of catching the signals early, every day.",
+  feeling:"Steady is not luck. It's a week of small checks, done on purpose.",
+  signalOptions:["Lucky — nothing bad happened this week, that's all it was.","Steady because the gauges were checked daily — HALT, food, sleep, movement, reaching out, repeated.","Willpower — I just tried harder this week than usual.","Fine — nothing happened, so there was nothing to fix."],
+  signalCorrect:1,
+  care:["Keep the routine going — the same small basics, the same daily HALT check, the same reaching out.","Drop the routine now that you feel good — you don't need it anymore.","Wait for the next crisis and deal with it when it comes."],
+  careCorrect:0,
+  teach:{name:"A week of gauges — the evidence the skills work", what:"A steady week is not luck and it is not willpower. It is a week of small checks, done on purpose: tiredness caught early, a craving checked against HALT, flatness answered by reaching out instead of withdrawing, food, sleep and movement repeated daily. Each small check is a piece of evidence — and the week, taken together, is the proof.", why:"This is the CBT check working in your favour: the thought \"nothing works for me\" doesn't survive a week of evidence that the skills did work. And the DBT skill is build mastery — doing the small hard things, on purpose, and letting the success build on itself. Steady is what a week of basics feels like.", how:"Keep the routine going — especially now that it feels good. The same small basics, the same daily HALT check, the same reaching out to safe people. When a wobble comes, check the gauges first, name the signal, pick the care move. You already know how — this week proved it.", example:"Same small basics, same daily check, same reaching out. Steady isn't a mood — it's a routine."},
+  hint1:"Steady on Sunday — after catching tiredness Monday, a craving Wednesday, flatness Friday. What made the week steady?",
+  hint2:"Feeling good is when the routine matters most. Which care move keeps it going?"}
+];
 </script>
 <script>
 /* ============ GAME STATE ============ */
-const SAVE_KEY = "bodyBatteryV02";
+const SAVE_KEY = "bodyBatteryV03";
+const SAVE_KEY_V02 = "bodyBatteryV02"; // v0.2 save, migrated on first v0.3 load
 const SAVE_KEY_V01 = "bodyBatteryV01"; // v0.1 save, migrated on first v0.2 load
-let part = 1; // 1 = Part 1 (v0.1 cases), 2 = Part 2 (v0.2 cases)
+let part = 1; // 1 = Part 1 (v0.1 cases), 2 = Part 2 (v0.2 cases), 3 = Part 3 (v0.3 cases)
 let caseIdx = 0;
-let score = 0;
+let score = 0; // displayed total = sum of partScores, kept in sync by syncTotal()
+let partScores = {1:0, 2:0, 3:0};
+let bestScore = 0;
 let stage = 0; // 0 = read the signal, 1 = pick the care move
 let hintsUsedThisCase = 0;
+let wrongPicksThisCase = 0;
+let wrongPicksThisStep = 0;
+// Points the current case has already banked (both steps + clean bonus,
+// once completed). Used by restartCase() to refund a completed case.
+let bankedThisCase = 0;
 let gameWon = false; // won the current part
 let part1Won = false;
 let part2Won = false;
+let part3Won = false;
+// Earned unlocks, tracked separately from won flags: this set only
+// grows. Replaying a part resets its progress and won flag, but never
+// re-locks a later part — and a part already started stays open even
+// if the previous part was never won.
+let unlocked = {1:true, 2:false, 3:false};
+function partStarted(p){
+  const s = savedParts[p] || {};
+  return !!(s.gameWon || s.caseIdx > 0 || s.stage > 0 || s.hintsUsedThisCase > 0 || (partScores[p]||0) !== 0);
+}
+function recomputeUnlocks(){
+  unlocked[1] = true;
+  if(part1Won || partStarted(2) || part >= 2) unlocked[2] = true;
+  if(part2Won || partStarted(3) || part >= 3) unlocked[3] = true;
+}
 // Per-part progress, so switching parts never loses the other part's place.
-let savedParts = {1:{caseIdx:0, stage:0, hintsUsedThisCase:0, gameWon:false},
-                  2:{caseIdx:0, stage:0, hintsUsedThisCase:0, gameWon:false}};
+let savedParts = {1:{caseIdx:0, stage:0, hintsUsedThisCase:0, gameWon:false, banked:0},
+                  2:{caseIdx:0, stage:0, hintsUsedThisCase:0, gameWon:false, banked:0},
+                  3:{caseIdx:0, stage:0, hintsUsedThisCase:0, gameWon:false, banked:0}};
+// Learning progress: total picks, first-try-correct steps, steps completed.
+let stats = {totalPicks:0, firstTryCorrect:0, stepsCompleted:0};
+// Run history: {part, score, accuracy, date} per completed part, last 5 kept.
+let runs = [];
 
-function activeCases(){ return part === 2 ? CASES2 : CASES; }
-function snapshotPart(){ return {caseIdx, stage, hintsUsedThisCase, gameWon}; }
+function syncTotal(){
+  // Only the DISPLAYED total floors at 0 — the part buckets below
+  // may hold real debt (see addScore).
+  score = Math.max(0, (partScores[1]||0) + (partScores[2]||0) + (partScores[3]||0));
+  if(score > bestScore) bestScore = score;
+}
+/* ALL score changes go through here. partScores may go negative: the
+   debt is real, so a wrong pick always costs −10 even when the total
+   is 0 — that is what makes a brute-forced case net exactly 50.
+   The DISPLAYED total is floored at 0 in syncTotal, so the player
+   never sees a negative. Replay resets that part's score to 0, so
+   points are re-earned, never double-counted. */
+function addScore(delta){
+  partScores[part] = (partScores[part]||0) + delta;
+  syncTotal();
+}
+function accuracyPct(){
+  if(!stats.stepsCompleted) return null;
+  return Math.round((stats.firstTryCorrect / stats.stepsCompleted) * 100);
+}
+function progressText(useSecondLastRun){
+  const acc = accuracyPct();
+  const accStr = acc === null ? "— (no steps finished yet)" : acc + "%";
+  let cmp = "";
+  const idx = useSecondLastRun ? runs.length - 2 : runs.length - 1;
+  if(acc !== null && runs.length > 0 && idx >= 0 && runs[idx] && typeof runs[idx].accuracy === "number"){
+    const prev = runs[idx].accuracy;
+    if(acc > prev) cmp = " — up from " + prev + "% last run";
+    else if(acc < prev) cmp = " — down from " + prev + "% last run";
+    else cmp = " — same as last run (" + prev + "%)";
+  }
+  return "Total score: " + score + " (best: " + bestScore + ") • Runs completed: " + runs.length
+    + " • First-try accuracy: " + accStr + cmp;
+}
+
+function activeCases(){ return part === 3 ? CASES3 : part === 2 ? CASES2 : CASES; }
+/* The snapshot carries the case's wrong-pick count too, so a reload
+   mid-case cannot wipe it — the clean bonus stays lost once a wrong
+   pick (or a hint) has been used in this case. */
+function snapshotPart(){ return {caseIdx, stage, hintsUsedThisCase, wrongs: wrongPicksThisCase, gameWon, banked: bankedThisCase}; }
 function applyPartState(s){
   caseIdx = s.caseIdx||0; stage = s.stage||0;
   hintsUsedThisCase = s.hintsUsedThisCase||0; gameWon = !!s.gameWon;
+  wrongPicksThisCase = s.wrongs||0;
+  // Banked points for the current case: what a completed case already
+  // earned (both steps + clean bonus). Older snapshots have no banked
+  // field — for a won last case the completion-time counters still
+  // hold, so the banked amount can be inferred from them.
+  bankedThisCase = (typeof s.banked === "number") ? s.banked
+    : (gameWon ? 100 + ((wrongPicksThisCase === 0 && hintsUsedThisCase === 0) ? 20 : 0) : 0);
   if(caseIdx >= activeCases().length){ caseIdx = activeCases().length - 1; }
 }
 
 function save(){
   try{
     savedParts[part] = snapshotPart();
-    localStorage.setItem(SAVE_KEY, JSON.stringify({version:2, part, score, part1Won, part2Won, parts:savedParts}));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({version:3, part, partScores, bestScore, stats, runs, part1Won, part2Won, part3Won, unlocked, parts:savedParts}));
   }catch(e){}
+}
+function migrateOldTotal(s){
+  // Old saves have one total score and no partScores: attribute the
+  // whole old total to the highest part won (or the part in progress),
+  // so the total score and rank do not change on upgrade.
+  const target = s.part3Won ? 3 : s.part2Won ? 2 : (s.part1Won ? 1 : (s.part === 3 ? 3 : s.part === 2 ? 2 : 1));
+  partScores = {1:0, 2:0, 3:0};
+  partScores[target] = s.score||0;
+  bestScore = s.score||0;
+  syncTotal();
 }
 function load(){
   try{
     const raw = localStorage.getItem(SAVE_KEY);
     if(raw){
       const s = JSON.parse(raw);
-      part = s.part === 2 ? 2 : 1;
-      score = s.score||0; part1Won = !!s.part1Won; part2Won = !!s.part2Won;
-      if(s.parts){ savedParts = s.parts; }
+      part = (s.part === 2 || s.part === 3) ? s.part : 1;
+      partScores = s.partScores || null;
+      if(!partScores){ migrateOldTotal(s); }
+      else { partScores = {1:partScores[1]||0, 2:partScores[2]||0, 3:partScores[3]||0}; syncTotal(); }
+      bestScore = s.bestScore||score;
+      stats = s.stats || {totalPicks:0, firstTryCorrect:0, stepsCompleted:0};
+      runs = Array.isArray(s.runs) ? s.runs.slice(-5) : [];
+      part1Won = !!s.part1Won; part2Won = !!s.part2Won; part3Won = !!s.part3Won;
+      if(s.unlocked){ unlocked = {1:true, 2:!!s.unlocked[2], 3:!!s.unlocked[3]}; }
+      if(s.parts){
+        savedParts = {1:s.parts[1]||savedParts[1], 2:s.parts[2]||savedParts[2], 3:s.parts[3]||savedParts[3]};
+      }
       applyPartState(savedParts[part] || snapshotPart());
+      recomputeUnlocks(); // unlocks only grow: a started part stays open
       return true;
     }
-    // Migrate a v0.1 save: same Part 1 progress, Part 2 untouched.
+    // Migrate a v0.2 save: same progress, Part 3 untouched.
+    const old2 = localStorage.getItem(SAVE_KEY_V02);
+    if(old2){
+      const s = JSON.parse(old2);
+      part = s.part === 2 ? 2 : 1;
+      migrateOldTotal(s);
+      part1Won = !!s.part1Won; part2Won = !!s.part2Won; part3Won = false;
+      if(s.parts){
+        savedParts = {1:s.parts[1]||savedParts[1], 2:s.parts[2]||savedParts[2], 3:savedParts[3]};
+      }
+      applyPartState(savedParts[part] || snapshotPart());
+      recomputeUnlocks(); // a Part 2 already started stays open
+      try{ localStorage.removeItem(SAVE_KEY_V02); }catch(e){}
+      save();
+      return true;
+    }
+    // Migrate a v0.1 save: same Part 1 progress, Parts 2 and 3 untouched.
     const old = localStorage.getItem(SAVE_KEY_V01);
     if(old){
       const s = JSON.parse(old);
-      part = 1; score = s.score||0; part1Won = !!s.gameWon;
-      savedParts[1] = {caseIdx:s.caseIdx||0, stage:s.stage||0, hintsUsedThisCase:s.hintsUsedThisCase||0, gameWon:!!s.gameWon};
+      part = 1; part1Won = !!s.gameWon;
+      migrateOldTotal({score:s.score||0, part1Won:part1Won, part2Won:false, part:1});
+      savedParts[1] = {caseIdx:s.caseIdx||0, stage:s.stage||0, hintsUsedThisCase:s.hintsUsedThisCase||0, wrongs:0, gameWon:!!s.gameWon};
       applyPartState(savedParts[1]);
+      recomputeUnlocks();
       try{ localStorage.removeItem(SAVE_KEY_V01); }catch(e){}
       save();
       return true;
@@ -347,12 +566,45 @@ function load(){
   }catch(e){}
   return false;
 }
-function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY_V01); }catch(e){} location.reload(); }
+function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY_V02); localStorage.removeItem(SAVE_KEY_V01); }catch(e){} location.reload(); }
+function replayPart(p){
+  // Reset one part so it can be played again: progress AND its points
+  // reset, so points are re-earned, never double-counted. Best score,
+  // stats and run history are kept — and earned unlocks are kept too,
+  // so replaying a part never re-locks a later part.
+  savedParts[p] = {caseIdx:0, stage:0, hintsUsedThisCase:0, wrongs:0, gameWon:false, banked:0};
+  partScores[p] = 0;
+  if(p === 1) part1Won = false;
+  if(p === 2) part2Won = false;
+  if(p === 3) part3Won = false;
+  if(p === part){ applyPartState(savedParts[p]); }
+  syncTotal();
+  save();
+  renderPartSelect();
+}
 function restartCase(){
-  stage = 0; hintsUsedThisCase = 0; save(); renderCase();
-  showFeedback("Case restarted. Fresh look, friend.", "ok");
+  // A completed case already banked its points (both steps + clean
+  // bonus). Restarting it refunds exactly what was banked before the
+  // reset, so replaying it can never add net points — the farm
+  // loophole. The refunded amount is then cleared, so a second
+  // restart mid-attempt refunds nothing.
+  // Strict restart (mid-attempt): the stage goes back to the start,
+  // but the points already lost stay lost — and the clean bonus stays
+  // lost too. wrongPicksThisCase and hintsUsedThisCase are deliberately
+  // NOT reset here, so a restart cannot re-earn the clean bonus.
+  if(bankedThisCase > 0){ addScore(-bankedThisCase); bankedThisCase = 0; }
+  // Restarting the won last case exits the won state: the pick-handler
+  // guard above keys off gameWon, so this must be cleared here or a
+  // legitimate replay after a restart-refund could never be played.
+  // part1Won/part2Won/part3Won are deliberately left alone — they guard
+  // the unlocks, and re-winning the replayed case sets them again.
+  gameWon = false;
+  document.getElementById("winPanel").style.display = "none";
+  stage = 0; wrongPicksThisStep = 0; save(); renderCase();
+  showFeedback("Case restarted. Fresh look, friend. (Points already lost stay lost — and the clean bonus stays lost if a wrong pick or a hint was already used in this case.)", "ok");
 }
 function rankFor(s){
+  if(s>=2700) return "Grand Master of All the Gauges";
   if(s>=1750) return "Master of the Gauges";
   if(s>=1400) return "Double Charged";
   if(s>=1100) return "Battery Keeper";
@@ -368,13 +620,23 @@ function updateProgress(){
   document.getElementById("caseLabel").textContent = (Math.min(caseIdx+1,8)) + " / 8";
   document.getElementById("scoreLabel").textContent = score;
   document.getElementById("rankLabel").textContent = rankFor(score);
+  // Once the part is won, the case panel's Restart Case button stays
+  // clickable over the won last case — disable it there. The legitimate
+  // way to replay a won part is Replay (which resets the part's
+  // points); restartCase() also guards itself, see there.
+  document.getElementById("btnRestartCase").disabled = gameWon;
+  // Same won-state rule for the Hint button: once the part is won,
+  // a Hint click would otherwise deduct 10 points per click with no
+  // restart, draining a clean-won score (and its rank) after the part
+  // is already won. showHint() also guards itself, see there.
+  document.getElementById("btnHint").disabled = gameWon;
   const pct = Math.round(((caseIdx + (stage?0.5:0)) / 8)*100);
   document.getElementById("barFill").style.width = Math.min(100,pct) + "%";
 }
 function teachHTMLGeneral(){
   return "<p><b>The core idea</b> — your body is the dashboard, and it has been trying to tell you what it needs all along. Every case here has two steps: <b>1)</b> read the signal — name what the body is actually doing, <b>2)</b> pick the care move — the thing that actually recharges the battery.</p>"
     + "<p>HALT is the quick check: <b>H</b>ungry, <b>A</b>ngry, <b>L</b>onely, <b>T</b>ired. When a craving or a bad mood shows up, check the gauges first — one of them is usually low.</p>"
-    + "<p>+50 points per step, +20 bonus if you finish the case with no hints. 16 cases across two parts — Part 1 teaches the eight basic signals, Part 2 mixes them: two gauges low at once, and signals hiding behind a craving. The lessons come from the Recovery Learning Laboratory and the Guide — HALT, rest, food, movement, and asking for help.</p>";
+    + "<p>+50 points per step, +20 clean bonus — no wrong picks, no hints — if you finish the case clean. A wrong pick costs −10 points. 24 cases across three parts — Part 1 teaches the eight basic signals, Part 2 mixes them: two gauges low at once, and signals hiding behind a craving. Part 3 is harder still: signals that look like one thing but are another, and the gauges lying to you after a big win. The lessons come from the Recovery Learning Laboratory and the Guide — HALT, thought-checking, DBT skills, rest, food, movement, and asking for help.</p>";
 }
 function teachHTMLCase(c){
   const t = c.teach;
@@ -423,73 +685,120 @@ function renderCase(){
 function showWin(){
   document.getElementById("winPanel").style.display = "block";
   const btn2 = document.getElementById("btnPlayPart2");
+  const btn3 = document.getElementById("btnPlayPart3");
+  btn2.style.display = "none"; btn3.style.display = "none";
   if(part === 1){
     document.getElementById("winTitle").textContent = "🔋 FULLY CHARGED";
     document.getElementById("winText").innerHTML = "Part 1 complete — all 8 cases closed. You can read what your body is telling you — hungry, angry, lonely, tired, stressed, sick, restless, overwhelmed — and you know the care move for each one. That is the skill. Check the gauges before you decide anything, every day. Part 2 — Mixed Signals — is waiting: harder cases, two gauges low at once, and signals hiding behind a craving. The full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
-    btn2.style.display = part2Won ? "none" : "";
-  } else {
+    if(!part2Won) btn2.style.display = "";
+  } else if(part === 2){
     document.getElementById("winTitle").textContent = "🔋 MASTER OF THE GAUGES";
-    document.getElementById("winText").innerHTML = "Part 2 complete — all 8 mixed-signal cases closed, and all 16 cases done. You can read a body running on empty for days, spot the signal hiding behind a craving, and tell two low gauges apart from one. That is the skill, mastered twice over. Check the gauges before you decide anything, every day. The full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
-    btn2.style.display = "none";
+    document.getElementById("winText").innerHTML = "Part 2 complete — all 8 mixed-signal cases closed, and all 16 cases done. You can read a body running on empty for days, spot the signal hiding behind a craving, and tell two low gauges apart from one. That is the skill, mastered twice over. Check the gauges before you decide anything, every day. Part 3 — Harder Still — is waiting: the signals that lie to you, and the gauges lying after a big win. The full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+    if(!part3Won) btn3.style.display = "";
+  } else {
+    document.getElementById("winTitle").textContent = "🔋 GRAND MASTER OF ALL THE GAUGES";
+    document.getElementById("winText").innerHTML = "Part 3 complete — all 24 cases closed. You can read a tired body hiding behind a craving, tell loneliness from boredom, spot a HALT stack under anger, and keep the basics going even after a big win — when the gauges lie loudest. That is the skill, mastered three times over. Check the gauges before you decide anything, every day. The full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
   }
   document.getElementById("finalScore").textContent = score;
   document.getElementById("finalRank").textContent = rankFor(score);
+  document.getElementById("winProgress").textContent = progressText(true);
   document.getElementById("barFill").style.width = "100%";
 }
 function pickSignal(i, btn){
+  if (gameWon) return; // won last case: its choices are rebuilt live by renderCase(), but re-picking must not re-award points
   const c = activeCases()[caseIdx];
+  stats.totalPicks++;
   if(i === c.signalCorrect){
-    score += 50;
+    if(wrongPicksThisStep === 0) stats.firstTryCorrect++;
+    stats.stepsCompleted++;
+    addScore(50);
     btn.classList.add("correct");
     document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
     showFeedback("✓ That's the signal — you named what the body is actually doing. +50 pts\nNow step 2: pick the care move. The thing that actually recharges the battery.", "ok");
     stage = 1;
+    wrongPicksThisStep = 0;
     setTimeout(renderCase, 900);
   } else {
+    wrongPicksThisCase++;
+    wrongPicksThisStep++;
+    addScore(-10);
     btn.classList.add("wrong");
     btn.disabled = true;
-    showFeedback("Not quite — that's a label, not the signal. Read the body again: what is it actually doing — the eyes, the stomach, the jaw, the ache?", "no");
+    showFeedback("Not quite — −10 pts. That's a label, not the signal. Read the body again: what is it actually doing — the eyes, the stomach, the jaw, the ache?", "no");
     updateProgress(); save();
   }
 }
 function pickCare(i, btn){
+  if (gameWon) return; // won last case: its step-2 choices are rebuilt live by renderCase(), but re-picking must not re-bank +50/+20
   const c = activeCases()[caseIdx];
+  stats.totalPicks++;
   if(i === c.careCorrect){
-    score += 50;
+    if(wrongPicksThisStep === 0) stats.firstTryCorrect++;
+    stats.stepsCompleted++;
+    addScore(50);
     btn.classList.add("correct");
     document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
-    const bonus = hintsUsedThisCase === 0 ? 20 : 0;
-    score += bonus;
-    showFeedback("✓ Case closed! +50 pts" + (bonus ? " +20 no-hint bonus!" : "") + "\nThe care move: \"" + c.care[c.careCorrect] + "\"", "ok");
+    const bonus = (wrongPicksThisCase === 0 && hintsUsedThisCase === 0) ? 20 : 0;
+    addScore(bonus);
+    showFeedback("✓ Case closed! +50 pts" + (bonus ? " +20 clean bonus — no wrong picks, no hints!" : " (No clean bonus — a wrong pick or a hint was used.)") + "\nThe care move: \"" + c.care[c.careCorrect] + "\"", "ok");
     setTimeout(function(){ completeCase(); }, 1100);
   } else {
+    wrongPicksThisCase++;
+    wrongPicksThisStep++;
+    addScore(-10);
     btn.classList.add("wrong");
     btn.disabled = true;
-    showFeedback("Not the care move. One of the other two borrows from tomorrow, the other ignores what the body is asking for. Which one actually recharges the battery?", "no");
+    showFeedback("Not the care move — −10 pts. One of the other two borrows from tomorrow, the other ignores what the body is asking for. Which one actually recharges the battery?", "no");
     updateProgress(); save();
   }
 }
 function completeCase(){
+  // The case just completed banked both steps (+50 each) plus the
+  // clean bonus if it was earned. Record it so restarting this case
+  // later can refund exactly what was banked — never more, never less.
+  const banked = 100 + ((wrongPicksThisCase === 0 && hintsUsedThisCase === 0) ? 20 : 0);
   if(caseIdx >= activeCases().length - 1){
+    bankedThisCase = banked;
     gameWon = true;
-    if(part === 1) part1Won = true; else part2Won = true;
+    if(part === 1){ part1Won = true; unlocked[2] = true; }
+    else if(part === 2){ part2Won = true; unlocked[3] = true; }
+    else part3Won = true;
+    const acc = accuracyPct();
+    runs.push({part:part, score:partScores[part]||0, accuracy:acc === null ? 0 : acc, date:new Date().toISOString().slice(0,10)});
+    runs = runs.slice(-5);
     save(); renderCase();
     return;
   }
-  caseIdx++; stage = 0; hintsUsedThisCase = 0; save();
+  caseIdx++; stage = 0; hintsUsedThisCase = 0; wrongPicksThisCase = 0; wrongPicksThisStep = 0; bankedThisCase = 0; save();
   clearFeedback();
   renderCase();
   showFeedback("— Next case unlocked. —", "ok");
 }
 function showHint(){
+  if (gameWon) return; // won part: a Hint must not deduct 10 points after the part is already won
   const c = activeCases()[caseIdx];
-  score = Math.max(0, score - 10);
+  addScore(-10);
   hintsUsedThisCase++;
   const text = stage === 0 ? c.hint1 : c.hint2;
   document.getElementById("hintArea").innerHTML = "<div class=\"hint-box\">💡 HINT (−10 pts)\n" + text + "</div>";
   updateProgress(); save();
 }
+function renderPartSelect(){
+  const b2 = document.getElementById("btnPart2");
+  const b3 = document.getElementById("btnPart3");
+  b2.disabled = !unlocked[2];
+  b2.textContent = unlocked[2] ? "Part 2 — Mixed Signals" : "Part 2 — Mixed Signals 🔒 (finish Part 1 first)";
+  b3.disabled = !unlocked[3];
+  b3.textContent = unlocked[3] ? "Part 3 — Harder Still" : "Part 3 — Harder Still 🔒 (finish Part 2 first)";
+  document.getElementById("btnReplay2").disabled = !unlocked[2] && !savedParts[2].gameWon && partScores[2] === 0 && savedParts[2].caseIdx === 0;
+  document.getElementById("btnReplay3").disabled = !unlocked[3] && !savedParts[3].gameWon && partScores[3] === 0 && savedParts[3].caseIdx === 0;
+  document.getElementById("partProgress").innerHTML = "<b>Your progress</b> — " + progressText(false)
+    + "<br>Part scores: Part 1: " + (partScores[1]||0) + " / 960 • Part 2: " + (partScores[2]||0) + " / 960 • Part 3: " + (partScores[3]||0) + " / 960 • Max total: 2,880.";
+}
 function choosePart(p){
+  if(p === 2 && !unlocked[2]) return;
+  if(p === 3 && !unlocked[3]) return;
+  unlocked[p] = true; // entering a part earns its unlock, permanently
   save();
   part = p;
   applyPartState(savedParts[p] || snapshotPart());
@@ -502,6 +811,7 @@ function choosePart(p){
 function playPart2(){ choosePart(2); }
 function switchPart(){
   save();
+  renderPartSelect();
   document.getElementById("casePanel").style.display = "none";
   document.getElementById("winPanel").style.display = "none";
   document.getElementById("partPanel").style.display = "block";
@@ -516,6 +826,7 @@ if(hadSave){
 } else {
   document.getElementById("casePanel").style.display = "none";
   document.getElementById("partPanel").style.display = "block";
+  renderPartSelect();
 }
 </script>
 </body>

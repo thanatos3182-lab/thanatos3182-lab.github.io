@@ -61,12 +61,22 @@
 <main>
   <section class="panel" id="partPanel" style="display:none">
     <h2>🩹 Choose your part</h2>
-    <div class="story">Part 1 is the patch notes — the basics of "I did" vs "I am". Part 2 is the deep patch: harder identity statements, tangled up with distorted thoughts and distress moments. Catch the distortion, handle the moment, then patch the statement.</div>
+    <div class="story">Part 1 is the patch notes — the basics of "I did" vs "I am". Part 2 is the deep patch: harder identity statements, tangled up with distorted thoughts and distress moments. Catch the distortion, handle the moment, then patch the statement. Part 3 is the full rewrite: the hardest knots — HALT, Check the Facts, Opposite Action, Wise Mind, Radical Acceptance, TIPP, and self-compassion — where "I did" vs "I am" has to hold under real pressure.</div>
     <div class="choices">
       <button id="btnPart1" class="primary">Part 1 — The Patch Notes · 8 cases</button>
       <button id="btnPart2" class="primary">Part 2 — The Deep Patch · 8 harder cases</button>
+      <button id="btnPart3" class="primary">Part 3 — The Full Rewrite · 8 hardest cases</button>
     </div>
-    <p style="color:var(--muted);font-size:13px;margin-top:12px">Your progress is saved — finishing Part 1 is never lost, and you can play the parts in any order.</p>
+    <h3>↻ Replay a part</h3>
+    <div class="btns">
+      <button id="btnReplay1">↻ Replay Part 1</button>
+      <button id="btnReplay2">↻ Replay Part 2</button>
+      <button id="btnReplay3">↻ Replay Part 3</button>
+    </div>
+    <p style="color:var(--muted);font-size:13px">Replaying a part resets that part's points to zero and starts it over — points are re-earned, never double-counted.</p>
+    <h3>📊 Your progress</h3>
+    <div class="teach" id="progressBox" style="white-space:pre-wrap">Loading progress…</div>
+    <p style="color:var(--muted);font-size:13px;margin-top:12px">Your progress is saved — finishing a part is never lost. Part 2 unlocks when you win Part 1; Part 3 unlocks when you win Part 2. Once a part is unlocked it stays unlocked — replaying an earlier part never locks it again.</p>
   </section>
 
   <section class="panel" id="casePanel">
@@ -91,9 +101,10 @@
     <h2 id="winTitle">🩹 PATCH APPLIED — IDENTITY ARCHITECT</h2>
     <p id="winText"></p>
     <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
+    <p id="winProgress" style="white-space:pre-wrap;font-size:14px"></p>
     <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
   </section>
-  <footer>Thanatos Entertainment Universe • Educational Games • Identity Patch v0.2 — The Patch Notes · Part 2: The Deep Patch<br>
+  <footer>Thanatos Entertainment Universe • Educational Games • Identity Patch v0.3 — The Patch Notes · Part 2: The Deep Patch · Part 3: The Full Rewrite<br>
   "I did" is not "I am." The story you tell becomes the person you live as.<br>
   An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
 </main>
@@ -110,6 +121,13 @@ const PRINCIPLES = {
  "ask": {name:"Asking for Help: The Strong Move", what:"Reaching out to one real person when you're struggling — instead of handling it alone.", why:"Pride says handling it alone is strength. It's the opposite — isolation is where relapse lives. Asking is the strong move.", how:"Pick one real person and say it plainly — \"I'm struggling today, can you talk?\"", example:"White-knuckling it alone feels strong and fails quietly. One honest call is stronger than a week of silence."},
  "future-self": {name:"The Patch Note: Who You're Becoming", what:"A note to future you that names the person you're becoming — not the past you're leaving.", why:"You move toward the person you can see. If the only picture you have is the past, that's where you stay.", how:"Write it in the present tense, about the person — \"I'm becoming someone who keeps his word, who shows up, who stays.\"", example:"A list of old mistakes is a record. A note about who you're becoming is a direction."},
  "reframe": {name:"CBT Reframe: Catch It, Test It, Rewrite It", what:"A distorted thought feels like a fact — labeling, catastrophizing, mind-reading, all-or-nothing. A reframe catches the thought, tests it against the evidence, and rewrites it.", why:"The thought isn't the truth — it's a guess your brain made under pressure. Tested thoughts lose their power; untested ones run the show.", how:"Catch the distortion by name, ask \"what's the evidence?\", then write the balanced version — what actually happened, not the worst version of it.", example:"\"Everyone thinks I'm a fraud\" is mind-reading. The evidence: nobody said it. The reframe: \"I don't know what they think — and one awkward night isn't a verdict.\""},
+ "halt": {name:"HALT: Hungry, Angry, Lonely, Tired", what:"A quick body check before you believe a thought — Hungry, Angry, Lonely, Tired. Four states that make every thought louder and every label stickier.", why:"A HALT state doesn't make the thought true — it makes it loud. A verdict reached hungry and exhausted is a body talking, not a fact.", how:"Pause and name the letters that are lit up — \"I'm hungry and tired\" — meet the need first (food, rest, a call, a minute to cool down), then deal with the moment.", example:"You snap at someone when you're starving and sleepless. The label says \"monster\". HALT says: eat, sleep, then repair — in that order."},
+ "check-facts": {name:"DBT Check the Facts: Test the Thought", what:"Asking what the evidence actually says — separating what happened from what you're predicting, assuming, or fearing will happen.", why:"A thought that feels certain isn't automatically true. Checking the facts is how a prediction stops running the show.", how:"Name the thought, then ask: what actually happened? What do I know for sure, and what am I guessing? What would a fair witness say?", example:"\"I'll definitely drink at the wedding\" is a prediction, not a fact. The facts: you have a plan, a ride home, and hard nights you've already gotten through."},
+ "opposite-action": {name:"DBT Opposite Action: Do the Opposite of the Urge", what:"When an emotion doesn't fit the facts, doing the opposite of what it urges — going toward people when shame says hide, staying when the urge says run.", why:"Acting on an unjustified emotion strengthens it. Acting opposite weakens it — and proves the feeling wrong by living the other way.", how:"Check first: does this emotion fit the facts? If it doesn't, do the opposite — all the way, not halfway — and stay with it until the feeling shifts.", example:"Shame after honesty says disappear. Opposite action: go back to the meeting, call your sponsor, let people see you. Hiding feeds shame; showing up starves it."},
+ "wise-mind": {name:"DBT Wise Mind: Emotion + Reason", what:"The middle ground between emotion mind (feelings run everything) and reasonable mind (feelings count for nothing). Wise mind holds the feeling and the facts at once.", why:"Either mind alone makes a bad call — one quits in a rage, the other numbs out. Wise mind is where a choice you can stand by comes from.", how:"Name the feeling honestly, name the facts honestly, then ask what both together point to — and act on that, calmly.", example:"\"I'm embarrassed and angry, and the criticism had one fair point.\" Wise mind doesn't quit and doesn't pretend — it asks for a private word tomorrow."},
+ "radical-acceptance": {name:"DBT Radical Acceptance: Stop Fighting What Already Happened", what:"Fully accepting a reality you can't change — not approving it, not calling it okay, just stopping the fight with the fact that it happened.", why:"Fighting a fact that won't change burns the energy you need to repair what you can. Acceptance is what frees you to move.", how:"Say it plainly: \"It happened. I can't change it.\" Then turn to what you can do now — repair, return to the plan, live differently.", example:"Accepting what you did years ago doesn't mean it was okay. It means you stop re-litigating it every night and start repairing what you can."},
+ "tipp": {name:"DBT TIPP: Change the Body First", what:"Distress tolerance for a flooded body — Temperature (cold water on the face), Intense exercise, Paced breathing, Paired muscle relaxation. Change the body, and the mind can catch up.", why:"A craving or a flood is physical — racing heart, shaking hands. You can't think your way out of a body state; you change the body state first.", how:"Cold water on your face, breathe slow and long, move hard for a minute. Then, with the wave cresting, ride it out — it falls, the way every wave does.", example:"A craving wave is rising and the thought says it never stops. TIPP: cold water, paced breathing, movement — ride the wave until it crests and falls."},
+ "self-compassion": {name:"Self-Compassion: The Friend Standard", what:"Speaking to yourself the way you'd speak to a friend in the same spot — kind and honest at once, accountable without cruelty.", why:"Cruelty doesn't motivate change; it feeds shame, and shame feeds hiding. Kindness is what keeps you in the fight long enough to change.", how:"Ask: what would I say to a friend who had my week? Say that — to yourself. Own what you did, drop the label, keep the patch going.", example:"\"I did hard things this week — that's something I did, not something I am. I can repair it and keep going.\" You'd say it to a friend. Say it to you."},
  "stop": {name:"DBT STOP: Stop, Step Back, Observe, Proceed", what:"When distress floods in, STOP is the pause before the reaction — Stop moving, Take a step back, Observe what's happening, Proceed mindfully.", why:"A flooded brain can't choose well. The pause gives your wise mind time to catch up with the alarm.", how:"Stop — freeze. Step back — breathe, cold water, a minute of space. Observe — name the feeling and the urge. Proceed — pick the move that matches your values, not the urge.", example:"Shame floods in and the urge is to run. STOP: freeze, breathe, name it — \"this is shame, not a fact\" — then proceed toward the meeting, not away from it."}
 };
 </script>
@@ -133,7 +151,7 @@ const CASES = [
   signal:"Three pulls. One compass.",
   feeling:"Everything is asking for you at once.",
   principle:"values",
-  options:["motivation","language","values","boundaries"],
+  options:["motivation","values","language","boundaries"],
   moves:["Family matters most — go home for dinner, then the meeting. The old place can wait forever.","Go to the old place — it's just one night, and saying no feels rude.","Do nothing and stay frozen — picking feels too hard."],
   moveCorrect:0,
   hint1:"Three pulls, one compass. Which of the three matches what matters most to you?",
@@ -143,7 +161,7 @@ const CASES = [
   signal:"Two whys. Only one of them lasts.",
   feeling:"The reason has to hold when nobody is watching.",
   principle:"motivation",
-  options:["values","motivation","story","ask"],
+  options:["values","story","motivation","ask"],
   moves:["Say \"so people stop being mad at me\" — at least it's honest.","Say nothing and walk away — nobody needs a reason.","Say it plain: \"I'm doing this for me — my health, my life, the person I'm becoming.\""],
   moveCorrect:2,
   hint1:"One reason comes from inside you. The other one needs an audience. Which one holds on a hard day?",
@@ -153,7 +171,7 @@ const CASES = [
   signal:"A drink in his hand, an invitation to the old scene.",
   feeling:"A soft no will get argued with. A harsh no burns the bridge.",
   principle:"boundaries",
-  options:["boundaries","ask","repair","language"],
+  options:["ask","repair","language","boundaries"],
   moves:["Take the drink — one won't hurt, and you don't want to be rude.","\"No thanks, I'm not drinking anymore. Good to see you, though.\" Short, honest, kind.","Say \"maybe later\" and slip away — no need to make a scene."],
   moveCorrect:1,
   hint1:"You need a no that can't be argued with and doesn't burn the bridge. What does that sound like?",
@@ -163,7 +181,7 @@ const CASES = [
   signal:"Two sentences. One puts the past first, one puts the recovery first.",
   feeling:"The story you repeat becomes the identity you live in.",
   principle:"story",
-  options:["language","motivation","story","future-self"],
+  options:["language","story","motivation","future-self"],
   moves:["\"Hi, I'm a person in recovery.\" Recovery first, past second.","Say \"I'm an addict\" — it's the truth, and the truth is the truth.","Don't introduce yourself at all — skip the group."],
   moveCorrect:0,
   hint1:"One sentence makes the past the headline. The other makes the recovery the headline. Which is which?",
@@ -173,7 +191,7 @@ const CASES = [
   signal:"A cruel thing said, a week of avoided calls.",
   feeling:"Shame says hide. Hiding is what feeds it.",
   principle:"repair",
-  options:["ask","repair","boundaries","values"],
+  options:["ask","boundaries","repair","values"],
   moves:["Text \"sorry\" with no call and no specifics — that counts, right?","Keep avoiding her calls — she'll forget about it eventually.","Call her. \"I said something cruel last week. I'm sorry. I want to make it right — can we talk?\""],
   moveCorrect:2,
   hint1:"Repair has three moves: own it, apologize, fix it. Hiding does none of them. What does the real repair sound like?",
@@ -183,7 +201,7 @@ const CASES = [
   signal:"A bad day, loud cravings, and pride saying \"handle it alone.\"",
   feeling:"Isolation is where relapse lives.",
   principle:"ask",
-  options:["motivation","ask","future-self","language"],
+  options:["motivation","future-self","language","ask"],
   moves:["White-knuckle it alone — asking for help is weakness.","Call one real person: \"I'm struggling today, can you talk?\" That's the strong move.","Post something vague online and hope someone notices."],
   moveCorrect:1,
   hint1:"Pride says asking is weakness. The truth is the opposite. Who is the one real person you could call?",
@@ -193,7 +211,7 @@ const CASES = [
   signal:"A blank note to future you. What does it say?",
   feeling:"You move toward the person you can see.",
   principle:"future-self",
-  options:["story","values","future-self","repair"],
+  options:["future-self","story","values","repair"],
   moves:["\"I'm becoming someone who keeps his word, who shows up, who stays. That's the person I'm patching toward.\"","List everything you did wrong, so you never forget it.","Write \"I'll try to be better, I guess\" — keep it vague, no promises."],
   moveCorrect:0,
   hint1:"The note isn't about the past. It's about the person you're becoming. What does that person look like?",
@@ -212,9 +230,9 @@ const CASES_P2 = [
   signal:"The label in your head: \"I'm a toxic person.\"",
   feeling:"One argument is trying to become the whole of who you are.",
   principle:"language",
-  options:["language","reframe","story","repair"],
-  moves:["Wear the label — if you did it once, it must be who you are.","Say it straight: \"I did something hurtful in that argument. That's a behavior I can change — it's not who I am.\"","Apologize ten times in a row so the label goes away."],
-  moveCorrect:1,
+  options:["reframe","story","repair","language"],
+  moves:["Say it straight: \"I did something hurtful in that argument. That's a behavior I can change — it's not who I am.\"","Wear the label — if you did it once, it must be who you are.","Apologize ten times in a row so the label goes away."],
+  moveCorrect:0,
   hint1:"The label turns one argument into a whole identity. What separates what you DID in that argument from what you ARE?",
   hint2:"The right move keeps the behavior and drops the label. Which one says \"I did\", not \"I am\"?"},
  {title:"Case 10 — The Catastrophe",
@@ -222,9 +240,9 @@ const CASES_P2 = [
   signal:"One missed meeting — and the voice is writing the ending already.",
   feeling:"Catastrophizing: one fact, a whole disaster built on top of it.",
   principle:"reframe",
-  options:["motivation","reframe","language","stop"],
-  moves:["Believe the ending — the voice has never been wrong before.","Panic and quit the group before it can fall apart.","Catch it: \"That's catastrophizing. One missed meeting is one missed meeting. What's the evidence the rest is true?\" Then go to the next meeting."],
-  moveCorrect:2,
+  options:["motivation","language","reframe","stop"],
+  moves:["Believe the ending — the voice has never been wrong before.","Catch it: \"That's catastrophizing. One missed meeting is one missed meeting. What's the evidence the rest is true?\" Then go to the next meeting.","Panic and quit the group before it can fall apart."],
+  moveCorrect:1,
   hint1:"The thought jumped from one missed meeting to losing everything. What kind of distortion is that?",
   hint2:"Catch the distortion by name, test it against the evidence, then rewrite it. Which move does all three?"},
  {title:"Case 11 — The Mind Reader",
@@ -232,9 +250,9 @@ const CASES_P2 = [
   signal:"Nobody said a word. You're certain anyway.",
   feeling:"Mind-reading: deciding what everyone thinks, with no evidence.",
   principle:"reframe",
-  options:["reframe","ask","story","values"],
-  moves:["Decide they're all judging you and stop going to group.","Say it to yourself as fact: \"I'm a fraud and they know it.\"","Test it: \"I don't actually know what they think — nobody said it. One awkward night isn't a verdict. I'll ask one person how it went.\""],
-  moveCorrect:2,
+  options:["ask","reframe","story","values"],
+  moves:["Test it: \"I don't actually know what they think — nobody said it. One awkward night isn't a verdict. I'll ask one person how it went.\"","Decide they're all judging you and stop going to group.","Say it to yourself as fact: \"I'm a fraud and they know it.\""],
+  moveCorrect:0,
   hint1:"You're reading minds with no evidence. What's the distortion called — and what would test it?",
   hint2:"The reframe checks the evidence first. Which move asks what actually happened instead of deciding it?"},
  {title:"Case 12 — The Flood",
@@ -252,9 +270,9 @@ const CASES_P2 = [
   signal:"One slip — and the old story says the whole recovery was fake.",
   feeling:"All-or-nothing: one slip erases months of clean days.",
   principle:"story",
-  options:["story","reframe","repair","future-self"],
-  moves:["\"One slip is something I did — not something I am. The person in recovery is still here. I return to the plan, I don't restart from zero.\"","Accept it — one slip proves the old you was the real you all along.","Hide the slip from everyone and carry it alone."],
-  moveCorrect:0,
+  options:["reframe","repair","story","future-self"],
+  moves:["Accept it — one slip proves the old you was the real you all along.","\"One slip is something I did — not something I am. The person in recovery is still here. I return to the plan, I don't restart from zero.\"","Hide the slip from everyone and carry it alone."],
+  moveCorrect:1,
   hint1:"All-or-nothing says one slip erases everything. What does the recovery-first story say about a slip?",
   hint2:"A slip is something you did — and returning is something you do. Which move tells the story that way?"},
  {title:"Case 14 — The Apology That Wasn't",
@@ -262,9 +280,9 @@ const CASES_P2 = [
   signal:"\"I'm sorry, but...\" — the apology that took itself back.",
   feeling:"A \"but\" after a sorry is an excuse wearing an apology's clothes.",
   principle:"repair",
-  options:["repair","boundaries","language","ask"],
-  moves:["Leave it — you said sorry, that's enough.","Say it again, properly: \"I did this. I'm sorry — no buts. Here's what I'll do to make it right.\"","Explain harder why it was partly his fault, so he understands."],
-  moveCorrect:1,
+  options:["boundaries","language","ask","repair"],
+  moves:["Leave it — you said sorry, that's enough.","Explain harder why it was partly his fault, so he understands.","Say it again, properly: \"I did this. I'm sorry — no buts. Here's what I'll do to make it right.\""],
+  moveCorrect:2,
   hint1:"Repair is three moves: own it, apologize, fix it. What did the \"but\" do to the apology?",
   hint2:"No \"but\" after the sorry. Which move owns it, says sorry, and offers to fix it?"},
  {title:"Case 15 — The Quiet Room",
@@ -273,8 +291,8 @@ const CASES_P2 = [
   feeling:"Isolation feels safe. It's where relapse lives.",
   principle:"ask",
   options:["ask","motivation","stop","future-self"],
-  moves:["Stay home — the quiet room is safer than the meeting.","Do the opposite of what shame says: go to the meeting, sit in the room, let people see you — and tell one person it's a hard night.","Wait until you feel better, then go back. That could be weeks."],
-  moveCorrect:1,
+  moves:["Do the opposite of what shame says: go to the meeting, sit in the room, let people see you — and tell one person it's a hard night.","Stay home — the quiet room is safer than the meeting.","Wait until you feel better, then go back. That could be weeks."],
+  moveCorrect:0,
   hint1:"Shame's move is hiding. DBT calls the counter-move opposite action. What does the opposite of hiding look like tonight?",
   hint2:"The strong move reaches out instead of hiding. Which move goes toward people, not away from them?"},
  {title:"Case 16 — The Patch Note, Rewritten",
@@ -282,7 +300,7 @@ const CASES_P2 = [
   signal:"\"People don't change.\" — the old story, handed back to you.",
   feeling:"Someone else's version of you is not your version of you.",
   principle:"future-self",
-  options:["future-self","language","values","reframe"],
+  options:["language","future-self","values","reframe"],
   moves:["Agree — maybe they're right, maybe people don't change.","\"I'm becoming someone who keeps his word, who shows up, who stays. That's who I am now — watch me live it.\"","Walk away without a word and let it eat at you all night."],
   moveCorrect:1,
   hint1:"Their version of you is the past. Your patch note is about who you're becoming. Which one do you hand back?",
@@ -290,57 +308,282 @@ const CASES_P2 = [
 ];
 </script>
 <script>
+/* ============ CASES — PART 3: THE FULL REWRITE ============ */
+/* Hardest "I did" vs "I am" statements, tangled with CBT distortions
+   (should statements, fortune-telling), DBT skills (HALT, Check the
+   Facts, Opposite Action, Wise Mind, Radical Acceptance, TIPP) and
+   self-compassion. Same shape as Parts 1 and 2. */
+const CASES_P3 = [
+ {title:"Case 17 — The Empty Tank",
+  story:"It's 9pm, you skipped lunch, you barely slept, and you just snapped at your partner over nothing — a dish in the sink. Now the voice says it plain: \"I'm a monster. I'm impossible to live with.\"",
+  signal:"Skipped lunch, no sleep, one snapped sentence — and the label is \"monster.\"",
+  feeling:"HALT states turn a small moment into a huge verdict.",
+  principle:"halt",
+  options:["halt","language","values","reframe"],
+  moves:["Decide the label is right — monsters don't get to apologize.","Skip dinner too and stay up all night thinking about how bad you are.","Apologize for the snap, eat something real, sleep — then talk about it in the morning when you're fed and rested."],
+  moveCorrect:2,
+  hint1:"Before you believe the verdict, check the body. Hungry? Angry? Lonely? Tired? Which letters are lit up right now?",
+  hint2:"Meet the need first, then repair the moment. Which move feeds you, rests you, and still owns the snap?"},
+ {title:"Case 18 — The Certain Future",
+  story:"Your cousin's wedding is Saturday — open bar, old friends, everyone drinking. The thought is already certain: \"I'll definitely drink. There's no way I get through that night sober.\"",
+  signal:"A future event, and a verdict about it already written: \"definitely.\"",
+  feeling:"Fortune-telling: treating a prediction as a fact.",
+  principle:"check-facts",
+  options:["motivation","check-facts","stop","language"],
+  moves:["Check the facts: \"I don't know the future. I have a plan — drive myself, bring my sponsor's number, leave early — and I've gotten through hard nights before.\"","Cancel everything forever — never go to another wedding.","Go with no plan and hope willpower is enough."],
+  moveCorrect:0,
+  hint1:"The thought says \"definitely\" about something that hasn't happened. What kind of evidence would actually test it?",
+  hint2:"A prediction isn't a fact. Which move tests the thought and makes a plan instead of obeying it?"},
+ {title:"Case 19 — The Disappearing Act",
+  story:"Shame hit after you told the truth in group — you shared something ugly, and now the urge is to never go back, never call your sponsor, disappear from everyone who heard it.",
+  signal:"The urge after honesty: disappear from everyone who heard it.",
+  feeling:"Shame's urge is hiding. The emotion doesn't fit the facts — honesty is what the group is for.",
+  principle:"opposite-action",
+  options:["ask","repair","opposite-action","stop"],
+  moves:["Disappear — stop answering calls until everyone forgets.","Go back to the next meeting and call your sponsor tonight — the opposite of what shame says — because hiding is what feeds it.","Pretend you never said it and change the subject forever."],
+  moveCorrect:1,
+  hint1:"When an emotion doesn't fit the facts, DBT says do the opposite of what it urges. What is shame urging here — and what's the opposite?",
+  hint2:"The opposite of hiding is showing up. Which move goes toward people instead of away?"},
+ {title:"Case 20 — Two Loud Minds",
+  story:"Your boss criticized your work in front of the team. Emotion mind screams: \"Quit right now, walk out, burn it all down.\" Reasonable mind says: \"Feel nothing, say nothing, pretend it didn't happen.\" Both are loud. Neither is wise.",
+  signal:"Two loud minds. Emotion mind says quit; reasonable mind says numb out.",
+  feeling:"Wise mind is the middle — it holds the feeling and the facts at once.",
+  principle:"wise-mind",
+  options:["values","language","motivation","wise-mind"],
+  moves:["Walk out mid-shift and quit on the spot.","Say nothing, feel nothing, pretend it didn't happen.","Pause, name the feeling — \"I'm embarrassed and angry, and the criticism had one fair point\" — then ask your boss for a private word tomorrow."],
+  moveCorrect:2,
+  hint1:"Emotion mind and reasonable mind are both shouting. What does the middle — wise mind — sound like?",
+  hint2:"Wise mind holds the feeling and the fact together. Which move names both and chooses the next step calmly?"},
+ {title:"Case 21 — The Unchangeable Past",
+  story:"You keep replaying what you did years ago — the money, the lies, the people you hurt. The thought now: \"I can't accept that I did those things. If I accept it, it means it was okay.\"",
+  signal:"\"If I accept it, it means it was okay.\" — so the past gets fought, every night.",
+  feeling:"Radical acceptance isn't approval. It's stopping the fight with what already happened.",
+  principle:"radical-acceptance",
+  options:["radical-acceptance","repair","story","reframe"],
+  moves:["Radically accept: \"It happened. I can't change it. Accepting the fact frees me to repair what I can and live differently now.\"","Keep fighting the past every night until it changes.","Accept it was okay after all — it wasn't that bad."],
+  moveCorrect:0,
+  hint1:"Acceptance and approval are not the same thing. What does accepting a fact you can't change actually free you to do?",
+  hint2:"The past won't change by fighting it. Which move accepts the fact and turns toward repair?"},
+ {title:"Case 22 — The Wave",
+  story:"A craving hits like a wave — sudden, huge, your whole body buzzing. The thought says: \"This will never stop until you give in.\" Your hands are shaking, your heart is racing, and the wave is still rising.",
+  signal:"A craving wave, still rising. The thought says it never stops.",
+  feeling:"Waves crest and fall. Distress tolerance is riding it out, not obeying it.",
+  principle:"tipp",
+  options:["stop","tipp","motivation","ask"],
+  moves:["Give in — the wave will never stop otherwise.","TIPP it: cold water on your face, paced breathing, intense movement — change the body, ride the wave until it crests and falls.","White-knuckle it and stare at the wall, doing nothing."],
+  moveCorrect:1,
+  hint1:"The body is flooded — heart racing, hands shaking. What skill changes the body first, so the mind can catch up?",
+  hint2:"Temperature, intense exercise, paced breathing. Which move works the body to ride the wave out?"},
+ {title:"Case 23 — The Deadline That Isn't",
+  story:"Six months in, and the voice has a new rule: \"I should be fixed by now. Normal people don't still struggle at six months. If I were really recovering, this would be easy.\"",
+  signal:"\"I should be fixed by now.\" — a rule nobody agreed to, enforced like a law.",
+  feeling:"Should statements: an invented rule, used as proof you're failing.",
+  principle:"reframe",
+  options:["language","values","reframe","future-self"],
+  moves:["Catch it: \"That's a should statement. Recovery isn't a deadline. The evidence: I'm still here, still working — that's recovery, not failure.\"","Agree with the rule — six months should be enough.","Set a harder rule — \"fixed by nine months or give up.\""],
+  moveCorrect:0,
+  hint1:"Who made the rule \"fixed by six months\"? What kind of distortion turns an invented rule into proof you're failing?",
+  hint2:"Catch it by name, test it against the evidence, rewrite it. Which move does all three?"},
+ {title:"Case 24 — The Last Label",
+  story:"It's been a hard week — a slip in your thinking, a missed meeting, a sharp word at home. The old voice sums it up: \"You're unfixable. A person like you doesn't get a new identity.\" This time you answer it — not with a fight, but with the truth, said kindly.",
+  signal:"\"You're unfixable.\" — the last label, said to a person who has patched this far.",
+  feeling:"Self-compassion isn't letting yourself off the hook. It's holding yourself to the standard a friend would.",
+  principle:"self-compassion",
+  options:["future-self","repair","story","self-compassion"],
+  moves:["Say the label is right — some people are just unfixable.","Pretend the week never happened and start over as someone else.","Say \"I did hard things this week. That's something I did, not something I am. I can repair it, return to the plan, and keep becoming the person I'm patching toward — and I'd say the same to a friend.\""],
+  moveCorrect:2,
+  hint1:"What would you say to a friend who had your week? Say that — to yourself.",
+  hint2:"Kindness and accountability together. Which move owns the week, drops the label, and keeps the patch going?"}
+];
+</script>
+
+<script>
 /* ============ GAME STATE ============ */
 const SAVE_KEY = "identityPatchV01";
-let part = 1; // 1 = The Patch Notes, 2 = The Deep Patch
+let part = 1; // 1 = The Patch Notes, 2 = The Deep Patch, 3 = The Full Rewrite
 let caseIdx = 0;
-let score = 0;
+let score = 0; // DISPLAYED total = max(0, sum of partScores) — floored at 0, never set directly, only via addScore()
 let stage = 0; // 0 = pick the principle, 1 = pick the move
 let hintsUsedThisCase = 0;
+let wrongPicksThisCase = 0;
+let wrongThisStep = false; // true once this step has had a wrong pick (kills first-try + clean bonus)
+let caseStep1Done = false; // step 1 already earned this case (for honest case restart)
+let caseStep1FirstTry = false;
+let caseStep2Done = false; // step 2 already earned this case (for honest case restart)
+let caseStep2FirstTry = false;
+let caseBonusBanked = 0; // clean bonus banked for this case (0 or 20)
 let gameWon = false; // current part won
 let part1Won = false;
 let part2Won = false;
-let part1Score = 0;
-let part2Score = 0;
+let part3Won = false;
+// Earned unlocks — a set that only grows. Winning a part unlocks the next
+// one, and replaying an earlier part NEVER re-locks a later part: the won
+// flags reset on replay (points are re-earned honestly), but unlocks stay.
+let unlocks = {1:true, 2:false, 3:false};
+let partScores = {1:0, 2:0, 3:0};
+let totalPicks = 0;
+let stepsCompleted = 0;
+let firstTryCorrect = 0;
+let runFirstTry = 0; // first-try-correct steps in the current part run
+let runSteps = 0; // steps completed in the current part run
+let runs = []; // last 5 completed runs: {part, score, accuracy, date}
+let bestScore = 0; // best total score ever reached
 
-function activeCases(){ return part === 1 ? CASES : CASES_P2; }
+function activeCases(){ return part === 1 ? CASES : part === 2 ? CASES_P2 : CASES_P3; }
+function recomputeScore(){ score = Math.max(0, (partScores[1]||0) + (partScores[2]||0) + (partScores[3]||0)); }
+// ALL score changes go through here. The DISPLAYED total is clamped at 0,
+// but a per-part balance may carry a negative debt: a −10 at 0 points does
+// not vanish, it is paid off by the next points earned in that part. That
+// is what makes the arithmetic exact — a brute-force case scores exactly
+// clean − 10×(wrong picks), and a case with one wrong pick scores 90, not 100.
 function addScore(n){
-  score += n;
-  if(part === 1) part1Score += n; else part2Score += n;
+  partScores[part] = (partScores[part] || 0) + n;
+  recomputeScore();
+}
+function accuracyPct(){ return stepsCompleted > 0 ? Math.round((firstTryCorrect / stepsCompleted) * 100) : null; }
+function runAccuracyPct(){ return runSteps > 0 ? Math.round((runFirstTry / runSteps) * 100) : null; }
+function progressText(){
+  const acc = accuracyPct();
+  const overall = acc === null ? "—" : acc + "%";
+  let line2;
+  if(runs.length === 0){
+    line2 = acc === null ? "First-try accuracy: — (no steps finished yet)" : "First-try accuracy: " + overall + " (all play so far — no completed runs yet)";
+  } else {
+    const latest = runs[runs.length-1].accuracy;
+    let cmp = "";
+    if(runs.length >= 2){
+      const prev = runs[runs.length-2].accuracy;
+      if(latest > prev) cmp = " — up from " + prev + "% last run";
+      else if(latest < prev) cmp = " — down from " + prev + "% last run";
+      else cmp = " — same as last run (" + prev + "%)";
+    } else {
+      cmp = " — first run, nothing to compare yet";
+    }
+    line2 = "First-try accuracy: " + latest + "%" + cmp + " (all play: " + overall + " over " + stepsCompleted + " steps)";
+  }
+  return "Total score: " + score + " • Best total score: " + bestScore + " • Runs completed: " + runs.length + "\n" + line2;
+}
+function renderProgress(){
+  const el = document.getElementById("progressBox");
+  if(el) el.textContent = progressText();
+  const w = document.getElementById("winProgress");
+  if(w) w.textContent = progressText();
 }
 
 function save(){
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({version:2, part, caseIdx, score, stage, hintsUsedThisCase, part1Won, part2Won, part1Score, part2Score})); }catch(e){}
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({version:3, part, caseIdx, score, stage, hintsUsedThisCase, wrongPicksThisCase, caseStep1Done, caseStep1FirstTry, caseStep2Done, caseStep2FirstTry, caseBonusBanked, part1Won, part2Won, part3Won, unlocks, partScores, part1Score: partScores[1]||0, part2Score: partScores[2]||0, part3Score: partScores[3]||0, totalPicks, stepsCompleted, firstTryCorrect, runFirstTry, runSteps, runs, bestScore})); }catch(e){}
 }
 function load(){
   try{
     const raw = localStorage.getItem(SAVE_KEY);
     if(!raw) return false;
     const s = JSON.parse(raw);
-    if(s.version === 2){
-      part = s.part||1; caseIdx = s.caseIdx||0; score = s.score||0; stage = s.stage||0;
+    if(s.version === 3){
+      part = s.part||1; caseIdx = s.caseIdx||0; stage = s.stage||0;
       hintsUsedThisCase = s.hintsUsedThisCase||0;
-      part1Won = !!s.part1Won; part2Won = !!s.part2Won;
-      part1Score = s.part1Score||0; part2Score = s.part2Score||0;
+      wrongPicksThisCase = s.wrongPicksThisCase||0;
+      caseStep1Done = !!s.caseStep1Done; caseStep1FirstTry = !!s.caseStep1FirstTry;
+      caseStep2Done = !!s.caseStep2Done; caseStep2FirstTry = !!s.caseStep2FirstTry;
+      caseBonusBanked = s.caseBonusBanked||0;
+      part1Won = !!s.part1Won; part2Won = !!s.part2Won; part3Won = !!s.part3Won;
+      if(s.unlocks){
+        unlocks = {1:true, 2:!!(s.unlocks[2]||s.unlocks["2"]), 3:!!(s.unlocks[3]||s.unlocks["3"])};
+      } else {
+        // Pre-unlocks v0.3 save: rebuild unlocks from what the player had
+        // actually done — a won part unlocks the next, and a part in
+        // progress counts as started, so it stays open.
+        unlocks = {1:true, 2: part1Won || part >= 2, 3: part2Won || part >= 3};
+      }
+      partScores = {1:0, 2:0, 3:0};
+      if(s.partScores){ partScores[1] = s.partScores[1]||s.partScores["1"]||0; partScores[2] = s.partScores[2]||s.partScores["2"]||0; partScores[3] = s.partScores[3]||s.partScores["3"]||0; }
+      recomputeScore();
+      totalPicks = s.totalPicks||0; stepsCompleted = s.stepsCompleted||0; firstTryCorrect = s.firstTryCorrect||0;
+      runFirstTry = s.runFirstTry||0; runSteps = s.runSteps||0;
+      runs = Array.isArray(s.runs) ? s.runs.slice(-5) : [];
+      bestScore = s.bestScore||0;
+      gameWon = part === 1 ? part1Won : part === 2 ? part2Won : part3Won;
+    } else if(s.version === 2){
+      // v0.2 save: single total, no partScores. MIGRATION — attribute the whole
+      // old total to the highest part won (else the part in progress), so the
+      // total score and rank do not change on upgrade.
+      part = s.part||1; caseIdx = s.caseIdx||0; stage = s.stage||0;
+      hintsUsedThisCase = s.hintsUsedThisCase||0;
+      part1Won = !!s.part1Won; part2Won = !!s.part2Won; part3Won = false;
+      // A part the player had started (or won into) stays unlocked.
+      unlocks = {1:true, 2: part1Won || part >= 2, 3: part2Won || part >= 3};
+      const oldTotal = s.score||0;
+      const target = part2Won ? 2 : part1Won ? 1 : (s.part||1);
+      partScores = {1:0, 2:0, 3:0};
+      partScores[target] = oldTotal;
+      recomputeScore();
+      totalPicks = 0; stepsCompleted = 0; firstTryCorrect = 0; runFirstTry = 0; runSteps = 0; runs = []; bestScore = oldTotal;
       gameWon = (part === 1) ? part1Won : part2Won;
     } else {
       // v0.1 save: Part 1 progress only. Keep it exactly — same key, same score.
-      part = 1; caseIdx = s.caseIdx||0; score = s.score||0; stage = s.stage||0;
+      part = 1; caseIdx = s.caseIdx||0; stage = s.stage||0;
       hintsUsedThisCase = s.hintsUsedThisCase||0;
-      part1Won = !!s.gameWon; part2Won = false;
-      part1Score = s.score||0; part2Score = 0;
+      part1Won = !!s.gameWon; part2Won = false; part3Won = false;
+      unlocks = {1:true, 2: part1Won, 3:false};
+      const oldTotal = s.score||0;
+      partScores = {1:oldTotal, 2:0, 3:0};
+      recomputeScore();
+      totalPicks = 0; stepsCompleted = 0; firstTryCorrect = 0; runFirstTry = 0; runSteps = 0; runs = []; bestScore = oldTotal;
       gameWon = part1Won;
     }
     if(caseIdx >= activeCases().length){ caseIdx = activeCases().length - 1; }
+    // Pre-fix save (or a migration) with a won part: no banked-point flags
+    // were stored, but a won last case necessarily banked both steps. Rebuild
+    // them so a restart of that completed case still refunds in full — the
+    // bonus is 20 only if the saved attempt was clean. (First-try flags stay
+    // false: the old saves never recorded them, and the counters clamp at 0.)
+    if(gameWon && caseIdx >= activeCases().length - 1 && !caseStep2Done){
+      caseStep1Done = true; caseStep1FirstTry = false;
+      caseStep2Done = true; caseStep2FirstTry = false;
+      caseBonusBanked = (wrongPicksThisCase === 0 && hintsUsedThisCase === 0) ? 20 : 0;
+    }
+    wrongPicksThisCase = 0; wrongThisStep = false;
     return true;
   }catch(e){ return false; }
 }
 function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); }
 function restartCase(){
-  stage = 0; hintsUsedThisCase = 0; save(); renderCase();
-  showFeedback("Case restarted. Fresh look, Patcher.", "ok");
+  if(caseStep1Done){
+    addScore(-50);
+    stepsCompleted = Math.max(0, stepsCompleted - 1);
+    runSteps = Math.max(0, runSteps - 1);
+    if(caseStep1FirstTry){ firstTryCorrect = Math.max(0, firstTryCorrect - 1); runFirstTry = Math.max(0, runFirstTry - 1); }
+    caseStep1Done = false; caseStep1FirstTry = false;
+  }
+  // Step 2 + clean bonus banked for this case (a completed case, or step 2
+  // answered but completeCase() not yet fired): refund in full, so restarting
+  // a case that already banked points can never re-earn them. The strict
+  // rule still holds — wrong picks and hints already made stay counted.
+  if(caseStep2Done){
+    addScore(-50);
+    stepsCompleted = Math.max(0, stepsCompleted - 1);
+    runSteps = Math.max(0, runSteps - 1);
+    if(caseStep2FirstTry){ firstTryCorrect = Math.max(0, firstTryCorrect - 1); runFirstTry = Math.max(0, runFirstTry - 1); }
+    caseStep2Done = false; caseStep2FirstTry = false;
+  }
+  if(caseBonusBanked){
+    addScore(-caseBonusBanked);
+    caseBonusBanked = 0;
+  }
+  // Restarting un-wins the part: the case is being replayed, so the pick
+  // handlers' won-state guard must let the replay through. Unlocks are NOT
+  // touched — winning unlocked the next part permanently. (For a mid-attempt
+  // restart the flags are already false, so this is a no-op.)
+  gameWon = false;
+  if(part === 1) part1Won = false; else if(part === 2) part2Won = false; else part3Won = false;
+  document.getElementById("winPanel").style.display = "none";
+  stage = 0; wrongThisStep = false;
+  // Wrong picks and hints already made this case stay counted: the -10s stand
+  // and the clean bonus stays out of reach for this case, even after a restart.
+  save(); renderCase();
+  showFeedback("Case restarted. Fresh look, Patcher. (Wrong picks and hints from this attempt still count — the clean bonus stays out of reach for this case.)", "ok");
 }
 function rankFor(s){
+  if(s>=2650) return "Identity Fully Rewritten";
   if(s>=1800) return "Identity Rewritten";
   if(s>=1400) return "Patch Master";
   if(s>=850) return "Identity Architect";
@@ -355,15 +598,23 @@ function updateProgress(){
   document.getElementById("caseLabel").textContent = (Math.min(caseIdx+1,8)) + " / 8";
   document.getElementById("scoreLabel").textContent = score;
   document.getElementById("rankLabel").textContent = rankFor(score);
+  // Once the part is won, Restart Case has no legitimate job — replaying a
+  // won case goes through Replay (which resets the part's points). The
+  // button is visibly disabled AND non-functional in the won state.
+  document.getElementById("btnRestartCase").disabled = gameWon;
+  document.getElementById("btnHint").disabled = gameWon;
   const pct = Math.round(((caseIdx + (stage?0.5:0)) / 8)*100);
   document.getElementById("barFill").style.width = Math.min(100,pct) + "%";
 }
 function teachHTMLGeneral(){
   let html = "<p><b>The core idea</b> — \"I did\" is not \"I am.\" The story you tell becomes the person you live as.</p>"
     + "<p>Each case has two steps: <b>1)</b> pick the principle that fits the moment, <b>2)</b> pick the right move — the principle done properly, not the watered-down version and not the harmful one.</p>"
-    + "<p>+50 points per step, +20 bonus if you finish the case with no hints. The principles come straight from the Guide — motivation, values, language, relationships.</p>";
+    + "<p>+50 points per step, +20 clean bonus — no wrong picks, no hints — if you finish the case clean. A wrong pick costs −10 points. Hints cost −10 points. The principles come straight from the Guide — motivation, values, language, relationships.</p>";
   if(part === 2){
     html += "<p><b>Part 2 — The Deep Patch:</b> these identity statements come tangled with distorted thoughts and distress moments. Catch the distortion (CBT — labeling, catastrophizing, mind-reading, all-or-nothing), handle the moment (DBT — STOP, opposite action), then patch the statement. Same two steps, harder knots.</p>";
+  }
+  if(part === 3){
+    html += "<p><b>Part 3 — The Full Rewrite:</b> the hardest knots — HALT, Check the Facts, Opposite Action, Wise Mind, Radical Acceptance, TIPP, and self-compassion — from the Recovery Learning Laboratory and the Guide (CBT distortions, DBT skills). Same two steps, under real pressure.</p>";
   }
   return html;
 }
@@ -413,21 +664,34 @@ function renderCase(){
 }
 function showWin(){
   document.getElementById("winPanel").style.display = "block";
-  const both = part1Won && part2Won;
+  const all = part1Won && part2Won && part3Won;
   if(part === 1){
     document.getElementById("winTitle").textContent = "🩹 PATCH APPLIED — IDENTITY ARCHITECT";
     document.getElementById("winText").innerHTML = "All 8 cases closed. You can catch the label, steer by your values, hold a reason that comes from inside, say a clear kind no, tell the story recovery-first, repair what you broke, ask for help when it's loud, and write the patch note to the person you're becoming. That is the identity — and it's yours to keep patching. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
-  } else {
+  } else if(part === 2){
     document.getElementById("winTitle").textContent = "🩹 PATCH APPLIED — IDENTITY REWRITTEN";
-    document.getElementById("winText").innerHTML = "All 8 Deep Patch cases closed. You caught the label that stuck, stopped the catastrophe before it wrote the ending, tested the mind-reading, paused the flood with STOP, refused to let one slip erase months, repaired without a \"but\", walked into the room shame told you to hide from, and handed the old story back. The distortion doesn't get to write who you are anymore — you do." + (both ? " Both parts complete — the full patch is applied. The story you tell is yours now, from the first label to the last note." : " Part 1 is still there if you haven't patched it yet — or play Part 2 again and sharpen it further.");
+    document.getElementById("winText").innerHTML = "All 8 Deep Patch cases closed. You caught the label that stuck, stopped the catastrophe before it wrote the ending, tested the mind-reading, paused the flood with STOP, refused to let one slip erase months, repaired without a \"but\", walked into the room shame told you to hide from, and handed the old story back. The distortion doesn't get to write who you are anymore — you do." + (part1Won ? " Part 1 is patched too — Part 3, The Full Rewrite, is unlocked." : " Part 1 is still there if you haven't patched it yet — or play Part 2 again and sharpen it further.");
+  } else {
+    document.getElementById("winTitle").textContent = "🩹 PATCH APPLIED — IDENTITY FULLY REWRITTEN";
+    document.getElementById("winText").innerHTML = "All 8 Full Rewrite cases closed. You checked HALT before believing the verdict, tested the certain future against the facts, did the opposite of what shame urged, held wise mind between two loud minds, accepted the unchangeable past without calling it okay, rode the craving wave with TIPP, caught the should statement by name, and answered the last label with the truth, said kindly. The story you tell is yours now — from the first label to the last note." + (all ? " All three parts complete — the full patch is applied." : " Keep patching the earlier parts, or play Part 3 again and sharpen it further.");
   }
   document.getElementById("finalScore").textContent = score;
   document.getElementById("finalRank").textContent = rankFor(score);
+  document.getElementById("btnRestartCase").disabled = true; // part won: no case restart
+  document.getElementById("btnHint").disabled = true; // part won: no hint — no post-win point drain
+  updatePartButtons();
+  renderProgress();
   document.getElementById("barFill").style.width = "100%";
 }
 function pickPrinciple(key, btn){
+  if(gameWon) return; // won part: the last case's choices stay rendered but are dead — no re-earning without a restart
   const c = activeCases()[caseIdx];
+  totalPicks++;
   if(key === c.principle){
+    stepsCompleted++; runSteps++;
+    if(!wrongThisStep){ firstTryCorrect++; runFirstTry++; }
+    caseStep1Done = true; caseStep1FirstTry = !wrongThisStep;
+    wrongThisStep = false;
     addScore(50);
     btn.classList.add("correct");
     document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
@@ -435,44 +699,68 @@ function pickPrinciple(key, btn){
     stage = 1;
     setTimeout(renderCase, 900);
   } else {
+    wrongThisStep = true; wrongPicksThisCase++;
+    addScore(-10);
     btn.classList.add("wrong");
     btn.disabled = true;
-    showFeedback("Not quite — that's " + PRINCIPLES[key].name + ", and this moment calls for a different principle. Read the moment again. What is it actually asking for?", "no");
+    showFeedback("Not quite — −10 pts. That's " + PRINCIPLES[key].name + ", and this moment calls for a different principle. Read the moment again. What is it actually asking for?", "no");
     updateProgress(); save();
   }
 }
 function pickMove(i, btn){
+  if(gameWon) return; // won part: the last case's choices stay rendered but are dead — no re-earning without a restart
   const c = activeCases()[caseIdx];
+  totalPicks++;
   if(i === c.moveCorrect){
+    stepsCompleted++; runSteps++;
+    const step2FirstTry = !wrongThisStep;
+    if(step2FirstTry){ firstTryCorrect++; runFirstTry++; }
+    wrongThisStep = false;
     addScore(50);
     btn.classList.add("correct");
     document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
-    const bonus = hintsUsedThisCase === 0 ? 20 : 0;
+    const bonus = (wrongPicksThisCase === 0 && hintsUsedThisCase === 0) ? 20 : 0;
     addScore(bonus);
-    showFeedback("✓ Case closed! +50 pts" + (bonus ? " +20 no-hint bonus!" : "") + "\nThe move: \"" + c.moves[c.moveCorrect] + "\"", "ok");
+    caseStep2Done = true; caseStep2FirstTry = step2FirstTry; caseBonusBanked = bonus;
+    showFeedback("✓ Case closed! +50 pts" + (bonus ? " +20 clean bonus — no wrong picks, no hints!" : " (No clean bonus — clean bonus needs no wrong picks and no hints.)") + "\nThe move: \"" + c.moves[c.moveCorrect] + "\"", "ok");
     setTimeout(function(){ completeCase(); }, 1100);
   } else {
+    wrongThisStep = true; wrongPicksThisCase++;
+    addScore(-10);
     btn.classList.add("wrong");
     btn.disabled = true;
-    showFeedback("Not the right move. One of the other two dodges the principle, the other makes it worse. Read all three again and pick the principle done properly.", "no");
+    showFeedback("Not the right move — −10 pts. One of the other two dodges the principle, the other makes it worse. Read all three again and pick the principle done properly.", "no");
     updateProgress(); save();
   }
 }
 function completeCase(){
   if(caseIdx >= activeCases().length - 1){
-    if(part === 1) part1Won = true; else part2Won = true;
-    gameWon = true; save(); renderCase();
+    // Last case of the part: the banked-point flags (caseStep1Done /
+    // caseStep2Done / caseBonusBanked) are deliberately KEPT, so a restart
+    // of this completed case refunds everything it earned instead of
+    // re-earning it. The Restart Case button is disabled in the won state;
+    // the flags are the defense in depth if the handler is reached anyway.
+    if(part === 1) part1Won = true; else if(part === 2) part2Won = true; else part3Won = true;
+    // Winning a part unlocks the next one — permanently. Replays never take it back.
+    if(part < 3) unlocks[part+1] = true;
+    gameWon = true;
+    const acc = runAccuracyPct();
+    runs.push({part: part, score: Math.max(0, partScores[part]||0), accuracy: acc === null ? 0 : acc, date: new Date().toISOString()});
+    runs = runs.slice(-5);
+    if(score > bestScore) bestScore = score;
+    save(); renderCase();
     return;
   }
-  caseIdx++; stage = 0; hintsUsedThisCase = 0; save();
+  caseStep1Done = false; caseStep1FirstTry = false; caseStep2Done = false; caseStep2FirstTry = false; caseBonusBanked = 0; wrongThisStep = false;
+  caseIdx++; stage = 0; hintsUsedThisCase = 0; wrongPicksThisCase = 0; save();
   clearFeedback();
   renderCase();
   showFeedback("— Next case unlocked. —", "ok");
 }
 function showHint(){
+  if(gameWon) return; // won part: no hint, no -10 — the score is final until a restart/replay clears gameWon
   const c = activeCases()[caseIdx];
-  score = Math.max(0, score - 10);
-  if(part === 1) part1Score = Math.max(0, part1Score - 10); else part2Score = Math.max(0, part2Score - 10);
+  addScore(-10);
   hintsUsedThisCase++;
   const text = stage === 0 ? c.hint1 : c.hint2;
   document.getElementById("hintArea").innerHTML = "<div class=\"hint-box\">💡 HINT (−10 pts)\n" + text + "</div>";
@@ -483,30 +771,64 @@ document.getElementById("btnRestartCase").onclick = restartCase;
 document.getElementById("btnRestartGame").onclick = restartGame;
 document.getElementById("btnPart1").onclick = function(){ startPart(1); };
 document.getElementById("btnPart2").onclick = function(){ startPart(2); };
+document.getElementById("btnPart3").onclick = function(){ startPart(3); };
+document.getElementById("btnReplay1").onclick = function(){ replayPart(1); };
+document.getElementById("btnReplay2").onclick = function(){ replayPart(2); };
+document.getElementById("btnReplay3").onclick = function(){ replayPart(3); };
 function updatePartButtons(){
   document.getElementById("btnPart1").textContent = part1Won ? "Part 1 — The Patch Notes · 8 cases ✓ Completed (replay)" : "Part 1 — The Patch Notes · 8 cases";
   document.getElementById("btnPart2").textContent = part2Won ? "Part 2 — The Deep Patch · 8 harder cases ✓ Completed (replay)" : "Part 2 — The Deep Patch · 8 harder cases";
+  document.getElementById("btnPart3").textContent = part3Won ? "Part 3 — The Full Rewrite · 8 hardest cases ✓ Completed (replay)" : "Part 3 — The Full Rewrite · 8 hardest cases";
+  document.getElementById("btnPart2").disabled = !unlocks[2];
+  document.getElementById("btnPart3").disabled = !unlocks[3];
+  document.getElementById("btnReplay2").disabled = !unlocks[2];
+  document.getElementById("btnReplay3").disabled = !unlocks[3];
 }
 function showPartSelector(){
   document.getElementById("casePanel").style.display = "none";
   document.getElementById("winPanel").style.display = "none";
   document.getElementById("partPanel").style.display = "block";
   updatePartButtons();
+  renderProgress();
   updateProgress();
 }
+function replayPart(p){
+  if(p === 2 && !unlocks[2]) return;
+  if(p === 3 && !unlocks[3]) return;
+  partScores[p] = 0;
+  recomputeScore();
+  // Replaying resets this part's points and won flag so points are
+  // re-earned honestly — but unlocks are NOT touched, so later parts
+  // stay open even while this part is unwon again.
+  if(p === 1) part1Won = false;
+  if(p === 2) part2Won = false;
+  if(p === 3) part3Won = false;
+  if(part === p){ caseIdx = 0; stage = 0; hintsUsedThisCase = 0; wrongPicksThisCase = 0; wrongThisStep = false; caseStep1Done = false; caseStep1FirstTry = false; caseStep2Done = false; caseStep2FirstTry = false; caseBonusBanked = 0; gameWon = false; runFirstTry = 0; runSteps = 0; }
+  save(); showPartSelector();
+}
 function startPart(p){
+  if(p === 2 && !unlocks[2]) return;
+  if(p === 3 && !unlocks[3]) return;
   part = p;
-  // Replaying a finished part restarts that part's score from zero so the total stays honest.
-  if(p === 1 && part1Won){ score -= part1Score; part1Score = 0; part1Won = false; }
-  if(p === 2 && part2Won){ score -= part2Score; part2Score = 0; part2Won = false; }
-  caseIdx = 0; stage = 0; hintsUsedThisCase = 0; gameWon = false;
+  // Replaying a finished part resets that part's points to zero so points are
+  // re-earned, never double-counted. The total is the sum of the part scores.
+  // Unlocks are NOT touched — starting or replaying a part never re-locks
+  // a later part.
+  if((p === 1 && part1Won) || (p === 2 && part2Won) || (p === 3 && part3Won)){
+    partScores[p] = 0; recomputeScore();
+    if(p === 1) part1Won = false;
+    if(p === 2) part2Won = false;
+    if(p === 3) part3Won = false;
+  }
+  caseIdx = 0; stage = 0; hintsUsedThisCase = 0; wrongPicksThisCase = 0; wrongThisStep = false; caseStep1Done = false; caseStep1FirstTry = false; caseStep2Done = false; caseStep2FirstTry = false; caseBonusBanked = 0; gameWon = false;
+  runFirstTry = 0; runSteps = 0;
   document.getElementById("partPanel").style.display = "none";
   document.getElementById("casePanel").style.display = "block";
   document.getElementById("winPanel").style.display = "none";
   save(); clearFeedback(); renderCase();
 }
 const hadSave = load();
-const currentPartWon = (part === 1 && part1Won) || (part === 2 && part2Won);
+const currentPartWon = (part === 1 && part1Won) || (part === 2 && part2Won) || (part === 3 && part3Won);
 if(hadSave && !currentPartWon){ renderCase(); } else { showPartSelector(); }
 </script>
 </body>

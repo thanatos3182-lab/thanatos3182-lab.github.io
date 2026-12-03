@@ -63,11 +63,19 @@
     <h2>Choose your part</h2>
     <div class="story">Part 1 — Reach Out: the first eight cases. A tough moment hits, pick who to reach out to and what to actually say.</div>
     <div class="story">Part 2 — Reach Out Again: eight harder cases. Repair after a slip, asking for help when you're ashamed, checking on the strong one a second time, and sharing a win that matters.</div>
+    <div class="story">Part 3 — Reach Out Deeper: eight harder still. Repair after a broken promise, asking twice, a long silence, the whole truth, someone who pushes you away, a family gathering, asking at work, and a milestone with the people who knew the old you. <span id="part3LockNote"></span></div>
+    <div id="partProgress" style="margin-top:12px"></div>
     <div class="btns">
       <button class="primary" id="btnPart1">Part 1 — Reach Out</button>
       <button class="primary" id="btnPart2">Part 2 — Reach Out Again</button>
+      <button class="primary" id="btnPart3">Part 3 — Reach Out Deeper</button>
     </div>
-    <p style="color:var(--muted);font-size:13px">Your progress in each part is saved separately — switching parts never loses the other part's progress.</p>
+    <div class="btns">
+      <button id="btnReplay1">↻ Replay Part 1</button>
+      <button id="btnReplay2">↻ Replay Part 2</button>
+      <button id="btnReplay3">↻ Replay Part 3</button>
+    </div>
+    <p style="color:var(--muted);font-size:13px">Your progress in each part is saved separately — switching parts never loses the other part's progress. Replay resets that part's points and progress so you can earn them again — points are never double-counted.</p>
   </section>
 
   <section class="panel" id="casePanel">
@@ -93,9 +101,10 @@
     <h2 id="winTitle">🤝 CREW CERTIFIED — CREW LEADER</h2>
     <p id="winText"></p>
     <p>Final score: <b id="finalScore"></b> &nbsp;•&nbsp; Rank: <b id="finalRank"></b></p>
+    <p id="winProgress" style="font-size:14px"></p>
     <div class="btns" style="justify-content:center"><button class="primary" onclick="restartGame()">Play again</button></div>
   </section>
-  <footer>Thanatos Entertainment Universe • Educational Games • The Connection Crew v0.2 — Reach Out, Part 2<br>
+  <footer>Thanatos Entertainment Universe • Educational Games • The Connection Crew v0.3 — Reach Out, Part 3<br>
   Connection is the opposite of addiction. You don't have to go it alone — and neither does anyone else.<br>
   An educational self-help game, not medical care and not a substitute for it. If you're struggling, call or text 988 (US Suicide &amp; Crisis Lifeline).</footer>
 </main>
@@ -289,50 +298,243 @@ const CASES2 = [
   hint1:"The repair belongs to the person who was hurt — not to someone who will wave it away. Who is that?",
   hint2:"Excuses turn an apology into a defence. Which one owns it fully — and asks what would make it right?"}
 ];
+
+/* ============ PART 3 CASES — "Reach Out Deeper" ============ */
+/* Harder still: repair after a broken promise, asking twice, a long
+   silence, the whole truth, someone who pushes you away, a family
+   gathering, asking at work, and a milestone with the people who knew
+   the old you. Teaches from the curriculum — CBT distortions, DBT
+   skills (GIVE, DEAR MAN), HALT, values, repair, and asking for help.
+   Same two-step format as Parts 1 and 2. */
+const CASES3 = [
+ {title:"Part 3 — Case 1 — A Promise You Broke Twice",
+  story:"You promised your sponsor you'd call every night this week. You missed Monday, then Tuesday as well. Now it's Wednesday and the thought is all-or-nothing: you've already blown it, so why call now? They'll be disappointed anyway — better to wait until you have a good week to report.",
+  signal:"Signal: a promise broken twice, and all-or-nothing thinking saying \"you've already blown it\".",
+  feeling:"All-or-nothing thinking turns a missed call into a ruined week. One call breaks the pattern.",
+  who:["Nobody. Wait until you have a good week to report, then call.","Your sponsor — call tonight, and tell them about the two missed nights.","A friend who will say the promise didn't matter anyway.","Your old crowd — they never kept promises either, so you'll fit right in."],
+  whoCorrect:1,
+  say:["\"Sorry, I've been busy. Let's not make a big deal of it.\"","\"I've been perfect this week, just checking in.\"","\"I promised I'd call every night and I missed Monday and Tuesday. I'm calling now because I don't want to hide it.\""],
+  sayCorrect:2,
+  teach:{name:"Catch the all-or-nothing thought", what:"All-or-nothing thinking — a CBT distortion — turns \"I missed two calls\" into \"I've blown the whole week, so why bother\". The thought feels true, but it's a distortion, not a fact. The move is to spot it and act against it: call anyway, tonight.", why:"A missed promise grows when it's hidden. Told out loud, it's a small, fixable fact: two missed calls, and a call tonight. Every day you wait, the story gets bigger and the call gets harder.", how:"Name the distortion to yourself first: \"That's all-or-nothing thinking.\" Then do the opposite of what it says — call the person you promised, say what happened plainly, and make the next promise smaller if you need to: one call, tonight.", example:"\"I missed Monday and Tuesday. I'm calling now because I don't want to hide it\" — one call breaks an all-or-nothing week."},
+  hint1:"The distortion says the week is already ruined, so why call. Who is the person the promise was made to — the one you call, especially after missing?",
+  hint2:"Hiding it or dressing it up both keep it secret. Which one says what actually happened — both missed nights — and calls now?"},
+ {title:"Part 3 — Case 2 — Asking for Help When You Already Asked Once",
+  story:"Last week a friend drove you to a meeting when your car was in the shop. Now the car is still in the shop and you need a lift again. Mind-reading is loud: they'll think you're using them, you're a burden, they'll say yes but resent it. So you're thinking about skipping the meeting instead.",
+  signal:"Signal: you need the same help twice, and mind-reading is writing their reply for them.",
+  feeling:"Mind-reading writes other people's thoughts for them — usually the unkind version. Ask, and let them answer for themselves.",
+  who:["Nobody. Skip the meeting rather than ask twice.","A stranger — so it won't matter if they judge you.","Someone who will say yes out of guilt and resent it later.","The same friend who drove you last week — ask them directly."],
+  whoCorrect:3,
+  say:["\"I need a lift again. I know I already asked once — can you help, or is there someone else I could ask?\"","\"Never mind, forget I said anything. I'll figure it out.\"","\"You have to drive me. You owe me after last time.\""],
+  sayCorrect:0,
+  teach:{name:"Ask again — let them answer for themselves", what:"Mind-reading — another CBT distortion — is deciding what someone else thinks before you've asked them. \"They'll think I'm a burden\" is a guess, not a fact. The skill is to ask plainly and let them answer for themselves — including letting them say no, or point you to someone else.", why:"Skipping the meeting punishes you for a thought nobody has actually had. And people who helped once usually want to know when you need help again — being asked is how they stay part of your life, not a burden on it.", how:"Say the awkward part out loud — \"I know I already asked once\" — it takes the power out of it. Then ask clearly, and give them a real way out: \"Can you help, or is there someone else I could ask?\" A good ask leaves room for no.", example:"\"I need a lift again. I know I already asked once\" — said plainly, with room for no — is how help gets asked for twice."},
+  hint1:"Who already helped once — the person who drove you last week and meant it when they offered?",
+  hint2:"Taking it back dodges the ask; demanding it isn't asking. Which one names the awkward part — and leaves room for no?"},
+ {title:"Part 3 — Case 3 — Reaching Out After a Long Silence",
+  story:"There's a friend from early recovery you haven't spoken to in months. Life got busy, then the silence got awkward, then the awkwardness became the reason not to call. Now you heard they're going through a hard time — and the thought is: it's too late, they'd think it's weird, just leave it.",
+  signal:"Signal: months of silence, a friend going through a hard time, and the thought \"it's too late now\".",
+  feeling:"Silence feels like a wall. One honest message is usually a door.",
+  who:["The friend — reach out directly, even after months.","Nobody. It's too late, they'd think it's weird.","The group chat — a vague \"hope everyone's okay\" to the whole room.","A mutual friend — ask them to check in for you, so you don't have to."],
+  whoCorrect:0,
+  say:["\"Sorry, been busy. Everything's fine on my end.\"","\"It's been months and I don't know how to say this, but I heard you're going through a hard time and I've been thinking of you. How are you, really?\"","\"Don't ask me where I've been. I don't want to talk about it.\""],
+  sayCorrect:1,
+  teach:{name:"Break a long silence", what:"A long silence feels like a wall, but it's usually just time passing — and the other person is often glad to hear from you. The move is one honest message that names the gap instead of pretending it isn't there: \"It's been months. I've been thinking of you.\"", why:"Waiting for the perfect moment is how months become years. Naming the silence takes the awkwardness out of it — and the person going through a hard time doesn't need a perfect friend, they need a real one who shows up, even late.", how:"Say the true thing: it's been months, you don't know how to start, and you heard they're having a hard time. Then ask how they really are — and listen. You don't need to explain the whole gap. You just need to break it.", example:"\"It's been months, and I've been thinking of you\" — one message turns a long silence into a conversation again."},
+  hint1:"A vague message to the room isn't reaching out, and sending someone else isn't either. Who do you go to — directly, even after months?",
+  hint2:"\"Everything's fine\" hides the real reason you called. Which one names the gap — and asks how they really are?"},
+ {title:"Part 3 — Case 4 — Telling Your Sponsor the Whole Truth",
+  story:"You've been telling your sponsor most of the truth — but not all of it. There's one part you keep leaving out: the part you're most ashamed of, the part you think will change how they see you. Every call, you tell the easy version and carry the hard version home alone.",
+  signal:"Signal: a half-truth you keep telling, and the hardest part still carried alone.",
+  feeling:"A half-truth is still a secret — and secrets are where shame does its work.",
+  who:["Nobody. Keep the hard part to yourself — the easy version is enough.","A stranger online who doesn't know you, so it won't matter.","Your sponsor — the person you tell the whole truth to, especially the hard part.","A friend who will agree the hard part doesn't matter and to forget it."],
+  whoCorrect:2,
+  say:["\"Everything's going great. Nothing to report.\"","\"There's one part I've been leaving out because I'm ashamed of it. I need to tell you the whole thing.\"","\"I've told you most of it. The rest doesn't matter.\""],
+  sayCorrect:1,
+  teach:{name:"Tell the whole truth", what:"A half-truth is still a secret. Telling the easy version and carrying the hard version alone means the shame keeps working in private — and your sponsor can only help with the part they know about. The move is to tell the whole thing, especially the part you're ashamed of.", why:"Shame needs secrecy, and a half-truth is secrecy with a good cover story. The moment the hard part is said out loud to a safe person, it stops being a verdict about who you are and becomes a fact you can work on together. And sponsors have heard the hard part before — that's what they're for.", how:"Say the meta-truth first: \"There's a part I've been leaving out.\" That opens the door. Then say the part itself, plainly. You don't need to dress it up or explain why you hid it. Just tell it — and let them respond.", example:"\"There's a part I've been leaving out because I'm ashamed of it\" — said to your sponsor — is how a secret stops being carried alone."},
+  hint1:"Who is the person you tell the whole truth to — the one whose job is the hard part, not just the easy version?",
+  hint2:"\"Everything's great\" hides it. \"The rest doesn't matter\" waves it away. Which one names the part you've been leaving out?"},
+ {title:"Part 3 — Case 5 — Someone Who Pushes You Away",
+  story:"A friend in your group is clearly struggling — missing meetings, short answers, tired eyes. Last time you asked, they snapped: \"Leave me alone. I'm fine.\" Now you're standing outside their door, wondering whether to knock again. Part of you says: respect it, they told you to leave them alone.",
+  signal:"Signal: someone struggling who just told you to leave them alone.",
+  feeling:"\"Leave me alone\" from someone hurting usually means \"don't give up on me\" — said in the only words they have right now.",
+  who:["Nobody. They said leave them alone, so leave them alone.","The group chat — a vague message so you don't have to knock.","Everyone else — talk about them behind their back and worry together.","That friend — knock again, gently, one to one."],
+  whoCorrect:3,
+  say:["\"I heard you last time, and I'm still here. I'm not going anywhere — can I just sit with you a while?\"","\"You need to sort yourself out. Let me tell you what you're doing wrong.\"","\"Let me know if you need anything.\""],
+  sayCorrect:0,
+  teach:{name:"Stay gentle when someone pushes you away", what:"When someone is hurting, pushing people away is often protection, not rejection — they're sure they're a burden, so they push first. The DBT skill here is GIVE: be Gentle, show Interest, Validate what they're feeling, and keep an Easy manner. No fixing, no lecturing, no advice — just presence.", why:"\"Leave me alone\" taken literally leaves them alone with the thing that's hurting them. Going back gently says: I heard you, and I'm still here. Validation — \"that makes sense, this is a hard time\" — is what gets past the wall. Advice and fixing just bounce off it.", how:"Knock again, one to one, not in front of a crowd. Name what you see, validate it — \"Of course you're overwhelmed\" — and offer presence, not solutions: \"Can I just sit with you a while?\" Then sit. Don't fix, don't advise. Just be there.", example:"\"I heard you, and I'm still here. Can I just sit with you?\" — gentle presence is what gets past \"leave me alone\"."},
+  hint1:"Talking about them behind their back isn't showing up, and a vague message to the room isn't either. Who do you go to — directly, again?",
+  hint2:"Lecturing isn't listening, and \"let me know if you need anything\" puts the work on them. Which one offers presence — just sitting with them?"},
+ {title:"Part 3 — Case 6 — A Family Gathering",
+  story:"A family gathering this weekend — the first big one since you got clean. The old dynamics will all be there: the uncle who offers a drink \"just one\", the questions about when you'll get a real job, the people who still talk about you like the old you. You've been thinking about not going. Or going, and white-knuckling it alone.",
+  signal:"Signal: a family gathering, old dynamics, and the urge to go alone — or not go at all.",
+  feeling:"Hard rooms are easier with an ally and a plan — and a HALT check before you walk in.",
+  who:["A trusted family member or recovery friend — go with an ally, and agree a plan first.","Nobody. Go alone, white-knuckle it, and leave early if it gets bad.","The uncle who always offers a drink — stick close to him, he knows everyone.","An old friend from the old life — they'll make the gathering fun."],
+  whoCorrect:0,
+  say:["\"I'll just show up and see how it goes. No plan needed.\"","\"Don't tell anyone I'm struggling. Just act normal and cover for me.\"","\"I'm coming, but I need a plan: if it gets hard I'll text you and we'll step out together. Can you be my check-in person?\""],
+  sayCorrect:2,
+  teach:{name:"Take an ally and a HALT check", what:"HALT — Hungry, Angry, Lonely, Tired — is a check you run before a hard room: eat before you go, rest if you can, and don't walk in already running on empty. And hard rooms are easier with an ally: one person who knows the plan, and a way out you agreed in advance.", why:"Walking into old dynamics alone, hungry and tired, is how a gathering becomes a trigger. An ally and a plan turn it into a visit with an exit: a text, a step outside together, a reason to leave early that you decided before you arrived — not in the middle of it.", how:"Before you go: HALT check — eat, rest, and name how you're feeling. Pick your ally and agree the plan: \"If it gets hard I'll text you and we'll step out.\" Then go — and use the plan the moment you need it, not after you've already white-knuckled it for an hour.", example:"\"If it gets hard I'll text you and we'll step out together\" — agreed before the gathering — is how a hard room stays survivable."},
+  hint1:"Going alone or sticking close to the person who offers a drink both leave you unprotected. Who is your ally — the one you agree a plan with first?",
+  hint2:"\"See how it goes\" is no plan at all, and secrecy keeps you alone in the room. Which one asks for a real plan — and a check-in person?"},
+ {title:"Part 3 — Case 7 — Asking for Help at Work",
+  story:"You're a few weeks into a new job and you're struggling with a task — but asking your manager feels risky. The thought is: if I ask, they'll think I'm not up to the job, they'll regret hiring me. So you're quietly falling behind instead, hoping nobody notices.",
+  signal:"Signal: struggling at a new job, and the fear that asking will prove you can't do it.",
+  feeling:"Asking a clear, specific question at work is a skill — not a confession. It's how good work gets done.",
+  who:["Nobody. Quietly fall behind and hope nobody notices.","A coworker you barely know who might gossip about it.","Your manager or a trusted coworker — the person whose job it is to help you learn the work.","An old friend from the old life — they'll tell you to quit and find something easier."],
+  whoCorrect:2,
+  say:["\"I'm stuck on this part and I don't want to mess it up. Could you show me how it works, or point me to someone who can?\"","\"I already know everything. I don't need any help.\"","\"This job is impossible. Nobody could do this.\""],
+  sayCorrect:0,
+  teach:{name:"Ask at work — clearly and specifically (DEAR MAN)", what:"DBT's DEAR MAN is a way to ask for something clearly: Describe the situation, Express how you feel about it, Assert what you need, and Reinforce why it helps. At work that sounds like: \"I'm stuck on this part. Could you show me how it works?\" — a specific ask, not a confession.", why:"Quietly falling behind doesn't protect your job — it puts it at risk, and it leaves you alone with the struggle. Managers expect new people to ask questions; a clear, specific ask shows you're taking the work seriously, not that you can't do it.", how:"Describe the stuck part, plainly. Say what you need — a walkthrough, an example, someone to check your first try. Keep it specific and short, and thank them when they help. You don't have to explain your whole history to ask one work question.", example:"\"I'm stuck on this part. Could you show me how it works?\" — one clear ask is how a new job gets learned."},
+  hint1:"Who is the person whose job it is to help you learn the work — your manager, or a trusted coworker?",
+  hint2:"Hiding it or blaming the job both dodge the ask. Which one describes the stuck part — and asks for something specific?"},
+ {title:"Part 3 — Case 8 — A Milestone With People Who Knew the Old You",
+  story:"One year. You hit one year today — and you want to celebrate it with the people who knew the old you: family, old friends who stuck around, the ones who saw the worst of it. Part of you says: they'll only remember the old you, they'll think you're showing off, don't make a fuss. The old you is loud today.",
+  signal:"Signal: one year, and the chance to celebrate it with the people who knew the old you.",
+  feeling:"A milestone shared with the people who saw the worst of it is the milestone that holds.",
+  who:["Your old crowd — they'll know how to celebrate properly.","The people who knew the old you and stayed — family, and the friends who stuck around.","Nobody. Keep it quiet, don't jinx it, don't make a fuss.","Strangers online, for applause from people who don't know you."],
+  whoCorrect:1,
+  say:["\"I did this all by myself. Nobody helped.\"","\"I hit one year today, and I wanted to celebrate it with you — the people who saw the worst of it and stayed. You helped me get here.\"","\"One year — so I guess everything's fixed now, right?\""],
+  sayCorrect:1,
+  teach:{name:"Celebrate the milestone where it counts", what:"A year is a real milestone, and the people who knew the old you — and stayed — are the ones it means most to share it with. Acting in line with your values means letting them see the new life, not hiding the win from the people it matters most to.", why:"\"I did it alone\" is the old story wearing a new coat. Nobody gets a year alone — the calls, the meetings, the people who stayed all count. And letting the people who saw the worst of it see the year is part of the repair: it writes the new story down, in front of witnesses, one year at a time.", how:"Tell them plainly, and name the help: \"I hit one year. You saw the worst of it and you stayed. You helped me get here.\" Let them be glad with you. That's not bragging — that's gratitude, out loud, to the people it counts with.", example:"\"One year. You saw the worst of it and stayed.\" — a milestone shared where it counts is a milestone that holds."},
+  hint1:"Who was actually there — the people who saw the worst of it and stayed, not the old crowd and not strangers?",
+  hint2:"A milestone shared honestly names the help that made it possible. Which one does that — and celebrates it with them?"}
+];
 </script>
 <script>
 /* ============ GAME STATE ============ */
 const SAVE_KEY = "connectionCrewV01";
-const PARTS = [CASES, CASES2];
+const PARTS = [CASES, CASES2, CASES3];
+const MAX_SCORE = 2880; // 8 cases x 120 pts x 3 parts
 let part = 0;
-let score = 0; // total across both parts
+let score = 0; // DISPLAYED total = max(0, sum of partScores) — never set directly, only via recomputeTotal()
+let partScores = {1:0, 2:0, 3:0}; // per-part points; replay resets one part only
+let bestTotal = 0; // best total score ever reached
 let caseIdx = 0;
 let stage = 0; // 0 = pick who, 1 = pick what to say
 let hintsUsedThisCase = 0;
+let wrongPicksThisCase = 0; // wrong picks in this case (clean bonus needs 0)
+let wrongPicksThisStep = 0; // wrong picks in the current step (first-try tracking)
+let caseStep1FirstTry = false; // step 1 of this case was first-try (for honest restart)
+let caseStep2FirstTry = false; // step 2 of this case was first-try (for honest restart)
+let caseDone = false; // step 2 already answered — case closed, restart must not claw back
 let gameWon = false;
+// Earned unlocks — a set that only grows. Winning a part unlocks the next
+// one permanently; replays never take it back (won flags reset on replay,
+// but unlocks stay). Rebuilt from progress on load for older saves.
+let unlocks = {1:true, 2:false, 3:false};
 // Per-part progress, so switching parts never loses the other part's progress.
 let partState = [
-  {caseIdx:0, stage:0, hints:0, won:false},
-  {caseIdx:0, stage:0, hints:0, won:false}
+  {caseIdx:0, stage:0, hints:0, won:false, wrongs:0, step1FirstTry:false},
+  {caseIdx:0, stage:0, hints:0, won:false, wrongs:0, step1FirstTry:false},
+  {caseIdx:0, stage:0, hints:0, won:false, wrongs:0, step1FirstTry:false}
 ];
+// Learning progress: every pick counts; a step solved on its first pick counts
+// as first-try-correct. Accuracy = firstTry / steps completed.
+let stats = {picks:0, firstTry:0, steps:0};
+// Run history: {part (1-3), score (total at completion), accuracy (%), date}
+let runs = [];
+let runRecordedThisWin = false;
+function totalScore(){ return (partScores[1]||0) + (partScores[2]||0) + (partScores[3]||0); }
+function accuracyPct(){
+  if(!stats.steps) return null;
+  return Math.round((stats.firstTry / stats.steps) * 100);
+}
+// The DISPLAYED total floors at 0; bestTotal tracks the displayed total.
+function recomputeTotal(){
+  score = Math.max(0, totalScore());
+  if(score > bestTotal) bestTotal = score;
+}
+// ALL score changes go through here. A per-part balance may carry a
+// negative debt: a −10 at 0 points does not vanish, it is paid off by the
+// next points earned in that part. That is what makes the arithmetic exact
+// — a brute-forced case scores exactly 50, and a case with one wrong pick
+// scores 90, not 100. The DISPLAYED total is floored at 0 in
+// recomputeTotal, so the player never sees a negative.
+function addScore(delta){
+  const k = part + 1;
+  partScores[k] = (partScores[k]||0) + delta;
+  recomputeTotal();
+}
 function curCases(){ return PARTS[part]; }
 function stashPart(){
-  partState[part] = {caseIdx:caseIdx, stage:stage, hints:hintsUsedThisCase, won:gameWon};
+  partState[part] = {caseIdx:caseIdx, stage:stage, hints:hintsUsedThisCase, won:gameWon, wrongs:wrongPicksThisCase, step1FirstTry:caseStep1FirstTry, step2FirstTry:caseStep2FirstTry};
 }
 function loadPart(){
   const s = partState[part] || {caseIdx:0, stage:0, hints:0, won:false};
   caseIdx = s.caseIdx||0; stage = s.stage||0;
   hintsUsedThisCase = s.hints||0; gameWon = !!s.won;
+  wrongPicksThisCase = s.wrongs||0;
+  caseStep1FirstTry = !!s.step1FirstTry;
+  caseStep2FirstTry = !!s.step2FirstTry;
+  // A won part at stage 1 means its last case is already closed (it was
+  // completed before the win was saved), so a restart must not claw back.
+  caseDone = !!(gameWon && stage === 1);
 }
 
+function partStarted(p){ // p is 0-indexed; any sign the player began this part
+  const s = partState[p];
+  if(!s) return false;
+  return s.caseIdx > 0 || s.stage > 0 || (s.hints||0) > 0 || !!s.won || (partScores[p+1]||0) !== 0;
+}
 function save(){
   stashPart();
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({v:2, part:part, score:score, parts:partState})); }catch(e){}
+  recomputeTotal();
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({v:3, part:part, score:score, partScores:partScores, bestTotal:bestTotal, parts:partState, stats:stats, runs:runs, unlocks:unlocks})); }catch(e){}
 }
 function load(){
   try{
     const raw = localStorage.getItem(SAVE_KEY);
     if(!raw) return false;
     const s = JSON.parse(raw);
+    // --- per-part scores + migration ---
+    // v0.3 save: partScores present. Older saves have one total score only:
+    // attribute the whole old total to the part the player is on (or the
+    // highest part won), so the total score and rank do not change on upgrade.
+    if(s.partScores && typeof s.partScores === "object"){
+      partScores = {1:0, 2:0, 3:0};
+      // No clamp here: a part bucket may carry real debt (negative), which
+      // must survive a reload. Only the displayed total floors at 0.
+      for(let k=1;k<=3;k++){ partScores[k] = s.partScores[k]||s.partScores[String(k)]||0; }
+    } else {
+      const oldTotal = Math.max(0, s.score||0);
+      let target = (typeof s.part === "number") ? s.part : 0;
+      if(Array.isArray(s.parts)){
+        for(let i=2;i>=0;i--){ if(s.parts[i] && s.parts[i].won){ target = i; break; } }
+      }
+      partScores = {1:0, 2:0, 3:0};
+      partScores[target+1] = oldTotal;
+    }
+    recomputeTotal();
+    bestTotal = Math.max(s.bestTotal||0, score);
+    if(Array.isArray(s.runs)){
+      runs = s.runs.slice(-5);
+      runs.forEach(function(r){ if(r && typeof r.score === "number" && r.score > bestTotal) bestTotal = r.score; });
+    } else { runs = []; }
+    if(s.stats && typeof s.stats === "object"){
+      stats = {picks:s.stats.picks||0, firstTry:s.stats.firstTry||0, steps:s.stats.steps||0};
+    } else { stats = {picks:0, firstTry:0, steps:0}; }
     if(Array.isArray(s.parts)){
-      // v0.2 save: per-part progress
-      part = s.part||0; score = s.score||0;
+      // v0.2/v0.3 save: per-part progress
+      part = s.part||0; if(part < 0 || part > 2) part = 0;
       partState = s.parts;
-      for(let i=0;i<2;i++){ if(!partState[i]) partState[i] = {caseIdx:0, stage:0, hints:0, won:false}; }
+      for(let i=0;i<3;i++){ if(!partState[i]) partState[i] = {caseIdx:0, stage:0, hints:0, won:false}; }
     } else {
       // v0.1 save: flat fields = Part 1 progress, kept as-is
-      part = 0; score = s.score||0;
-      partState[0] = {caseIdx:s.caseIdx||0, stage:s.stage||0, hints:s.hintsUsedThisCase||0, won:!!s.gameWon};
+      part = 0;
+      partState[0] = {caseIdx:s.caseIdx||0, stage:s.stage||0, hints:s.hintsUsedThisCase||0, won:!!s.gameWon, wrongs:0, step1FirstTry:false};
+    }
+    // --- earned unlocks ---
+    // New saves carry the unlocks set. Older saves rebuild it from what the
+    // player had actually done — a won part unlocks the next, a run record
+    // proves a win, and a part already started stays open, so an older save
+    // is never stranded behind a lock.
+    if(s.unlocks && typeof s.unlocks === "object"){
+      unlocks = {1:true, 2:!!(s.unlocks[2]||s.unlocks["2"]), 3:!!(s.unlocks[3]||s.unlocks["3"])};
+    } else {
+      unlocks = {1:true, 2:false, 3:false};
+      const p1won = !!(partState[0] && partState[0].won);
+      const p2won = !!(partState[1] && partState[1].won);
+      const p1run = runs.some(function(r){ return r && r.part === 1; });
+      const p2run = runs.some(function(r){ return r && r.part === 2; });
+      unlocks[2] = p1won || p1run || part >= 1 || partStarted(1);
+      unlocks[3] = p2won || p2run || part >= 2 || partStarted(2);
     }
     loadPart();
     if(caseIdx >= curCases().length){ caseIdx = curCases().length - 1; }
@@ -341,10 +543,65 @@ function load(){
 }
 function restartGame(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} location.reload(); }
 function restartCase(){
-  stage = 0; hintsUsedThisCase = 0; save(); renderCase();
-  showFeedback("Case restarted. Fresh look, friend.", "ok");
+  // Strict restart: wrong picks and hints already made this case stay
+  // counted — the −10s stand and the clean bonus stays out of reach for
+  // this case, even after a restart. Only the step itself is fresh.
+  if(caseDone){
+    // COMPLETED case (e.g. the won last case, or a case closed in the
+    // window before completeCase() advances): refund everything it
+    // banked — both steps + the clean bonus if it earned one — before
+    // resetting, so replaying it can never add net points. Wrong picks
+    // and hints stay counted, so a non-clean case still cannot re-earn
+    // its clean bonus. Also undo both steps in the accuracy stats.
+    const bonus = (hintsUsedThisCase === 0 && wrongPicksThisCase === 0) ? 20 : 0;
+    addScore(-(50 + 50 + bonus));
+    stats.steps = Math.max(0, stats.steps - 2);
+    if(caseStep1FirstTry) stats.firstTry = Math.max(0, stats.firstTry - 1);
+    if(caseStep2FirstTry) stats.firstTry = Math.max(0, stats.firstTry - 1);
+    caseStep1FirstTry = false;
+    caseStep2FirstTry = false;
+    caseDone = false;
+    // The refunded case was the won last case (or a case closed just
+    // before the win): the part is no longer won until the case is
+    // replayed and closed again. Clearing the flag here is what keeps
+    // that replay playable now that the pick handlers refuse picks
+    // while gameWon is true — and the win panel goes away with it.
+    // (Unlocks are untouched, so later parts stay unlocked.)
+    gameWon = false;
+    document.getElementById("winPanel").style.display = "none";
+  } else if(stage === 1){
+    // Step 1 was already earned: take its +50 back so it cannot be earned
+    // twice, and undo its step in the accuracy stats.
+    addScore(-50);
+    stats.steps = Math.max(0, stats.steps - 1);
+    if(caseStep1FirstTry) stats.firstTry = Math.max(0, stats.firstTry - 1);
+    caseStep1FirstTry = false;
+  }
+  stage = 0; wrongPicksThisStep = 0; save(); renderCase();
+  showFeedback("Case restarted. Fresh look, friend. (Wrong picks and hints from this attempt still count — the clean bonus stays out of reach for this case.)", "ok");
+}
+/* A part is unlocked once it has been earned — the unlocks set only grows,
+   so replaying an earlier part (which clears its won flag) never re-locks
+   a part you already earned. */
+function isPartUnlocked(p){
+  return !!unlocks[p+1];
+}
+function replayPart(p){
+  partState[p] = {caseIdx:0, stage:0, hints:0, won:false, wrongs:0, step1FirstTry:false, step2FirstTry:false};
+  partScores[p+1] = 0;
+  recomputeTotal();
+  // unlocks are NOT touched — a replay never re-locks a later part.
+  if(p === part){ caseIdx = 0; stage = 0; hintsUsedThisCase = 0; wrongPicksThisCase = 0; wrongPicksThisStep = 0; caseStep1FirstTry = false; caseStep2FirstTry = false; caseDone = false; gameWon = false; runRecordedThisWin = false; }
+  save();
+  showPartSelect();
+  showFeedbackReplay(p);
+}
+function showFeedbackReplay(p){
+  const el = document.getElementById("partProgress");
+  if(el) el.innerHTML = progressHTML() + "<p style=\"color:var(--green)\">Part " + (p+1) + " reset — its points are back to 0. Play it again to re-earn them.</p>";
 }
 function rankFor(s){
+  if(s>=2650) return "Crew Grandmaster";
   if(s>=1750) return "Crew Legend";
   if(s>=850) return "Crew Leader";
   if(s>=700) return "Trusted Crew";
@@ -353,7 +610,31 @@ function rankFor(s){
   if(s>=150) return "Newcomer";
   return "Rookie";
 }
+/* Plain progress line shown on the part-select screen and the win screen. */
+function progressHTML(){
+  const acc = accuracyPct();
+  let line = "<p style=\"font-size:14px\">Total score: <b>" + score + "</b> (best: <b>" + bestTotal + "</b>) &nbsp;•&nbsp; Rank: <b>" + rankFor(score) + "</b> &nbsp;•&nbsp; Runs completed: <b>" + runs.length + "</b> &nbsp;•&nbsp; First-try accuracy: <b>" + (acc === null ? "— (no steps yet)" : acc + "%") + "</b>";
+  if(runs.length >= 2){
+    const last = runs[runs.length-1], prev = runs[runs.length-2];
+    if(typeof last.accuracy === "number" && typeof prev.accuracy === "number"){
+      const diff = last.accuracy - prev.accuracy;
+      line += " — " + (diff > 0 ? "up from " + prev.accuracy + "% last run" : diff < 0 ? "down from " + prev.accuracy + "% last run" : "same as last run (" + prev.accuracy + "%)");
+    }
+  } else if(runs.length === 1 && acc !== null){
+    line += " — first run logged; finish another part to compare";
+  }
+  return line + "</p>";
+}
 function updateProgress(){
+  // The Restart Case button is for retrying the current case mid-attempt.
+  // Once the part is won, the legitimate replay is the Replay button
+  // (which resets the part's points) — so disable it in the won state.
+  const rcBtn = document.getElementById("btnRestartCase");
+  if(rcBtn) rcBtn.disabled = gameWon;
+  // Same won-state rule for Hint: once the part is won there is nothing
+  // left to hint at, and a click would drain 10 pts from a won score.
+  const hintBtn = document.getElementById("btnHint");
+  if(hintBtn) hintBtn.disabled = gameWon;
   document.getElementById("partLabel").textContent = (part+1);
   document.getElementById("caseLabel").textContent = (Math.min(caseIdx+1,curCases().length)) + " / " + curCases().length;
   document.getElementById("scoreLabel").textContent = score;
@@ -364,7 +645,7 @@ function updateProgress(){
 function teachHTMLGeneral(){
   return "<p><b>The core idea</b> — connection is the opposite of addiction. Every case here has two steps: <b>1)</b> pick the right person to reach out to, <b>2)</b> pick the right words — the truth, said plainly, with a real ask in it.</p>"
     + "<p>Safe people are the ones who want the new life for you. The old life's people, the sidelines, and nobody-at-all are never the right call — even when they feel easier.</p>"
-    + "<p>+50 points per step, +20 bonus if you finish the case with no hints. The lessons come from the Recovery Learning Laboratory and the Guide — asking for help, repair, and checking on the strong ones.</p>";
+    + "<p>+50 points per step, −10 for a wrong pick, −10 for a hint. +20 clean bonus — no wrong picks, no hints — if you finish the case clean. The lessons come from the Recovery Learning Laboratory and the Guide — asking for help, repair, and checking on the strong ones.</p>";
 }
 function teachHTMLCase(c){
   const t = c.teach;
@@ -412,67 +693,114 @@ function renderCase(){
 }
 function showWin(){
   document.getElementById("winPanel").style.display = "block";
+  const rcBtn = document.getElementById("btnRestartCase");
+  if(rcBtn) rcBtn.disabled = true;
+  const hintBtn = document.getElementById("btnHint");
+  if(hintBtn) hintBtn.disabled = true;
+  const allWon = partState[0].won && partState[1].won && partState[2].won;
   const bothWon = partState[0].won && partState[1].won;
-  if(bothWon){
+  if(allWon){
+    document.getElementById("winTitle").textContent = "🤝 ALL THREE PARTS COMPLETE";
+    document.getElementById("winText").innerHTML = "All 24 cases closed — Part 1, Part 2 and Part 3. You know who to reach for, what to say when you get there, how to repair after a slip and after a broken promise, how to ask twice, how to tell the whole truth, and how to check on the strong ones — even when they push you away. That is the skill. Connection is the opposite of addiction, and you just practised it twenty-four times. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+  } else if(part === 2){
+    document.getElementById("winTitle").textContent = "🤝 PART 3 COMPLETE";
+    document.getElementById("winText").innerHTML = "All 8 Part 3 cases closed. You caught the all-or-nothing thought, asked for help a second time, broke a long silence, told the whole truth, stayed gentle when someone pushed you away, walked into a family gathering with an ally and a plan, asked clearly at work, and celebrated a year with the people who knew the old you. Hardest moments, same skill — reach out, tell the truth, ask for something real. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+  } else if(bothWon){
     document.getElementById("winTitle").textContent = "🤝 CREW CERTIFIED — CREW LEGEND";
-    document.getElementById("winText").innerHTML = "All 16 cases closed — Part 1 and Part 2. You know who to reach for, what to say when you get there, how to repair after a slip, and how to check on the strong ones — even the second time. That is the skill. Connection is the opposite of addiction, and you just practised it sixteen times. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+    document.getElementById("winText").innerHTML = "All 16 cases closed — Part 1 and Part 2. You know who to reach for, what to say when you get there, how to repair after a slip, and how to check on the strong ones — even the second time. That is the skill. Connection is the opposite of addiction, and you just practised it sixteen times. Part 3 — Reach Out Deeper — is waiting when you're ready for the hardest moments. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
   } else if(part === 1){
     document.getElementById("winTitle").textContent = "🤝 PART 2 COMPLETE — CREW LEADER";
-    document.getElementById("winText").innerHTML = "All 8 Part 2 cases closed. You told on a slip, asked for help when it was embarrassing, went back and asked the strong one again, and shared a win where it counts. Harder moments, same skill — reach out, tell the truth, ask for something real. Part 1 is still there if you want to run it again. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
+    document.getElementById("winText").innerHTML = "All 8 Part 2 cases closed. You told on a slip, asked for help when it was embarrassing, went back and asked the strong one again, and shared a win where it counts. Harder moments, same skill — reach out, tell the truth, ask for something real. Part 3 — Reach Out Deeper — is waiting when you're ready. Part 1 is still there if you want to run it again. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
   } else {
     document.getElementById("winTitle").textContent = "🤝 CREW CERTIFIED — CREW LEADER";
     document.getElementById("winText").innerHTML = "All 8 cases closed. You know who to reach for, and what to say when you get there — and you know how to check on the strong ones, too. That is the skill. Connection is the opposite of addiction, and you just practised it eight times. Part 2 — Reach Out Again — is waiting when you're ready for harder moments. Keep going: the full lessons are in the Recovery Education tab, and the daily practice lives in Chrysalis.";
   }
   document.getElementById("finalScore").textContent = score;
   document.getElementById("finalRank").textContent = rankFor(score);
+  document.getElementById("winProgress").innerHTML = progressHTML();
   document.getElementById("barFill").style.width = "100%";
 }
 function pickWho(i, btn){
+  if(gameWon) return; // won part: the last case's choices are already closed
   const c = curCases()[caseIdx];
+  stats.picks++;
   if(i === c.whoCorrect){
-    score += 50;
+    stats.steps++;
+    if(wrongPicksThisStep === 0) stats.firstTry++;
+    caseStep1FirstTry = (wrongPicksThisStep === 0);
+    wrongPicksThisStep = 0;
+    addScore(50);
     btn.classList.add("correct");
     document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
     showFeedback("✓ That's the one — the safe person, not the old life, not nobody. +50 pts\nNow step 2: pick what to actually say. The truth, said plainly, with a real ask in it.", "ok");
     stage = 1;
     setTimeout(renderCase, 900);
   } else {
+    wrongPicksThisCase++;
+    wrongPicksThisStep++;
+    addScore(-10);
     btn.classList.add("wrong");
     btn.disabled = true;
-    showFeedback("Not quite — that person won't help here. The old life's people lead back to the old life, and nobody-at-all leaves you alone with it. Who is safe — someone who wants the new life for you?", "no");
+    showFeedback("Not quite — −10 pts. That person won't help here. The old life's people lead back to the old life, and nobody-at-all leaves you alone with it. Who is safe — someone who wants the new life for you?", "no");
     updateProgress(); save();
   }
 }
 function pickSay(i, btn){
+  if(gameWon) return; // won part: the last case's choices are already closed
   const c = curCases()[caseIdx];
+  stats.picks++;
   if(i === c.sayCorrect){
-    score += 50;
+    stats.steps++;
+    if(wrongPicksThisStep === 0) stats.firstTry++;
+    caseStep2FirstTry = (wrongPicksThisStep === 0);
+    wrongPicksThisStep = 0;
+    caseDone = true;
+    addScore(50);
     btn.classList.add("correct");
     document.querySelectorAll("#choices button").forEach(function(b){ b.disabled = true; });
-    const bonus = hintsUsedThisCase === 0 ? 20 : 0;
-    score += bonus;
-    showFeedback("✓ Case closed! +50 pts" + (bonus ? " +20 no-hint bonus!" : "") + "\nThe words: \"" + c.say[c.sayCorrect] + "\"", "ok");
+    const bonus = (hintsUsedThisCase === 0 && wrongPicksThisCase === 0) ? 20 : 0;
+    addScore(bonus);
+    showFeedback("✓ Case closed! +50 pts" + (bonus ? " +20 clean bonus — no wrong picks, no hints!" : " (no clean bonus — a wrong pick or a hint was used this case)") + "\nThe words: \"" + c.say[c.sayCorrect] + "\"", "ok");
     setTimeout(function(){ completeCase(); }, 1100);
   } else {
+    wrongPicksThisCase++;
+    wrongPicksThisStep++;
+    addScore(-10);
     btn.classList.add("wrong");
     btn.disabled = true;
-    showFeedback("Not the right words. One of the other two hides what's really happening, the other makes it worse. Read all three again — which one tells the truth and asks for something real?", "no");
+    showFeedback("Not quite — −10 pts. One of the other two hides what's really happening, the other makes it worse. Read all three again — which one tells the truth and asks for something real?", "no");
     updateProgress(); save();
   }
 }
 function completeCase(){
+  if(!caseDone) return; // stale timer: the case was restarted (or the part
+  // replayed) after it closed, so this firing must not re-win the part
+  // or advance the case — the replay's own timer completes it instead.
   if(caseIdx >= curCases().length - 1){
-    gameWon = true; save(); renderCase();
+    gameWon = true;
+    // Winning a part unlocks the next one — permanently. Replays never take it back.
+    if(part < 2) unlocks[part+2] = true;
+    if(!runRecordedThisWin){
+      runRecordedThisWin = true;
+      const acc = accuracyPct();
+      runs.push({part:part+1, score:score, accuracy:(acc === null ? 0 : acc), date:new Date().toISOString().slice(0,10)});
+      if(runs.length > 5) runs = runs.slice(-5);
+      if(score > bestTotal) bestTotal = score;
+    }
+    save(); renderCase();
     return;
   }
-  caseIdx++; stage = 0; hintsUsedThisCase = 0; save();
+  caseIdx++; stage = 0; hintsUsedThisCase = 0; wrongPicksThisCase = 0; wrongPicksThisStep = 0; caseStep1FirstTry = false; caseStep2FirstTry = false; caseDone = false; save();
   clearFeedback();
   renderCase();
   showFeedback("— Next case unlocked. —", "ok");
 }
 function showHint(){
+  if(gameWon) return; // won part: no hint to give, and the -10 must not
+  // drain a score that is already won (layer-2 guard behind the disabled
+  // button — the button can still be reached by keyboard/script).
   const c = curCases()[caseIdx];
-  score = Math.max(0, score - 10);
+  addScore(-10);
   hintsUsedThisCase++;
   const text = stage === 0 ? c.hint1 : c.hint2;
   document.getElementById("hintArea").innerHTML = "<div class=\"hint-box\">💡 HINT (−10 pts)\n" + text + "</div>";
@@ -480,9 +808,15 @@ function showHint(){
 }
 /* ============ PART SELECTOR ============ */
 function choosePart(p){
+  if(!isPartUnlocked(p)){
+    const el = document.getElementById("partProgress");
+    if(el) el.innerHTML = progressHTML() + "<p style=\"color:var(--amber)\">Part " + (p+1) + " is locked — finish Part " + p + " first.</p>";
+    return;
+  }
   stashPart();
   part = p;
   loadPart();
+  runRecordedThisWin = !!gameWon;
   document.getElementById("partPanel").style.display = "none";
   document.getElementById("casePanel").style.display = "block";
   document.getElementById("winPanel").style.display = gameWon ? "block" : "none";
@@ -494,9 +828,23 @@ function showPartSelect(){
   document.getElementById("partPanel").style.display = "block";
   document.getElementById("casePanel").style.display = "none";
   document.getElementById("winPanel").style.display = "none";
+  document.getElementById("partProgress").innerHTML = progressHTML();
+  const b2 = document.getElementById("btnPart2");
+  const b3 = document.getElementById("btnPart3");
+  b2.disabled = !isPartUnlocked(1);
+  b3.disabled = !isPartUnlocked(2);
+  b2.textContent = isPartUnlocked(1) ? "Part 2 — Reach Out Again" : "Part 2 — Reach Out Again 🔒 (finish Part 1 first)";
+  b3.textContent = isPartUnlocked(2) ? "Part 3 — Reach Out Deeper" : "Part 3 — Reach Out Deeper 🔒 (finish Part 2 first)";
+  document.getElementById("btnReplay2").disabled = !partState[1].won && (partScores[2]||0) === 0 && partState[1].caseIdx === 0;
+  document.getElementById("btnReplay3").disabled = !isPartUnlocked(2) || (!partState[2].won && (partScores[3]||0) === 0 && partState[2].caseIdx === 0);
+  document.getElementById("part3LockNote").textContent = isPartUnlocked(2) ? "" : "Locked until Part 2 is won.";
 }
 document.getElementById("btnPart1").onclick = function(){ choosePart(0); };
 document.getElementById("btnPart2").onclick = function(){ choosePart(1); };
+document.getElementById("btnPart3").onclick = function(){ choosePart(2); };
+document.getElementById("btnReplay1").onclick = function(){ replayPart(0); };
+document.getElementById("btnReplay2").onclick = function(){ replayPart(1); };
+document.getElementById("btnReplay3").onclick = function(){ replayPart(2); };
 document.getElementById("btnSwitchPart").onclick = showPartSelect;
 document.getElementById("btnHint").onclick = showHint;
 document.getElementById("btnRestartCase").onclick = restartCase;
@@ -508,9 +856,7 @@ if(load()){
   renderCase();
 } else {
   // First visit: pick a part before playing.
-  document.getElementById("partPanel").style.display = "block";
-  document.getElementById("casePanel").style.display = "none";
-  document.getElementById("winPanel").style.display = "none";
+  showPartSelect();
   updateProgress();
 }
 </script>
