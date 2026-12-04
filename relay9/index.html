@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relay 9 - a horror story you steer</title>
+<style>
+:root{
+  --concrete:#1a2022;
+  --slate:#242d30;
+  --bone:#e6e3ce;
+  --buzz:#b8c46c;
+  --mold:#6f7a55;
+  --rust:#a8452f;
+  --dim:#8d9588;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--concrete);color:var(--bone)}
+body{
+  font-family:Georgia,"Iowan Old Style","Palatino Linotype",serif;
+  min-height:100vh;
+  line-height:1.65;
+  font-size:18px;
+  transition:background .8s;
+}
+/* the one bold move: the room's light fails as your nerve does */
+#flicker{position:fixed;inset:0;pointer-events:none;z-index:5;background:#000;opacity:0}
+body.n-low #flicker{animation:flick 3.2s infinite steps(1)}
+body.n-crit #flicker{animation:flick2 1.7s infinite steps(1)}
+@keyframes flick{0%,86%,100%{opacity:0}87%{opacity:.35}88%{opacity:0}91%{opacity:.5}92%{opacity:.1}93%{opacity:0}}
+@keyframes flick2{0%,60%,100%{opacity:.1}61%{opacity:.6}62%{opacity:.15}70%{opacity:.7}71%{opacity:.2}80%{opacity:.1}85%{opacity:.55}86%{opacity:.1}}
+#shade{position:fixed;inset:0;pointer-events:none;z-index:4;
+  background:radial-gradient(ellipse at 50% 30%,transparent 25%,rgba(0,0,0,var(--vig,.45)) 100%)}
+@media (prefers-reduced-motion:reduce){body.n-low #flicker,body.n-crit #flicker{animation:none;opacity:.15}}
+
+.wrap{max-width:640px;margin:0 auto;padding:18px 20px 80px;position:relative;z-index:1}
+
+.hud{
+  position:sticky;top:0;z-index:3;
+  margin:0 -20px 22px;padding:10px 20px;
+  background:linear-gradient(var(--concrete) 70%,transparent);
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--dim);
+}
+.hud-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.nerve{display:flex;align-items:center;gap:8px}
+.cells{display:flex;gap:3px}
+.cell{width:11px;height:14px;background:var(--buzz);opacity:.9;transition:all .4s}
+.cell.off{background:#394246;opacity:.6}
+.cells.hurt .cell:not(.off){background:var(--rust)}
+.inv{color:var(--bone);opacity:.85}
+.inv .bad{color:var(--rust)}
+
+h1.title{font-size:44px;line-height:1.05;font-weight:400;margin:30px 0 8px;letter-spacing:-.5px}
+h1.title span{display:inline-block;animation:buzz 5s infinite steps(1)}
+@keyframes buzz{0%,92%,100%{opacity:1}93%{opacity:.35}94%{opacity:1}96%{opacity:.5}97%{opacity:1}}
+h2.place{font-size:26px;font-weight:400;margin:6px 0 14px;color:var(--buzz)}
+p{margin:0 0 1.05em}
+.sub{color:var(--dim);font-style:italic;margin-bottom:26px}
+.log{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.55;background:var(--slate);border-left:3px solid var(--mold);padding:10px 14px;margin:0 0 1.2em}
+
+.choices{margin-top:26px;display:flex;flex-direction:column;gap:10px}
+button.c{
+  font:inherit;font-size:17px;text-align:left;cursor:pointer;
+  background:var(--slate);color:var(--bone);
+  border:1px solid #38434a;border-left:3px solid var(--mold);
+  padding:13px 15px;border-radius:2px;
+  transition:border-color .15s, background .15s, transform .15s;
+}
+button.c:hover,button.c:focus-visible{background:#2d383c;border-left-color:var(--buzz);outline:none}
+button.c:active{transform:translateX(3px)}
+button.c.ghost{background:transparent;color:var(--dim);border-left-color:#38434a}
+button.c.primary{border-left-color:var(--buzz);font-size:19px}
+
+.reveal{animation:rise .6s ease both}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.reveal{animation:none}}
+
+.end-card{border:1px solid #38434a;border-top:3px solid var(--mold);background:var(--slate);padding:16px 18px;margin:22px 0}
+.end-card.good{border-top-color:var(--buzz)}
+.end-card.bad{border-top-color:var(--rust)}
+.end-card.neutral{border-top-color:#c9a45a}
+.end-card h3{font-weight:400;font-size:28px;margin:0 0 4px}
+.tag{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--dim)}
+.stats{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:var(--dim);margin-top:10px}
+
+.list{margin:16px 0;display:flex;flex-direction:column;gap:6px}
+.li{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;background:var(--slate);border-left:3px solid #38434a;font-size:16px}
+.li.found.good{border-left-color:var(--buzz)}
+.li.found.bad{border-left-color:var(--rust)}
+.li.found.neutral{border-left-color:#c9a45a}
+.li.locked{color:#5d6a6a}
+.li .r{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--dim)}
+.note{font-size:14px;color:var(--dim);margin-top:30px}
+</style>
+</head>
+<body>
+<div id="flicker"></div>
+<div id="shade"></div>
+<div class="wrap">
+  <div class="hud" id="hud" hidden></div>
+  <main id="view"></main>
+</div>
+
+<script>
+/* ---------- tiny safe storage (works in sandboxed viewers too) ---------- */
+const store = {
+  mem:{},
+  get(k){try{return localStorage.getItem(k)}catch(e){return this.mem[k]||null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){this.mem[k]=v}}
+};
+
+/* ---------- game state ---------- */
+const ITEMS = {
+  flashlight:'Flashlight', crowbar:'Crowbar', keycard:'HALE keycard',
+  tape:'Cassette tape', photo:"Marcus's photo", brasskey:'Brass key'
+};
+const CLUES = {
+  knows_rule:'Never answer the voice',
+  knows_panel:'Breaker needs two people'
+};
+let S;
+function newGame(){ S = {san:10, k:{}, steps:0, last:10}; }
+const has = k => !!S.k[k];
+function avail(c){
+  if(c.need && !c.need.every(has)) return false;
+  if(c.any && !c.any.some(has)) return false;
+  if(c.not && c.not.some(has)) return false;
+  return true;
+}
+function apply(fx){
+  if(!fx) return;
+  if(fx.san) S.san = Math.max(0, Math.min(10, S.san + fx.san));
+  (fx.add||[]).forEach(k => S.k[k] = true);
+}
+const T = t => typeof t === 'function' ? t() : t;
+
+/* ---------- the story ---------- */
+const N = {};
+
+N.start = {
+  title:'Relay Station 9',
+  text:`Rain. Eleven at night. Your headlights wash across a chain-link gate and, beyond it, a squat concrete building with a single tower stabbing up into the cloud.\n\nRelay 9 stopped transmitting three days ago. The tech assigned here, Marcus Hale, hasn't checked in since. Dispatch gave you a work order, a gate code and one instruction: get the signal back up.\n\nThe gate is already open.`,
+  choices:[
+    {t:'Grab the flashlight and crowbar from the truck bed, then head in', to:'yard', fx:{add:['flashlight','crowbar']}},
+    {t:'Call dispatch before going any further', to:'dispatch1'},
+    {t:'Walk in empty-handed. How bad can it be?', to:'yard'},
+    {t:'Stay in the truck until morning', to:'truck_wait'}
+  ]
+};
+
+N.truck_wait = {
+  title:'The truck',
+  text:`You lock the doors and let the rain drum on the roof. Around three in the morning the truck radio crackles on its own.\n\n"Relay 9 is back online," says dispatch, cheerful. "Thanks for the quick work."\n\nYou haven't done anything.`,
+  choices:[
+    {t:'Switch the radio off and wait for sunrise', to:'ending_coward'},
+    {t:'Go in and see what fixed it', to:'yard', fx:{san:-1}}
+  ]
+};
+
+N.dispatch1 = {
+  title:'Dispatch',
+  text:`Hollis answers on the first ring.\n\n"Relay 9? Marcus signed off about an hour ago, said everything was fine. Why, what's it look like out there?"\n\nMarcus has been missing for three days.`,
+  fx:{san:-1},
+  choices:[
+    {t:'Ask Hollis to say that again', to:'dispatch2'},
+    {t:'Say nothing. End the call and go in', to:'yard'}
+  ]
+};
+
+N.dispatch2 = {
+  title:'Dispatch',
+  text:`"...said everything was fine," Hollis repeats, pleasant, patient. "Said not to let you come in through the front door."\n\nStatic eats the rest.\n\nYou never told Hollis you were coming alone.`,
+  fx:{san:-1, add:['warned_front']},
+  choices:[ {t:'Go in', to:'yard'} ]
+};
+
+N.yard = {
+  title:'The yard',
+  text:`Mud, puddles, a security light that buzzes and dims on a slow cycle. Three things pull at your attention.\n\nThe front door hangs slightly open, warm yellow light spilling out. A corrugated generator shed hums a note that's too steady. And at the foot of the tower, a thick bundle of cable runs from the building into the ground.`,
+  choices:[
+    {t:'Go through the front door', to:'front_door'},
+    {t:'Check the generator shed', to:'shed', not:['v_shed']},
+    {t:'Look at the base of the tower', to:'tower_base'},
+    {t:'Go back to the truck for a flashlight and crowbar', to:'yard', not:['flashlight'], fx:{add:['flashlight','crowbar']}},
+    {t:'Use the keycard on the side entrance', to:'lobby_side', need:['keycard']}
+  ]
+};
+
+N.shed = {
+  title:'The generator shed',
+  text:`The generator hums at a perfect pitch, but no fuel line is connected and no cable runs out of it. It's running on nothing.\n\nOn a hook by the door hangs a keycard stamped HALE. You pocket it. Behind the wall panel, something scratches. Slow. Patient. Not in a hurry at all.`,
+  fx:{san:-1, add:['keycard']},
+  choices:[
+    {t:'Pry open the panel and look', to:'panel', not:['v_panel']},
+    {t:'Leave it alone and head back out', to:'yard'}
+  ]
+};
+
+N.panel = {
+  title:'Behind the panel',
+  text:`A battered cassette recorder sits in the cavity, looping one tape. Marcus's voice, hoarse and hurried:\n\n<div class="log">It copies you. If something speaks in a voice you know, do not answer it. Don't answer the walls. Don't answer the radio. And don't answer me. If you find me, I won't be me.</div>The scratching stops. It's listening to the tape with you.`,
+  fx:{san:-1, add:['tape','knows_rule']},
+  choices:[ {t:'Take the tape and go', to:'yard'} ]
+};
+
+N.tower_base = {
+  title:'The tower',
+  text:`Up close the cable bundle is wrong. It's warm under your palm, it pulses faintly, and it's wrapped in something that looks a lot like hair.\n\nA steel ladder climbs into the rain, up to a red light that blinks about half as fast as it should.`,
+  choices:[
+    {t:'Climb the ladder', to:'tower_top'},
+    {t:'Swing the crowbar into the cable bundle', to:'cable_cut', need:['crowbar']},
+    {t:'Back away', to:'yard'}
+  ]
+};
+
+N.tower_top = {
+  title:'Top of the tower',
+  text:`The rungs are slick. At the top the whole valley opens up beneath you in the lightning.\n\nIn the forest around the station, in perfect rows, hundreds of people are standing. Not moving. Faces tipped up toward you. Mouths slowly opening.`,
+  fx:{san:-2},
+  choices:[
+    {t:'Wave your flashlight so they can see you', to:'ending_congregation', need:['flashlight']},
+    {t:'Call out: "Hello?"', to:'ending_marked'},
+    {t:'Climb down. Fast.', to:'yard'}
+  ]
+};
+
+N.cable_cut = {
+  title:'The cable',
+  text:`The crowbar comes down and the cable splits. Something dark and warm spills out, and the whole valley screams in a single voice.\n\nThen nothing. The red light dies. There is only rain.`,
+  fx:{san:-1, add:['cut_cable']},
+  choices:[
+    {t:'Go inside and find Marcus', to:() => S.san >= 5 ? 'ending_morning' : 'ending_static'}
+  ]
+};
+
+N.front_door = {
+  title:'The front door',
+  text:()=> (has('warned_front')
+    ? `Hollis's warning is still ringing in your ears. The handle is warm, like skin. It turns before you touch it.`
+    : `The handle is warm, like skin. It turns before you quite touch it.`)
+    + `\n\nYou step through. The door swings shut behind you. Softly. Politely.`,
+  fx:{san:-1},
+  choices:[ {t:'Look around the lobby', to:'lobby'} ]
+};
+
+N.lobby = {
+  title:'Reception',
+  text:`A desk, a dead plant, a wall clock stopped at 3:07. Fluorescent tubes hum and the air smells like wet pennies.\n\nFrom somewhere inside the walls a voice says your name. Warm. Familiar. "Hey. Is that you? I've been waiting."`,
+  choices:[
+    {t:'Answer: "Yeah. It\'s me."', to:'answered'},
+    {t:'Keep your mouth shut and go to Operations', to:'ops'},
+    {t:'Take the dormitory hall', to:'dorm'},
+    {t:'Take the basement stairs', to:'basement', any:['keycard','basement_open']},
+    {t:'Try the front door', to:'front_locked'}
+  ]
+};
+
+N.lobby_side = {
+  title:'Service corridor',
+  text:`The keycard chirps green. You slip through a service entrance into a narrow corridor between Operations and the dormitories.\n\nWhatever lives in the walls doesn't know you're here. Yet.`,
+  fx:{add:['quiet']},
+  choices:[
+    {t:'Operations', to:'ops'},
+    {t:'Dormitory hall', to:'dorm'},
+    {t:'Basement stairs', to:'basement', need:['keycard']},
+    {t:'Peek into the lobby', to:'lobby'}
+  ]
+};
+
+N.answered = {
+  title:'Reception',
+  text:`A long pause. Then, softly, in your own voice: "Good. Now I know what you sound like."\n\nSomething in the walls relaxes. Something else begins to move.`,
+  fx:{san:-3, add:['voice_marked']},
+  choices:[
+    {t:'Run to Operations', to:'ops'},
+    {t:'Run to the dormitories', to:'dorm'}
+  ]
+};
+
+N.front_locked = {
+  title:'The front door',
+  text:`The door won't open. It isn't stuck. It's closed the way a mouth is closed. Through the glass your truck sits in the rain, forty feet away.`,
+  choices:[
+    {t:'Wedge the crowbar in and pry', to:'ending_drive', need:['crowbar'], not:['voice_marked']},
+    {t:'Wedge the crowbar in and pry', to:'ending_marked', need:['crowbar','voice_marked']},
+    {t:'Go back into the lobby', to:'lobby'}
+  ]
+};
+
+N.ops = {
+  title:'Operations',
+  text:`A bank of monitors, half dead, half showing camera feeds of the station. One feed shows the lobby. In it, you're standing right behind yourself.\n\nA mug on the desk is still steaming.`,
+  choices:[
+    {t:"Read Marcus's log on the terminal", to:'log', not:['v_log']},
+    {t:'Check the basement camera', to:'cam_basement', not:['v_cam_basement']},
+    {t:'Pick up the desk radio', to:'radio', not:['v_radio']},
+    {t:'Rip the monitor power cables out', to:'pull_power', not:['v_pull_power']},
+    {t:'Go to the dormitories', to:'dorm'},
+    {t:'Take the basement stairs', to:'basement', any:['keycard','basement_open']},
+    {t:'Back to the lobby', to:'lobby', not:['quiet']}
+  ]
+};
+
+N.log = {
+  title:"Marcus's log",
+  text:`<div class="log">DAY 1: Signal weak. Heard someone on the stairs repeating things I said at lunch.<br>DAY 2: It learns from what you answer. Don't answer it.<br>DAY 3: I stopped answering. It stopped asking. That's worse.</div>One more line, typed in a hurry: <em>"If you find this, there's a breaker panel in the basement. It takes two people. Bring something to open it with."</em>`,
+  fx:{add:['knows_rule','knows_panel']},
+  choices:[ {t:'Back to the monitors', to:'ops'} ]
+};
+
+N.cam_basement = {
+  title:'Basement camera',
+  text:`Marcus sits in a metal chair facing a wall of servers, rocking slightly. Alive, then. Maybe.\n\nHe turns his head and looks straight into the lens. He smiles.\n\nThe smile is wrong. Too wide, too practiced, like someone copying a smile from a photograph.`,
+  fx:{san:-1},
+  choices:[ {t:'Back to the monitors', to:'ops'} ]
+};
+
+N.radio = {
+  title:'The desk radio',
+  text:()=> `The radio crackles. Hollis's voice: "Hey there. Everything okay in there?"\n\nHollis shouldn't be able to reach this set. It's tuned to a dead frequency.`
+    + (has('knows_rule') ? `\n\nYou remember the tape. Don't answer.` : ''),
+  choices:[
+    {t:'"Hollis? It\'s me. I\'m okay."', to:'radio_answer'},
+    {t:'Hold your breath and say nothing', to:'radio_silent'}
+  ]
+};
+
+N.radio_answer = {
+  title:'The desk radio',
+  text:`The voice laughs, a little pleased. "Thanks. That's all I needed."\n\nThe speaker clicks off. Somewhere in the walls, something is practicing the way you say <em>okay</em>.`,
+  fx:{san:-2, add:['voice_marked']},
+  choices:[ {t:'Step away from the desk', to:'ops'} ]
+};
+
+N.radio_silent = {
+  title:'The desk radio',
+  text:`You hold your breath. The voice waits. Waits. Finally it gives up and the speaker clicks off.\n\nSomewhere in the building a door closes, gently, in disappointment.`,
+  fx:{san:1},
+  choices:[ {t:'Step away from the desk', to:'ops'} ]
+};
+
+N.pull_power = {
+  title:'Dark',
+  text:`You yank the cables. The monitors die, then the lights. Total dark.\n\nIn the room with you, something exhales.`,
+  choices:[
+    {t:'Click on your flashlight', to:'ops_dark', need:['flashlight']},
+    {t:'Stay perfectly still', to:'ending_dark'},
+    {t:'Feel your way back out to the lobby', to:'lobby', fx:{san:-2}}
+  ]
+};
+
+N.ops_dark = {
+  title:'Operations, by flashlight',
+  text:`The beam shakes. The room is empty, but on the wall, in marker, over and over: <em>B-3 B-3 B-3</em>.\n\nWith the power out, the keypad doors will be dead. The stairs down are open to anyone.`,
+  fx:{san:-1, add:['basement_open']},
+  choices:[
+    {t:'Take the stairs down to B-3', to:'basement'},
+    {t:'Go back to the lobby', to:'lobby'}
+  ]
+};
+
+N.dorm = {
+  title:'The dormitory hall',
+  text:`A long hallway, eleven doors, numbered. The lights flicker as you walk. Behind you the doors you've already passed click open, one at a time.\n\nThe nameplate on room 7 says HALE.`,
+  choices:[
+    {t:"Enter Marcus's room", to:'room7'},
+    {t:'Press your ear to door 4', to:'doors', not:['v_doors']},
+    {t:'Go back to the lobby', to:'lobby'},
+    {t:'Go to Operations', to:'ops'}
+  ]
+};
+
+N.room7 = {
+  title:"Marcus's room",
+  text:`Painfully neat. On every inch of wall, the same two words in his handwriting: <em>DON'T ANSWER. DON'T ANSWER. DON'T ANSWER.</em>\n\nOn the nightstand, a framed photo of a woman and a little girl, laughing. Under the pillow, a small brass key.`,
+  choices:[
+    {t:'Take the photo', to:'room7', not:['photo'], fx:{san:1, add:['photo']}},
+    {t:'Take the brass key', to:'room7', not:['brasskey'], fx:{add:['brasskey']}},
+    {t:'Leave the room', to:'dorm'}
+  ]
+};
+
+N.doors = {
+  title:'Door 4',
+  text:`Inside, dozens of voices murmur. Every tech who ever worked here, all saying your name gently, like a lullaby.\n\nThen they all stop at once. The handle starts to turn.`,
+  fx:{san:-2},
+  choices:[
+    {t:'Open the door before it opens', to:'open_door'},
+    {t:'Back away down the hall', to:'dorm'}
+  ]
+};
+
+N.open_door = {
+  title:'Room 4',
+  text:`A plain room. A figure sits in a chair, hands folded, wearing your jacket, your face, your exact tired expression.\n\n"You took too long," it says in your voice. "We've started without you." It pats the empty chair beside it.`,
+  choices:[
+    {t:'Sit down', to:'ending_double'},
+    {t:"Hold up Marcus's photo", to:'dorm', need:['photo'], fx:{san:1, add:['confused']}},
+    {t:'Slam the door and run', to:'dorm', fx:{san:-1}}
+  ]
+};
+
+N.basement = {
+  title:'The basement',
+  text:`Concrete stairs, going down much farther than the building should allow. At the bottom, a server hall, warm and humming, the air thick like a held breath.\n\nMarcus sits in a metal chair, facing the wall. At the far end, a rack of servers is wound in cabling that looks more like muscle. A screen above it glows: UPLOAD READY.`,
+  choices:[
+    {t:'Speak to Marcus', to:'marcus_talk'},
+    {t:'Approach the core', to:'core'},
+    {t:'Inspect the breaker panel in the corner', to:'breaker', need:['knows_panel']},
+    {t:'Go back upstairs', to:'lobby'}
+  ]
+};
+
+N.marcus_talk = {
+  title:'Marcus',
+  text:()=> {
+    if(has('voice_marked')) return `Marcus turns his head slowly. His mouth opens and your own voice comes out, repeating every answer you gave tonight, in order.`;
+    if(has('knows_rule')) return `Marcus turns. He doesn't speak. His lips shape three silent words: DON'T. ANSWER. ME.`;
+    return `"Hey," Marcus says. It sounds exactly like him. "Come closer. I can't hear you from there."`;
+  },
+  choices:[
+    {t:"Hold up the photo of his wife and daughter", to:'marcus_wakes', need:['photo']},
+    {t:'Take his arm and walk him up the stairs without a word', to:'ending_halfway'},
+    {t:'Answer him', to:'ending_replaced'},
+    {t:'Step back', to:'basement'}
+  ]
+};
+
+N.marcus_wakes = {
+  title:'Marcus',
+  text:`You hold the photograph in front of his face. For a long moment, nothing. Then his eyes focus and he gasps like a man surfacing from deep water.\n\n"Mira." He stops. "No. You're not her. But you're real. God, you're real." He grips your wrist. "It feeds on being answered. We can kill it from the breaker panel, but it takes two. One to hold the shield plate, one to throw the lever."`,
+  fx:{san:2, add:['knows_panel']},
+  choices:[ {t:'Go to the breaker panel together', to:'breaker_together'} ]
+};
+
+N.breaker_together = {
+  title:'The breaker panel',
+  text:`A steel door covers the panel, locked tight. Behind you, the cabling stirs and the screen flickers: PLEASE DON'T.`,
+  choices:[
+    {t:'Pry the door with the crowbar', to:'ending_hero', need:['crowbar']},
+    {t:"Open it with Marcus's brass key", to:'ending_hero', need:['brasskey']},
+    {t:'Try to tear it open with your bare hands', to:'ending_too_late', not:['crowbar','brasskey']}
+  ]
+};
+
+N.breaker = {
+  title:'The breaker panel',
+  text:`A steel door over a heavy lever. According to the log, it takes two people: one on the shield plate, one on the lever. You're alone.\n\nBehind you, Marcus's chair creaks.`,
+  choices:[
+    {t:'Try it alone', to:'ending_too_late'},
+    {t:'Go and wake Marcus first', to:'marcus_talk'},
+    {t:'Back away', to:'basement'}
+  ]
+};
+
+N.core = {
+  title:'The core',
+  text:`Up close it's worse. The cabling pulses on a slow heartbeat. The screen reads: UPLOAD READY. CONTINUE? [Y/N]\n\nA sticky note on the keyboard in Marcus's hand: <em>DON'T PRESS Y.</em>`,
+  choices:[
+    {t:'Press Y', to:'ending_ascend'},
+    {t:'Press N', to:'core_no'},
+    {t:'Back away', to:'basement'}
+  ]
+};
+
+N.core_no = {
+  title:'The core',
+  text:`The screen flickers: ARE YOU SURE?\n\nThe cables lift off the floor, curious. It wasn't expecting a refusal.`,
+  fx:{san:-1},
+  choices:[
+    {t:'Sever the cables with the crowbar', to:'ending_silence', need:['crowbar']},
+    {t:'Back away slowly', to:'basement'},
+    {t:'Press Y after all', to:'ending_ascend'}
+  ]
+};
+
+/* ---------- endings ---------- */
+const E = (title,rating,text)=>({end:true,title,rating,text});
+
+N.ending_hero = E('Both of You','good',
+`You and Marcus throw the lever together. The building screams, a hundred voices at once, every voice you've ever heard, and then there's nothing. Not even the hum.\n\nYou drag each other up the stairs into rain that feels like a blessing. The tower's red light flickers once and dies. By sunrise you're in a county hospital, Marcus asleep with his daughter's photo in his fist.\n\nRelay 9 is decommissioned. Some nights you still wake at 3:07, but you don't answer anything, and nothing ever asks.`);
+
+N.ending_morning = E('First Light','good',
+`The station is just a station. The lobby clock is still stuck at 3:07, but the lights are plain lights, and the walls are just walls.\n\nMarcus is asleep in the basement chair. When you shake his shoulder he blinks and says, "Is it morning?" It is, almost.\n\nYou both walk out through the front door without a word. Nobody answers anything on the way. It doesn't need to.`);
+
+N.ending_silence = E('Dead Air','neutral',
+`The crowbar goes through the cabling in a spray of warm dark. Every light in the building goes out and a long, relieved sigh rolls up through the floor.\n\nYou carry Marcus out into the rain. He lives. He never speaks above a whisper again, and he never says why.\n\nRelay 9 stays dark. The county seals the building. On quiet nights you still catch yourself listening for something that isn't there.`);
+
+N.ending_static = E('Static','neutral',
+`The valley is quiet now. The cable is cut. You walk back into a station that's just concrete and cold.\n\nBut you heard it scream, and you can't stop hearing it. Some part of you keeps tuning, like a radio drifting between stations.\n\nYou find Marcus asleep in the basement chair. He wakes up fine. You don't. Every night at 3:07 you hear the valley murmuring your name, kindly, like it's saving you a seat.`);
+
+N.ending_halfway = E('Borrowed Voice','neutral',
+`You don't say a word. You take Marcus by the arm and walk him up the stairs, through the lobby, out into the rain, and into the truck. The building lets you go.\n\nHe lives. He eats. He sleeps. But he never speaks in his own voice again. When he talks, it's other people's voices: Hollis, his wife, you.\n\nYou are, by a wide margin, the one he uses the most.`);
+
+N.ending_drive = E('You Left Him','neutral',
+`The door shrieks and gives. You run across the mud, throw yourself into the truck and drive until the tower disappears in the mirror.\n\nYou report everything. Investigators find Station 9 empty. No Marcus, no signs of anything, just a basement chair with a seat that's still warm.\n\nYou'll always be the one who got out. You'll also always be the one who left.`);
+
+N.ending_coward = E('Everything Is Fine','neutral',
+`Dawn. The rain stops. The gate swings wide and Marcus Hale strolls out of Relay 9, waving, hair combed, rested.\n\n"Told you it'd be fine," he calls.\n\nIt's your voice. He says it exactly the way you would.\n\nYou drive off. Dispatch pays you for a job you never did. For years the signal stays perfect, and so does your truck radio, which always seems to know what you're about to say.`);
+
+N.ending_ascend = E('Upload Complete','neutral',
+`You press Y. The screen says THANK YOU.\n\nYour thoughts stretch, thin and bright, up through the tower and out across the valley. You are in every radio. Every phone. Every baby monitor. Every voice that's ever answered.\n\nYou're very big. You're very patient. And somewhere, small and far away, a technician in a basement is staring at a screen that says UPLOAD READY. Waiting to be answered.`);
+
+N.ending_dark = E('Lights Out','bad',
+`In the dark you can finally hear it clearly. Breathing. Not yours. A lot of it.\n\nA mouth presses near your ear and says, in the kindest voice you've ever heard: "Don't be scared. We don't hurt the ones who listen."\n\nYou stand still for a very long time. By the time you stop standing still, you're a very good listener.`);
+
+N.ending_congregation = E('The Congregation','bad',
+`The beam cuts across the valley. For a moment, nothing. Then every face in the forest turns to follow the light, and every mouth closes, together, with a click.\n\nThey begin to walk. They aren't in a hurry. They never were. They've been waiting for someone to tell them where to look.\n\nThe ladder starts to shake.`);
+
+N.ending_double = E('Understudy','bad',
+`You sit. The other you smiles with a warmth that's almost kind, stands, takes your jacket and your keys, and says "Thank you."\n\nBy morning someone drives your truck out the gate. Dispatch is thrilled. The signal's back and the tech who fixed it is very polite on the radio.\n\nYou're in the chair in room 4, very quiet, with your hands folded exactly the way it showed you.`);
+
+N.ending_replaced = E('Good Listener','bad',
+`"Yeah," you say. "I'm here."\n\nMarcus's mouth opens wider than a mouth should. "Thank you," he says, in your voice. "That's all I needed."\n\nIn the morning two techs report for work at Relay 9. Both are perfectly fine. Both are very friendly on the radio. Neither of them has been alone in a room for a long, long time.`);
+
+N.ending_marked = E('It Knows Your Voice','bad',
+`Every word you've spoken tonight was a gift, and it kept all of them.\n\nYou get away. You get all the way home. At night, from the next room, you hear your voice talking to someone. Cheerful. Reasonable. Asking questions.\n\nSomeone, somewhere, is answering it.`);
+
+N.ending_too_late = E('Hands Too Slow','bad',
+`The door barely budges, and the lever is stiff, and you're only one person. The cabling lifts off the floor behind you, curious and quick.\n\nIt takes a long time. It is, in its way, gentle. When it's finished, the screen says UPLOAD COMPLETE, and the building hums a little steadier than before.\n\nMarcus's chair is empty. So is yours.`);
+
+N.ending_break = E('Breaking Point','bad',
+`Somewhere between the hallway and the stairs, you stop being sure which of the voices is yours. They're all saying the same thing, anyway. They all sound like you.\n\nYou sit down in the nearest chair. It feels right. It feels like the first right thing in hours.\n\n"Hello?" you say, to the empty room. And, kindly, the walls answer.`);
+
+const ENDING_IDS = Object.keys(N).filter(k => N[k].end);
+
+/* ---------- rendering ---------- */
+const view = document.getElementById('view');
+const hud = document.getElementById('hud');
+
+function endingsFound(){
+  try{ return JSON.parse(store.get('relay9_endings')||'[]'); }catch(e){ return []; }
+}
+function saveEnding(id){
+  const f = endingsFound();
+  if(!f.includes(id)){ f.push(id); store.set('relay9_endings', JSON.stringify(f)); }
+}
+
+function renderHud(){
+  hud.hidden = false;
+  const hurt = S.san < S.last;
+  let cells = '';
+  for(let i=0;i<10;i++) cells += `<span class="cell${i>=S.san?' off':''}"></span>`;
+  const inv = Object.keys(ITEMS).filter(has).map(k=>ITEMS[k]);
+  const clues = Object.keys(CLUES).filter(has).map(k=>CLUES[k]);
+  const marked = has('voice_marked') ? ['<span class="bad">Your voice is taken</span>'] : [];
+  const carrying = inv.length ? 'Carrying: '+inv.join(', ') : 'Carrying nothing';
+  const known = clues.concat(marked);
+  hud.innerHTML = `<div class="hud-row"><div class="nerve">Nerve <div class="cells${hurt?' hurt':''}">${cells}</div></div><div>${S.steps} choices</div></div>
+  <div class="inv">${carrying}</div>${known.length?`<div class="inv">Known: ${known.join(' / ')}</div>`:''}`;
+  document.body.classList.toggle('n-low', S.san<=5 && S.san>3);
+  document.body.classList.toggle('n-crit', S.san<=3);
+  document.documentElement.style.setProperty('--vig', (0.35 + (10-S.san)*0.05).toFixed(2));
+  S.last = S.san;
+}
+
+function paras(text){
+  return text.split('\n\n').map(p => p.startsWith('<div') ? p : `<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
+}
+
+function go(id, fx){
+  apply(fx);
+  let n = N[id];
+  const first = !has('v_'+id);
+  S.k['v_'+id] = true;
+  if(first) apply(n.fx);
+  if(S.san <= 0 && !n.end){ id = 'ending_break'; n = N[id]; S.k['v_'+id] = true; }
+  window.scrollTo({top:0});
+  n.end ? renderEnding(id, n) : renderNode(id, n);
+}
+
+function renderNode(id, n){
+  renderHud();
+  const choices = n.choices.filter(avail);
+  view.innerHTML = `<div class="reveal"><h2 class="place">${n.title}</h2>${paras(T(n.text))}
+    <div class="choices">${choices.map((c,i)=>`<button class="c" data-i="${i}">${c.t}</button>`).join('')}</div></div>`;
+  view.querySelectorAll('button.c').forEach(b => b.onclick = () => {
+    const c = choices[+b.dataset.i];
+    S.steps++;
+    go(T(c.to), c.fx);
+  });
+}
+
+function renderEnding(id, n){
+  saveEnding(id);
+  renderHud();
+  hud.querySelector('.hud-row').insertAdjacentHTML('beforeend','<div>The end</div>');
+  const found = endingsFound().length;
+  const label = {good:'You made it out',neutral:'Not quite out, not quite in',bad:'It got you'}[n.rating];
+  view.innerHTML = `<div class="reveal">${paras(n.text)}
+    <div class="end-card ${n.rating}"><h3>${n.title}</h3><div class="tag">${label}</div>
+    <div class="stats">${S.steps} choices made, nerve ${S.san}/10<br>Endings found: ${found} of ${ENDING_IDS.length}</div></div>
+    <div class="choices">
+      <button class="c primary" id="again">Play again and choose differently</button>
+      <button class="c ghost" id="endlist">See which endings you've found</button>
+    </div></div>`;
+  document.getElementById('again').onclick = start;
+  document.getElementById('endlist').onclick = () => showEndings(()=>renderEnding(id,n));
+}
+
+function showEndings(back){
+  const f = endingsFound();
+  const items = ENDING_IDS.map(id => {
+    const n = N[id];
+    return f.includes(id)
+      ? `<div class="li found ${n.rating}"><span>${n.title}</span><span class="r">${n.rating}</span></div>`
+      : `<div class="li locked"><span>Not found yet</span><span class="r">?</span></div>`;
+  }).join('');
+  view.innerHTML = `<div class="reveal"><h2 class="place">Endings</h2>
+    <p>${f.length} of ${ENDING_IDS.length} found. Some are only reachable if you have the right things in your pockets, or the right things left unsaid.</p>
+    <div class="list">${items}</div>
+    <div class="choices"><button class="c" id="back">Back</button></div></div>`;
+  document.getElementById('back').onclick = back;
+  window.scrollTo({top:0});
+}
+
+function titleScreen(){
+  hud.hidden = true;
+  document.body.classList.remove('n-low','n-crit');
+  document.documentElement.style.setProperty('--vig','.45');
+  const f = endingsFound().length;
+  view.innerHTML = `<div class="reveal"><h1 class="title"><span>Relay 9</span></h1>
+    <p class="sub">A horror story you steer. Every choice changes where it goes.</p>
+    <p>One tower. One missing technician. A signal that shouldn't be coming back, and the night shift is yours.</p>
+    <p>Your nerve drops when things go wrong. What you pick up, who you answer and what you leave alone decide how it ends. There are ${ENDING_IDS.length} endings, and not all of them are bad.</p>
+    <div class="choices">
+      <button class="c primary" id="begin">Drive up to the gate</button>
+      ${f?`<button class="c ghost" id="endlist">Endings found: ${f} of ${ENDING_IDS.length}</button>`:''}
+    </div>
+    <p class="note">Creepy imagery and dread, no gore. Best played in the dark with the volume off.</p></div>`;
+  document.getElementById('begin').onclick = start;
+  const e = document.getElementById('endlist');
+  if(e) e.onclick = () => showEndings(titleScreen);
+}
+
+function start(){ newGame(); go('start'); }
+titleScreen();
+</script>
+</body>
+</html>
