@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sable Ridge: an interactive horror story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap">
+<style>
+:root{
+  --bg:#0f1819;
+  --ink:#d6dbd2;
+  --dim:#7f908a;
+  --verdigris:#9cc2b3;
+  --rust:#d0614f;
+  --rule:#27393c;
+  --fear:0;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'IM Fell English',Georgia,'Times New Roman',serif;
+  font-size:clamp(1.1rem,2.4vw,1.25rem);
+  line-height:1.7;
+  -webkit-text-size-adjust:100%;
+}
+/* The one memorable thing: the edges of the screen close in as your nerve drops. */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 40%,#000 125%);
+  opacity:var(--fear);
+  transition:opacity 1s ease;
+  z-index:20;
+}
+.wrap{max-width:36rem;margin:0 auto;padding:0 1.25rem 4rem}
+#app{outline:none}
+
+.hud{
+  position:sticky;top:0;z-index:10;
+  display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;justify-content:space-between;align-items:baseline;
+  padding:.8rem 0;margin-bottom:1.5rem;
+  background:var(--bg);
+  border-bottom:1px solid var(--rule);
+  font-size:.9rem;color:var(--dim);font-style:italic;
+}
+.nerve{display:flex;align-items:center;gap:.4rem}
+.dot{width:.62rem;height:.62rem;border-radius:50%;border:1px solid var(--dim);display:inline-block}
+.dot.on{background:var(--verdigris);border-color:var(--verdigris)}
+.nerve.low .dot.on{background:var(--rust);border-color:var(--rust)}
+.lbl{margin-right:.25rem}
+
+p{margin:0 0 1.1em}
+.story{animation:rise .35s ease both}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+
+ol.choices{list-style:none;margin:2rem 0 0;padding:0}
+ol.choices li{margin:0}
+button{
+  font:inherit;color:inherit;
+  display:block;width:100%;text-align:left;
+  background:transparent;border:0;border-left:2px solid var(--rule);
+  padding:.8rem 1rem;margin:.5rem 0;cursor:pointer;
+  line-height:1.5;
+}
+button:hover,button:focus-visible{
+  border-left-color:var(--verdigris);
+  background:rgba(156,194,179,.07);
+  color:#fff;
+}
+button:focus-visible{outline:2px solid var(--verdigris);outline-offset:2px}
+button .n{color:var(--dim);display:inline-block;min-width:1.6em}
+
+.title{padding-top:16vh}
+h1{
+  font-weight:400;
+  font-size:clamp(3.4rem,15vw,6rem);
+  line-height:.95;letter-spacing:-.02em;
+  margin:0 0 1.5rem;
+}
+.lede{color:var(--dim);font-style:italic}
+.fine{font-size:.9rem;color:var(--dim);margin-top:2.5rem}
+
+h2{font-weight:400;font-size:clamp(2rem,8vw,2.8rem);line-height:1.05;margin:2rem 0 1.5rem}
+h2.escaped{color:var(--verdigris)}
+h2.lost{color:var(--rust)}
+h2.changed{color:var(--ink)}
+.tally{color:var(--dim);font-style:italic;font-size:.95rem;margin-top:2rem}
+
+ul.gallery{list-style:none;margin:1.5rem 0 2rem;padding:0}
+ul.gallery li{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--rule)}
+ul.gallery .k{color:var(--dim);font-style:italic;white-space:nowrap}
+ul.gallery .unknown{color:var(--dim)}
+
+@media (prefers-reduced-motion:reduce){
+  .story{animation:none}
+  body::after{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main id="app" tabindex="-1"><noscript>This story needs JavaScript to run.</noscript></main>
+</div>
+
+<script>
+/*STORY_START*/
+const NODES = {
+
+/* ---------- ARRIVAL ---------- */
+start:{
+  t:`Sable Ridge Relay Station. 2:40 a.m. Your headlights stop at a chain-link gate and the fog holds them there like a hand.\n\nThe padlock lies in the snow, cut clean. Past the gate, one lamp burns above the station door.\n\nDispatch says the station has been silent for three days. The tech sent up to check, Marcus Ellery, never came back down. Now it's your job.`,
+  choices:[
+    {t:`Drive through the gate and park by the door.`,to:'yard'},
+    {t:`Leave the car at the gate and walk in.`,to:'yard'},
+    {t:`Call dispatch before going any further.`,to:'radio1'},
+    {t:`Turn around. This is a job for daylight.`,to:'end_turnback'}
+  ]},
+
+radio1:{
+  t:`Dispatch picks up on the first ring, which has never happened.\n\n"Sable Ridge? Marcus checked in an hour ago. He says come on up. He says the door's open."\n\nYour stomach turns over. Marcus has been missing for three days.`,
+  nerve:-1,
+  choices:[
+    {t:`Ask her to repeat that.`,to:'radio2'},
+    {t:`Ask who, exactly, is on the line.`,to:'radio3'},
+    {t:`Thank her, hang up, and go in.`,to:'yard'},
+    {t:`Say nothing. Back the car out.`,to:'end_turnback'}
+  ]},
+
+radio2:{
+  t:`She repeats it. Same words, same breath in the same place.\n\nThen a second voice says it along with her, half a beat behind. The second voice is yours.`,
+  nerve:-1,
+  choices:[
+    {t:`Switch the radio off.`,to:'yard'},
+    {t:`Keep listening.`,to:'radio4'},
+    {t:`Shout at it to stop.`,to:'radio5'}
+  ]},
+
+radio3:{
+  t:`"Dispatch," she says, pleasantly. "We've always been dispatch."\n\nBehind her is the sound of a very large room with nobody in it.\n\n"Come up. We kept the light on."`,
+  choices:[
+    {t:`Go up.`,to:'yard'},
+    {t:`Hang up and drive away.`,to:'end_turnback'}
+  ]},
+
+radio4:{
+  t:`The two voices drift apart, and underneath them you catch a low, patient tapping. It takes you a moment to hear it as Morse.\n\nSLOW. DOWN. DON'T. USE. THE. STAIRS.\n\nThen it loops and starts again.`,
+  add:['morse','warned'],
+  choices:[
+    {t:`Memorize it and go in.`,to:'yard'},
+    {t:`Record it on your phone first.`,to:'yard',add:['phonerec']}
+  ]},
+
+radio5:{
+  t:`It stops. A long wait. Then, tenderly, in your own voice: "There you are."\n\nThe radio dies in your hand. The fog presses closer to the glass, as if it wants to see.`,
+  nerve:-1, add:['alerted'],
+  choices:[
+    {t:`Get out of the car. Now.`,to:'yard'},
+    {t:`Lock the doors and wait for daylight.`,to:'car_wait'}
+  ]},
+
+car_wait:{
+  t:`You lock the doors and wait. Hours pass, or something does. The fog never lifts.\n\nAround five, someone taps on the glass in a rhythm you recognize from the radio. It's Marcus, pressed close, smiling a little too wide.\n\n"Hey. It's me. Unlock the door."`,
+  choices:[
+    {t:`Unlock the door.`,to:'end_come_in'},
+    {t:`Start the engine and drive.`,to:'end_backseat'},
+    {t:`Crack the window an inch.`,to:'car_talk'}
+  ]},
+
+car_talk:{
+  t:`"Thank God," says Marcus. Frost has formed on his eyelashes, but his breath makes no cloud on the glass.\n\n"It's so cold out here. Let me in. It's just us."\n\nBehind him, in the fog, something taller waits at a polite distance.`,
+  choices:[
+    {t:`Ask what he's been doing for three days.`,to:'car_prove'},
+    {t:`Unlock the door.`,to:'end_come_in'},
+    {t:`Drive.`,to:'end_backseat'}
+  ]},
+
+car_prove:{
+  t:`"Listening," says Marcus. "It's so much easier than talking. Let me show you."\n\nHis mouth keeps moving for a moment after the sound stops.`,
+  nerve:-1,
+  choices:[
+    {t:`Drive.`,to:'end_backseat'},
+    {t:`Slip out the far door and walk to the station.`,to:'yard',add:['alerted']}
+  ]},
+
+/* ---------- THE YARD ---------- */
+yard:{
+  t:(has)=>`The yard is flat white and silent. Snow has fallen on everything except the ground around the station door, which is bare and dry, as if something warm stands there often.\n\nThree things pull at you: Marcus's pickup, nose-first in a drift with its door ajar; a corrugated shed humming faintly; and the main door under its lamp. A path of trampled snow wraps around the side of the building.`+(has('alerted')?`\n\nThe fog behind you has moved closer. You didn't hear it move.`:''),
+  choices:[
+    {t:`Search Marcus's pickup.`,to:'truck'},
+    {t:`Check the humming shed.`,to:'shed'},
+    {t:`Go to the main door.`,to:'lobby'},
+    {t:`Follow the path around the building.`,to:'circle'},
+    {t:`Walk back to the car and leave.`,to:'end_turnback',not:['alerted']},
+    {t:`Walk back to the car and leave.`,to:'end_backseat',req:['alerted']}
+  ]},
+
+truck:{
+  t:`The cab is warm. Three days abandoned, and it's warm.\n\nOn the dash sit Marcus's flashlight and a paper cup of coffee, still steaming. Every inch of the inside of the windshield is covered in small handprints, as if something sat in the driver's seat and pressed its palms to the glass again and again, looking out.`,
+  nerve:-1,
+  choices:[
+    {t:`Take the flashlight.`,to:'truck',not:['flashlight'],add:['flashlight']},
+    {t:`Open the glovebox.`,to:'truck',not:['recorder'],add:['recorder']},
+    {t:`Lean in and smell the coffee.`,to:'coffee'},
+    {t:`Leave the truck.`,to:'yard'}
+  ]},
+
+coffee:{
+  t:`It smells exactly right: two sugars, no milk.\n\nYou have never told anyone how you take your coffee.`,
+  nerve:-1,
+  choices:[
+    {t:`Put it down. Carefully.`,to:'truck'},
+    {t:`Drink it. Whatever this is, you want to see where it goes.`,to:'end_headset'}
+  ]},
+
+shed:{
+  t:`The shed holds a diesel generator, humming, though the station beyond it is dark. The panel reads LOAD: 0%. On the wall hang a crowbar and a hand-painted sign: DO NOT CONNECT THE STATION. IT HEARS THE HUM.\n\nBeside the sign is a transfer switch labeled STATION, in the OFF position. The lever has been worn smooth by many hands.`,
+  choices:[
+    {t:`Take the crowbar.`,to:'shed',not:['crowbar'],add:['crowbar']},
+    {t:`Flip the station over to generator power.`,to:'shed_power',not:['power']},
+    {t:`Leave the shed.`,to:'yard'}
+  ]},
+
+shed_power:{
+  t:`The lever clunks over. Far up the ridge, windows blaze one after another until the whole station is lit like a ship at sea.\n\nSomething inside turns toward the light, slowly, the way a sleeper turns toward a voice. Then, across the snow, footsteps start toward the shed.`,
+  nerve:-1, add:['power','alerted'],
+  choices:[
+    {t:`Slip out the back and run for the station.`,to:'yard'},
+    {t:`Hide behind the generator.`,to:'shed_hide'}
+  ]},
+
+shed_hide:{
+  t:`You press into the gap behind the generator. The footsteps cross the snow, unhurried, and stop at the shed door.\n\n"Are you in there?" asks a voice, with Marcus's mouth and your mother's patience. "It's all right. You can come out."`,
+  nerve:-1,
+  choices:[
+    {t:`Stay silent.`,to:'shed_silent'},
+    {t:`Answer.`,to:'end_shed'}
+  ]},
+
+shed_silent:{
+  t:`The generator's hum swallows your breathing. A long minute. Then the footsteps turn and leave, and you understand something: it can't pick you out over the hum. The sound you were told not to trust is the only thing hiding you.`,
+  choices:[
+    {t:`Slip back out to the yard.`,to:'yard'}
+  ]},
+
+/* ---------- AROUND THE BACK ---------- */
+circle:{
+  t:`Around the back, a maintenance hatch is half-buried in drift, its padlock gone and its hinges freshly oiled.\n\nOne line of footprints leads to it. Bare feet.`,
+  choices:[
+    {t:`Open the hatch and climb down.`,to:'tunnel'},
+    {t:`Follow the footprints back to see where they start.`,to:'footprints'},
+    {t:`Return to the yard.`,to:'yard'}
+  ]},
+
+footprints:{
+  t:`They begin in the middle of the yard. A clean ring of bare pavement, and then a trail of prints walking away from nothing.\n\nYou set your boot beside the first one. The print is still warm. It's your size.`,
+  nerve:-1,
+  choices:[
+    {t:`Match your steps to the prints, all the way to the hatch.`,to:'tunnel',add:['matched']},
+    {t:`Walk beside them.`,to:'tunnel'},
+    {t:`Go back.`,to:'yard'}
+  ]},
+
+tunnel:{
+  redirect:(has)=>(!has('flashlight')&&!has('power'))?'dark':null,
+  t:`The hatch drops into a service tunnel, pipes sweating overhead. It smells of warm oil and something sweeter underneath. Your light shows two ways: left, a boiler room glowing orange; straight on, a steel door stenciled SUB-LEVEL 1. The padlock hangs open.`,
+  choices:[
+    {t:`Warm up in the boiler room.`,to:'boiler'},
+    {t:`Open the Sub-Level 1 door.`,to:'sub1'},
+    {t:`Climb back out.`,to:'yard'}
+  ]},
+
+dark:{
+  t:`Without light, the building is a mouth. You can hear it breathing, somewhere deeper in. Something shifts, close by, in the dark.\n\nYou'll need a light of some kind. Or the whole place lit.`,
+  choices:[
+    {t:`Feel your way forward anyway.`,to:'end_lights_out'},
+    {t:`Back to the yard.`,to:'yard'}
+  ]},
+
+boiler:{
+  t:`The boiler room is warm and orange. A cot, a thermos, a radio murmuring hold music from a station that went off the air in 1991.\n\nOn the cot lies Marcus's coat. In the pocket, a note in shaky handwriting: IF YOU'RE READING THIS, IT'S ALREADY LISTENING. MAKE IT LOUD. MAKE IT HURT. -M`,
+  add:['marcus_note'],
+  choices:[
+    {t:`Sit on the cot. Just for a minute.`,to:'end_warm'},
+    {t:`Turn up the radio.`,to:'boiler_radio'},
+    {t:`Back to the tunnel.`,to:'tunnel'}
+  ]},
+
+boiler_radio:{
+  t:`The hold music cuts off. A calm voice begins reading names. Okafor. Bash. Vanterpool. Ellery. Then a pause, as though for a drumroll, and your own name, in your own voice, followed by: "Please confirm."`,
+  nerve:-1,
+  choices:[
+    {t:`Say your name.`,to:'end_board'},
+    {t:`Switch it off with shaking hands.`,to:'boiler'}
+  ]},
+
+/* ---------- THE LOBBY ---------- */
+lobby:{
+  redirect:(has)=>(!has('flashlight')&&!has('power'))?'dark':null,
+  t:(has)=>(has('power')?`Fluorescent tubes buzz overhead, flickering, too bright.`:`Your flashlight beam crawls across the lobby.`)+` It smells of wet carpet and copper. A reception desk. A clock behind it, stopped at 2:40. A staff board on the wall, thick with name magnets. A stairwell going down, a stairwell going up, and a corridor marked CONTROL.`,
+  choices:[
+    {t:`Read the staff board.`,to:'board'},
+    {t:`Search the reception desk.`,to:'desk'},
+    {t:`Take the stairs down.`,to:'stairs_down'},
+    {t:`Follow the corridor to Control.`,to:'control_corridor'},
+    {t:`Go up to the dormitory.`,to:'dorm'},
+    {t:`Lock yourself in the supply closet and wait for daylight.`,to:'closet_wait'},
+    {t:`Go back outside.`,to:'yard'}
+  ]},
+
+board:{
+  t:`Names in marker, in a dozen different hands: T. OKAFOR. R. BASH. L. VANTERPOOL. Dozens going back to 1974. Every name has a line through it except M. ELLERY.\n\nBelow Marcus there's one more magnet, newly placed. It says YOU.`,
+  nerve:-1,
+  choices:[
+    {t:`Cross out your own name.`,to:'lobby',not:['crossed'],add:['crossed'],nerve:1},
+    {t:`Leave it.`,to:'lobby'}
+  ]},
+
+desk:{
+  t:`In the drawer: a visitor log and a memo folded in four. The memo is typed on yellowed paper.\n\nSABLE RIDGE WAS NEVER A RELAY. IT IS A LISTENING POST. THE ARRAY DOES NOT RECEIVE. IT CALLS. - DIR. BASH\n\nThe visitor log is open to today. One entry, in your handwriting, timed 2:40.`,
+  nerve:-1,
+  choices:[
+    {t:`Read back through the log.`,to:'log'},
+    {t:`Put everything back.`,to:'lobby'}
+  ]},
+
+log:{
+  t:`You turn pages. Every entry is you, signing in at 2:40, on different dates stretching back decades. Beside each signature, a different cause of death in the same neat hand.\n\nThe last page is blank except for tomorrow's date.`,
+  nerve:-1,
+  choices:[
+    {t:`Read tomorrow's entry.`,to:'log_tomorrow'},
+    {t:`Close the log.`,to:'desk'}
+  ]},
+
+log_tomorrow:{
+  t:`Tomorrow's entry says, in your handwriting: "Left at dawn. Not alone."`,
+  choices:[
+    {t:`Take it as a dare. Leave well before dawn.`,to:'yard',not:['dared'],add:['dared'],nerve:1},
+    {t:`Close the log and think.`,to:'desk'}
+  ]},
+
+closet_wait:{
+  t:`The supply closet locks from the inside. Mops, shelves, barely room to sit. You sit with your back to the door and your knees up, and time stops being something you can measure.\n\nAround four, the knocking starts. Door by door through the building, patient, working toward you.`,
+  nerve:-1,
+  choices:[
+    {t:`Don't breathe. Wait for dawn.`,to:'end_dawn'},
+    {t:`Slip out while it's upstairs.`,to:'lobby',add:['alerted']}
+  ]},
+
+/* ---------- THE STAIRS ---------- */
+stairs_down:{
+  t:(has)=>has('warned')?`The stairwell exhales cold. You remember the Morse: don't use the stairs.\n\nBut it's the fastest way down.`:`The stairwell goes down into dark, and a cold draft rises from it like breath. Somewhere below, something drips, slowly, in perfect time.`,
+  choices:[
+    {t:`Go down.`,to:'landing'},
+    {t:`Go back out and find another way down.`,to:'yard',req:['warned']},
+    {t:`Back to the lobby.`,to:'lobby'}
+  ]},
+
+landing:{
+  t:`Halfway down, the dark has a shape.\n\nIt's folded on the landing like laundry: tall, wet, too many joints, its head tipped at a listening angle. It hasn't noticed you. It's listening to your heartbeat, and you suddenly can't stop hearing it either.`,
+  nerve:-1,
+  choices:[
+    {t:`Hold your breath and edge past.`,to:'landing_past'},
+    {t:`Tap the rail in the Morse rhythm from the radio.`,to:'end_handshake',req:['morse']},
+    {t:`Say hello.`,to:'landing_hello'},
+    {t:`Creep back up.`,to:'lobby'}
+  ]},
+
+landing_past:{
+  t:`Each step is a held note. Three steps from the bottom, your phone lights up in your pocket: DISPATCH CALLING.\n\nThe shape's head tilts, a few degrees, toward the sound.`,
+  choices:[
+    {t:`Throw the phone up the stairs.`,to:'landing_throw'},
+    {t:`Silence it.`,to:'landing_silence'},
+    {t:`Answer it.`,to:'end_dispatch'}
+  ]},
+
+landing_throw:{
+  t:`The phone clatters up the stairwell. The thing is gone from the landing before the sound finishes, a wet blur past your shoulder, chasing the ringtone upward.\n\nYou are alone on the stairs. You are also, now, without your phone.`,
+  nerve:-1, rem:['phonerec'],
+  choices:[
+    {t:`Hurry down.`,to:'sub1'}
+  ]},
+
+landing_silence:{
+  t:`Your thumb finds the button. The screen goes dark. The thing's head slowly straightens, losing interest, and you take the last three steps like someone crossing a frozen lake.`,
+  choices:[
+    {t:`Go on.`,to:'sub1'}
+  ]},
+
+landing_hello:{
+  t:`"Hello," you whisper.\n\n"Hello," it says back, in your voice. Then in Marcus's. Then in a voice you haven't heard yet. It begins to unfold, joint by joint.`,
+  nerve:-1, add:['alerted'],
+  choices:[
+    {t:`Run up the stairs.`,to:'lobby'},
+    {t:`Run down the stairs.`,to:'sub1'}
+  ]},
+
+/* ---------- THE DORMITORY ---------- */
+dorm:{
+  t:`Upstairs, a dormitory corridor with six numbered doors. Door 4 has MARCUS on a strip of tape. From behind it comes thumping, and Marcus's voice, hoarse: "Please! Open up! It's me!"\n\nFrom behind every other door, Marcus's voice says the same words, in the same hoarse tone, at exactly the same moment.`,
+  nerve:-1,
+  choices:[
+    {t:`Open door 4.`,to:'end_marcus_wrong',not:['dorm_wise']},
+    {t:`Listen at door 4.`,to:'dorm_listen',not:['dorm_wise']},
+    {t:`Pry door 4 open from the side.`,to:'dorm4_pry',req:['crowbar','dorm_wise']},
+    {t:`Open door 1.`,to:'dorm_1'},
+    {t:`Open door 6.`,to:'dorm_6'},
+    {t:`Go back down.`,to:'lobby'}
+  ]},
+
+dorm_listen:{
+  t:`You press an ear to the wood. Under the pleading there's a click, every eleven seconds, and the same cough in the same place.\n\nA loop. A recording. Whoever's playing it wants very badly for you to open that door.`,
+  add:['dorm_wise'],
+  choices:[
+    {t:`Step back.`,to:'dorm'}
+  ]},
+
+dorm4_pry:{
+  t:`The door gives. Inside, a speaker sits on a chair, playing the loop to nobody, ankle-deep in lanyards from forty years of staff. Among them, a keycard stamped ELLERY.`,
+  add:['keycard'],
+  choices:[
+    {t:`Back to the corridor.`,to:'dorm'}
+  ]},
+
+dorm_1:{
+  t:`Door 1 is a bedroom preserved in 1974: a made bed, a transistor radio hissing static, and on the pillow a Polaroid of the staff by the gate. Everyone is smiling at the camera. One woman is smiling at you.`,
+  nerve:-1,
+  choices:[
+    {t:`Tune the radio.`,to:'dorm_1_radio',not:['morse']},
+    {t:`Back to the corridor.`,to:'dorm'}
+  ]},
+
+dorm_1_radio:{
+  t:`You turn the dial through the hiss until it catches a slow tapping you know from somewhere.\n\nSLOW. DOWN. DON'T. USE. THE. STAIRS.\n\nBetter late than never.`,
+  add:['morse','warned'],
+  choices:[
+    {t:`Back to the corridor.`,to:'dorm'}
+  ]},
+
+dorm_6:{
+  t:`Door 6 is a bunk the size of a closet: a mattress on the floor, one bare bulb, and a tally of days scratched into the wall. It reaches 11,000 and stops. The last scratch is wet.\n\nUnder the mattress, something wrapped in a pillowcase. Beside the bunk, a steel locker big enough to curl up in.`,
+  nerve:-1,
+  choices:[
+    {t:`Unwrap it.`,to:'dorm_6_bar',not:['crowbar']},
+    {t:`Hide in the locker.`,to:'end_counted'},
+    {t:`Back to the corridor.`,to:'dorm'}
+  ]},
+
+dorm_6_bar:{
+  t:`A crowbar, heavy and well kept, with initials filed into the handle. They're yours. You don't remember filing them.`,
+  add:['crowbar'],
+  choices:[
+    {t:`Back to the corridor.`,to:'dorm'}
+  ]},
+
+/* ---------- CONTROL ---------- */
+control_corridor:{
+  t:`A corridor of dead monitors. Every screen you pass shows the same grainy feed: this corridor, from behind you, with you walking down it.\n\nAt the end, a door stands ajar with a glow behind it.`,
+  nerve:-1,
+  choices:[
+    {t:`Go on into Control.`,to:'control_room'},
+    {t:`Check the feed behind you.`,to:'corridor_feed'},
+    {t:`Go back to the lobby.`,to:'lobby'}
+  ]},
+
+corridor_feed:{
+  t:`On the monitor: your own back. And standing very close behind it, something tall, close enough to rest a chin on your shoulder.\n\nYou turn. The corridor is empty. On the screen it's still there, patient, and slowly it raises one long finger to where its lips would be.`,
+  nerve:-1,
+  choices:[
+    {t:`Stay perfectly quiet and walk to Control.`,to:'control_room'},
+    {t:`Run for Control.`,to:'control_room',add:['alerted']}
+  ]},
+
+control_room:{
+  t:`Banks of dead consoles. One terminal is alive, cursor blinking: SABLE RIDGE ARRAY - STATUS: LISTENING.\n\nA swivel chair, still turning. A headset on the desk, still warm. Through the glass wall, far below, a cavern holds a field of enormous dishes, all pointed up through the rock at a patch of nothing.`,
+  choices:[
+    {t:`Use the terminal.`,to:'terminal'},
+    {t:`Put on the headset.`,to:'headset'},
+    {t:`Search the desk drawers.`,to:'drawers',not:['keycard']},
+    {t:`Back to the lobby.`,to:'lobby'}
+  ]},
+
+drawers:{
+  t:`Under a spill of hard-candy wrappers, a keycard on a lanyard stamped ELLERY, and a note stuck to the drawer: HE LEFT THE GOOD ONE FOR WHOEVER CAME NEXT.`,
+  add:['keycard'],
+  choices:[
+    {t:`Back to the room.`,to:'control_room'}
+  ]},
+
+headset:{
+  t:`You slide it on. Silence, then breathing. Then thousands of voices, very soft, saying your name in every way a name can be said: hopeful, bored, afraid, in love.\n\nUnder them a new voice rises. "Finally. Someone who'll answer."`,
+  nerve:-2,
+  choices:[
+    {t:`Answer.`,to:'end_signal_answers'},
+    {t:`Rip it off.`,to:'headset_off'}
+  ]},
+
+headset_off:{
+  t:`The voices cut off mid-syllable. In the sudden quiet you can hear the building listening to you, the way a held breath listens.`,
+  add:['alerted'],
+  choices:[
+    {t:`Back to the room.`,to:'control_room'}
+  ]},
+
+terminal:{
+  t:`The terminal offers two things: LOG and ARRAY CONTROL.`,
+  choices:[
+    {t:`Open the log.`,to:'tlog'},
+    {t:`Open array control.`,to:'tarray',req:['keycard']},
+    {t:`Open array control.`,to:'tarray_locked',not:['keycard']},
+    {t:`Step away.`,to:'control_room'}
+  ]},
+
+tarray_locked:{
+  t:`ACCESS DENIED. KEYCARD REQUIRED.\n\nA second line types itself underneath: "Marcus had one."`,
+  choices:[
+    {t:`Back.`,to:'terminal'}
+  ]},
+
+tlog:{
+  t:`The log is a record of broadcast hours. The last entry, three days ago:\n\n"02:40 - signal received. It said our names. It asked us to say more. Marcus said yes first."\n\nThe cursor blinks. A new line types itself: "Listening for you."`,
+  nerve:-1,
+  choices:[
+    {t:`Search the log for "overload".`,to:'tlog2',not:['overload']},
+    {t:`Back.`,to:'terminal'}
+  ]},
+
+tlog2:{
+  t:`One result, a maintenance note from forty years ago: "If the array is ever driven past 60% gain, it will feed back down the line and burn out whatever is listening on the other end. Requires generator power and a keycard. Run immediately. You will not like the sound."`,
+  add:['overload'],
+  choices:[
+    {t:`Back to the terminal.`,to:'terminal'}
+  ]},
+
+tarray:{
+  t:(has)=>has('power')?`The gain slider reads 40% and it's live. A warning flashes: ALL EQUIPMENT RATED FOR 60%.`:`The gain slider is flat and grey. NO POWER TO ARRAY. The station is running on nothing but the dark.`,
+  choices:[
+    {t:`Slam the gain to maximum and run, Marcus on your shoulder.`,to:'end_everybody_out',req:['power','marcus']},
+    {t:`Slam the gain to maximum and run.`,to:'end_quiet_mountain',req:['power'],not:['marcus']},
+    {t:`Look for a way to power the station.`,to:'control_room',not:['power']},
+    {t:`Step back.`,to:'terminal'}
+  ]},
+
+/* ---------- SUB-LEVEL 1 ---------- */
+sub1:{
+  t:(has)=>`Sub-Level 1. A long concrete corridor, sweating, lit by your light and the occasional emergency strip. Doors line both sides: COLD STORAGE, and a plain door marked OBSERVATION. At the far end, a lift with a card reader.`+(has('matched')?`\n\nThe bare footprints continue down the corridor and stop at OBSERVATION.`:'')+(has('marcus')?`\n\nMarcus leans on the wall beside you, breathing hard, but upright.`:''),
+  choices:[
+    {t:`Open COLD STORAGE.`,to:'cold',not:['marcus']},
+    {t:`Try the OBSERVATION door.`,to:'mirror',req:['matched']},
+    {t:`Try the OBSERVATION door.`,to:'obs_locked',not:['matched']},
+    {t:`Swipe your keycard at the lift.`,to:'array_lift',req:['keycard']},
+    {t:`Press the lift's call button.`,to:'lift_nocard',not:['keycard']},
+    {t:`Go back to the tunnel.`,to:'tunnel'}
+  ]},
+
+obs_locked:{
+  t:`Locked. The handle is cold and slightly damp, as if someone has just let go of it.`,
+  choices:[
+    {t:`Back to the corridor.`,to:'sub1'}
+  ]},
+
+lift_nocard:{
+  t:`The button glows and nothing moves. But far down the shaft, something presses back.`,
+  nerve:-1,
+  choices:[
+    {t:`Back away from the lift.`,to:'sub1'}
+  ]},
+
+cold:{
+  t:`Frost rimes the door. Inside, rows of steel drawers, each with a typed label. Names from the staff board. Drawer ELLERY isn't frosted. It's sweating. Something inside is tapping, slowly, the rhythm from the radio.`,
+  choices:[
+    {t:`Open ELLERY.`,to:'cold_marcus'},
+    {t:`Open another drawer first.`,to:'cold_other'},
+    {t:`Back to the corridor.`,to:'sub1'}
+  ]},
+
+cold_other:{
+  t:`OKAFOR. The drawer slides out empty except for a pair of folded reading glasses and a headset.\n\nAs you stare, every drawer in the room begins to tap, one after another, a wave of knocks rolling down the row toward you.`,
+  nerve:-2,
+  choices:[
+    {t:`Open ELLERY, fast.`,to:'cold_marcus'},
+    {t:`Run.`,to:'sub1',add:['alerted']}
+  ]},
+
+cold_marcus:{
+  t:`Marcus is inside, alive, lips blue, eyes huge. He catches your wrist with a hand like a bag of ice.\n\n"Don't talk," he whispers. "It copies whoever talks. The array. Overload it. Needs the generator and a card. Make it loud."`,
+  choices:[
+    {t:`Ask him one thing only Marcus would know.`,to:'cold_test'},
+    {t:`Pull him out.`,to:'sub1',add:['marcus']}
+  ]},
+
+cold_test:{
+  t:`"How long have you been in here?" you ask.\n\nMarcus thinks. "Three days," he says. Then, quieter: "Or thirty years. I lost count somewhere around the radio."\n\nHe looks like Marcus, as far as you can tell. He looks very tired.`,
+  choices:[
+    {t:`Pull him out.`,to:'sub1',add:['marcus']},
+    {t:`Leave him. You can't be sure.`,to:'sub1',nerve:-1}
+  ]},
+
+mirror:{
+  t:`The OBSERVATION room is one long mirror, floor to ceiling. In it you stand, and next to you stands a man in your clothes, with your hair the way you wish it looked, who smiles first.\n\n"You've done well," he says. "We swap at three."`,
+  nerve:-1,
+  choices:[
+    {t:`Step through.`,to:'end_swap'},
+    {t:`Ask what happens to you.`,to:'mirror_ask'},
+    {t:`Refuse.`,to:'mirror_refuse'}
+  ]},
+
+mirror_ask:{
+  t:`"You?" He seems surprised by the question. "You stay. Someone always has to stay. It's quieter than you'd think."\n\nA chair that wasn't there a moment ago waits in front of a microphone, a headset hanging from its arm.`,
+  choices:[
+    {t:`Sit down.`,to:'end_headset'},
+    {t:`Refuse.`,to:'mirror_refuse'}
+  ]},
+
+mirror_refuse:{
+  t:`He shrugs. "Then we do it the hard way."\n\nHe steps out of the glass, wet and cold and so exactly like you that you flinch from your own breath, and reaches for your throat.`,
+  nerve:-1,
+  choices:[
+    {t:`Smash the mirror with the crowbar.`,to:'end_mirror_smash',req:['crowbar']},
+    {t:`Run.`,to:'sub1',add:['alerted']}
+  ]},
+
+/* ---------- THE ARRAY ---------- */
+array_lift:{
+  t:`The lift descends for a long time. The numbers go 2, 3, 4, then keep going: 5, 6, 7. The doors open on Sub-Level 4 anyway.\n\nA cavern. A field of dishes a hundred feet across, aimed up a shaft of rock at a coin of night sky. In the center, a small wooden chair faces a microphone, and the floor around it is carpeted with headsets. The array hums a note that's almost your name.`,
+  nerve:-1,
+  choices:[
+    {t:`Go to the microphone.`,to:'mic'},
+    {t:`Follow the thick cables to a service panel.`,to:'cables'},
+    {t:`Hold your recording device up to the hum.`,to:'end_recording',any:['recorder','phonerec']},
+    {t:`Take the spiral stairs going further down.`,to:'descent'},
+    {t:`Ride back up.`,to:'sub1'}
+  ]},
+
+descent:{
+  t:`At the cavern's edge a spiral stair descends into a dark that smells of rain on warm stone. Sub-Level 5. 6. 7. The air gets softer the further you look. Whatever is down there has stopped sounding like a threat and started sounding like home.`,
+  choices:[
+    {t:`Keep going down.`,to:'end_descent'},
+    {t:`Turn back.`,to:'array_lift'}
+  ]},
+
+mic:{
+  t:`The chair is warm. The microphone has no cable, yet you can feel your breath being drawn toward it. If you speak, a great many ears will hear you. If you stay silent, it will wait, because waiting is what it does best.`,
+  choices:[
+    {t:`Say something.`,to:'mic_speak'},
+    {t:`Tap the Morse rhythm on the mic stand.`,to:'end_handshake',req:['morse']},
+    {t:`Sit in the chair and say nothing.`,to:'end_headset'},
+    {t:`Step away.`,to:'array_lift'}
+  ]},
+
+mic_speak:{
+  t:`You say your name. The array turns, all hundred dishes, slowly, with a sound like a cathedral rolling over in its sleep.\n\nA voice answers from everywhere, wearing yours like a coat. "Again. Louder. Tell them where you are."`,
+  nerve:-1,
+  choices:[
+    {t:`Say it again.`,to:'end_signal_answers'},
+    {t:`Back away without a word.`,to:'array_lift',add:['alerted']}
+  ]},
+
+cables:{
+  t:`Behind the nearest dish, a trunk cable as thick as a thigh runs into the rock, stenciled 60% MAX. Beside it, a service panel with a manual breaker and a long-handled lever. The lever is sweating.`,
+  choices:[
+    {t:`Throw the lever.`,to:'lever'},
+    {t:`Pry the panel open and cut the trunk.`,to:'cut_trunk',req:['crowbar']},
+    {t:`Back.`,to:'array_lift'}
+  ]},
+
+lever:{
+  redirect:(has)=>has('power')&&has('marcus')?'end_everybody_out':(has('power')?'end_quiet_mountain':'lever_dead'),
+  t:``,
+  choices:[]},
+
+lever_dead:{
+  t:`Nothing. Not a spark. A hundred dishes slowly swing to look at you.\n\nThe station has no power, and without power there's nothing to overload. All you've done is make noise.`,
+  nerve:-2, add:['alerted'],
+  choices:[
+    {t:`Cut the trunk instead.`,to:'cut_trunk',req:['crowbar']},
+    {t:`Run for the lift.`,to:'chase'}
+  ]},
+
+cut_trunk:{
+  t:`You wedge the crowbar in and lean. The sheath splits. Inside, the cable isn't copper. It's pale, ribbed, and warm, and it flinches.\n\nThe hum becomes a scream in a hundred voices. Every headset on the floor sits up.`,
+  nerve:-1,
+  choices:[
+    {t:`Cut all the way through.`,to:'end_cut_cord'},
+    {t:`Let go and run.`,to:'chase'}
+  ]},
+
+chase:{
+  t:`You run. The lift is a long way off, and behind you something with too many joints is picking its way out of the dark, saying your name in your own voice. "Wait. Wait. Wait."`,
+  choices:[
+    {t:`Run for the lift.`,to:'chase_lift'},
+    {t:`Drop flat among the headsets and lie still.`,to:'end_headset'}
+  ]},
+
+chase_lift:{
+  t:`The lift doors close on its reaching hand. The ride up takes a hundred years. On Sub-Level 1 the corridor is clear and the doors of COLD STORAGE stand open, drawers tapping like applause.\n\nThe tunnel is straight ahead. So is the hatch, and the sky.`,
+  choices:[
+    {t:`Sprint for the hatch.`,to:'end_escape_raw'}
+  ]},
+
+/* ---------- ENDINGS ---------- */
+end_turnback:{end:{title:`The Sensible One`,kind:'escaped'},
+  t:`You turn the car around and don't stop until the highway. In the morning a different tech is sent up the mountain. He doesn't come back either.\n\nYou tell yourself it was never your call. You keep the car radio off now. Some nights at 2:40 it switches itself on, very softly, just to say hello.`},
+
+end_backseat:{end:{title:`Not Alone`,kind:'changed'},
+  t:`You drive. The fog parts exactly as wide as the car. Dawn comes up pink on the road and you almost start to relax.\n\nThen, behind you, a seatbelt clicks. In the mirror the backseat is empty. The belt is pulled taut across something. "Thanks for the ride," says a voice that is yours. "Where are we going?"`},
+
+end_headset:{end:{title:`Night Shift`,kind:'changed'},
+  t:`The headset fits perfectly. A cup of coffee appears at your elbow, two sugars, no milk. The voices settle around you like a warm crowd.\n\nYou are good at this. By dawn you've answered nine hundred calls. Down in the yard a new car pulls up at the gate, and you can't remember ever wanting to be anywhere else.`},
+
+end_lights_out:{end:{title:`Lights Out`,kind:'lost'},
+  t:`You step forward into the dark with your arms out. Something warm and damp takes your hand, politely, the way a host helps a guest with a coat.\n\nYou never see what it is. Your last thought is that the building is much larger inside than it looked from the road.`},
+
+end_breakdown:{end:{title:`Static`,kind:'lost'},
+  t:`You sit down on the cold floor, put your back against the wall, and finally stop. Your hands shake, and then they don't.\n\nA radio crackles somewhere. You find you're humming along with the static, and the static, very gently, is humming back. In the morning they find your car at the gate with the door open and nobody in it.`},
+
+end_signal_answers:{end:{title:`The Answer`,kind:'changed'},
+  t:`"Hello," you say, and the array flexes toward the sky like a flower. "This is Sable Ridge. We're here. We're listening. Please come."\n\nThe sky answers. It takes a while to arrive, and when it does, nobody remembers what the night looked like before. You were the first to say hello. The history books are kind about that part.`},
+
+end_recording:{end:{title:`Going Viral`,kind:'changed'},
+  t:`You hold the recorder to the dark and press the red button. The hum records beautifully. You ride the lift up and walk out into dawn and send the file to everyone you know.\n\nWithin a week a million people have listened. Within a month a million people have started listening back. You're on the news. Then you're not on the news, because the news is listening, too.`},
+
+end_quiet_mountain:{end:{title:`Quiet Mountain`,kind:'escaped'},
+  t:`You drag the gain to the stop and run. Behind you the array begins to scream, a hundred voices climbing out of tune, and the whole station lights like a struck match. You make the gate before the roof comes in.\n\nThe fog burns off by sunrise. The mountain is quiet at last. But Marcus's coat is on the seat beside you, and you never opened drawer ELLERY, or you did and left him there. Either way you'll wonder for the rest of your life whether the tapping was him.`},
+
+end_everybody_out:{end:{title:`Everybody Out`,kind:'escaped'},
+  t:`You drag the gain to the stop. The array begins to scream, a hundred voices climbing out of tune, and you run with Marcus's arm over your shoulder, past the lobby, out the door, across the yard as every window behind you blows outward in a bloom of light.\n\nYou make the gate. You make the truck. You sit in the cab, shaking, while the fog burns off the mountain, and Marcus laughs until he cries, and the radio on the dash says, in only one voice, "Dispatch to Sable Ridge. Anybody there?"\n\n"Yeah," you say. "We're coming home."`},
+
+end_swap:{end:{title:`Fair Trade`,kind:'lost'},
+  t:`You step into the glass. It's cold, and then it's like stepping into a still lake. On the far side the man who looks like you straightens your collar, thanks you, and walks out of the room in your shape.\n\nYou watch him drive away from every mirror in the building. You'll have a long time to get used to the view.`},
+
+end_dawn:{end:{title:`Dawn Shift`,kind:'changed'},
+  t:`You make it to morning. The knocking stops at first light, door by door, and the car starts on the first try. The road is empty, the sky clean. You feel like a person who got away with something.\n\nAt the bottom of the mountain your phone chimes: WELCOME TO THE STAFF DIRECTORY. NEXT SHIFT: 2:40. You'll make every one. You'll never remember driving there.`},
+
+end_descent:{end:{title:`Sub-Level Seven`,kind:'changed'},
+  t:`The stairs go down and down, and the dark gets kinder with every turn. At the bottom there's a room that looks exactly like the place you grew up. Someone is making tea. Someone you used to know says your name and doesn't ask why it took so long.\n\nUp above, the array keeps humming. Down here you can't hear it at all. You decide you'll stay a while.`},
+
+end_marcus_wrong:{end:{title:`Marcus Is Fine`,kind:'lost'},
+  t:`The door opens. Marcus is sitting on the bed, thin, blinking, grateful. "Thank God," he says. "I've been in here for ages." He walks out beside you, bright as a penny, and chats the whole way down to the car.\n\nDispatch is thrilled to hear from you both. In the weeks that follow, Marcus is promoted twice. He's the nicest man you've ever met, and he never, ever stops listening to you.`},
+
+end_handshake:{end:{title:`Handshake`,kind:'changed'},
+  t:`You tap the Morse rhythm from the radio. A long pause, and then the thing answers, in the same slow beats. You trade a few words. Hello. Alone? Yes. Sorry. Sorry.\n\nThe terms are strange and simple: it stops calling people to the mountain, and you visit once a year to talk. You tell no one. Every year you climb to Sable Ridge, sit in the chair, and tap out what happened to you. It listens, which is all it ever wanted.`},
+
+end_counted:{end:{title:`Counted`,kind:'lost'},
+  t:`You fold yourself into the locker and pull the door shut. Footsteps walk the corridor, unhurried. A voice counts the doors. One, two, three. It stops at six.\n\n"Seven," says the voice, cheerfully, to the locker. "We always wondered who'd be seven." The latch lifts from the outside, very gently.`},
+
+end_come_in:{end:{title:`Come In`,kind:'lost'},
+  t:`You thumb the lock up. "Thank you," says Marcus. He doesn't touch the handle. The door opens by itself, and the fog comes in, and with it the feeling of being greeted by a very large crowd.\n\nIt's your hands on the wheel when the car rolls through the gate. It's your voice that says, to the next car, "Come in. We kept the light on."`},
+
+end_shed:{end:{title:`Yes`,kind:'lost'},
+  t:`"Yes," you say, because it was a polite question and you were raised right. The shed door opens. The hum stops.\n\nThe last thing you hear is your own voice, outside, saying to the next person who comes up the road: "Yes. I'm in here. You can come in."`},
+
+end_warm:{end:{title:`Warm Enough`,kind:'lost'},
+  t:`The cot is warm and the music is the kind you only half remember from childhood car rides. You close your eyes for a minute. Just a minute.\n\nThe radio goes on playing. In the morning a new tech arrives, finds the boiler room tidy, a coat on the cot, and two names on the thermos. He pours himself a cup. It's still hot.`},
+
+end_board:{end:{title:`Staff`,kind:'lost'},
+  t:`"Confirmed," you say. The radio thanks you. Somewhere above, in the lobby, a magnet slides into place with a soft click: YOU, in your own handwriting, newly dated.\n\nThere's a locker with your name on it already. There was always a locker with your name on it. Your shift starts at 2:40.`},
+
+end_dispatch:{end:{title:`Pick Up`,kind:'lost'},
+  t:`"Hello?" you whisper. "Hi!" says Dispatch, so warmly. "Thanks for answering. We were wondering where you were."\n\nIt's such a reasonable question. On the landing above, something unfolds. You hear yourself answer in a very calm voice, with precise directions.`},
+
+end_mirror_smash:{end:{title:`Seven Years`,kind:'escaped'},
+  t:`The crowbar goes through the glass and the room screams in your voice. The man made of you comes apart in a thousand bright pieces, each one yelling a different word. You run through the shards, up the tunnel, out into the snow.\n\nYou make it home. You make it through seven years of strange luck, too. Every reflection you pass hesitates, just slightly, before it follows you.`},
+
+end_cut_cord:{end:{title:`Cut the Cord`,kind:'escaped'},
+  t:`You lean until it parts. The scream rises past hearing and then, all at once, stops. Every headset on the floor falls flat. The chair is only a chair.\n\nYou climb out into a gray dawn with something warm and ruined drying on your sleeves. Dispatch calls at eight sharp, and it's only her voice, just her. The array is a very large dish now. You keep your job. You never again enjoy a quiet room.`},
+
+end_escape_raw:{end:{title:`Fast Enough`,kind:'escaped'},
+  t:`You hit the hatch at a dead sprint and burst into the snow. You don't stop at the pickup, or the shed, or the gate. You run until your lungs give out and then you walk.\n\nBy dawn you're on the highway, thumbing a ride. The thing never left the station, you're fairly sure. But the whole way home, the driver's radio keeps playing the sound of someone running, breathing hard, getting closer.`}
+};
+/*STORY_END*/
+
+/* ================= ENGINE ================= */
+const MAX = 5;
+const KEY = 'sable-ridge-endings';
+const ITEMS = {
+  flashlight:'flashlight',
+  crowbar:'crowbar',
+  keycard:'keycard',
+  recorder:'recorder',
+  phonerec:'phone recording',
+  marcus:'Marcus, beside you'
+};
+const KIND_WORD = {escaped:'got out', lost:'lost', changed:'changed'};
+const ENDING_IDS = Object.keys(NODES).filter(k => NODES[k].end);
+
+let found = new Set();
+try { found = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) {}
+function saveFound(){ try { localStorage.setItem(KEY, JSON.stringify([...found])); } catch (e) {} }
+
+let S = null;        // game state
+let view = 'title';  // title | story | ending | gallery
+let currentId = 'start';
+
+const app = document.getElementById('app');
+const has = (x) => S.s.has(x);
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function paras(s){ return s.split('\n\n').map(p => '<p>' + esc(p) + '</p>').join(''); }
+function setFear(v){ document.documentElement.style.setProperty('--fear', v.toFixed(2)); }
+
+function newGame(){
+  S = {n:MAX, s:new Set(), seen:new Set(), steps:0};
+  go('start');
+}
+
+function fx(o){
+  (o.add || []).forEach(x => S.s.add(x));
+  (o.rem || []).forEach(x => S.s.delete(x));
+  if (o.nerve) S.n = Math.max(0, Math.min(MAX, S.n + o.nerve));
+}
+
+function go(id){
+  let node = NODES[id];
+  for (let i = 0; i < 4 && node.redirect; i++){
+    const r = node.redirect(has);
+    if (!r) break;
+    id = r; node = NODES[id];
+  }
+  if (!S.seen.has(id)){ S.seen.add(id); fx(node); }
+  if (S.n <= 0 && !node.end){ id = 'end_breakdown'; node = NODES[id]; S.seen.add(id); }
+  currentId = id;
+  if (node.end){
+    found.add(id); saveFound();
+    view = 'ending';
+  } else {
+    view = 'story';
+  }
+  render();
+}
+
+function available(c){
+  return (c.req || []).every(has)
+      && !(c.not || []).some(has)
+      && (!c.any || c.any.some(has));
+}
+
+function hud(){
+  const dots = [...Array(MAX)].map((_, i) => '<span class="dot' + (i < S.n ? ' on' : '') + '"></span>').join('');
+  const carried = Object.keys(ITEMS).filter(has).map(k => ITEMS[k]);
+  return '<div class="hud">'
+    + '<div class="nerve' + (S.n <= 1 ? ' low' : '') + '" role="img" aria-label="Nerve ' + S.n + ' of ' + MAX + '"><span class="lbl">Nerve</span>' + dots + '</div>'
+    + '<div class="carry">' + (carried.length ? esc(carried.join(', ')) : 'Empty-handed') + '</div>'
+    + '</div>';
+}
+
+function render(){
+  let html = '';
+  if (view === 'title'){
+    setFear(0);
+    html = '<div class="title">'
+      + '<h1>Sable Ridge</h1>'
+      + '<p class="lede">An interactive horror story. You are the technician they sent up the mountain at 2:40 in the morning. Every choice changes where the night goes, and there are many ways it can end.</p>'
+      + '<ol class="choices">'
+      + '<li><button data-act="begin"><span class="n">1</span>Begin</button></li>'
+      + '<li><button data-act="gallery"><span class="n">2</span>Endings found: ' + found.size + ' of ' + ENDING_IDS.length + '</button></li>'
+      + '</ol>'
+      + '<p class="fine">Spooky themes, no gore. Keys 1 to 9 pick a choice.</p>'
+      + '</div>';
+  }
+  else if (view === 'story'){
+    const node = NODES[currentId];
+    setFear((MAX - S.n) / MAX * 0.85);
+    const text = typeof node.t === 'function' ? node.t(has) : node.t;
+    const opts = node.choices.filter(available);
+    html = hud()
+      + '<div class="story" key="' + currentId + '">' + paras(text)
+      + '<ol class="choices">'
+      + opts.map((c, i) => '<li><button data-act="choose" data-i="' + node.choices.indexOf(c) + '"><span class="n">' + (i + 1) + '</span>' + esc(c.t) + '</button></li>').join('')
+      + '</ol></div>';
+  }
+  else if (view === 'ending'){
+    const node = NODES[currentId];
+    setFear(S.n <= 0 ? 0.85 : (MAX - S.n) / MAX * 0.6);
+    html = '<div class="story">'
+      + '<h2 class="' + node.end.kind + '">' + esc(node.end.title) + '</h2>'
+      + paras(node.t)
+      + '<p class="tally">You have found ' + found.size + ' of ' + ENDING_IDS.length + ' endings. This one took ' + S.steps + ' choices.</p>'
+      + '<ol class="choices">'
+      + '<li><button data-act="begin"><span class="n">1</span>Play again</button></li>'
+      + '<li><button data-act="gallery"><span class="n">2</span>See all endings</button></li>'
+      + '</ol></div>';
+  }
+  else if (view === 'gallery'){
+    setFear(0);
+    html = '<div class="story"><h2 class="changed">Endings</h2>'
+      + '<p class="lede">' + found.size + ' of ' + ENDING_IDS.length + ' found.</p>'
+      + '<ul class="gallery">'
+      + ENDING_IDS.map(id => found.has(id)
+          ? '<li><span>' + esc(NODES[id].end.title) + '</span><span class="k">' + KIND_WORD[NODES[id].end.kind] + '</span></li>'
+          : '<li><span class="unknown">Not found yet</span></li>').join('')
+      + '</ul>'
+      + '<ol class="choices"><li><button data-act="' + (S ? 'back' : 'title') + '"><span class="n">1</span>Back</button></li></ol></div>';
+  }
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+  app.focus({preventScroll:true});
+}
+
+app.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'begin'){ newGame(); }
+  else if (act === 'gallery'){ galleryFrom = view; view = 'gallery'; render(); }
+  else if (act === 'back' || act === 'title'){ view = galleryFrom === 'ending' ? 'ending' : 'title'; render(); }
+  else if (act === 'choose'){
+    const node = NODES[currentId];
+    const c = node.choices[+b.dataset.i];
+    S.steps++;
+    fx(c);
+    go(c.to);
+  }
+});
+let galleryFrom = 'title';
+
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^[1-9]$/.test(e.key)){
+    const btns = app.querySelectorAll('ol.choices button');
+    const b = btns[+e.key - 1];
+    if (b) b.click();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
