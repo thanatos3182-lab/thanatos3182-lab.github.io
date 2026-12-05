@@ -6,22 +6,25 @@
 <title>The Last Crossing - a mystery you solve</title>
 <style>
 :root{
-  --manila:#e7dab8;
-  --manila2:#dccd a6;
-  --paper:#f6efd9;
-  --ink:#2a2118;
-  --blue:#2b4a7a;
-  --stamp:#b3261e;
-  --mute:#76684f;
-  --line:#c9b98f;
+  --manila:#070a0a;
+  --manila2:#0b120b;
+  --paper:#0d1410;
+  --ink:#8aa88a;
+  --blue:#39ff6a;
+  --stamp:#e8a33d;
+  --mute:#6f8a6f;
+  --line:#24402a;
 }
 *{box-sizing:border-box}
+::selection{background:#39ff6a;color:#040604}
 html,body{margin:0}
 body{
   background:var(--manila);
   background-image:
-    radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.35),transparent 55%),
-    repeating-linear-gradient(0deg,transparent 0 31px,rgba(120,100,60,.07) 31px 32px);
+    radial-gradient(ellipse 90% 55% at 18% 0%,rgba(120,140,120,.08),transparent 60%),
+    radial-gradient(ellipse 70% 45% at 85% 18%,rgba(120,140,120,.06),transparent 65%),
+    radial-gradient(ellipse 80% 55% at 50% 100%,rgba(120,140,120,.05),transparent 60%),
+    radial-gradient(ellipse 45% 30% at 60% 45%,rgba(120,140,120,.05),transparent 65%);
   color:var(--ink);
   font-family:Georgia,"Iowan Old Style","Palatino Linotype",serif;
   font-size:17.5px;line-height:1.62;min-height:100vh;
@@ -31,14 +34,15 @@ body{
 
 /* the crossing: your ferry creeps toward the dock while you work */
 .hud{position:sticky;top:0;z-index:5;margin:0 -18px 18px;padding:8px 18px 9px;background:var(--paper);border-bottom:2px solid var(--ink);
-  box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  box-shadow:0 3px 0 rgba(0,0,0,.45)}
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:"American Typewriter","Courier New",monospace;font-size:13.5px}
 .hrow .clock{font-size:20px;font-weight:700}
 .hrow .clock small{font-size:12px;font-weight:400;color:var(--mute);margin-left:6px}
-.hrow .clock.warn{color:var(--stamp)}
-.nbbtn{font:inherit;font-family:"American Typewriter","Courier New",monospace;font-size:13.5px;background:var(--ink);color:var(--paper);border:none;padding:6px 10px;cursor:pointer;border-radius:2px}
+.hrow .clock.warn{color:#e8a33d;animation:warnpulse 2.4s ease-in-out infinite}
+@keyframes warnpulse{0%,100%{color:#e8a33d}50%{color:#c47a17}}
+.nbbtn{font:inherit;font-family:"American Typewriter","Courier New",monospace;font-size:13.5px;background:#0b120b;color:var(--ink);border:1px solid var(--blue);padding:6px 10px;cursor:pointer;border-radius:2px}
 .route{position:relative;height:22px;margin:7px 4px 0}
-.route .line{position:absolute;left:0;right:0;top:15px;border-top:2px dashed #8d7c58}
+.route .line{position:absolute;left:0;right:0;top:15px;border-top:2px dashed #2c4a33}
 .route .port{position:absolute;top:0;font-size:10.5px;font-family:"American Typewriter","Courier New",monospace;color:var(--mute)}
 .route .port.r{right:0}
 .route .ferry{position:absolute;top:9px;width:28px;height:9px;background:var(--ink);border-radius:0 0 9px 9px;transition:left .7s cubic-bezier(.3,.7,.2,1)}
@@ -56,14 +60,14 @@ p{margin:0 0 1em}
 
 .choices{margin-top:20px;display:flex;flex-direction:column;gap:9px}
 button.c{font:inherit;font-size:16.5px;text-align:left;cursor:pointer;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--blue);
-  padding:11px 14px;border-radius:2px;box-shadow:0 2px 0 rgba(0,0,0,.12);transition:transform .12s,border-color .12s,box-shadow .12s}
-button.c:hover,button.c:focus-visible{border-left-color:var(--stamp);transform:translateY(-1px);box-shadow:0 3px 0 rgba(0,0,0,.14);outline:none}
+  padding:11px 14px;border-radius:2px;box-shadow:0 2px 0 rgba(0,0,0,.45);transition:transform .12s,border-color .12s,box-shadow .12s}
+button.c:hover,button.c:focus-visible{border-left-color:#b7e6b7;transform:translateY(-1px);box-shadow:0 3px 0 rgba(0,0,0,.45);outline:none}
 button.c:active{transform:translateY(1px)}
 button.c small{color:var(--mute);font-family:"American Typewriter","Courier New",monospace;font-size:12.5px;margin-left:6px}
-button.c.primary{font-weight:600;font-size:18px;border-left-color:var(--stamp)}
+button.c.primary{font-weight:600;font-size:18px;border-left-color:var(--blue)}
 button.c.ghost{background:transparent;color:var(--mute);box-shadow:none;border-style:dashed}
-button.c.risky{border-left-color:#c98a1e}
-button.c.locked{opacity:.55;cursor:not-allowed;box-shadow:none;background:#e9dfc2}
+button.c.risky{border-left-color:#e8a33d}
+button.c.locked{opacity:.55;cursor:not-allowed;box-shadow:none;background:#0a0f0a}
 button.c.locked em{font-style:normal;font-size:14px;color:var(--mute)}
 
 /* interviews */
@@ -77,35 +81,35 @@ button.c.locked em{font-style:normal;font-size:14px;color:var(--mute)}
 /* evidence cards */
 .cards{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
 @media (min-width:560px){.cards{grid-template-columns:1fr 1fr}}
-.card{position:relative;background:#fffdf3;border:1px solid var(--line);padding:11px 13px 12px;box-shadow:0 2px 0 rgba(0,0,0,.14);text-align:left;font:inherit;color:var(--ink);cursor:pointer;border-radius:1px}
+.card{position:relative;background:#0d1410;border:1px solid var(--line);padding:11px 13px 12px;box-shadow:0 2px 0 rgba(0,0,0,.45);text-align:left;font:inherit;color:var(--ink);cursor:pointer;border-radius:1px}
 .card:nth-child(odd){transform:rotate(-.7deg)}.card:nth-child(even){transform:rotate(.6deg)}
 .card h4{margin:0 0 3px;font-family:"American Typewriter","Courier New",monospace;font-size:15px}
-.card p{margin:0;font-size:14.5px;line-height:1.45;color:#4a3f2e}
-.card::before{content:"";position:absolute;top:-7px;left:50%;width:34px;height:13px;margin-left:-17px;background:rgba(190,170,110,.55);transform:rotate(2deg)}
-.card.sel{outline:3px solid var(--stamp);background:#fff4ee}
+.card p{margin:0;font-size:14.5px;line-height:1.45;color:#7fa07f}
+.card::before{content:"";position:absolute;top:-7px;left:50%;width:34px;height:13px;margin-left:-17px;background:rgba(183,230,183,.22);transform:rotate(2deg)}
+.card.sel{outline:3px solid #b7e6b7;background:#14261a}
 .card.dead{cursor:default}
 .tip{font-size:14.5px;color:var(--mute);margin:6px 0}
 
 /* notebook overlay */
-#nb{position:fixed;inset:0;z-index:20;background:rgba(40,28,14,.6);display:none;overflow:auto;padding:16px}
+#nb{position:fixed;inset:0;z-index:20;background:rgba(4,6,4,.78);display:none;overflow:auto;padding:16px}
 #nb.on{display:block}
-#nb .sheet{max-width:640px;margin:0 auto;background:var(--manila);padding:16px 16px 20px;border:2px solid var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.25)}
+#nb .sheet{max-width:640px;margin:0 auto;background:#0b120b;padding:16px 16px 20px;border:1px solid var(--blue);box-shadow:0 6px 0 rgba(0,0,0,.5)}
 #nb h3{margin:0 0 4px;font-family:"American Typewriter","Courier New",monospace;font-size:22px}
 
-.end-card{background:var(--paper);border-top:6px solid var(--mute);padding:16px 18px;margin:22px 0;box-shadow:0 3px 0 rgba(0,0,0,.14)}
-.end-card.good{border-top-color:#3c7a4d}.end-card.bad{border-top-color:var(--stamp)}.end-card.neutral{border-top-color:#c98a1e}
+.end-card{background:#040604;border-top:6px solid var(--mute);padding:16px 18px;margin:22px 0;box-shadow:0 3px 0 rgba(0,0,0,.5)}
+.end-card.good{border-top-color:#39ff6a}.end-card.bad{border-top-color:#e8a33d}.end-card.neutral{border-top-color:#6f8a6f}
 .end-card h3{margin:0 0 2px;font-size:26px;font-family:"American Typewriter","Courier New",monospace}
 .end-card .tag{font-size:14px;color:var(--mute)}
 .end-card .stats{font-size:14px;margin-top:10px;font-family:"American Typewriter","Courier New",monospace}
 .list{display:flex;flex-direction:column;gap:6px;margin:14px 0}
-.li{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;background:var(--paper);border-left:5px solid var(--mute);font-size:16px}
-.li.good{border-left-color:#3c7a4d}.li.bad{border-left-color:var(--stamp)}.li.neutral{border-left-color:#c98a1e}
-.li.locked{background:#e3d6b2;color:var(--mute)}
+.li{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;background:#0d1410;border-left:5px solid var(--mute);font-size:16px}
+.li.good{border-left-color:#2f7a44}.li.bad{border-left-color:#e8a33d}.li.neutral{border-left-color:#6f8a6f}
+.li.locked{background:#0a0f0a;color:var(--mute)}
 .li .r{font-size:13px;color:var(--mute);font-family:"American Typewriter","Courier New",monospace}
 .note{font-size:14px;color:var(--mute);margin-top:22px}
 .reveal{animation:fade .45s ease both}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.reveal{animation:none}.route .ferry{transition:none}}
+@media (prefers-reduced-motion:reduce){.reveal{animation:none}.route .ferry{transition:none}.hrow .clock.warn{animation:none}}
 </style>
 </head>
 <body>
@@ -172,6 +176,7 @@ function clockStr(t){const m=START+t,h=Math.floor(m/60)%24,mm=m%60;return (h%12|
 
 /* ---------- suspects ---------- */
 const WARY=`"I think I'll wait for my solicitor." He folds his hands and says nothing more.`;
+const BRAY_CAGEY=`"I don't see how that's relevant." He says it too evenly, and doesn't look at the clue at all.`;
 const SUSPECTS={
   bray:{name:'Dr. Anselm Bray',role:'retired physician, passenger',
     intro:`Dr. Bray rises as you approach, hands folded, voice like warm tea. "Inspector. How can I help? Though I do think we're all rather upset."`,
@@ -182,14 +187,14 @@ const SUSPECTS={
       {id:'heart',q:`How could you tell it was her heart?`,cost:4,a:`"Forty years in medicine, Inspector. Blue lips, the posture. She'd been on tablets for years."`}
     ],
     present:{
-      glass:{a:`"Sediment in a tumbler? Sugar. A crushed vitamin. Please, Inspector, don't make a drama of grief." His smile doesn't move.`,ending:()=>has('alibi_broken')&&has('bray_shaken')&&!has('bray_wary')?'ending_confession':null},
-      declared:{a:`"I'm a doctor. It's my job to know quickly."`},
+      glass:{a:`"Sediment in a tumbler? Sugar. A crushed vitamin. Please, Inspector, don't make a drama of grief." His smile doesn't move.`,ending:()=>has('alibi_broken')&&has('bray_shaken')&&!has('bray_wary')?'ending_confession':null,fx:{add:['bray_pressed']}},
+      declared:{a:`"I'm a doctor. It's my job to know quickly." The answer comes a beat too fast, and his hand goes to his cuff.`,fx:{add:['bray_shaken']}},
       ledger:{a:`His smile slips, and for a second there's nothing under it at all. "Her notebook? A certificate. Old business, ancient and dull." He straightens his cuffs. Then straightens them again.`,fx:{add:['bray_shaken','ab_is_bray'],quiet:true}},
       witness:{a:`"Roz said that? She's exhausted, poor girl." A pause. "I stepped out for air around ten to twelve, briefly. I forgot. One does, in a crisis."`,fx:{add:['alibi_broken']}},
       receipt:{a:`"I closed my tab. That doesn't mean I left." He hesitates. "Some air. Briefly."`,fx:{add:['alibi_broken']}},
       felix_denies:{a:`"Felix is unreliable. He was drunk, and green with it. I may have mistaken the time."`,fx:{add:['alibi_broken']}},
-      button:{a:`He glances at his coat. One button is missing. "Buttons come off in a storm."`},
-      pillcase:{a:`"My own heart tablets," he says smoothly. "I have a condition. You've been through my bag?" Colour rises in his face.`,ending:()=>has('alibi_broken')&&has('bray_shaken')&&!has('bray_wary')?'ending_confession':null}
+      button:{a:`He glances at his coat. One button is missing. "Buttons come off in a storm."`,fx:{add:['bray_shaken']}},
+      pillcase:{a:`"My own heart tablets," he says smoothly. "I have a condition. You've been through my bag?" Colour rises in his face.`,ending:()=>has('alibi_broken')&&has('bray_shaken')&&!has('bray_wary')?'ending_confession':null,fx:{add:['bray_pressed']}}
     }},
   roz:{name:'Rosalind "Roz" Teague',role:'purser',
     intro:`Roz sets down the cloth. "I've poured drinks on this boat for eleven years and never..." She stops. "What do you need?"`,
@@ -411,7 +416,7 @@ N.thin={
   title:"It's thin",
   text:`Your case has a gap in it, and Bray knows it. He sits back, almost relaxed. "That's very interesting," he says. "Is that everything?"`,
   choices:[
-    {t:`Bluff. Tell him the lab has already matched the tablets.`,to:()=>has('bray_shaken')&&has('alibi_broken')?'ending_confession':(has('bray_wary')?'ending_lifeboat':'ending_walks'),cls:'risky'},
+    {t:`Bluff. Tell him the lab has already matched the tablets.`,to:()=>has('bray_shaken')&&has('alibi_broken')&&!has('bray_wary')?'ending_confession':(has('bray_wary')?'ending_lifeboat':'ending_walks'),cls:'risky'},
     {t:`Hold what you have and hand it to the police at the dock`,to:'ending_doubt'}
   ]
 };
@@ -489,9 +494,9 @@ function popMsg(){const m=S.msg?`<div class="msg ${S.msgCls||''}">${S.msg}</div>
 function go(id,fx){
   apply(fx);
   let n=N[id];
+  if(!n.end&&S.t>=LIMIT){id='ending_docked';n=N[id]}
   const first=!has('v_'+id);S.k['v_'+id]=true;
   if(first)apply(n.fx);
-  if(!n.end&&S.t>=LIMIT){id='ending_docked';n=N[id]}
   window.scrollTo({top:0});
   if(n.end)renderEnding(id,n);
   else if(n.suspect)renderSuspect(id,n,false);
@@ -518,8 +523,8 @@ function askQ(sid,q){
 function showClue(sid,cid){
   const D=SUSPECTS[sid];
   S.k['shown_'+sid+'_'+cid]=true;S.t+=2;
-  let r=D.present[cid]||{a:D.dflt};
-  if(sid==='bray'&&has('bray_wary'))r={a:WARY};
+  let r=D.present[cid]||{a:(sid==='bray'&&has('bray_pressed'))?BRAY_CAGEY:D.dflt};
+  if(sid==='bray'&&has('bray_wary')){r={a:WARY};if(cid==='ledger')r.fx={add:['ab_is_bray'],quiet:true}}
   apply(r.fx);
   (S.talk[sid]=S.talk[sid]||[]).push({q:`You show them: ${CLUES[cid].title}`,a:r.a});
   return r.ending?r.ending():null;
@@ -545,8 +550,8 @@ function renderSuspect(id,n,presenting){
     ${asked.length||(S.talk[sid]||[]).length?'':`<div class="a">${D.intro}</div>`}
     <div class="talk">${log}</div>${body}</div>`;
   const after=ending=>{
-    if(ending){S.steps++;return go(ending)}
     if(S.t>=LIMIT){S.steps++;return go('ending_docked')}
+    if(ending){S.steps++;return go(ending)}
     renderSuspect(id,n,false);window.scrollTo({top:document.body.scrollHeight});
   };
   view.querySelectorAll('button[data-q]').forEach(b=>b.onclick=()=>{const q=open[+b.dataset.q];askQ(sid,q);S.steps++;after(null)});

@@ -8,20 +8,28 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap">
 <style>
+/* Sable Ridge — storm green-on-black theme (CSS only; story text & logic untouched) */
 :root{
-  --bg:#0f1819;
-  --ink:#d6dbd2;
-  --dim:#7f908a;
-  --verdigris:#9cc2b3;
-  --rust:#d0614f;
-  --rule:#27393c;
+  --bg:#070a0a;
+  --ink:#8aa88a;
+  --dim:#5f7a5f;
+  --verdigris:#39ff6a;
+  --rust:#e8a33d;
+  --rule:#1d2b1d;
+  --pale:#b7e6b7;
+  --panel:#0b120b;
   --fear:0;
 }
 *{box-sizing:border-box}
 html{background:var(--bg)}
 body{
   margin:0;
-  background:var(--bg);
+  background:
+    radial-gradient(1200px 500px at 15% -10%, rgba(120,140,120,.08), transparent 60%),
+    radial-gradient(900px 600px at 85% 10%, rgba(120,140,120,.06), transparent 55%),
+    radial-gradient(1000px 700px at 50% 110%, rgba(120,140,120,.05), transparent 60%),
+    #070a0a;
+  background-attachment:fixed;
   color:var(--ink);
   font-family:'IM Fell English',Georgia,'Times New Roman',serif;
   font-size:clamp(1.1rem,2.4vw,1.25rem);
@@ -44,9 +52,10 @@ body::after{
 .hud{
   position:sticky;top:0;z-index:10;
   display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;justify-content:space-between;align-items:baseline;
-  padding:.8rem 0;margin-bottom:1.5rem;
-  background:var(--bg);
-  border-bottom:1px solid var(--rule);
+  padding:.8rem 1rem;margin-bottom:1.5rem;
+  background:var(--panel);
+  border:1px solid rgba(57,255,106,.45);
+  border-top:0;
   font-size:.9rem;color:var(--dim);font-style:italic;
 }
 .nerve{display:flex;align-items:center;gap:.4rem}
@@ -54,6 +63,7 @@ body::after{
 .dot.on{background:var(--verdigris);border-color:var(--verdigris)}
 .nerve.low .dot.on{background:var(--rust);border-color:var(--rust)}
 .lbl{margin-right:.25rem}
+.carry{color:var(--pale)}
 
 p{margin:0 0 1.1em}
 .story{animation:rise .35s ease both}
@@ -62,7 +72,7 @@ p{margin:0 0 1.1em}
 ol.choices{list-style:none;margin:2rem 0 0;padding:0}
 ol.choices li{margin:0}
 button{
-  font:inherit;color:inherit;
+  font:inherit;color:var(--ink);
   display:block;width:100%;text-align:left;
   background:transparent;border:0;border-left:2px solid var(--rule);
   padding:.8rem 1rem;margin:.5rem 0;cursor:pointer;
@@ -70,8 +80,8 @@ button{
 }
 button:hover,button:focus-visible{
   border-left-color:var(--verdigris);
-  background:rgba(156,194,179,.07);
-  color:#fff;
+  background:rgba(57,255,106,.07);
+  color:var(--pale);
 }
 button:focus-visible{outline:2px solid var(--verdigris);outline-offset:2px}
 button .n{color:var(--dim);display:inline-block;min-width:1.6em}
@@ -92,8 +102,17 @@ h2.lost{color:var(--rust)}
 h2.changed{color:var(--ink)}
 .tally{color:var(--dim);font-style:italic;font-size:.95rem;margin-top:2rem}
 
-ul.gallery{list-style:none;margin:1.5rem 0 2rem;padding:0}
+/* Ending screens: deep black panel, restrained green type. */
+.story:has(> h2){
+  background:#040604;
+  border:1px solid var(--rule);
+  padding:1.25rem 1.5rem 1.5rem;
+}
+
+ul.gallery{list-style:none;margin:1.5rem 0 2rem;padding:1rem 1.25rem;background:var(--panel);border:1px solid rgba(57,255,106,.45)}
 ul.gallery li{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--rule)}
+ul.gallery li:last-child{border-bottom:0}
+ul.gallery li span:first-child{color:var(--pale)}
 ul.gallery .k{color:var(--dim);font-style:italic;white-space:nowrap}
 ul.gallery .unknown{color:var(--dim)}
 

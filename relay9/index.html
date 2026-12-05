@@ -6,13 +6,15 @@
 <title>Relay 9 - a horror story you steer</title>
 <style>
 :root{
-  --concrete:#1a2022;
-  --slate:#242d30;
-  --bone:#e6e3ce;
-  --buzz:#b8c46c;
-  --mold:#6f7a55;
-  --rust:#a8452f;
-  --dim:#8d9588;
+  --concrete:#070a0a;
+  --slate:#0b120b;
+  --bone:#8aa88a;
+  --buzz:#39ff6a;
+  --mold:#5c7a5c;
+  --rust:#e8a33d;
+  --dim:#6f8a6f;
+  --pale:#b7e6b7;
+  --edge:#1f2f22;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--concrete);color:var(--bone)}
@@ -22,6 +24,13 @@ body{
   line-height:1.65;
   font-size:18px;
   transition:background .8s;
+  background-color:#070a0a;
+  background-image:
+    radial-gradient(ellipse 60% 45% at 18% 12%,rgba(120,140,120,0.08),transparent 70%),
+    radial-gradient(ellipse 55% 40% at 82% 28%,rgba(120,140,120,0.06),transparent 70%),
+    radial-gradient(ellipse 70% 50% at 55% 75%,rgba(120,140,120,0.05),transparent 70%),
+    radial-gradient(ellipse 45% 35% at 30% 95%,rgba(120,140,120,0.07),transparent 70%);
+  background-attachment:fixed;
 }
 /* the one bold move: the room's light fails as your nerve does */
 #flicker{position:fixed;inset:0;pointer-events:none;z-index:5;background:#000;opacity:0}
@@ -45,7 +54,7 @@ body.n-crit #flicker{animation:flick2 1.7s infinite steps(1)}
 .nerve{display:flex;align-items:center;gap:8px}
 .cells{display:flex;gap:3px}
 .cell{width:11px;height:14px;background:var(--buzz);opacity:.9;transition:all .4s}
-.cell.off{background:#394246;opacity:.6}
+.cell.off{background:#22301f;opacity:.6}
 .cells.hurt .cell:not(.off){background:var(--rust)}
 .inv{color:var(--bone);opacity:.85}
 .inv .bad{color:var(--rust)}
@@ -56,39 +65,40 @@ h1.title span{display:inline-block;animation:buzz 5s infinite steps(1)}
 h2.place{font-size:26px;font-weight:400;margin:6px 0 14px;color:var(--buzz)}
 p{margin:0 0 1.05em}
 .sub{color:var(--dim);font-style:italic;margin-bottom:26px}
-.log{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.55;background:var(--slate);border-left:3px solid var(--mold);padding:10px 14px;margin:0 0 1.2em}
+.log{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.55;background:var(--slate);border:1px solid rgba(57,255,106,.25);border-left:3px solid var(--buzz);padding:10px 14px;margin:0 0 1.2em}
 
 .choices{margin-top:26px;display:flex;flex-direction:column;gap:10px}
 button.c{
   font:inherit;font-size:17px;text-align:left;cursor:pointer;
   background:var(--slate);color:var(--bone);
-  border:1px solid #38434a;border-left:3px solid var(--mold);
+  border:1px solid var(--edge);border-left:3px solid var(--mold);
   padding:13px 15px;border-radius:2px;
   transition:border-color .15s, background .15s, transform .15s;
 }
-button.c:hover,button.c:focus-visible{background:#2d383c;border-left-color:var(--buzz);outline:none}
+button.c:hover,button.c:focus-visible{background:#12260f;border-left-color:var(--buzz);outline:none}
 button.c:active{transform:translateX(3px)}
-button.c.ghost{background:transparent;color:var(--dim);border-left-color:#38434a}
+button.c.ghost{background:transparent;color:var(--dim);border-left-color:var(--edge)}
 button.c.primary{border-left-color:var(--buzz);font-size:19px}
 
 .reveal{animation:rise .6s ease both}
 @keyframes rise{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.reveal{animation:none}}
 
-.end-card{border:1px solid #38434a;border-top:3px solid var(--mold);background:var(--slate);padding:16px 18px;margin:22px 0}
+.end-card{border:1px solid var(--edge);border-top:3px solid var(--mold);background:#040604;padding:16px 18px;margin:22px 0}
 .end-card.good{border-top-color:var(--buzz)}
 .end-card.bad{border-top-color:var(--rust)}
-.end-card.neutral{border-top-color:#c9a45a}
-.end-card h3{font-weight:400;font-size:28px;margin:0 0 4px}
+.end-card.neutral{border-top-color:#e8a33d}
+.end-card h3{font-weight:400;font-size:28px;margin:0 0 4px;color:var(--bone)}
 .tag{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--dim)}
 .stats{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:var(--dim);margin-top:10px}
 
 .list{margin:16px 0;display:flex;flex-direction:column;gap:6px}
-.li{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;background:var(--slate);border-left:3px solid #38434a;font-size:16px}
+.li{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;background:var(--slate);border-left:3px solid var(--edge);font-size:16px}
+.li.found{color:var(--pale)}
 .li.found.good{border-left-color:var(--buzz)}
 .li.found.bad{border-left-color:var(--rust)}
-.li.found.neutral{border-left-color:#c9a45a}
-.li.locked{color:#5d6a6a}
+.li.found.neutral{border-left-color:#e8a33d}
+.li.locked{color:#4a5f4a}
 .li .r{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--dim)}
 .note{font-size:14px;color:var(--dim);margin-top:30px}
 </style>
