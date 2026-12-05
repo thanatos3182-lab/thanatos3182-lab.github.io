@@ -408,7 +408,7 @@ N.confront={
 };
 
 N.thin={
-  title:'It's thin',
+  title:"It's thin",
   text:`Your case has a gap in it, and Bray knows it. He sits back, almost relaxed. "That's very interesting," he says. "Is that everything?"`,
   choices:[
     {t:`Bluff. Tell him the lab has already matched the tablets.`,to:()=>has('bray_shaken')&&has('alibi_broken')?'ending_confession':(has('bray_wary')?'ending_lifeboat':'ending_walks'),cls:'risky'},
