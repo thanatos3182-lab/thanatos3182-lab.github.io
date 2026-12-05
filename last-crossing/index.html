@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Last Crossing - a mystery you solve</title>
+<style>
+:root{
+  --manila:#e7dab8;
+  --manila2:#dccd a6;
+  --paper:#f6efd9;
+  --ink:#2a2118;
+  --blue:#2b4a7a;
+  --stamp:#b3261e;
+  --mute:#76684f;
+  --line:#c9b98f;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--manila);
+  background-image:
+    radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.35),transparent 55%),
+    repeating-linear-gradient(0deg,transparent 0 31px,rgba(120,100,60,.07) 31px 32px);
+  color:var(--ink);
+  font-family:Georgia,"Iowan Old Style","Palatino Linotype",serif;
+  font-size:17.5px;line-height:1.62;min-height:100vh;
+}
+.type{font-family:"American Typewriter","Courier New",Courier,monospace}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px 90px}
+
+/* the crossing: your ferry creeps toward the dock while you work */
+.hud{position:sticky;top:0;z-index:5;margin:0 -18px 18px;padding:8px 18px 9px;background:var(--paper);border-bottom:2px solid var(--ink);
+  box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:"American Typewriter","Courier New",monospace;font-size:13.5px}
+.hrow .clock{font-size:20px;font-weight:700}
+.hrow .clock small{font-size:12px;font-weight:400;color:var(--mute);margin-left:6px}
+.hrow .clock.warn{color:var(--stamp)}
+.nbbtn{font:inherit;font-family:"American Typewriter","Courier New",monospace;font-size:13.5px;background:var(--ink);color:var(--paper);border:none;padding:6px 10px;cursor:pointer;border-radius:2px}
+.route{position:relative;height:22px;margin:7px 4px 0}
+.route .line{position:absolute;left:0;right:0;top:15px;border-top:2px dashed #8d7c58}
+.route .port{position:absolute;top:0;font-size:10.5px;font-family:"American Typewriter","Courier New",monospace;color:var(--mute)}
+.route .port.r{right:0}
+.route .ferry{position:absolute;top:9px;width:28px;height:9px;background:var(--ink);border-radius:0 0 9px 9px;transition:left .7s cubic-bezier(.3,.7,.2,1)}
+.route .ferry i{position:absolute;left:7px;top:-6px;width:13px;height:6px;background:var(--ink)}
+.route .ferry b{position:absolute;left:12px;top:-11px;width:3px;height:5px;background:var(--stamp)}
+
+h1.title{font-family:"American Typewriter","Courier New",monospace;font-size:38px;line-height:1.08;margin:28px 0 4px;letter-spacing:-.5px}
+.stamp{display:inline-block;border:3px solid var(--stamp);color:var(--stamp);font-family:"American Typewriter","Courier New",monospace;font-weight:700;letter-spacing:.2em;font-size:15px;padding:3px 10px;transform:rotate(-3deg);margin:20px 0 0}
+.sub{color:var(--mute);margin:0 0 16px;font-size:18px;font-style:italic}
+h2.place{font-family:"American Typewriter","Courier New",monospace;font-size:23px;margin:2px 0 8px}
+h2.place small{display:block;font-size:12px;font-weight:400;color:var(--mute);letter-spacing:.14em;text-transform:uppercase;margin-bottom:2px}
+p{margin:0 0 1em}
+.msg{padding:8px 12px;margin:0 0 1em;font-size:15px;background:var(--paper);border-left:4px solid var(--blue);font-family:"American Typewriter","Courier New",monospace}
+.msg.new{border-left-color:var(--stamp)}
+
+.choices{margin-top:20px;display:flex;flex-direction:column;gap:9px}
+button.c{font:inherit;font-size:16.5px;text-align:left;cursor:pointer;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--blue);
+  padding:11px 14px;border-radius:2px;box-shadow:0 2px 0 rgba(0,0,0,.12);transition:transform .12s,border-color .12s,box-shadow .12s}
+button.c:hover,button.c:focus-visible{border-left-color:var(--stamp);transform:translateY(-1px);box-shadow:0 3px 0 rgba(0,0,0,.14);outline:none}
+button.c:active{transform:translateY(1px)}
+button.c small{color:var(--mute);font-family:"American Typewriter","Courier New",monospace;font-size:12.5px;margin-left:6px}
+button.c.primary{font-weight:600;font-size:18px;border-left-color:var(--stamp)}
+button.c.ghost{background:transparent;color:var(--mute);box-shadow:none;border-style:dashed}
+button.c.risky{border-left-color:#c98a1e}
+button.c.locked{opacity:.55;cursor:not-allowed;box-shadow:none;background:#e9dfc2}
+button.c.locked em{font-style:normal;font-size:14px;color:var(--mute)}
+
+/* interviews */
+.who{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.who b{font-family:"American Typewriter","Courier New",monospace;font-size:22px}
+.who span{color:var(--mute);font-size:14.5px;font-style:italic}
+.talk{margin:14px 0}
+.q{font-family:"American Typewriter","Courier New",monospace;font-size:14.5px;color:var(--blue);margin:12px 0 3px}
+.a{border-left:3px solid var(--line);padding-left:12px;margin:0 0 6px}
+
+/* evidence cards */
+.cards{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
+@media (min-width:560px){.cards{grid-template-columns:1fr 1fr}}
+.card{position:relative;background:#fffdf3;border:1px solid var(--line);padding:11px 13px 12px;box-shadow:0 2px 0 rgba(0,0,0,.14);text-align:left;font:inherit;color:var(--ink);cursor:pointer;border-radius:1px}
+.card:nth-child(odd){transform:rotate(-.7deg)}.card:nth-child(even){transform:rotate(.6deg)}
+.card h4{margin:0 0 3px;font-family:"American Typewriter","Courier New",monospace;font-size:15px}
+.card p{margin:0;font-size:14.5px;line-height:1.45;color:#4a3f2e}
+.card::before{content:"";position:absolute;top:-7px;left:50%;width:34px;height:13px;margin-left:-17px;background:rgba(190,170,110,.55);transform:rotate(2deg)}
+.card.sel{outline:3px solid var(--stamp);background:#fff4ee}
+.card.dead{cursor:default}
+.tip{font-size:14.5px;color:var(--mute);margin:6px 0}
+
+/* notebook overlay */
+#nb{position:fixed;inset:0;z-index:20;background:rgba(40,28,14,.6);display:none;overflow:auto;padding:16px}
+#nb.on{display:block}
+#nb .sheet{max-width:640px;margin:0 auto;background:var(--manila);padding:16px 16px 20px;border:2px solid var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.25)}
+#nb h3{margin:0 0 4px;font-family:"American Typewriter","Courier New",monospace;font-size:22px}
+
+.end-card{background:var(--paper);border-top:6px solid var(--mute);padding:16px 18px;margin:22px 0;box-shadow:0 3px 0 rgba(0,0,0,.14)}
+.end-card.good{border-top-color:#3c7a4d}.end-card.bad{border-top-color:var(--stamp)}.end-card.neutral{border-top-color:#c98a1e}
+.end-card h3{margin:0 0 2px;font-size:26px;font-family:"American Typewriter","Courier New",monospace}
+.end-card .tag{font-size:14px;color:var(--mute)}
+.end-card .stats{font-size:14px;margin-top:10px;font-family:"American Typewriter","Courier New",monospace}
+.list{display:flex;flex-direction:column;gap:6px;margin:14px 0}
+.li{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;background:var(--paper);border-left:5px solid var(--mute);font-size:16px}
+.li.good{border-left-color:#3c7a4d}.li.bad{border-left-color:var(--stamp)}.li.neutral{border-left-color:#c98a1e}
+.li.locked{background:#e3d6b2;color:var(--mute)}
+.li .r{font-size:13px;color:var(--mute);font-family:"American Typewriter","Courier New",monospace}
+.note{font-size:14px;color:var(--mute);margin-top:22px}
+.reveal{animation:fade .45s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.reveal{animation:none}.route .ferry{transition:none}}
+</style>
+</head>
+<body>
+<div id="nb"><div class="sheet" id="nbsheet"></div></div>
+<div class="wrap">
+  <div class="hud" id="hud" hidden></div>
+  <main id="view"></main>
+</div>
+
+<script>
+/* ---------- safe storage ---------- */
+const store={mem:{},get(k){try{return localStorage.getItem(k)}catch(e){return this.mem[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){this.mem[k]=v}}};
+
+/* ---------- constants ---------- */
+const LIMIT=58;            // minutes until the ferry docks at 1:10 AM
+const START=12;            // 12:12 AM, minutes after midnight
+const MAX_PICK=4;
+
+/* ---------- evidence ---------- */
+const CLUES={
+  glass:{cat:'means',title:'The nightcap glass',text:`A tumbler by Mags's chair. Gritty white residue in the dregs: undissolved tablet fragments. Her own heart tablets, in her handbag, are sealed and untouched.`},
+  declared:{cat:'behavior',title:`Bray's instant diagnosis`,text:`Dr. Bray said "heart failure" before he'd examined her at all.`},
+  button:{cat:'opportunity',title:'A grey horn button',text:`Found on the carpet near the lounge door, with threads of grey wool still attached.`},
+  receipt:{cat:'opportunity',title:`Bray's bar tab`,text:`Settled at 11:51. He claims he stayed at the bar until the alarm, but ordered nothing after that.`},
+  witness:{cat:'opportunity',title:`Roz's account`,text:`Roz says Dr. Bray left the bar at ten to twelve and came back around five past, wiping his hands.`},
+  felix_denies:{cat:'opportunity',title:`Felix's account`,text:`Felix says Dr. Bray was never with him in the bar, whatever Bray claims.`},
+  alibi_broken:{cat:'opportunity',title:`Bray's alibi collapsed`,text:`Under pressure, Bray admitted he stepped out around 11:50 after all.`},
+  ledger:{cat:'motive',title:`Mags's note to "A.B."`,text:()=>`"Tell A.B. I know about the 1998 certificate. Tonight. He can explain it to the harbor commission or to me."`+(has('ab_is_bray')?` A.B. is Dr. Anselm Bray.`:` You don't yet know who A.B. is.`)},
+  pillcase:{cat:'means',title:`Bray's pill case`,text:`In his medical bag: heart tablets, several compartments empty.`},
+  bray_history:{cat:'context',title:'Bray and Mags',text:`They co-owned a salvage business in the nineties.`},
+  priya_files:{cat:'red',title:`Priya's missing money`,text:`Printed accounts with a 300,000 gap circled in red and the initials P.N.`},
+  priya_deadline:{cat:'red',title:`Priya's deadline`,text:`Priya stole it, but Mags had given her until Monday to pay it back.`},
+  will:{cat:'red',title:`Mags's new will`,text:`Signed last week: Felix is out, the harbor lifeboat fund is in.`},
+  captain_debt:{cat:'red',title:`The captain's debt`,text:`Mags held the note on the Marigold. Call it in, and Holloway loses his ship.`},
+  logbook:{cat:'red',title:'The deck log',text:`Captain Holloway's initials every ten minutes on the bridge, countersigned by the first mate.`}
+};
+const CLUE_IDS=Object.keys(CLUES);
+const clueText=c=>typeof c.text==='function'?c.text():c.text;
+
+/* ---------- state ---------- */
+let S;
+function newGame(){S={t:0,k:{},steps:0,talk:{},away:-1,msg:'',msgCls:'',picked:[]}}
+const has=k=>!!S.k[k];
+function avail(c){
+  if(c.need&&!c.need.every(has))return false;
+  if(c.not&&c.not.some(has))return false;
+  if(c.cond&&!c.cond())return false;
+  return true;
+}
+function apply(fx){
+  if(!fx)return;
+  if(fx.min)S.t+=fx.min;
+  if(fx.away)S.away=S.t+fx.away;
+  (fx.add||[]).forEach(k=>{
+    if(!S.k[k]&&CLUES[k]&&CLUES[k].cat!==undefined&&!fx.quiet){S.msg=`New clue in your notebook: ${CLUES[k].title}.`;S.msgCls='new'}
+    S.k[k]=true;
+  });
+  if(fx.info&&!S.msg){S.msg=fx.info;S.msgCls=''}
+}
+const T=t=>typeof t==='function'?t():t;
+function clueCount(){return CLUE_IDS.filter(has).length}
+function cleared(){return ['captain_cleared','felix_cleared','priya_cleared'].filter(has).length}
+function clockStr(t){const m=START+t,h=Math.floor(m/60)%24,mm=m%60;return (h%12||12)+':'+String(mm).padStart(2,'0')+' '+(h>=12?'PM':'AM')}
+
+/* ---------- suspects ---------- */
+const WARY=`"I think I'll wait for my solicitor." He folds his hands and says nothing more.`;
+const SUSPECTS={
+  bray:{name:'Dr. Anselm Bray',role:'retired physician, passenger',
+    intro:`Dr. Bray rises as you approach, hands folded, voice like warm tea. "Inspector. How can I help? Though I do think we're all rather upset."`,
+    dflt:`Bray spreads his hands. "I'm sorry, I really don't see what that has to do with anything."`,
+    qs:[
+      {id:'alibi',q:`Where were you between 11:45 and 12:10?`,cost:4,a:`"In the bar, with young Felix Orrin, nursing a whisky until the alarm. Ask the purser. She poured it."`},
+      {id:'mags',q:`How well did you know Mags?`,cost:4,a:`"Old friends. We shared a business years ago, in the nineties: ships and salvage. She was... difficult to say no to."`,fx:{add:['bray_history']}},
+      {id:'heart',q:`How could you tell it was her heart?`,cost:4,a:`"Forty years in medicine, Inspector. Blue lips, the posture. She'd been on tablets for years."`}
+    ],
+    present:{
+      glass:{a:`"Sediment in a tumbler? Sugar. A crushed vitamin. Please, Inspector, don't make a drama of grief." His smile doesn't move.`,ending:()=>has('alibi_broken')&&has('bray_shaken')&&!has('bray_wary')?'ending_confession':null},
+      declared:{a:`"I'm a doctor. It's my job to know quickly."`},
+      ledger:{a:`His smile slips, and for a second there's nothing under it at all. "Her notebook? A certificate. Old business, ancient and dull." He straightens his cuffs. Then straightens them again.`,fx:{add:['bray_shaken','ab_is_bray'],quiet:true}},
+      witness:{a:`"Roz said that? She's exhausted, poor girl." A pause. "I stepped out for air around ten to twelve, briefly. I forgot. One does, in a crisis."`,fx:{add:['alibi_broken']}},
+      receipt:{a:`"I closed my tab. That doesn't mean I left." He hesitates. "Some air. Briefly."`,fx:{add:['alibi_broken']}},
+      felix_denies:{a:`"Felix is unreliable. He was drunk, and green with it. I may have mistaken the time."`,fx:{add:['alibi_broken']}},
+      button:{a:`He glances at his coat. One button is missing. "Buttons come off in a storm."`},
+      pillcase:{a:`"My own heart tablets," he says smoothly. "I have a condition. You've been through my bag?" Colour rises in his face.`,ending:()=>has('alibi_broken')&&has('bray_shaken')&&!has('bray_wary')?'ending_confession':null}
+    }},
+  roz:{name:'Rosalind "Roz" Teague',role:'purser',
+    intro:`Roz sets down the cloth. "I've poured drinks on this boat for eleven years and never..." She stops. "What do you need?"`,
+    dflt:`Roz shakes her head. "I can't help with that."`,
+    qs:[
+      {id:'saw',q:`What happened tonight?`,cost:4,a:`"Mags came aboard around half eleven with her nephew. Cabin first, then the lounge at a quarter to twelve. Her usual: a double Talisker, neat. I carried it to her myself at 11:48, then came back here."`},
+      {id:'bar',q:`Who was in the bar around then?`,cost:4,a:`"Dr. Bray, mostly. He left at ten to twelve for air, he said. Back by five past, wiping his hands on a handkerchief. Felix Orrin went green and headed for the washroom about 11:50. I can see that door from here and he never came out till the alarm. Priya Nair drifted in and out chasing a signal."`,fx:{add:['witness','felix_cleared']}},
+      {id:'key',q:`Can I get into Mags's cabin?`,cost:3,a:`"The captain has the master. I've got mine. Just don't say it was me."`,fx:{add:['key'],quiet:true}},
+      {id:'distract',q:`Could you pull Dr. Bray out of the lounge for a few minutes?`,cost:3,a:`"There's a seasick passenger on deck two. He'll go for that, he can't help himself. Five minutes, maybe eight."`,fx:{away:8,add:['bray_distracted'],quiet:true}}
+    ],
+    present:{
+      glass:{a:`"That's the glass I carried. It was clean when I set it down, I swear."`},
+      ledger:{a:`She reads it twice. "A.B.? That's Anselm Bray. He's the only A.B. aboard."`,fx:{add:['ab_is_bray'],quiet:true}},
+      receipt:{a:`"That fits. He paid and wandered off. Then he came back with his handkerchief."`},
+      button:{a:`"Grey wool. Dr. Bray wears grey wool."`}
+    }},
+  captain:{name:'Captain Dag Holloway',role:'master of the Marigold',
+    intro:`Captain Holloway doesn't take his eyes off the water. "Make it quick. I've got a ship."`,
+    dflt:`"Not my department, Inspector."`,
+    qs:[
+      {id:'where',q:`Where were you tonight?`,cost:3,a:`"On this bridge since we cast off at 11:40. Ask Ikeda. Check the log."`},
+      {id:'mags',q:`Did Mags have enemies?`,cost:4,a:`"She held the note on this ferry. If she'd called it, I'd have lost the Marigold. Doesn't mean I wanted her dead."`,fx:{add:['captain_debt']}},
+      {id:'key',q:`I need into Mags's cabin.`,cost:3,a:`"Master key. Don't touch anything you don't need."`,fx:{add:['key'],quiet:true}}
+    ],
+    present:{
+      ledger:{a:`"A.B.? There's only one A.B. aboard: Anselm Bray. Old friend of Mags's."`,fx:{add:['ab_is_bray'],quiet:true}},
+      glass:{a:`"Poison? On my ship?" His knuckles whiten on the wheel.`},
+      logbook:{a:`"See? Told you."`}
+    }},
+  priya:{name:'Priya Nair',role:`Mags's accountant`,
+    intro:`Priya doesn't stop pacing. "If this is about the signal, I swear..."`,
+    dflt:`"I have nothing to say about that."`,
+    qs:[
+      {id:'where',q:`Where were you tonight?`,cost:3,a:`"Up here, walking, trying to get a signal. The storm's killed everything. I was alone."`},
+      {id:'books',q:`How are Mags's books?`,cost:3,a:`"Fine. Perfectly in order." She doesn't look at you.`},
+      {id:'argue',q:`Did you argue with her tonight?`,cost:3,a:`"We spoke this afternoon. It's private."`}
+    ],
+    present:{
+      priya_files:{a:`She goes very still. "All right. I took it. Three hundred thousand. I was going to put it back. Mags found out. She gave me until Monday to repay it or she'd go to the police. Monday, Inspector. She wasn't going to do anything tonight."`,fx:{add:['priya_deadline','priya_cleared']}},
+      ledger:{a:`"A.B.? That's not me. I'm P.N." She almost smiles. "Ask the doctor."`,fx:{add:['ab_is_bray'],quiet:true}}
+    }},
+  felix:{name:'Felix Orrin',role:`Mags's nephew`,
+    intro:`Felix looks up like a man who's been sick several times and expects to be again. "I didn't do it. I'm sorry. I didn't."`,
+    dflt:`"I don't know anything about that. I feel awful."`,
+    qs:[
+      {id:'where',q:`Where were you tonight?`,cost:3,a:`"Here. Being sick. Ask the purser. She can see this door from the bar."`},
+      {id:'will',q:`I hear you argued with your aunt.`,cost:4,a:`"She cut me out of the will last week. I found out at the dock. I shouted. So what? She was my aunt."`},
+      {id:'bray',q:`Was Dr. Bray with you in the bar tonight?`,cost:4,a:`"Bray? No. I was in the bar five minutes, then I came here. I never saw him. He wasn't with me."`,fx:{add:['felix_denies']}}
+    ],
+    present:{
+      will:{a:`"I know! I found out at the dock. I'd never... it's just money." He puts his head in his hands.`}
+    }}
+};
+
+/* ---------- story ---------- */
+const N={};
+N.intro={
+  title:'The Last Crossing',
+  text:`The MV Marigold, last ferry of the night, plowing through a storm toward Kestrel Island. You're off duty, going home, nursing a bad coffee in steerage when the purser comes running.\n\nMargaret "Mags" Orrin, owner of Orrin Salvage and half the harbor, is dead in the first-class lounge.\n\nThe ferry docks at 1:10. When it does, forty passengers walk off into the dark and whoever did this walks with them. Captain Holloway looks at your badge and says what you're both thinking: "You're what we've got."`,
+  choices:[{t:`Take the case`,to:'hub',cls:'primary'}]
+};
+
+N.hub={
+  title:'The Marigold',
+  text:`A hundred and fifty feet of steel, rattling windows, and five people with something to say. The clock is already running.\n\n<span class="tip">Tip: your notebook holds every clue you find. Show a clue to someone and watch their face.</span>`,
+  choices:[
+    {t:`The first-class lounge`,sub:'Mags, Dr. Bray',to:'lounge',fx:{min:1}},
+    {t:`The bar`,sub:'Roz, the purser',to:'bar',fx:{min:1}},
+    {t:`The bridge`,sub:'Captain Holloway',to:'bridge',fx:{min:1}},
+    {t:`The promenade deck`,sub:'Priya Nair',to:'promenade',fx:{min:1}},
+    {t:`The washroom passage`,sub:'Felix Orrin',to:'washroom',fx:{min:1}},
+    {t:`The lounge corridor`,to:'corridor',fx:{min:1}},
+    {t:`Mags's cabin`,to:'cabin',need:['key'],fx:{min:1},hint:'locked, you need a key'},
+    {t:`Name the killer`,to:'accuse',cls:'primary'},
+    {t:`Accept Dr. Bray's ruling: natural causes`,to:'ending_natural',cls:'ghost'},
+    {t:`Stop investigating and wait for the police at the dock`,to:'ending_docked',cls:'ghost'}
+  ]
+};
+
+N.lounge={
+  title:'The first-class lounge',
+  fx:{add:['declared']},
+  text:()=>`Leather chairs, brass lamps, a storm in every window. Mags Orrin sits slumped in the corner armchair, a glass lying on its side by her foot.\n\n`+
+    (S.t<S.away
+      ?`Dr. Bray is gone. His medical bag sits by the sofa, unattended, for a few minutes more.`
+      :`Dr. Anselm Bray, silver hair and a grey wool coat, kneels beside her. "Heart failure," he says gently, before you've crossed the room. "It happens. I'm so sorry."`),
+  choices:[
+    {t:`Examine Mags and the table`,sub:'5 min',to:'lounge_body',not:['glass'],fx:{min:5}},
+    {t:`Talk to Dr. Bray`,to:'bray_talk',cond:()=>S.t>=S.away},
+    {t:`Search the medical bag while Bray is away`,sub:'5 min',to:'bag_safe',not:['pillcase'],cond:()=>S.t<S.away,hint:'Bray has to be out of the room',need:['bray_distracted'],fx:{min:5}},
+    {t:`Search the medical bag right now, under his nose`,sub:'4 min',to:'bag_caught',not:['pillcase'],cond:()=>S.t>=S.away,fx:{min:4},cls:'risky'},
+    {t:`Back to the corridor`,to:'hub',fx:{min:1}}
+  ]
+};
+N.lounge_body={
+  title:'The body',
+  text:`You kneel. Mags's lips are blue-grey, her fingers curled. The glass lies where it fell. In the dregs of a double Talisker, a gritty white residue clings to the bottom: tiny fragments of tablet that never dissolved.\n\nHer handbag is open. Her own heart tablets are inside, sealed and full.`,
+  fx:{add:['glass']},
+  choices:[{t:`Stand up`,to:'lounge'}]
+};
+N.bag_safe={
+  title:'The medical bag',
+  text:`Stethoscope, a flask, pills. In a leather pill case, rows of heart tablets, a handful of the compartments conspicuously empty.\n\nYou put everything back exactly as it was.`,
+  fx:{add:['pillcase']},
+  choices:[{t:`Back to the lounge`,to:'lounge'}]
+};
+N.bag_caught={
+  title:'Caught in the act',
+  text:`Stethoscope, a flask, a leather pill case with several compartments empty. You get as far as the clasp.\n\n"Looking for something, Inspector?" Dr. Bray is standing in the doorway. His voice is as gentle as ever. His eyes aren't.\n\nHe'll be very careful what he says to you from now on.`,
+  fx:{add:['pillcase','bray_wary']},
+  choices:[{t:`Close the bag`,to:'lounge'}]
+};
+
+N.corridor={
+  title:'The lounge corridor',
+  text:`A short passage of brass handrails and a window rattling with spray, between the lounge and the bar. Something small catches the light on the carpet near the lounge door.`,
+  choices:[
+    {t:`Search the carpet`,sub:'4 min',to:'corridor',not:['button'],fx:{min:4,add:['button']}},
+    {t:`Back`,to:'hub',fx:{min:1}}
+  ]
+};
+
+N.bar={
+  title:'The bar',
+  text:`A long counter, glasses chattering on their rails. Rosalind Teague, the purser, mid-forties and red-eyed, is wiping the same spot on the counter for the fifth time.`,
+  choices:[
+    {t:`Talk to Roz`,to:'roz_talk'},
+    {t:`Check the till and the tabs`,sub:'5 min',to:'bar_till',not:['receipt'],fx:{min:5}},
+    {t:`Back`,to:'hub',fx:{min:1}}
+  ]
+};
+N.bar_till={
+  title:'The till',
+  text:`The till keeps a paper tape. Dr. Bray settled his tab at 11:51: two single malts, closed and paid. Nothing after.\n\nHe told you he sat here until the alarm. He didn't order a thing once he'd paid.`,
+  fx:{add:['receipt']},
+  choices:[{t:`Back to the bar`,to:'bar'}]
+};
+
+N.bridge={
+  title:'The bridge',
+  text:`Captain Dag Holloway, heavy and weathered, holds the wheel through a swell that tips the floor. First mate Ikeda watches the radar. The deck log lies open on the chart table.`,
+  choices:[
+    {t:`Talk to the captain`,to:'captain_talk'},
+    {t:`Read the deck log`,sub:'4 min',to:'bridge_log',not:['logbook'],fx:{min:4}},
+    {t:`Back`,to:'hub',fx:{min:1}}
+  ]
+};
+N.bridge_log={
+  title:'The deck log',
+  text:`Holloway's initials, every ten minutes, from 11:40 to 12:15, each one countersigned by Ikeda. The captain never left the bridge.`,
+  fx:{add:['logbook','captain_cleared']},
+  choices:[{t:`Close the log`,to:'bridge'}]
+};
+
+N.promenade={
+  title:'The promenade deck',
+  text:`Wet teak and spray blowing sideways. Priya Nair, in a good coat and the wrong shoes, paces with a phone she keeps raising toward the sky.`,
+  choices:[{t:`Talk to Priya`,to:'priya_talk'},{t:`Back`,to:'hub',fx:{min:1}}]
+};
+N.washroom={
+  title:'The washroom passage',
+  text:`A narrow run of white tile and flickering light. Felix Orrin, Mags's nephew, sits on a bench by the washroom door, grey-faced, a paper cup of water shaking in his hand.`,
+  choices:[{t:`Talk to Felix`,to:'felix_talk'},{t:`Back`,to:'hub',fx:{min:1}}]
+};
+
+N.cabin={
+  title:`Mags's cabin`,
+  text:`Cabin 4. A tidy berth, a desk fixed to the wall, a leather briefcase. Her reading glasses are still on the pillow.`,
+  choices:[
+    {t:`Search the desk`,sub:'6 min',to:'cabin_desk',not:['ledger'],fx:{min:6}},
+    {t:`Open the briefcase`,sub:'5 min',to:'cabin_case',not:['will'],fx:{min:5}},
+    {t:`Leave the cabin`,to:'hub',fx:{min:1}}
+  ]
+};
+N.cabin_desk={
+  title:'The desk',
+  text:`An open notebook in the drawer. The last entry, in a firm hand:\n\n<em>"Tell A.B. I know about the 1998 certificate. Tonight. He can explain it to the harbor commission or to me."</em>\n\nUnder it, folded: printouts of the company accounts, a gap of three hundred thousand circled in red, and the initials P.N.`,
+  fx:{add:['ledger','priya_files']},
+  choices:[{t:`Back to the cabin`,to:'cabin'}]
+};
+N.cabin_case={
+  title:'The briefcase',
+  text:`A will, signed last week. Felix Orrin is out. The estate goes to the harbor lifeboat fund. A sticky note on top: <em>"F. will be furious. Tell him after the weekend."</em>`,
+  fx:{add:['will']},
+  choices:[{t:`Back to the cabin`,to:'cabin'}]
+};
+
+N.bray_talk={suspect:'bray',back:'lounge'};
+N.roz_talk={suspect:'roz',back:'bar'};
+N.captain_talk={suspect:'captain',back:'bridge'};
+N.priya_talk={suspect:'priya',back:'promenade'};
+N.felix_talk={suspect:'felix',back:'washroom'};
+
+N.accuse={
+  title:'Name the killer',
+  text:`Everyone is gathered in the lounge, or close enough. Whoever you name, you'll have to stand behind it when the police come aboard.`,
+  choices:[
+    {t:`Dr. Anselm Bray`,to:'case'},
+    {t:`Captain Dag Holloway`,to:'ending_wrong_captain'},
+    {t:`Priya Nair`,to:'ending_wrong_priya'},
+    {t:`Felix Orrin`,to:'ending_wrong_felix'},
+    {t:`Roz Teague`,to:'ending_wrong_roz'},
+    {t:`Not yet. I need more time.`,to:'hub',cls:'ghost'}
+  ]
+};
+
+N.case={title:'Build your case',casebuild:true};
+
+N.confront={
+  title:'The reckoning',
+  text:()=>`You lay it out: the glass, the note, the missing minutes. Dr. Bray listens with his hands folded, and doesn't interrupt once.\n\nWhen you finish, he is quiet for a very long time.\n\nHow do you want to finish this?`,
+  choices:[
+    {t:`Say it in front of everyone in the lounge`,to:()=>cleared()>=2?'ending_perfect':'ending_closed'},
+    {t:`Say it quietly, just to him`,to:'ending_quiet'}
+  ]
+};
+
+N.thin={
+  title:'It's thin',
+  text:`Your case has a gap in it, and Bray knows it. He sits back, almost relaxed. "That's very interesting," he says. "Is that everything?"`,
+  choices:[
+    {t:`Bluff. Tell him the lab has already matched the tablets.`,to:()=>has('bray_shaken')&&has('alibi_broken')?'ending_confession':(has('bray_wary')?'ending_lifeboat':'ending_walks'),cls:'risky'},
+    {t:`Hold what you have and hand it to the police at the dock`,to:'ending_doubt'}
+  ]
+};
+
+/* ---------- endings ---------- */
+const E=(title,rating,text)=>({end:true,title,rating,text});
+
+N.ending_confession=E('The Last Word','good',
+`Bray looks at the evidence, then at you, and something old and tired goes out of his shoulders.\n\n"She was going to take everything," he says. "The certificate was a kindness: a small lie to cover a large loss, twenty-five years ago. She meant to tell the harbor commission tonight, in front of the whole town." He puts his hands flat on his knees. "I only meant to let her sleep. I don't know what I meant."\n\nThe Marigold docks at 1:10. He walks down the ramp between two constables, quietly, in a grey coat with a button missing.`);
+
+N.ending_closed=E('Case Closed','good',
+`You lay it out in the lounge. The glass, the note, the minutes that don't add up. Bray denies it politely, then less politely, then not at all.\n\nBy the time the police come aboard, the tablets have been matched and the story is complete. Nobody walks off the ferry who shouldn't.\n\nThe captain shakes your hand. "Next time," he says, "don't go off duty on my boat."`);
+
+N.ending_perfect=E('Perfect Record','good',
+`You don't just name the killer. You name every person you ruled out, and why. The captain's log, the nephew in the washroom, the accountant's secret and the deadline that cleared her.\n\nBray has nowhere to go. The lounge is silent when you finish. Nobody walks off the ferry who shouldn't, and nobody leaves under suspicion they didn't earn.\n\nThe inspector who takes your statement at the dock reads it twice. "I'd hire you," she says, "but you'd make the rest of us look slow."`);
+
+N.ending_quiet=E('A Quiet Word','good',
+`You speak softly, and only to him. Bray doesn't argue. He asks for a moment, then another, and then tells you all of it, in the low, careful voice of a man who's practiced his lines for twenty-five years and is finally tired of them.\n\nYou walk him to the constables together, no scene, no shouting. The other passengers never learn his name until the morning papers.\n\nIt isn't quite justice with a flourish. But it's justice, and it's gentle.`);
+
+N.ending_doubt=E('Reasonable Doubt','neutral',
+`You hand the police everything you have and a very long list of questions. Bray lawyers up before the ramp touches the dock. He smiles at the cameras. He has a very good solicitor.\n\nMonths later, a second lab test turns up the tablets. It's too late for a clean arrest, but not too late for a trial. It's a long one.\n\nYou follow it in the papers.`);
+
+N.ending_walks=E('Smooth Talker','bad',
+`Bray listens, smiles, and thanks you for your thoroughness. When the ferry docks, he helps an elderly woman with her bags and walks into the night.\n\nThe police take statements for six hours. Nobody can prove a thing. The case file closes quietly on the words "undetermined."\n\nYou see him once more, years later, on a train. He tips his hat.`);
+
+N.ending_lifeboat=E('Man Overboard','bad',
+`Bray knows you know. You've shown him that much already, in the bag, in his bag. He doesn't wait for the dock.\n\nWhen the lounge empties, the starboard lifeboat is gone, and so is he, into the storm and the dark. The coast guard finds the boat two days later, empty.\n\nNobody ever finds the man.`);
+
+N.ending_wrong_captain=E('The Wrong Man','bad',
+`You point at Captain Holloway. The lounge goes silent. Ikeda produces the deck log, and the countersigned entries every ten minutes. Holloway never left the bridge.\n\n"I thought," says the captain slowly, "you were better than this."\n\nWhile the room argues, the real killer picks up his coat and walks off the ferry at 1:10, quietly, with everyone else.`);
+
+N.ending_wrong_priya=E('Half the Truth','bad',
+`You name Priya Nair. She goes white, then red, then confesses to the missing money, loudly, to everyone, in great detail.\n\nIt's not murder. Mags had given her until Monday. By the time that comes out, the real killer is long gone and Priya is a name in the papers for the wrong reason.\n\nYou got a confession. Just not the right one.`);
+
+N.ending_wrong_felix=E('The Heir Apparent','bad',
+`You name Felix Orrin. He stares at you with the wide, wounded eyes of a man who has been sick all night and just been blamed for it. Roz is on her feet before you finish: she could see the washroom door from the bar all night, and he never came out.\n\n"Wrong," she says quietly. The rest of the room says it louder.\n\nNobody asks who's right.`);
+
+N.ending_wrong_roz=E('Last Call','bad',
+`You name Roz Teague. She just looks at you, tired, and says, "I carried her drink and I told you everything I knew."\n\nThe room turns on you. By the time the argument ends, the ferry has docked and the passengers are streaming out into the night, and so is everyone who matters.\n\nRoz never speaks to you again.`);
+
+N.ending_docked=E('Last Boat In','bad',
+`The Marigold shudders against the dock. Floodlights, police, a gangway. Forty passengers file off, shaking out umbrellas, clutching bags.\n\nSomeone among them is a killer, and you can't prove which.\n\nThe police are polite. The coroner is thorough. The case stays open, and the person you needed sleeps well tonight.`);
+
+N.ending_natural=E('Natural Causes','bad',
+`You nod. "Heart failure," you tell the police, and the file says so. Dr. Bray thanks you warmly and offers to sign the certificate himself.\n\nIt's a year before anyone asks why Mags Orrin's heart tablets were never opened. By then the doctor has retired to a quiet house by the sea.\n\nYou think about it more than you'd like.`);
+
+const ENDING_IDS=Object.keys(N).filter(k=>N[k].end);
+
+/* ---------- ui ---------- */
+const view=document.getElementById('view'),hud=document.getElementById('hud'),nb=document.getElementById('nb'),nbsheet=document.getElementById('nbsheet');
+function endingsFound(){try{return JSON.parse(store.get('lastcrossing_endings')||'[]')}catch(e){return[]}}
+function saveEnding(id){const f=endingsFound();if(!f.includes(id)){f.push(id);store.set('lastcrossing_endings',JSON.stringify(f))}}
+
+function renderHud(){
+  hud.hidden=false;
+  const left=LIMIT-S.t,p=Math.min(1,S.t/LIMIT);
+  hud.innerHTML=`<div class="hrow"><div class="clock${left<=12?' warn':''}">${clockStr(S.t)}<small>docks 1:10 AM, ${Math.max(0,left)} min</small></div><button class="nbbtn" id="nbopen">Notebook (${clueCount()})</button></div>
+  <div class="route"><div class="line"></div><span class="port">Port Alder</span><span class="port r">Kestrel</span><div class="ferry" style="left:calc(${(p*100).toFixed(1)}% - ${(p*28).toFixed(1)}px)"><i></i><b></b></div></div>`;
+  document.getElementById('nbopen').onclick=openNotebook;
+}
+function cardHtml(id,extra=''){const c=CLUES[id];return `<${extra?'button':'div'} class="card ${extra}" ${extra?`data-id="${id}"`:''}><h4>${c.title}</h4><p>${clueText(c)}</p></${extra?'button':'div'}>`}
+function openNotebook(){
+  const ids=CLUE_IDS.filter(has);
+  nbsheet.innerHTML=`<h3 class="type">Case notebook</h3><p class="tip">${ids.length} of ${CLUE_IDS.length} clues found. Not all of them point the same way.</p>
+  <div class="cards">${ids.length?ids.map(i=>cardHtml(i)).join(''):'<p>Nothing yet. Go look at the body.</p>'}</div>
+  <div class="choices"><button class="c" id="nbclose">Close</button></div>`;
+  nb.classList.add('on');
+  document.getElementById('nbclose').onclick=()=>nb.classList.remove('on');
+}
+nb.onclick=e=>{if(e.target===nb)nb.classList.remove('on')};
+
+function paras(text){return text.split('\n\n').map(p=>p.startsWith('<div')?p:`<p>${p.replace(/\n/g,'<br>')}</p>`).join('')}
+function popMsg(){const m=S.msg?`<div class="msg ${S.msgCls||''}">${S.msg}</div>`:'';S.msg='';S.msgCls='';return m}
+
+function go(id,fx){
+  apply(fx);
+  let n=N[id];
+  const first=!has('v_'+id);S.k['v_'+id]=true;
+  if(first)apply(n.fx);
+  if(!n.end&&S.t>=LIMIT){id='ending_docked';n=N[id]}
+  window.scrollTo({top:0});
+  if(n.end)renderEnding(id,n);
+  else if(n.suspect)renderSuspect(id,n,false);
+  else if(n.casebuild)renderCase();
+  else renderNode(id,n);
+}
+
+function renderNode(id,n){
+  renderHud();
+  const choices=n.choices.filter(avail);
+  const locked=n.choices.filter(c=>!avail(c)&&!(c.not&&c.not.some(has))&&c.hint);
+  const msg=popMsg();
+  view.innerHTML=`<div class="reveal">${id==='intro'?`<div class="stamp">CASE FILE</div><h1 class="title">${n.title}</h1><p class="sub">The ferry docks at 1:10. Find the killer first.</p>`:`<h2 class="place">${n.title}</h2>`}${msg}${paras(T(n.text))}
+    <div class="choices">${choices.map((c,i)=>`<button class="c ${c.cls||''}" data-i="${i}">${c.t}${c.sub?`<small>${c.sub}</small>`:''}</button>`).join('')}${locked.map(c=>`<button class="c locked" disabled>${c.t} <em>(${c.hint})</em></button>`).join('')}</div></div>`;
+  view.querySelectorAll('button.c[data-i]').forEach(b=>b.onclick=()=>{const c=choices[+b.dataset.i];S.steps++;go(T(c.to),c.fx)});
+}
+
+/* interviews */
+function askQ(sid,q){
+  S.t+=q.cost;apply(q.fx);
+  S.k['asked_'+sid+'_'+q.id]=true;
+  (S.talk[sid]=S.talk[sid]||[]).push({q:q.q,a:q.a});
+}
+function showClue(sid,cid){
+  const D=SUSPECTS[sid];
+  S.k['shown_'+sid+'_'+cid]=true;S.t+=2;
+  let r=D.present[cid]||{a:D.dflt};
+  if(sid==='bray'&&has('bray_wary'))r={a:WARY};
+  apply(r.fx);
+  (S.talk[sid]=S.talk[sid]||[]).push({q:`You show them: ${CLUES[cid].title}`,a:r.a});
+  return r.ending?r.ending():null;
+}
+function renderSuspect(id,n,presenting){
+  const D=SUSPECTS[n.suspect],sid=n.suspect;
+  renderHud();
+  const msg=popMsg();
+  const asked=D.qs.filter(q=>has('asked_'+sid+'_'+q.id)),open=D.qs.filter(q=>!has('asked_'+sid+'_'+q.id));
+  const log=(S.talk[sid]||[]).map(x=>`<div class="q">&gt; ${x.q}</div><div class="a">${x.a}</div>`).join('');
+  const shown=CLUE_IDS.filter(c=>has(c)&&!has('shown_'+sid+'_'+c));
+  let body;
+  if(presenting){
+    body=`<p class="tip">Show them one of your clues. It costs 2 minutes.</p>
+    <div class="cards">${shown.length?shown.map(c=>cardHtml(c,'pick')).join(''):'<p>Nothing new to show them.</p>'}</div>
+    <div class="choices"><button class="c ghost" id="nevermind">Never mind</button></div>`;
+  }else{
+    body=`<div class="choices">${open.map((q,i)=>`<button class="c" data-q="${i}">${q.q}<small>${q.cost} min</small></button>`).join('')}
+      <button class="c risky" id="present"${shown.length?'':' disabled'}>Show them something from your notebook${shown.length?'':' (nothing new)'}</button>
+      <button class="c ghost" id="leave">Walk away</button></div>`;
+  }
+  view.innerHTML=`<div class="reveal"><div class="who"><b>${D.name}</b><span>${D.role}</span></div>${msg}
+    ${asked.length||(S.talk[sid]||[]).length?'':`<div class="a">${D.intro}</div>`}
+    <div class="talk">${log}</div>${body}</div>`;
+  const after=ending=>{
+    if(ending){S.steps++;return go(ending)}
+    if(S.t>=LIMIT){S.steps++;return go('ending_docked')}
+    renderSuspect(id,n,false);window.scrollTo({top:document.body.scrollHeight});
+  };
+  view.querySelectorAll('button[data-q]').forEach(b=>b.onclick=()=>{const q=open[+b.dataset.q];askQ(sid,q);S.steps++;after(null)});
+  const pr=document.getElementById('present');if(pr)pr.onclick=()=>renderSuspect(id,n,true);
+  const lv=document.getElementById('leave');if(lv)lv.onclick=()=>{S.steps++;go(n.back)};
+  const nm=document.getElementById('nevermind');if(nm)nm.onclick=()=>renderSuspect(id,n,false);
+  view.querySelectorAll('button.pick').forEach(b=>b.onclick=()=>{const e=showClue(sid,b.dataset.id);S.steps++;after(e)});
+}
+
+/* the case builder */
+function evalCase(ids){
+  const cats=new Set();
+  ids.forEach(i=>{
+    const c=CLUES[i];
+    if(c.cat==='means'||c.cat==='opportunity')cats.add(c.cat);
+    if(c.cat==='motive'&&has('ab_is_bray'))cats.add('motive');
+  });
+  return cats.size;
+}
+function renderCase(){
+  renderHud();
+  const ids=CLUE_IDS.filter(has);
+  view.innerHTML=`<div class="reveal"><h2 class="place"><small>Accusation</small>Dr. Anselm Bray</h2>
+    <p>A solid case needs a <b>means</b>, a <b>motive</b> and an <b>opportunity</b>. Pick up to ${MAX_PICK} clues to lay on the table. Clues that point somewhere else won't help you.</p>
+    <p class="tip" id="pcount">0 of ${MAX_PICK} chosen</p>
+    <div class="cards">${ids.length?ids.map(i=>cardHtml(i,'pickc')).join(''):'<p>You have nothing to show.</p>'}</div>
+    <div class="choices"><button class="c primary" id="lay" disabled>Lay out the case</button><button class="c ghost" id="cback">Not yet</button></div></div>`;
+  S.picked=[];
+  const upd=()=>{
+    document.getElementById('pcount').textContent=`${S.picked.length} of ${MAX_PICK} chosen`;
+    document.getElementById('lay').disabled=S.picked.length===0;
+    view.querySelectorAll('button.pickc').forEach(b=>b.classList.toggle('sel',S.picked.includes(b.dataset.id)));
+  };
+  view.querySelectorAll('button.pickc').forEach(b=>b.onclick=()=>{
+    const i=b.dataset.id,at=S.picked.indexOf(i);
+    if(at>=0)S.picked.splice(at,1);else if(S.picked.length<MAX_PICK)S.picked.push(i);
+    upd();
+  });
+  document.getElementById('cback').onclick=()=>{S.steps++;go('hub')};
+  document.getElementById('lay').onclick=()=>{
+    const n=evalCase(S.picked);S.steps++;
+    if(n>=3)go('confront');
+    else if(n===2)go('thin');
+    else go(has('bray_wary')?'ending_lifeboat':'ending_walks');
+  };
+}
+
+function renderEnding(id,n){
+  saveEnding(id);renderHud();
+  const found=endingsFound().length;
+  const label={good:'You solved it',neutral:'Not quite a clean win',bad:'The killer got away'}[n.rating];
+  view.innerHTML=`<div class="reveal"><h2 class="place"><small>The end</small></h2>${paras(n.text)}
+    <div class="end-card ${n.rating}"><h3>${n.title}</h3><div class="tag">${label}</div>
+    <div class="stats">${S.steps} moves, ${clockStr(S.t>LIMIT?LIMIT:S.t)} on the clock<br>Clues found: ${clueCount()} of ${CLUE_IDS.length}. Suspects cleared: ${cleared()} of 3.<br>Endings found: ${found} of ${ENDING_IDS.length}</div></div>
+    <div class="choices"><button class="c primary" id="again">Take the case again</button>
+    <button class="c ghost" id="endlist">See the endings you've found</button></div></div>`;
+  document.getElementById('again').onclick=start;
+  document.getElementById('endlist').onclick=()=>showEndings(()=>renderEnding(id,n));
+}
+function showEndings(back){
+  const f=endingsFound();
+  const items=ENDING_IDS.map(id=>{const n=N[id];
+    return f.includes(id)?`<div class="li ${n.rating}"><span>${n.title}</span><span class="r">${n.rating}</span></div>`
+      :`<div class="li locked"><span>Not found yet</span><span class="r">?</span></div>`}).join('');
+  view.innerHTML=`<div class="reveal"><h2 class="place">Endings</h2>
+    <p>${f.length} of ${ENDING_IDS.length} found. Who you question, what you find and how you build your case all change the outcome.</p>
+    <div class="list">${items}</div><div class="choices"><button class="c" id="back">Back</button></div></div>`;
+  document.getElementById('back').onclick=back;window.scrollTo({top:0});
+}
+function titleScreen(){
+  hud.hidden=true;
+  const f=endingsFound().length;
+  view.innerHTML=`<div class="reveal"><div class="stamp">CASE FILE</div><h1 class="title">The Last Crossing</h1>
+    <p class="sub">A mystery you solve.</p>
+    <p>A storm. A late ferry. A dead woman in the first-class lounge and five people who each have something to hide. You have until the ferry docks at 1:10 to find out which of them did it.</p>
+    <p>You can't do everything. Every question, search and walk across the deck costs minutes, and the ferry doesn't wait. Collect clues, show them to suspects, and see who flinches. There are ${ENDING_IDS.length} endings.</p>
+    <div class="choices"><button class="c primary" id="begin">Open the case file</button>
+    ${f?`<button class="c ghost" id="endlist">Endings found: ${f} of ${ENDING_IDS.length}</button>`:''}</div>
+    <p class="note">The little ferry at the top creeps toward the dock as you work. Tap Notebook any time to see what you've found.</p></div>`;
+  document.getElementById('begin').onclick=start;
+  const e=document.getElementById('endlist');if(e)e.onclick=()=>showEndings(titleScreen);
+}
+function start(){newGame();go('intro')}
+newGame();titleScreen();
+</script>
+</body>
+</html>
