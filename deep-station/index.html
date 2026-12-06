@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Deep Station</title>
+<style>
+:root{
+  --bg:#070a0a;
+  --panel:#0b120b;
+  --text:#8aa88a;
+  --bright:#39ff6a;
+  --pale:#b7e6b7;
+  --amber:#e8a33d;
+  --end:#040604;
+  --line:#1d2b1d;
+  --red:#d4483b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(ellipse at 20% 8%, rgba(138,168,138,.09), transparent 60%),
+    radial-gradient(ellipse at 82% 88%, rgba(57,255,106,.05), transparent 55%),
+    radial-gradient(ellipse at 60% 42%, rgba(138,168,138,.06), transparent 50%);
+  background-attachment:fixed;
+  color:var(--text);
+  font-family:Georgia,'Times New Roman',serif;
+  font-size:17px;line-height:1.6;min-height:100vh;
+}
+.wrap{max-width:640px;margin:0 auto;padding:14px 18px 90px}
+.hud{position:sticky;top:0;z-index:3;margin:0 -18px 18px;padding:10px 18px;
+  background:linear-gradient(var(--bg) 78%,transparent);font-size:14px}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.clock{color:var(--pale);font-size:20px;font-weight:600;letter-spacing:.5px;font-family:'Courier New',monospace}
+.clock small{font-size:13px;font-weight:400;color:var(--text);margin-left:6px}
+.clock.warn{color:var(--amber)}
+.clock.crit{color:var(--amber);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.meter{display:flex;align-items:center;gap:7px}
+.meter .bar{width:90px;height:8px;background:#12200f;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.meter .fill{height:100%;background:var(--bright);transition:width .4s}
+.meter.low .fill{background:var(--amber)}
+.meter .n{font-family:'Courier New',monospace;color:var(--pale)}
+.inv{color:var(--text);margin-top:2px;font-size:14px}
+.inv b{color:var(--pale);font-weight:600}
+
+h1.title{font-size:52px;line-height:1;font-weight:400;margin:28px 0 6px;letter-spacing:1px;color:var(--pale)}
+h1.title em{font-style:normal;color:var(--bright);font-weight:700}
+h2.place{font-size:25px;font-weight:600;margin:4px 0 12px;color:var(--pale)}
+h2.place small{display:block;font-size:14px;font-weight:400;color:var(--text);margin-bottom:2px}
+p{margin:0 0 1em}
+.sub{color:var(--text);font-size:18px;margin-bottom:22px}
+.scene{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:6px;background:#000}
+.scene img{display:block;width:100%;height:auto}
+.spot{position:absolute;transform:translate(-50%,-50%);background:rgba(4,6,4,.78);color:var(--bright);
+  border:1px solid var(--bright);border-radius:20px;padding:4px 10px;font:13px/1.3 Georgia,serif;
+  cursor:pointer;white-space:nowrap}
+.spot:hover,.spot:focus-visible{background:var(--bright);color:var(--end);outline:none}
+.spot .dot{color:var(--bright)}
+.spot:hover .dot{color:var(--end)}
+.exam{background:var(--panel);border-left:3px solid var(--bright);padding:10px 12px;margin:12px 0;font-size:15px;color:var(--pale);min-height:1.4em}
+.exam.clue{color:var(--pale)}
+.exam .hint{font-style:italic;color:var(--text);font-size:14px}
+.msg{background:var(--panel);border-left:3px solid var(--amber);color:var(--pale);padding:8px 12px;margin:0 0 1em;font-size:15px}
+.choices{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+button.c{
+  font:inherit;font-size:16.5px;text-align:left;cursor:pointer;color:var(--pale);
+  background:var(--panel);border:none;border-left:3px solid var(--bright);border-radius:3px;
+  padding:12px 14px;
+}
+button.c:hover,button.c:focus-visible{border-left-color:var(--pale);background:#101b10;outline:none}
+button.c.risky{border-left-color:var(--amber)}
+button.c.ghost{background:transparent;color:var(--text);border:1px solid var(--line);border-left:3px solid var(--line)}
+button.c.primary{font-size:19px;font-weight:700;border-left-color:var(--bright)}
+button.c.locked{opacity:.5;cursor:not-allowed;background:var(--panel)}
+button.c.locked em{font-style:normal;font-size:14px;color:var(--text)}
+.end-card{background:var(--end);color:var(--pale);border-top:6px solid var(--text);padding:16px 18px;margin:22px 0}
+.end-card.good{border-top-color:var(--bright)}
+.end-card.bad{border-top-color:var(--red)}
+.end-card.neutral{border-top-color:var(--amber)}
+.end-card h3{margin:0 0 2px;font-size:27px;color:var(--pale)}
+.end-card .tag{font-size:14px;opacity:.75;color:var(--text)}
+.end-card .stats{font-size:14px;margin-top:10px;opacity:.85;color:var(--text)}
+.list{margin:14px 0;display:flex;flex-direction:column;gap:6px}
+.li{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;background:var(--panel);color:var(--pale);border-left:5px solid #2a3a2a;font-size:16px}
+.li.good{border-left-color:var(--bright)}.li.bad{border-left-color:var(--red)}.li.neutral{border-left-color:var(--amber)}
+.li.locked{background:rgba(0,0,0,.3);color:var(--text)}
+.li .r{font-size:13px;opacity:.75}
+.note{font-size:14px;color:var(--text);margin-top:26px}
+.reveal{animation:fade .5s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.reveal,.clock.crit{animation:none}.meter .fill{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud" id="hud" hidden></div>
+  <main id="view"></main>
+</div>
+
+<script>
+/* ---------- storage that survives sandboxed viewers ---------- */
+const store={mem:{},get(k){try{return localStorage.getItem(k)}catch(e){return this.mem[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){this.mem[k]=v}}};
+
+/* ---------- constants ---------- */
+const DEADLINE=12;          // half-hour turns between 00:00 and 06:00
+const STORE_KEY='deepStationV01';
+const ITEMS={logbook:'Logbook'};
+const FLAG_LABELS={
+  stone_jettisoned:'Stone jettisoned',stone_studied:'Stone studied',stone_cased:'Stone cased',
+  voice_trusted:'Voice trusted',sonar_tracked:'Contact tracked',crew_warned:'Crew warned',
+  pod_ready:'Pod ready',hull_breached:'Hull breached',flood:'Flooding',stone_seen:'Stone seen',
+  voice_heard:'Voice heard',scrubber_fixed:'Scrubber swapped',knock_heard:'Knocking heard'
+};
+
+let S;
+function newGame(){S={hull:100,o2:100,t:0,k:{},steps:0,msg:'',exam:'',loc:'control'};}
+const has=k=>!!S.k[k];
+function avail(c){
+  if(c.need&&!c.need.every(has))return false;
+  if(c.any&&!c.any.some(has))return false;
+  if(c.not&&c.not.some(has))return false;
+  return true;
+}
+function apply(fx){
+  if(!fx)return;
+  if(fx.hull!==undefined)S.hull=Math.max(0,Math.min(100,S.hull+fx.hull));
+  if(fx.o2!==undefined)S.o2=Math.max(0,Math.min(100,S.o2+fx.o2));
+  if(fx.min)S.t+=fx.min;
+  if(fx.toDawn)S.t=DEADLINE;
+  (fx.use||[]).forEach(k=>delete S.k[k]);
+  (fx.add||[]).forEach(k=>S.k[k]=true);
+  if(fx.info){S.msg=fx.info}
+}
+const T=t=>typeof t==='function'?t():t;
+const HINT={
+  stone_seen:'examine the specimen tank first',
+  knock_heard:"the knocking hasn't started yet",
+  pod_ready:'prep the pod first',
+  logbook:'take the logbook from the Control Room',
+  crew_warned:'wake the crew first',
+  stone_studied:'study the stone in the Lab first',
+  sonar_tracked:'track the contact on the sonar first',
+  voice_heard:'listen to the radio in the Crew Quarters first',
+  voice_trusted:'answer the voice first',
+  hull_breached:'there is no breach to patch'
+};
+function lockHint(c){
+  if(c.hint)return c.hint;
+  if(c.need){const m=c.need.find(k=>!has(k));if(m&&HINT[m])return HINT[m]}
+  return '';
+}
+function clockStr(t){
+  const m=t*30,h=Math.floor(m/60),mm=m%60;
+  return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+}
+
+/* ---------- story ---------- */
+const N={};
+const SCENES={
+  control:'images/scene-control.jpg',lab:'images/scene-lab.jpg',quarters:'images/scene-quarters.jpg',
+  engine:'images/scene-engine.jpg',airlock:'images/scene-airlock.jpg',dome:'images/scene-dome.jpg',
+  pod:'images/scene-pod.jpg'
+};
+const ROOM_NAME={control:'Control Room',lab:'The Lab',quarters:'Crew Quarters',engine:'Engine Room',airlock:'Airlock / Moon Pool',dome:'Observation Dome',pod:'Escape Pod Bay'};
+
+N.control={
+  title:'Control Room',scene:'control',
+  text:()=>`00:00. Station Hadal, 10,900 metres down. Six crew asleep behind you, one engineer on watch: you, June Park. The hull ticks as it cools. Somewhere below the floor, something taps — three times, stops, three times again, like it knows the rhythm of a human knock.${S.t>=2?`\n\nThe knocking is louder now. It keeps perfect time with the second hand.`:'The knocking is faint tonight. It will not stay faint.'}${has('sonar_tracked')?`\n\nThe sonar contact is still there. It is shaped exactly like this station.`:''}`,
+  spots:[
+    {x:18,y:30,label:'Sonar screen',clue:true,fx:{add:['sonar_tracked']},ex:`The sonar sweeps green across the dark. One contact, holding station fifty metres off the port side. Its outline is wrong in a way that takes you a second to place: it is shaped exactly like Station Hadal. Same dome. Same legs. Same dish. It has been there for three days. It has not moved.`},
+    {x:68,y:45,label:'Hatch wheel',ex:`The wheel is cold and still. It hasn't moved since the evening shift dogged it shut. The paint on the spokes is worn smooth where a hundred hands have gripped it.`},
+    {x:35,y:85,label:'Logbook',clue:true,fx:{add:['logbook']},ex:`You take the logbook. Three days of entries in Dr. Anselm's neat hand: "Day 41: drone recovered a stone from Vent 9. Black. Warm to the touch at 2°C water. Hums at 17 hertz." The last line is underlined twice: "It hums back when you hum." You keep the logbook. Whatever happens tonight, someone should know what happened here.`}
+  ],
+  choices:[
+    {t:'Go to the Lab',to:'lab',fx:{min:1}},
+    {t:'Go to the Crew Quarters',to:'quarters',fx:{min:1}},
+    {t:'Go to the Engine Room',to:'engine',fx:{min:1}},
+    {t:'Go to the Airlock',to:'airlock',fx:{min:1}},
+    {t:'Go to the Observation Dome',to:'dome',fx:{min:1}},
+    {t:'Go to the Escape Pod Bay',to:'pod',fx:{min:1}},
+    {t:"Follow the voice's directions",to:'ending_silence',need:['voice_trusted'],fx:{min:1},cls:'risky'},
+    {t:'Wait out the half hour',to:'control',fx:{min:1,o2:-2},cls:'ghost'},
+    {t:'Seal the station and wait for the relief sub',to:'dawn',fx:{toDawn:1}}
+  ]
+};
+
+N.lab={
+  title:'The Lab',scene:'lab',
+  text:`The lab smells of ozone and cold seawater. The specimen tank glows green in the middle of the room. Inside it, the stone hangs in the water, black and warm, humming at a frequency you feel in your teeth. It was pulled from Vent 9 three days ago. It has not cooled down once.`,
+  spots:[
+    {x:50,y:40,label:'Specimen tank',clue:true,fx:{add:['stone_seen']},ex:`The stone is the size of a fist, black as the water outside, and warm — warm enough that the water around it shivers. A thin line of bubbles rises from it in a steady rhythm. In. Out. In. Out. Like breathing.`},
+    {x:20,y:55,label:'Microscope',ex:`A smear of the stone's dust under the lens. The cells — if they are cells — are warm, and they pulse, and they are all facing the same direction. Towards the vent. Towards home.`},
+    {x:82,y:45,label:'Sample fridge',ex:`Rows of sealed samples from the vent field. Rock, water, silt, one very confused crab. All of them are cold. Only the stone in the tank is warm.`}
+  ],
+  choices:[
+    {t:'Study the stone properly',to:'lab',need:['stone_seen'],not:['stone_studied'],fx:{min:1,o2:-5,add:['stone_studied'],info:'You run the full panel: mass, heat, sound. The stone is a lure. It hums the shape of a safe place — a station, a light, a voice like yours — and something out there has been listening to it for three days.'}},
+    {t:'Jettison the stone through the moon pool',to:'lab',need:['stone_seen'],not:['stone_jettisoned','stone_cased'],fx:{min:1,hull:-10,add:['stone_jettisoned'],info:'You winch the tank to the moon pool and drop the stone into the black. It falls without a splash. The humming stops. Outside, the knocking stops too — and for the first time all night, that silence is worse.'}},
+    {t:'Seal the stone in a sample case',to:'lab',need:['stone_seen'],not:['stone_jettisoned','stone_cased'],fx:{min:1,add:['stone_cased'],info:'You lock the stone in the lead-lined sample case. It keeps humming, muffled now, like a wasp in a jar.'}},
+    {t:'Vent the lab to clear the smell',to:'lab',fx:{min:1,o2:-25},cls:'risky',info:'Cold air rushes in. The smell goes. So does a quarter of your oxygen.'},
+    {t:'Return to the Control Room',to:'control',fx:{min:1}}
+  ]
+};
+
+N.quarters={
+  title:'Crew Quarters',scene:'quarters',
+  text:`Six bunks, six sleeping crew, six slow breaths in the dark. Dr. Anselm, the biologist. Okafor, the pilot. Reyes, the medic. Ito, the geologist. Marsh, the cook. Voss, the captain. They sleep through the knocking. You envy them, and you don't.`,
+  spots:[
+    {x:20,y:50,label:'Bunks',ex:`Six bunks in a row, curtains drawn. Reyes mutters in her sleep. Voss snores, steady as a metronome. None of them have woken once, not through three nights of knocking. You checked. Twice.`},
+    {x:50,y:30,label:'Photos on the wall',ex:`Taped-up photos: the crew on the deck of the support ship, sunburnt and laughing; Anselm holding up the drone like a trophy; a dog asleep on a pile of wetsuits. People with surface lives. People who expect to go home.`},
+    {x:80,y:55,label:'Radio',clue:true,fx:{add:['voice_heard']},ex:`The radio's green light blinks. It shouldn't be on — the night channel is dead quiet at this depth. You lean in. Static. Then, in your own voice: "June. Open the lower hatch. It's warm down there."`}
+  ],
+  choices:[
+    {t:'Wake the crew',to:'quarters',not:['crew_warned'],fx:{min:1,add:['crew_warned'],info:'You wake them one by one. They grumble, then they hear the knocking, and the grumbling stops. Voss is already pulling on his boots. "Good call, Park. Nobody sleeps through this twice."'}},
+    {t:'Answer the voice',to:'quarters',need:['voice_heard'],not:['voice_trusted'],fx:{min:1,o2:-5,add:['voice_trusted'],info:'"Who is this?" you whisper. "You," the voice says, in your voice, warmly. "I\'m you, from the warm side of the water. Open the lower hatch and I\'ll show you." You believe it. God help you, you believe it.'}},
+    {t:'Open all the vents to air the room out',to:'quarters',fx:{min:1,o2:-25},cls:'risky',info:'Fresh air floods the room. So does the smell of the deep. A quarter of your oxygen hisses away into the walls.'},
+    {t:'Return to the Control Room',to:'control',fx:{min:1}}
+  ]
+};
+
+N.engine={
+  title:'Engine Room',scene:'engine',
+  text:`The engine room is the station's heart: pressure valves ticking, coolant pipes sweating, the reactor glowing green behind its cage. Everything here is old, loud, and honest. Nothing here hums. Nothing here knocks.`,
+  spots:[
+    {x:22,y:45,label:'Pressure valves',ex:`The valves tick in their housings. Pressure is high but steady. One of them — the intake — is stencilled with a warning triangle. The ballast vent beside it is plain steel. You make a note of which is which.`},
+    {x:50,y:35,label:'Coolant pipes',ex:`Coolant runs through the pipes in a slow green loop. You put your hand on one: warm. The reactor is working harder than it should. Something outside is pulling heat off the hull.`},
+    {x:78,y:55,label:'Reactor',ex:`The reactor glows green behind its cage, steady as a held breath. It has never once complained. You find that reassuring, and then you find it strange, because everything else on this station has started complaining this week.`}
+  ],
+  choices:[
+    {t:'Swap the O2 scrubber',to:'engine',not:['scrubber_fixed'],fx:{min:1,o2:40,add:['scrubber_fixed'],info:'New scrubber in, old one out. The air tastes clean again. Oxygen up.'}},
+    {t:'Patch the hull breach',to:'engine',need:['hull_breached'],fx:{min:1,hull:35,o2:-5,use:['hull_breached'],info:'You weld the patch plate over the split seam. The groaning stops. Hull up — but the patch is thin, and you know it.'}},
+    {t:'Open the sea-water intake',to:'ending_flood',fx:{min:1},cls:'risky'},
+    {t:'Open the ballast vent',to:'engine',fx:{min:1,hull:5,o2:-5},info:'The ballast vent sighs open and the pressure eases a fraction. Hull up a little.'},
+    {t:'Overpressure the coolant lines',to:'engine',fx:{min:1,hull:-30},cls:'risky',info:'The lines scream. Pressure spikes, the hull groans, and a seam somewhere lets go with a sound like a gunshot.'},
+    {t:'Purge the scrubbers',to:'engine',fx:{min:1,o2:-30},cls:'risky',info:'You purge the scrubbers to clear a fault that isn\'t there. A third of your oxygen goes with it.'},
+    {t:'Return to the Control Room',to:'control',fx:{min:1}}
+  ]
+};
+
+N.airlock={
+  title:'Airlock / Moon Pool',scene:'airlock',
+  text:`The airlock smells of rubber and salt. The diving suit hangs on its hook, empty arms out, like it's waiting for someone to climb inside. Below the grate, the moon pool is black and still — a hole in the floor of the world, opening straight down into the trench. The knocking is loudest here. Three taps. Stop. Three taps.`,
+  spots:[
+    {x:50,y:35,label:'Airlock hatch',ex:`The hatch wheel is dogged tight. Beyond it, the lock, and beyond that, 10,900 metres of black water pressing in with the weight of a mountain. The knocking comes through the metal anyway. Patient. Polite. Three taps.`},
+    {x:20,y:50,label:'Diving suit',fx:{add:['suit_seen']},ex:`The suit hangs limp on its hook. Its oxygen line is frayed where it meets the helmet — a slow leak, not a tear, but enough. Whoever dives in this suit is borrowing time.`},
+    {x:50,y:85,label:'Moon pool water',ex:`The water in the moon pool is black and perfectly still, like a hole cut in the floor. Something moves under the surface — or the surface moves, and you can't tell which.`}
+  ],
+  choices:[
+    {t:'Open the airlock',to:'ending_knock',need:['knock_heard'],fx:{min:1},cls:'risky'},
+    {t:'Put on the suit and dive out',to:'ending_blackwater',fx:{min:1},cls:'risky'},
+    {t:'Open the moon-pool gate',to:'airlock',not:['flood'],fx:{min:1,hull:-40,add:['flood','hull_breached'],info:'The gate grinds open. Black water rushes up into the airlock and slams against the inner door. The station shudders. Alarms you silenced three nights ago would be screaming now.'},cls:'risky'},
+    {t:'Force the outer hatch',to:'airlock',fx:{min:1,hull:-35,add:['hull_breached']},cls:'risky',info:'You lean on the wheel and force the hatch. It gives an inch. Seawater sprays in a freezing jet before you dog it shut again. The hull screams.'},
+    {t:'Return to the Control Room',to:'control',fx:{min:1}}
+  ]
+};
+
+N.dome={
+  title:'Observation Dome',scene:'dome',
+  text:`The observation dome is the quietest room on the station: a bubble of glass and steel staring out into nothing. The porthole shows black water and the faint green glow of the station's own lights. And beyond them — fifty metres out, holding perfectly still — the shape. It is the size of the station. It is shaped like the station.`,
+  spots:[
+    {x:50,y:45,label:'Porthole',ex:`The porthole is cold against your palm. Outside: black water, drifting snow of marine matter, and the green smear of the station's lights on nothing. The dark is so complete it feels like a wall.`},
+    {x:62,y:55,label:'The shape',clue:true,fx:{add:['shape_seen']},ex:`There. In the dark, fifty metres out. A dome. Legs. A dish. It is the station — a perfect copy, hanging in the water, dark and unlit. It has been there for three days. It has not moved. It is waiting for the stone to come home.`},
+    {x:20,y:30,label:'Dome struts',ex:`The struts are thick steel, bolted and cross-braced, and they are all doing their job. You check them anyway. Twice. The dome has never been the problem. The dome is the only room where you can see what's coming.`}
+  ],
+  choices:[
+    {t:'Signal the shape with the dome lamp',to:'ending_contact',need:['stone_studied','sonar_tracked'],fx:{min:1}},
+    {t:'Crack the dome seal to clear the condensation',to:'dome',fx:{min:1,o2:-30},cls:'risky',info:'You crack the seal. Freezing air floods in and the glass clears — and a third of your oxygen goes with the fog.'},
+    {t:'Return to the Control Room',to:'control',fx:{min:1}}
+  ]
+};
+
+N.pod={
+  title:'Escape Pod Bay',scene:'pod',
+  text:`The escape pod bay is the smallest room on the station and the only one with a way out. The pod squats in its cradle like a steel egg: two seats, one parachute, one very loud rocket. The surface trunk hatch leads up — 10,900 metres of cable and hope. The launch lever is painted red, and someone has taped a note under it: "Only if you mean it."`,
+  spots:[
+    {x:50,y:50,label:'Escape pod',ex:`Two seats. One parachute. A rocket that has never been fired and, the manual promises, will work exactly once. The pod is the only thing on this station that was built to leave.`},
+    {x:80,y:60,label:'Launch lever',ex:`The lever is painted red and locked with a safety pin. The pin is out. Somebody — Voss, probably, on the first night of the knocking — pulled it and left it out. The lever is waiting.`},
+    {x:18,y:45,label:'Surface trunk hatch',ex:`The trunk hatch leads up through the cable run to the surface. Ten thousand nine hundred metres of dark water above you. The hatch is dogged shut, and the wheel is cold.`}
+  ],
+  choices:[
+    {t:'Prep the pod for launch',to:'pod',not:['pod_ready'],fx:{min:1,add:['pod_ready'],info:'Fuel, parachute, beacon, ballast. You run the checklist twice. The pod is ready. It has been ready for three days, really. It was just waiting for someone to admit it.'}},
+    {t:'Launch the pod',to:'ending_launch',need:['pod_ready','logbook'],fx:{min:1}},
+    {t:'Send the crew up in the pod, stay behind',to:'ending_keeper',need:['crew_warned','pod_ready'],fx:{min:1}},
+    {t:'Return to the Control Room',to:'control',fx:{min:1}}
+  ]
+};
+
+/* ---------- endings ---------- */
+const E=(title,rating,text)=>({end:true,title,rating,text});
+
+N.ending_surface=E('Surface Light','good',
+`You drop the stone and the night changes. The humming stops. The knocking stops. The sonar contact — the second station, the copy — turns slowly in the dark and sinks back towards the vent, the way a dog goes home when the whistle stops.\n\nAt 06:00 the relief sub's lights rise out of the black like a second sunrise. You surface with the logbook and a story nobody will believe. The stone is gone. The knocking is gone. The water is just water again.\n\nIt takes you a long time to trust quiet.`);
+
+N.ending_longway=E('The Long Way Up','good',
+`The rocket fires and the pod kicks off the cradle like a fist. Ten thousand nine hundred metres of black water, and then the parachute opens, and then there is sky — grey, ordinary, beautiful sky — and the support ship's deck under your feet.\n\nYou hand over the logbook. It is the only proof that any of it happened. The crew is alive because you wrote it all down, and because you knew when to leave.\n\nYou never go back down. Nobody asks you to.`);
+
+N.ending_contact=E('First Contact','good',
+`You flash the dome lamp in the stone's rhythm: three, stop, three. The shape answers. Not with light — with movement. It turns, slowly, towards the vent, and sinks.\n\nThe stone goes quiet in its tank. Whatever it was calling has gone home.\n\nAt 06:00 the relief sub docks and the night is just a night: a station, a crew, a logbook full of impossible things. The knocking never comes back. You spend the rest of your life wondering whether you made first contact — or said goodbye.`);
+
+N.ending_sample=E('The Sample','neutral',
+`You launch with the stone cased in lead, humming through the metal like a wasp in a jar. The pod breaches the surface and the support ship hauls you in.\n\nOn the deck, the case starts to hum louder. The lid moves. Just a little. Just once.\n\nDr. Anselm leans over it, smiling the way she smiles at a new species, and says: "June. We need to talk about what's in there."`);
+
+N.ending_shift=E('The Shift Ends','neutral',
+`At 06:00 the relief sub docks to a station that is done: flooded compartments, a patched seam, a logbook full of impossible things. The crew is alive. You are alive. Station Hadal is decommissioned within the month.\n\nYou never go back down. Nobody asks you to. But some nights, in a quiet house a long way from the sea, you wake up sure you heard three taps — stop — three taps — and you lie there in the dark, counting, until it stops.`);
+
+N.ending_keeper=E('The Keeper','neutral',
+`You put the crew in the pod — six of them, protesting, then not protesting, then gone in a flare of rocket light — and you stay.\n\nSomebody has to hold the station through the last hours. Somebody has to keep the lights on and the hull sealed and the knocking answered with silence. It is your watch.\n\nAt 06:00 the relief sub docks and finds you at the control desk, logbook open, coffee cold. "Somebody had to stay," you say. "It was my watch."`);
+
+N.ending_crush=E('Crush Depth','bad',
+`The hull gives way all at once, the way a held breath gives way. There is a sound like the whole ocean clearing its throat, and then the sea comes in, and then there is no station, no June, no logbook — only black water, and the shape outside, hanging perfectly still, watching the lights go out one by one.`);
+
+N.ending_knock=E('The Knock Answered','bad',
+`You open the airlock. The knocking stops.\n\nSomething steps in out of the black, wearing the shape of the station, wearing the shape of the water, wearing — for a moment, as it turns towards you — the shape of you. It says, in your voice: "Thank you for opening the door."\n\nThe hatch closes behind it. The knocking starts again, from the inside this time. Three taps. Stop. Three taps.`);
+
+N.ending_drowned=E('Drowned Signal','bad',
+`The air thins by degrees, the way a tide goes out. Your head goes light. Your hands go clumsy. The gauges blur green.\n\nThe last thing you hear is the radio, in your voice, saying: "June. Breathe. It's warm down there."\n\nYou don't. The station keeps humming to an empty room for the rest of the night.`);
+
+N.ending_silence=E('Silence','bad',
+`You follow the voice's directions down to the flooded module, just like it said. The water is warm. The voice was right: it is warm down there.\n\nThe door closes behind you. The radio stays on, talking to an empty room in your voice, for the rest of the night. "June. Open the lower hatch. It's warm down there."`);
+
+N.ending_flood=E('The Flood','bad',
+`You open the wrong hatch. The sea comes in like a train.\n\nCold black water slams across the engine room, takes your feet, takes the lights, takes the air. You get one hand on a pipe and hold on while the station fills around you, and the last thing you think is: the valve had a warning triangle on it. You saw it. You opened it anyway.`);
+
+N.ending_blackwater=E('Black Water','bad',
+`You dive out through the moon pool, the suit's line hissing behind you. The water is black and cold and huge, and the station's lights shrink above you like a green star going out.\n\nSomething takes your ankle. Gentle, as a hand. It does not pull. It waits, the way the knocking waited.\n\nThe last thing you see is the shape, hanging in the dark, waving.`);
+
+const ENDING_IDS=Object.keys(N).filter(k=>N[k].end);
+
+/* ---------- dawn / launch resolution ---------- */
+function dawnEnd(){
+  if(has('stone_jettisoned'))return 'ending_surface';
+  if(has('stone_cased'))return 'ending_sample';
+  return 'ending_shift';
+}
+function launchEnd(){
+  if(has('stone_cased'))return 'ending_sample';
+  return 'ending_longway';
+}
+
+/* ---------- ui ---------- */
+const view=document.getElementById('view'),hud=document.getElementById('hud');
+
+function endingsFound(){try{return JSON.parse(store.get(STORE_KEY)||'[]')}catch(e){return[]}}
+function saveEnding(id){const f=endingsFound();if(!f.includes(id)){f.push(id);store.set(STORE_KEY,JSON.stringify(f))}}
+
+function renderHud(){
+  hud.hidden=false;
+  const left=DEADLINE-S.t;
+  let cls='clock';if(left<=2)cls+=' crit';else if(left<=5)cls+=' warn';
+  const hullCls=S.hull<50?'meter low':'meter',o2Cls=S.o2<50?'meter low':'meter';
+  const flags=Object.keys(FLAG_LABELS).filter(has).map(k=>FLAG_LABELS[k]);
+  hud.innerHTML=`<div class="row"><div class="${cls}">${clockStr(S.t)}<small>story time. Relief sub docks at 06:00, ${Math.max(0,left*30)} min left</small></div>
+  <div class="${hullCls}">Hull <div class="bar"><div class="fill" style="width:${S.hull}%"></div></div><span class="n">${S.hull}</span></div>
+  <div class="${o2Cls}">O₂ <div class="bar"><div class="fill" style="width:${S.o2}%"></div></div><span class="n">${S.o2}</span></div></div>
+  <div class="inv">${flags.length?'<b>Known:</b> '+flags.join(' · '):'<b>Known:</b> nothing yet'}</div>`;
+}
+function paras(text){
+  return text.split('\n\n').map(p=>`<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
+}
+
+function go(id,fx){
+  apply(fx);
+  if(S.t>=2)S.k.knock_heard=true;
+  S.exam='';S.examClue=false;
+  if(id==='dawn')id=dawnEnd();
+  else if(id==='ending_launch')id=launchEnd();
+  let n=N[id];
+  if(!n){n=N.control;id='control'}
+  if(!n.end){
+    if(S.hull<=0){id='ending_crush';n=N[id]}
+    else if(S.o2<=0){id='ending_drowned';n=N[id]}
+    else if(S.t>=DEADLINE){id=dawnEnd();n=N[id]}
+  }
+  window.scrollTo({top:0});
+  if(n.end)renderEnding(id,n);
+  else renderNode(id,n);
+}
+
+function examineSpot(i){
+  const n=N[S.loc],sp=n.spots[i];
+  if(!sp)return;
+  if(sp.fx)apply(sp.fx);
+  S.exam=sp.ex;
+  S.examClue=!!sp.clue;
+  renderNode(S.loc,n);
+}
+
+function renderNode(id,n){
+  S.loc=id;
+  renderHud();
+  const choices=n.choices.filter(avail);
+  const locked=n.choices.filter(c=>!avail(c)&&lockHint(c));
+  const msg=S.msg?`<div class="msg">${S.msg}</div>`:'';S.msg='';
+  const exam=S.exam?`<div class="exam${S.examClue?' clue':''}">${S.exam}</div>`:`<div class="exam"><span class="hint">Tap something in the picture — examining is free, it costs no time.</span></div>`;
+  view.innerHTML=`<div class="reveal"><h2 class="place"><small>${ROOM_NAME[n.scene]||''}</small>${n.title}</h2>
+    <div class="scene"><img src="${SCENES[n.scene]}" alt="${n.title}">${n.spots.map((sp,i)=>`<button class="spot" data-s="${i}" style="left:${sp.x}%;top:${sp.y}%"><span class="dot">◉</span> ${sp.label}</button>`).join('')}</div>
+    ${exam}${msg}${paras(T(n.text))}
+    <div class="choices">${choices.map((c,i)=>`<button class="c ${c.cls||''}" data-i="${i}">${c.t}</button>`).join('')}${locked.map(c=>`<button class="c locked" disabled>${c.t} <em>(${lockHint(c)})</em></button>`).join('')}</div></div>`;
+  const pick=c=>{S.steps++;go(T(c.to),c.fx)};
+  view.querySelectorAll('button.c').forEach(b=>{if(!b.disabled)b.onclick=()=>pick(choices[+b.dataset.i])});
+  view.querySelectorAll('button.spot').forEach(b=>b.onclick=()=>examineSpot(+b.dataset.s));
+}
+
+function renderEnding(id,n){
+  saveEnding(id);renderHud();
+  const found=endingsFound().length;
+  const label={good:'You got out clean',neutral:'You got out, with strings',bad:'It went wrong'}[n.rating];
+  view.innerHTML=`<div class="reveal"><h2 class="place"><small>The end</small></h2>${paras(n.text)}
+    <div class="end-card ${n.rating}"><h3>${n.title}</h3><div class="tag">${label}</div>
+    <div class="stats">${S.steps} choices, finished at ${clockStr(S.t)}, hull ${S.hull}, O₂ ${S.o2}<br>Endings found: ${found} of ${ENDING_IDS.length}</div></div>
+    <div class="choices"><button class="c primary" id="again">Run it again, differently</button>
+    <button class="c ghost" id="endlist">See the endings you've found</button></div></div>`;
+  document.getElementById('again').onclick=start;
+  document.getElementById('endlist').onclick=()=>showEndings(()=>renderEnding(id,n));
+}
+
+function showEndings(back){
+  const f=endingsFound();
+  const items=ENDING_IDS.map(id=>{const n=N[id];
+    return f.includes(id)?`<div class="li ${n.rating}"><span>${n.title}</span><span class="r">${n.rating}</span></div>`
+      :`<div class="li locked"><span>Not found yet</span><span class="r">?</span></div>`}).join('');
+  view.innerHTML=`<div class="reveal"><h2 class="place">Endings</h2>
+    <p>${f.length} of ${ENDING_IDS.length} found. What you jettison, who you trust, and how much air you burn all change what's possible.</p>
+    <div class="list">${items}</div><div class="choices"><button class="c" id="back">Back</button></div></div>`;
+  document.getElementById('back').onclick=back;window.scrollTo({top:0});
+}
+
+function titleScreen(){
+  hud.hidden=true;
+  const f=endingsFound().length;
+  view.innerHTML=`<div class="reveal">
+    <div class="scene"><img src="images/scene-dome.jpg" alt="The Observation Dome"></div>
+    <h1 class="title">The Deep <em>Station</em></h1>
+    <p class="sub">Station Hadal, 10,900 metres down. One engineer on watch. Twelve half-hours until dawn.</p>
+    <p>June Park is alone on the night shift. The crew is asleep. Three days ago a drone brought up a black, warm, humming stone — and since then something has been tapping on the hull in a pattern, the sonar shows a contact shaped like the station itself, and the radio picks up a voice that sounds like June.</p>
+    <p>Every room is a picture you can poke at: tap the things in each scene to examine them — examining costs no time. The choices below the picture cost one half-hour each. Watch the hull. Watch the air. The relief sub docks at 06:00, and the night has to end somehow. There are ${ENDING_IDS.length} endings.</p>
+    <div class="choices"><button class="c primary" id="begin">Take the watch</button>
+    ${f?`<button class="c ghost" id="endlist">Endings found: ${f} of ${ENDING_IDS.length}</button>`:''}</div>
+    <p class="note">There is one clock. It only moves when you choose. Examining a picture is always free.</p></div>`;
+  document.getElementById('begin').onclick=start;
+  const e=document.getElementById('endlist');if(e)e.onclick=()=>showEndings(titleScreen);
+}
+
+function start(){newGame();go('control')}
+newGame();titleScreen();
+</script>
+</body>
+</html>
