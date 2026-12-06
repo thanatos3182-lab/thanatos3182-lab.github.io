@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Floor 58 - a heist you steer</title>
+<style>
+:root{
+  --blue:#12315f;
+  --deep:#0c2247;
+  --line:rgba(255,255,255,.075);
+  --chalk:#eaf1fb;
+  --paper:#f2eddc;
+  --ink:#14264a;
+  --grease:#e5483b;
+  --mist:#9fb4d6;
+  --gold:#f0c35a;
+  --green:#6fd19a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background-color:var(--blue);
+  background-image:
+    linear-gradient(var(--line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:32px 32px;
+  color:var(--chalk);
+  font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+  font-size:17px;line-height:1.6;min-height:100vh;
+}
+.wrap{max-width:640px;margin:0 auto;padding:14px 62px 90px 18px}
+@media (min-width:760px){.wrap{padding-right:18px}}
+
+/* the tower elevation: the one memorable device. your climb is drawn live. */
+#tower{position:fixed;right:10px;top:96px;bottom:24px;width:34px;z-index:2;display:none}
+#tower.on{display:block}
+#tower .shaft{position:absolute;left:6px;right:6px;top:0;bottom:0;border:1.5px solid var(--chalk);
+  background:repeating-linear-gradient(to top,transparent 0 9px,rgba(255,255,255,.18) 9px 10px)}
+#tower .fill{position:absolute;left:6px;right:6px;bottom:0;background:rgba(240,195,90,.35);border-top:2px solid var(--gold);transition:height .9s cubic-bezier(.3,.7,.2,1);height:0}
+#tower .vault{position:absolute;left:2px;right:2px;height:0;border-top:1.5px dashed var(--grease)}
+#tower .flag{position:absolute;right:-2px;transform:translateY(50%);font-size:12px;color:var(--gold);background:var(--deep);padding:0 4px;border:1px solid var(--gold);transition:bottom .9s cubic-bezier(.3,.7,.2,1);white-space:nowrap}
+@media (min-width:760px){#tower{right:calc(50% - 400px)}}
+
+.hud{position:sticky;top:0;z-index:3;margin:0 -62px 20px -18px;padding:10px 62px 10px 18px;
+  background:linear-gradient(var(--blue) 75%,transparent);font-size:14px;color:var(--mist)}
+@media (min-width:760px){.hud{margin:0 -18px 20px;padding:10px 18px}}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.clock{color:var(--chalk);font-size:20px;font-weight:600;letter-spacing:.5px}
+.clock small{font-size:13px;font-weight:400;color:var(--mist);margin-left:6px}
+.clock.warn{color:var(--gold)}
+.clock.crit{color:var(--grease);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.heat{display:flex;align-items:center;gap:7px}
+.lamps{display:flex;gap:4px}
+.lamp{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--mist);transition:all .3s}
+.lamp.on{background:var(--grease);border-color:var(--grease);box-shadow:0 0 8px var(--grease)}
+.inv{color:var(--chalk);opacity:.9;margin-top:2px}
+.inv b{font-weight:600;color:var(--gold)}
+
+h1.title{font-size:54px;line-height:1;font-weight:300;margin:30px 0 6px;letter-spacing:1px;font-family:"Century Gothic","Futura","Trebuchet MS",sans-serif}
+h1.title em{font-style:normal;color:var(--gold);font-weight:600}
+h2.place{font-size:25px;font-weight:600;margin:4px 0 12px;font-family:"Century Gothic","Futura","Trebuchet MS",sans-serif}
+h2.place small{display:block;font-size:14px;font-weight:400;color:var(--mist);margin-bottom:2px}
+p{margin:0 0 1em}
+.sub{color:var(--mist);font-size:18px;margin-bottom:22px}
+.comm{background:rgba(0,0,0,.25);border-left:3px solid var(--gold);padding:8px 12px;margin:0 0 1em;font-size:16px;color:#dfe8f7}
+.msg.info{background:var(--deep);border-left:3px solid var(--gold);color:var(--chalk);font-weight:400}
+button.c.locked{opacity:.55;cursor:not-allowed;background:#c9d5ea;box-shadow:none}
+button.c.locked em{font-style:normal;font-size:14px;color:#3a4d73}
+.msg{background:var(--grease);color:#fff;padding:8px 12px;margin:0 0 1em;font-weight:600;font-size:15px}
+
+.choices{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+button.c{
+  font:inherit;font-size:16.5px;text-align:left;cursor:pointer;color:var(--ink);
+  background:var(--paper);border:none;border-left:5px solid transparent;border-radius:3px;
+  padding:12px 14px;box-shadow:0 2px 0 rgba(0,0,0,.35);
+  transition:transform .12s, border-color .12s, box-shadow .12s;
+}
+button.c:hover,button.c:focus-visible{border-left-color:var(--grease);transform:translateY(-1px);box-shadow:0 3px 0 rgba(0,0,0,.35);outline:none}
+button.c:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+button.c.risky{border-left-color:var(--gold)}
+button.c.ghost{background:transparent;color:var(--mist);box-shadow:none;border:1px solid rgba(255,255,255,.2)}
+button.c.primary{font-size:19px;font-weight:600;border-left-color:var(--grease)}
+
+.timer{margin-top:16px;display:flex;align-items:center;gap:10px;font-weight:600;color:var(--gold)}
+.timer .track{flex:1;height:8px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2)}
+.timer .bar{height:100%;width:100%;background:var(--grease)}
+.timer .n{width:22px;text-align:right}
+.timernote{font-size:14px;color:var(--mist);margin-top:12px}
+
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:14px 0}
+.keys button{font:inherit;font-size:22px;font-weight:600;padding:12px 0;cursor:pointer;border:none;border-radius:3px;background:var(--paper);color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.keys button:active{transform:translateY(1px)}
+.keys .sm{font-size:15px;background:#c9d5ea}
+.display{font-size:36px;letter-spacing:12px;font-weight:600;background:var(--deep);border:1.5px solid var(--chalk);padding:8px 14px;max-width:300px;text-align:center;margin-top:8px}
+.notes{background:rgba(0,0,0,.25);border:1px dashed var(--mist);padding:10px 14px;font-size:15px;margin:10px 0}
+.notes div{margin:3px 0}
+
+.end-card{background:var(--paper);color:var(--ink);border-top:6px solid var(--mist);padding:16px 18px;margin:22px 0;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.end-card.good{border-top-color:var(--green)}
+.end-card.bad{border-top-color:var(--grease)}
+.end-card.neutral{border-top-color:var(--gold)}
+.end-card h3{margin:0 0 2px;font-size:27px;font-family:"Century Gothic","Futura","Trebuchet MS",sans-serif}
+.end-card .tag{font-size:14px;opacity:.75}
+.end-card .stats{font-size:14px;margin-top:10px;opacity:.85}
+
+.list{margin:14px 0;display:flex;flex-direction:column;gap:6px}
+.li{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;background:var(--paper);color:var(--ink);border-left:5px solid #b6bdcc;font-size:16px}
+.li.good{border-left-color:var(--green)}.li.bad{border-left-color:var(--grease)}.li.neutral{border-left-color:var(--gold)}
+.li.locked{background:rgba(0,0,0,.25);color:var(--mist)}
+.li .r{font-size:13px;opacity:.75}
+.note{font-size:14px;color:var(--mist);margin-top:26px}
+.opt{display:flex;gap:10px;align-items:center;margin-top:18px;font-size:15px;color:var(--mist)}
+.opt input{width:20px;height:20px}
+.reveal{animation:fade .5s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.reveal,.clock.crit{animation:none}#tower .fill,#tower .flag{transition:none}}
+</style>
+</head>
+<body>
+<div id="tower"><div class="shaft"></div><div class="fill" id="tfill"></div><div class="vault" id="tvault"></div><div class="flag" id="tflag">0</div></div>
+<div class="wrap">
+  <div class="hud" id="hud" hidden></div>
+  <main id="view"></main>
+</div>
+
+<script>
+/* ---------- storage that survives sandboxed viewers ---------- */
+const store={mem:{},get(k){try{return localStorage.getItem(k)}catch(e){return this.mem[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){this.mem[k]=v}}};
+
+/* ---------- constants ---------- */
+const START_MIN = 23*60+10;   // 11:10 PM
+const LOCKDOWN  = 90;         // minutes until 12:40 AM
+const TOP_FLOOR = 62;
+const VAULT_FLOOR = 58;
+const ITEMS={tablet:'Hacking tablet',emp:'EMP pulse (1 charge)',cutter:'Glass cutter',keycard:'Stolen keycard',uniform:'Catering jacket',radio:'Guard radio',drive:'The drive'};
+const INTEL={
+  clue_plaque:'Lobby plaque: EST. 1994',
+  clue_manifest:"Manifest: gala marks 32 years of Halcyon, event year 2026",
+  clue_code:"Vance's rule: last two digits of the founding year, then the floor number",
+  ivo_suspect:'Ivo emailed Meridian Capital'
+};
+
+let S;
+function newGame(){S={heat:0,t:0,k:{},steps:0,last:0,floor:0,msg:'',msgCls:'',vis:{}};}
+const has=k=>!!S.k[k];
+function avail(c){
+  if(c.need&&!c.need.every(has))return false;
+  if(c.any&&!c.any.some(has))return false;
+  if(c.not&&c.not.some(has))return false;
+  return true;
+}
+function apply(fx){
+  if(!fx)return;
+  if(fx.heat)S.heat=Math.max(0,Math.min(10,S.heat+fx.heat));
+  if(fx.min)S.t+=fx.min;
+  (fx.use||[]).forEach(k=>delete S.k[k]);
+  (fx.add||[]).forEach(k=>S.k[k]=true);
+  if(fx.info){S.msg=fx.info;S.msgCls='info'}
+}
+const T=t=>typeof t==='function'?t():t;
+const HINT={tablet:'needs the hacking tablet',emp:'needs an EMP charge',cutter:'needs the glass cutter',keycard:'needs a keycard',uniform:'needs a catering jacket'};
+function lockHint(c){
+  if(c.hint)return c.hint;
+  if(c.need){const m=c.need.find(k=>!has(k));if(m&&HINT[m])return HINT[m]}
+  return '';
+}
+function clockStr(t){
+  let m=(START_MIN+t)%1440,h=Math.floor(m/60),mm=m%60;
+  const ap=h>=12?'PM':'AM';h=h%12||12;
+  return h+':'+String(mm).padStart(2,'0')+' '+ap;
+}
+
+/* ---------- story ---------- */
+const N={};
+const comm=s=>`<div class="comm">${s}</div>`;
+
+N.start={
+  title:'Floor 58',floor:0,
+  text:`11:10 PM. Halcyon Tower rises sixty-two floors above the harbor, every window lit for the Founders' Gala. On the 58th floor is a vault the company swears doesn't exist, and in it, a drive that proves what Halcyon buried after the Marrow Creek trial.\n\nYour client wants that drive. At 12:40 the fireworks end and security seals every floor. That's your window.\n\n${comm(`Wren, from the driver's seat, cracking sunflower seeds: "Ivo from IT is our inside man. He'll find you on 40. Now pick your kit. You can't carry everything."`)}`,
+  choices:[
+    {t:`Tablet and glass cutter. Hack what you can, cut what you can't.`,to:'entry',fx:{add:['tablet','cutter']}},
+    {t:`EMP pulse (one charge) and tablet. Kill the electronics once, hack the rest.`,to:'entry',fx:{add:['emp','tablet']}},
+    {t:`EMP pulse (one charge) and glass cutter. Loud, fast, no subtlety.`,to:'entry',fx:{add:['emp','cutter']}}
+  ]
+};
+
+N.entry={
+  title:'The way in',floor:0,
+  text:`Three doors into the same building.\n\n${comm(`Wren: "Your call. I'm parked at the loading dock whichever you pick."`)}`,
+  choices:[
+    {t:`Walk in the front with a forged invitation`,to:'lobby',fx:{min:3}},
+    {t:`Join the catering crew at the loading dock`,to:'dock',fx:{min:4}},
+    {t:`Climb the outside of the tower on the window-cleaning rig`,to:'rig',fx:{min:3}},
+    {t:`Call it off. This was a bad idea.`,to:'ending_walkaway'}
+  ]
+};
+
+N.lobby={
+  title:'The lobby',floor:0,
+  text:`Marble floors, a string quartet, champagne on silver trays. A bronze plaque by the elevators. Guards in tuxedos with earpieces scan every face. The elevators to the upper floors need a keycard.`,
+  choices:[
+    {t:`Study the plaque and the room`,to:'plaque',not:['clue_plaque'],fx:{min:2,add:['clue_plaque']}},
+    {t:`Mingle and listen for gossip`,to:'mingle',not:['clue_code'],fx:{min:4}},
+    {t:`Lift a keycard off the drunk executive at the bar`,to:'pickpocket',not:['keycard'],fx:{heat:1,min:3}},
+    {t:`Use the keycard on the elevators`,to:'elevator',need:['keycard']},
+    {t:`Slip into the stairwell and start climbing`,to:'stairs_low',fx:{min:1}},
+    {t:`Forget the job. Take a glass of champagne and watch the fireworks.`,to:'ending_party',cls:'ghost'}
+  ]
+};
+
+N.plaque={
+  title:'The plaque',floor:0,
+  text:`Bronze, polished daily: HALCYON BIOTECH. EST. 1994. Below it, in smaller letters, a motto about "building tomorrow." You note the year and move on.`,
+  choices:[{t:`Back to the room`,to:'lobby'}]
+};
+
+N.mingle={
+  title:'Small talk',floor:0,
+  text:`You drift between conversations. Most of it is stock prices and golf. Then a man in a waistcoat, three drinks deep, leans in:\n\n"Elias Vance, our fearless director. Keeps all his secrets in that vault upstairs, and the code's so stupid. Last two digits of the year we started, then the floor. He can't remember anything else!" He laughs. "Also, IT's here tonight, in a tux. Imagine."`,
+  fx:{add:['clue_code']},
+  choices:[{t:`Smile and drift away`,to:'lobby'}]
+};
+
+N.pickpocket={
+  title:'Light fingers',floor:0,
+  text:`He's very drunk. The card slides out of his jacket and into your sleeve. He looks up and mistakes you for a waiter.\n\n"Another champagne, my good man."`,
+  fx:{add:['keycard']},
+  choices:[
+    {t:`Bring him a champagne. Lay it on thick.`,to:'lobby',fx:{heat:-1,min:2}},
+    {t:`Walk away`,to:'lobby'}
+  ]
+};
+
+N.elevator={
+  title:'The elevator',floor:0,
+  text:`The reader blinks, hesitates, and lets you in. A camera glances over you from the corner. Floor 40.`,
+  fx:{heat:1,min:2},
+  choices:[{t:`Ride up`,to:'floor40',fx:{min:2}}]
+};
+
+N.stairs_low={
+  title:'The stairwell',floor:12,
+  text:`Concrete, handrails, the faint thump of the party below. Then boots, fast, coming up from underneath.\n\n${comm(`Wren: "Guard on the stairs. Do something."`)}`,
+  timer:7,
+  choices:[
+    {t:`Duck into the maintenance closet`,to:'floor40',fx:{min:12}},
+    {t:`Stumble and giggle like a lost guest`,to:'floor40',fx:{heat:1,min:12}},
+    {t:`Take him down quietly from the landing`,to:'floor40',fx:{heat:2,min:12,add:['radio']},cls:'risky'},
+    {t:`Freeze on the landing`,to:'floor40',fx:{heat:3,min:12},def:true}
+  ]
+};
+
+N.dock={
+  title:'The loading dock',floor:0,
+  text:`Steam, clatter, forty caterers in white jackets all shouting at once. Your fake badge works on the dock guard. A clipboard hangs by the freight elevator.`,
+  choices:[
+    {t:`Read the clipboard manifest`,to:'manifest',not:['clue_manifest'],fx:{min:1,add:['clue_manifest']}},
+    {t:`Borrow a catering jacket and a cart`,to:'dock',not:['uniform'],fx:{min:2,add:['uniform'],info:'You pick up a white jacket and a cart. Nobody looks twice.'}},
+    {t:`Pinch the catering manager's service keycard off her lanyard`,to:'dock',not:['keycard'],fx:{heat:1,min:2,add:['keycard'],info:'The card slides free. She never notices.'}},
+    {t:`Chat up the sous-chef`,to:'dock_chat',not:['v_dock_chat']},
+    {t:`Ride the freight lift up`,to:'freight',need:['uniform']},
+    {t:`Slip out of the kitchen into the stairwell`,to:'stairs_low',fx:{min:1}}
+  ]
+};
+
+N.dock_chat={
+  title:'The sous-chef',floor:0,
+  text:`"Gala, huh?" He wipes his hands. "Vance gives the same speech every year. 'Thirty-two years of Halcyon, and still going.' Nobody listens. Anyway, the freight lift's fine. Just look busy and nobody asks questions."`,
+  choices:[{t:`Back to the kitchen`,to:'dock'}]
+};
+
+N.manifest={
+  title:'The manifest',floor:0,
+  text:`A clipboard of gala logistics. The header reads: HALCYON BIOTECH FOUNDERS' GALA, celebrating 32 years of Halcyon. Event year: 2026. Below that, canape counts nobody will ever check.`,
+  choices:[{t:`Back to the kitchen`,to:'dock'}]
+};
+
+N.freight={
+  title:'The freight lift',floor:0,
+  text:`It smells like garlic and bleach. Nobody looks twice at a white jacket and a cart.`,
+  choices:[{t:`Ride to 40`,to:'floor40',fx:{min:5}}]
+};
+
+N.rig={
+  title:'The window rig',floor:0,
+  text:`The cleaning rig sits at the base of the tower. Sixty stories of glass above it, and a lot of wind.\n\n${comm(`Wren: "Last chance to use the front door."`)}`,
+  choices:[
+    {t:`Climb the cable ladder, slow and quiet`,to:'rig_climb',fx:{min:10}},
+    {t:`Ride the platform. It's loud, but it's fast.`,to:'rig_climb',fx:{heat:2,min:4},cls:'risky'},
+    {t:`Back out and pick another way in`,to:'entry'}
+  ]
+};
+
+N.rig_climb={
+  title:'Thirty stories up',floor:30,
+  text:`Wind pulls at your jacket. Floodlights begin to sweep the facade, one beam, then another, closing in.\n\n${comm(`Wren: "Hold on. They're checking the glass."`)}`,
+  timer:7,
+  choices:[
+    {t:`Press flat against the glass in the shadow band`,to:'floor40',fx:{min:8}},
+    {t:`Cut through the window with the glass cutter and slip inside`,to:'floor40',need:['cutter'],fx:{min:3}},
+    {t:`Swing along a ledge toward the balcony`,to:'floor40',fx:{heat:1,min:6},cls:'risky'},
+    {t:`Freeze`,to:'floor40',fx:{heat:3,min:8},def:true}
+  ]
+};
+
+N.floor40={
+  title:'Floor 40',floor:40,
+  text:`A dark floor of empty desks and sleeping monitors, lit in flashes as the fireworks rehearse outside. A server room hums at the end of the hall.\n\n${comm(`Wren: "Ivo's waiting in the server room. Don't be long."`)}`,
+  choices:[
+    {t:`Search the desks`,to:'desks',not:['v_desks'],fx:{min:4}},
+    {t:`Meet Ivo in the server room`,to:'ivo_meet',not:['v_ivo_meet'],fx:{min:3}},
+    {t:`Loop the floor's cameras with the tablet`,to:'floor40',need:['tablet'],not:['looped'],fx:{heat:-2,min:3,add:['looped'],info:'Cameras looped. The floor goes quiet.'}},
+    {t:`Take the executive elevator`,to:'exec_lift',need:['keycard']},
+    {t:`Take the stairs up`,to:'stairs_up'}
+  ]
+};
+
+N.desks={
+  title:'The desks',floor:40,
+  text:`Most of the drawers are empty. One has a printed email folded small.\n\nFrom: Ivo Marsh. To: Meridian Capital.\n"Arrival confirmed for tonight. Half up front."\n\nMeridian is Halcyon's biggest rival.\n\nUnder the email sits a staff badge someone forgot. You pocket that too.`,
+  fx:{add:['ivo_suspect','keycard']},
+  choices:[{t:`Pocket the email and move on`,to:'floor40'}]
+};
+
+N.ivo_meet={
+  title:'Ivo',floor:40,
+  text:`Ivo's in the server room, tie loose, laptop open. "Thank God. Okay. I can badge you into the security stairwell. It goes straight up to 57, one flight below the vault."\n\nHe smiles a little too fast.`,
+  choices:[
+    {t:`Follow his route`,to:'ivo_route',fx:{min:4}},
+    {t:`Confront him with the email`,to:'confront_ivo',need:['ivo_suspect'],hide:true},
+    {t:`Thank him and go on alone`,to:'floor40'}
+  ]
+};
+
+N.ivo_route={
+  title:'The security stairwell',floor:50,
+  text:`He badges you into a concrete stairwell that smells of dust and paint. "Fifty-seven. Left at the top. I've got your back."\n\nThe door clicks shut behind you. The light over the stairs turns red.`,
+  fx:{add:['ivo_trusted']},
+  choices:[{t:`Climb to 57`,to:'ambush',fx:{min:6}}]
+};
+
+N.ambush={
+  title:'Fifty-seven',floor:57,
+  text:`Four guards, rifles low. Vance's head of security steps out of the shadows. "Ivo said you'd come this way."\n\nSeven seconds before someone decides for you.`,
+  timer:7,
+  choices:[
+    {t:`Fire the EMP. Every light and sight in the corridor dies.`,to:'floor58',need:['emp'],fx:{heat:1,min:3,use:['emp']}},
+    {t:`Fight through them`,to:'floor58',fx:{heat:4,min:3},cls:'risky'},
+    {t:`Put your hands up`,to:'ending_betrayed'},
+    {t:`Freeze`,to:'ending_betrayed',def:true}
+  ]
+};
+
+N.confront_ivo={
+  title:'Ivo',floor:40,
+  text:`You slide the email across the desk. Ivo's face goes through three expressions and settles on tired.\n\n"Two million. They said nobody would get hurt." A pause. "I told Vance when you were arriving. He knows."`,
+  choices:[
+    {t:`"You're going to help me turn this around."`,to:'ivo_turned'},
+    {t:`Knock him out and tie him up with cable`,to:'floor40',fx:{heat:1,min:3,add:['ivo_out']}},
+    {t:`Walk away. Trust nothing.`,to:'floor40'}
+  ]
+};
+
+N.ivo_turned={
+  title:'A new plan',floor:40,
+  text:`Ivo swallows. "Okay. Okay. When Vance shows up, I'll say I caught you. Then I'll kill the vault lock from my laptop and seal his guards in. You'll have to give me a sign."\n\nYou've just made a plan with the man who sold you out an hour ago.`,
+  fx:{add:['ivo_ally']},
+  choices:[{t:`Head for the stairs`,to:'stairs_up'}]
+};
+
+N.exec_lift={
+  title:'The executive elevator',floor:40,
+  text:`Walnut and brass, with four cameras watching the car from every corner.`,
+  choices:[
+    {t:`Fry the cameras with the EMP`,to:'floor56',need:['emp'],fx:{min:2,use:['emp']}},
+    {t:`Smile at the lens. Act like staff.`,to:'floor56',need:['uniform'],fx:{heat:1,min:3}},
+    {t:`Just ride it and hope`,to:'floor56',fx:{heat:3,min:2},cls:'risky'},
+    {t:`Maybe not`,to:'floor40'}
+  ]
+};
+
+N.stairs_up={
+  title:'The long climb',floor:48,
+  text:`Sixteen flights. Your legs burn. Fireworks thump through the concrete. On 50, a door is propped open and someone's laughing on the other side.`,
+  choices:[
+    {t:`Keep climbing`,to:'floor56',fx:{heat:1,min:10}},
+    {t:`Cut across the 50th floor hallway in your catering jacket`,to:'floor56',need:['uniform'],fx:{min:6}},
+    {t:`Go back down`,to:'floor40',fx:{min:3}}
+  ]
+};
+
+N.floor56={
+  title:'Floor 56',floor:56,
+  text:`Vance's executive wing. Mahogany doors, a long glass corridor, and at the end of it a private lift to 58. Two guards at a desk watch the fireworks on a tablet.\n\n${comm(`Wren: "Twenty minutes of good cover left. Maybe less."`)}`,
+  choices:[
+    {t:`Slip along the glass wall past the guards`,to:'floor58',fx:{heat:2,min:5},cls:'risky'},
+    {t:`Hack the private lift`,to:'floor58',need:['tablet'],fx:{heat:1,min:4}},
+    {t:`Pull the fire alarm`,to:'alarm',fx:{heat:2,min:2},cls:'risky'},
+    {t:`Go back down`,to:'floor40',fx:{min:4}}
+  ]
+};
+
+N.alarm={
+  title:'Fire alarm',floor:56,
+  text:`The alarm shrieks. Sprinklers burst. Guards sprint past you toward the stairs, shouting.\n\nWorse, the tower's lockdown routine just woke up.\n\n${comm(`Wren: "It's sealing early. Move!"`)}`,
+  fx:{min:20},
+  choices:[
+    {t:`Run for the 58 lift while the guards are gone`,to:'floor58',fx:{min:2}},
+    {t:`Wait in the stairwell until the noise settles`,to:'floor58',fx:{min:8}}
+  ]
+};
+
+N.floor58={
+  title:'Floor 58',floor:58,
+  text:`A white corridor, a steel vault door, a four-digit keypad with one red light. This is it.`,
+  choices:[
+    {t:`Try the keypad`,to:'keypad'},
+    {t:`Bypass the lock with the tablet`,to:'vault_open',need:['tablet'],fx:{heat:2,min:5}},
+    {t:`Cut through the door with the glass cutter`,to:'vault_open',need:['cutter'],fx:{heat:3,min:7},cls:'risky'},
+    {t:`Back down to 56`,to:'floor56',fx:{min:2}}
+  ]
+};
+
+N.keypad={
+  title:'The vault keypad',floor:58,
+  keypad:{code:'9458',ok:'vault_open',back:'floor58'},
+  text:`Four digits. The brass sign by the door says 58. A wrong guess trips a silent alarm, so think about what you've seen and heard tonight.`
+};
+
+N.vault_open={
+  title:'The vault',floor:58,
+  fx:{add:['drive']},
+  text:()=>{
+    let s=`The door swings open. A single drive sits under glass on a velvet stand. You take it. Marrow Creek, in your palm.\n\nThen the lights come up behind you. Director Elias Vance, silver hair, whisky in hand.\n\n`;
+    if(has('ivo_ally')) s+=`He's flanked by four guards, and Ivo stands beside him, eyes on the floor. "Caught her, sir," Ivo says carefully. "Right where you said."`;
+    else if(has('ivo_out')) s+=`He's alone. "Your friend from IT isn't answering his phone," he says, almost kindly. "Guards are on their way, but I'd rather talk first."`;
+    else s+=`Four guards fan out behind him. Beyond them, Ivo, who can't meet your eyes. "Good work, Ivo," says Vance.`;
+    return s;
+  },
+  choices:[
+    {t:`"Five million and silence?" Take his offer.`,to:'ending_bargain'},
+    {t:`Give Ivo the sign`,to:'ending_double',need:['ivo_ally'],hide:true},
+    {t:`Offer to sell the drive to Meridian and split it with Ivo`,to:'ending_partner',need:['ivo_ally'],cls:'risky',hide:true},
+    {t:`Plug the drive into the tablet and upload it to the press, right now`,to:'ending_exposed',need:['tablet'],any:['ivo_ally','ivo_out'],hide:true},
+    {t:`Short the server racks. Burn everything, drive included.`,to:'ending_burn',any:['emp','cutter'],cls:'risky',hint:'needs an EMP charge or the glass cutter'},
+    {t:`Run for the roof`,to:'escape',fx:{heat:2,min:2},cls:'risky'},
+    {t:`Put your hands up`,to:'ending_caught'}
+  ]
+};
+
+N.escape={
+  title:'The roof',floor:62,
+  text:`Wind, searchlights, and fireworks blooming across the harbor. Guards pound up the stairs behind you.\n\n${comm(`Wren: "Dock's still open if you can make the freight lift. Or there's a zipline anchor on the north parapet. It'll land you on the garage next door. Seven seconds, friend."`)}`,
+  timer:7,
+  choices:[
+    {t:`Clip in and ride the zipline`,to:()=>S.heat<=3?'ending_clean':(S.heat<=6?'ending_sky':'ending_fall'),cls:'risky'},
+    {t:`Race the guards to the freight lift and Wren`,to:()=>S.heat<=6?'ending_wren':'ending_caught'},
+    {t:`Stand and fight`,to:'ending_caught'},
+    {t:`Hesitate`,to:'escape',fx:{heat:3,min:1},def:true}
+  ]
+};
+
+/* ---------- endings ---------- */
+const E=(title,rating,text)=>({end:true,title,rating,text});
+
+N.ending_clean=E('Ghost Protocol','good',
+`You clip in and push off. The cable sings, fireworks bloom across the harbor, and for four seconds you're the only thing in the sky. You hit the garage roof running, and Wren's van is already rolling.\n\nBy the time the tower seals, you're six blocks away. Nobody saw your face. Nobody finds the open vault until morning, and by then the Marrow Creek files are sitting in three newsrooms.\n\nWren hands you the sunflower seeds. "Good night's work."`);
+
+N.ending_sky=E('Roof Run','good',
+`The zipline hums. A guard fires and something tugs at your sleeve, but you make the garage. Wren gets you out under a blanket in the back seat.\n\nThe files go public. So does a blurry photo of you in a catering jacket. You spend the next year somewhere with no extradition treaty and a very good view.`);
+
+N.ending_fall=E('Short Rope','bad',
+`Too many alarms have gone off and too many people know where you are. A guard reaches the anchor before you reach the middle of the span, and the line goes slack.\n\nYou land on the roof of a parked delivery truck, which is the luckiest thing that happens to you all night. By dawn you're handcuffed to a hospital bed, and the drive is in an evidence bag.`);
+
+N.ending_wren=E("Wren's Wheels",'good',
+`You hit the freight lift a half-second before the guards hit the button. It drops like a stone. Wren has the van's back doors open before it stops.\n\n"Seatbelt," she says, and takes the gate at sixty.\n\nIt isn't graceful. It isn't quiet. But the drive is in your pocket and nobody is behind you but a very confused valet, and that counts.`);
+
+N.ending_exposed=E('Front Page','good',
+`Vance watches the progress bar crawl across the tablet. 90 percent. He lunges. Four guards don't know who to listen to. 100 percent.\n\nBy morning every newsroom in the country has the Marrow Creek files. By lunch, Vance is being walked out of his own building. You're long gone, and for the first time in a long time, the news is good.`);
+
+N.ending_double=E('Trapdoor','good',
+`You give Ivo the sign: a small tap on the glass. His laptop clicks. Every door on the floor slams, and the vault seals with Vance and four very surprised guards inside.\n\n"Sorry," Ivo says into his phone. "Police? Yes. I'd like to report a crime. Several."\n\nIvo gets a lighter sentence. Vance gets a longer one. You get out the freight lift, with the drive, with a nod from Wren.`);
+
+N.ending_partner=E('Clean Hands, Full Pockets','neutral',
+`Vance hears the word "Meridian" and goes pale. Ivo grins. You walk out the front door with a guard escort and a very expensive handshake.\n\nMarrow Creek never surfaces. You and Ivo split a number with a lot of zeroes. You sleep fine, mostly.\n\nSomewhere, someone else is signing a consent form for the next trial.`);
+
+N.ending_betrayed=E('Trust Fall','bad',
+`They zip-tie your wrists. "Sorry," Ivo says from the stairs, though he doesn't sound it. "It was a lot of money."\n\nBy morning Halcyon's lawyers have a very tidy story: an intruder, a caught thief, a company that was the victim. The drive goes into a shredder.\n\nWren stays parked at the dock for three hours. Then the van's gone.`);
+
+N.ending_caught=E('Cuffs','bad',
+`It ends the way these things usually end: a lot of shouting, a flashlight in your face, a knee between your shoulder blades.\n\nThe drive goes into a plastic evidence bag. Halcyon's lawyers call it stolen property. A judge agrees.\n\nYou think about Marrow Creek, and the people nobody will believe now, for a very long time.`);
+
+N.ending_sealed=E('Lockdown','bad',
+`At 12:40 sharp, steel shutters slam across every floor with a sound like a church bell. The elevators die. The stairwell doors lock.\n\nYou sit in the dark with the fireworks thudding faintly outside and every exit sealed. Around six in the morning, building security opens the door. They don't seem surprised to see you.`);
+
+N.ending_bargain=E('The Offer','neutral',
+`"Five million," says Vance. "And you were never here."\n\nYou take it. You walk out the front door of Halcyon Tower, past the string quartet, and into a taxi. By sunrise your accounts have a lot of new zeroes.\n\nThe Marrow Creek families get nothing. You sleep fine, mostly. Mostly.`);
+
+N.ending_burn=E('Scorched Earth','neutral',
+`The racks pop and spit. Smoke fills the vault. In the confusion you're through the door and gone, and the drive melts into a fist of black plastic before anyone can pull it out.\n\nNothing is proven. Nothing is hidden either. Halcyon's stock dips three percent and recovers by Friday.\n\nSomeone else will have to finish what you started.`);
+
+N.ending_walkaway=E('Cold Feet','neutral',
+`"Drive," you tell Wren. "Not tonight."\n\nShe doesn't ask why. The tower shrinks in the mirror and the fireworks go off behind you, silent through the glass.\n\nSix months later the Marrow Creek files leak anyway, from someone else. You read the headline on a train. You don't feel as relieved as you expected to.`);
+
+N.ending_party=E('Open Bar','neutral',
+`You take the champagne. You stay for the fireworks. You make small talk with a violinist and a man who sells yachts.\n\nAt midnight the tower seals itself in a soft, expensive thud. The vault on 58 stays closed. Nobody ever finds out how close it came.\n\nYou ride the elevator down feeling strangely fine about everything.`);
+
+const END_FLOOR={ending_clean:6,ending_sky:6,ending_fall:2,ending_wren:0,ending_exposed:58,ending_double:58,ending_partner:0,ending_betrayed:57,ending_bargain:0,ending_burn:58,ending_walkaway:0,ending_party:0};
+Object.entries(END_FLOOR).forEach(([k,v])=>N[k].floor=v);
+const ENDING_IDS=Object.keys(N).filter(k=>N[k].end);
+
+/* ---------- ui ---------- */
+const view=document.getElementById('view'),hud=document.getElementById('hud');
+const tower=document.getElementById('tower'),tfill=document.getElementById('tfill'),tflag=document.getElementById('tflag'),tvault=document.getElementById('tvault');
+tvault.style.bottom=(VAULT_FLOOR/TOP_FLOOR*100)+'%';
+
+let timerId=null;
+function clearTimer(){if(timerId){clearInterval(timerId);timerId=null}}
+function relaxed(){return store.get('floor58_relaxed')==='1'}
+function endingsFound(){try{return JSON.parse(store.get('floor58_endings')||'[]')}catch(e){return[]}}
+function saveEnding(id){const f=endingsFound();if(!f.includes(id)){f.push(id);store.set('floor58_endings',JSON.stringify(f))}}
+
+function setTower(f){
+  S.floor=f;const p=Math.max(0,Math.min(100,f/TOP_FLOOR*100));
+  tfill.style.height=p+'%';tflag.style.bottom=p+'%';tflag.textContent=f;
+}
+function renderHud(){
+  hud.hidden=false;tower.classList.add('on');
+  const left=LOCKDOWN-S.t;
+  let cls='clock';if(left<=10)cls+=' crit';else if(left<=25)cls+=' warn';
+  let lamps='';for(let i=0;i<10;i++)lamps+=`<span class="lamp${i<S.heat?' on':''}"></span>`;
+  const inv=Object.keys(ITEMS).filter(has).map(k=>ITEMS[k]);
+  const intel=Object.keys(INTEL).filter(has).map(k=>INTEL[k]);
+  hud.innerHTML=`<div class="row"><div class="${cls}">${clockStr(S.t)}<small>story time. Lockdown at 12:40 AM, ${Math.max(0,left)} min left</small></div><div class="heat">Heat <div class="lamps">${lamps}</div></div></div>
+  <div class="inv">${inv.length?'<b>Kit:</b> '+inv.join(', '):'<b>Kit:</b> nothing yet'}</div>
+  ${intel.length?`<div class="inv"><b>Intel:</b> ${intel.join(' / ')}</div>`:''}`;
+}
+function paras(text){
+  return text.split('\n\n').map(p=>p.startsWith('<div')?p:`<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
+}
+
+function go(id,fx){
+  clearTimer();apply(fx);
+  let n=N[id];
+  const first=!has('v_'+id);S.k['v_'+id]=true;
+  if(n.floor!==undefined)S.floor=n.floor;
+  if(first)apply(n.fx);
+  if(!n.end){
+    if(S.heat>=10){id='ending_caught';n=N[id]}
+    else if(S.t>=LOCKDOWN){id='ending_sealed';n=N[id]}
+  }
+  window.scrollTo({top:0});
+  if(n.end)renderEnding(id,n);
+  else if(n.keypad)renderKeypad(id,n);
+  else renderNode(id,n);
+}
+
+function renderNode(id,n){
+  if(n.floor!==undefined)setTower(n.floor);
+  renderHud();
+  const choices=n.choices.filter(avail);
+  const locked=n.choices.filter(c=>!avail(c)&&!c.hide&&!(c.not&&c.not.some(has))&&lockHint(c));
+  const timed=n.timer&&!relaxed();
+  const msg=S.msg?`<div class="msg ${S.msgCls||''}">${S.msg}</div>`:'';S.msg='';S.msgCls='';
+  view.innerHTML=`<div class="reveal"><h2 class="place">${n.title}</h2>${msg}${paras(T(n.text))}
+    <div class="choices">${choices.map((c,i)=>`<button class="c ${c.cls||''}" data-i="${i}">${c.t}</button>`).join('')}${locked.map(c=>`<button class="c locked" disabled>${c.t} <em>(${lockHint(c)})</em></button>`).join('')}</div>
+    ${timed?`<div class="timer"><div class="track"><div class="bar" id="tbar"></div></div><div class="n" id="tnum">${n.timer}</div></div><div class="timernote">Real seconds, not story time: the clock above only moves when you choose. Freeze and the game picks for you.</div>`:''}
+    ${n.timer&&relaxed()?`<div class="timernote">Relaxed mode: no countdown on this one.</div>`:''}</div>`;
+  const pick=c=>{clearTimer();S.steps++;go(T(c.to),c.fx)};
+  view.querySelectorAll('button.c').forEach(b=>b.onclick=()=>pick(choices[+b.dataset.i]));
+  if(timed){
+    const def=choices.find(c=>c.def);
+    const end=Date.now()+n.timer*1000,bar=document.getElementById('tbar'),num=document.getElementById('tnum');
+    timerId=setInterval(()=>{
+      const left=end-Date.now();
+      if(left<=0){clearTimer();if(def)pick(def);return}
+      bar.style.width=(left/(n.timer*1000)*100)+'%';num.textContent=Math.ceil(left/1000);
+    },100);
+  }
+}
+
+function renderKeypad(id,n){
+  setTower(n.floor);renderHud();
+  let entry='';
+  const notes=[];
+  if(has('clue_plaque'))notes.push(`Lobby plaque: EST. 1994`);
+  if(has('clue_manifest'))notes.push(`Catering manifest: celebrating 32 years of Halcyon, event year 2026`);
+  if(has('clue_code'))notes.push(`Overheard: Vance's code is the last two digits of the founding year, then the floor`);
+  if(!notes.length)notes.push(`You've got nothing to go on. Guessing is a bad idea.`);
+  const msg=S.msg?`<div class="msg">${S.msg}</div>`:'';S.msg='';
+  view.innerHTML=`<div class="reveal"><h2 class="place">${n.title}</h2>${msg}${paras(n.text)}
+    <div class="notes">${notes.map(x=>`<div>${x}</div>`).join('')}</div>
+    <div class="display" id="disp">----</div>
+    <div class="keys">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}">${d}</button>`).join('')}
+      <button class="sm" data-a="clear">Clear</button><button data-d="0">0</button><button class="sm" data-a="enter">Enter</button></div>
+    <div class="choices"><button class="c ghost" id="kback">Step back from the keypad</button></div></div>`;
+  const disp=document.getElementById('disp');
+  const show=()=>disp.textContent=(entry+'----').slice(0,4);
+  view.querySelectorAll('.keys button').forEach(b=>b.onclick=()=>{
+    if(b.dataset.d!==undefined){if(entry.length<4){entry+=b.dataset.d;show()}}
+    else if(b.dataset.a==='clear'){entry='';show()}
+    else if(b.dataset.a==='enter'){
+      if(entry.length<4)return;
+      S.steps++;
+      if(entry===n.keypad.code){S.msg='';go(n.keypad.ok)}
+      else{S.msg='Wrong code. The panel chirps and a sensor logs the attempt.';go(id,{heat:2,min:1})}
+    }
+  });
+  document.getElementById('kback').onclick=()=>{S.steps++;go(n.keypad.back)};
+}
+
+function renderEnding(id,n){
+  saveEnding(id);setTower(S.floor);renderHud();
+  const found=endingsFound().length;
+  const label={good:'You got out clean',neutral:'You got out, with strings',bad:'It went wrong'}[n.rating];
+  view.innerHTML=`<div class="reveal"><h2 class="place"><small>The end</small></h2>${paras(n.text)}
+    <div class="end-card ${n.rating}"><h3>${n.title}</h3><div class="tag">${label}</div>
+    <div class="stats">${S.steps} choices, finished at ${clockStr(S.t)}, heat ${S.heat} of 10<br>Endings found: ${found} of ${ENDING_IDS.length}</div></div>
+    <div class="choices"><button class="c primary" id="again">Run it again, differently</button>
+    <button class="c ghost" id="endlist">See the endings you've found</button></div></div>`;
+  document.getElementById('again').onclick=start;
+  document.getElementById('endlist').onclick=()=>showEndings(()=>renderEnding(id,n));
+}
+
+function showEndings(back){
+  const f=endingsFound();
+  const items=ENDING_IDS.map(id=>{const n=N[id];
+    return f.includes(id)?`<div class="li ${n.rating}"><span>${n.title}</span><span class="r">${n.rating}</span></div>`
+      :`<div class="li locked"><span>Not found yet</span><span class="r">?</span></div>`}).join('');
+  view.innerHTML=`<div class="reveal"><h2 class="place">Endings</h2>
+    <p>${f.length} of ${ENDING_IDS.length} found. Who you trust, what you carry and how much time you burn all change what's possible.</p>
+    <div class="list">${items}</div><div class="choices"><button class="c" id="back">Back</button></div></div>`;
+  document.getElementById('back').onclick=back;window.scrollTo({top:0});
+}
+
+function titleScreen(){
+  clearTimer();hud.hidden=true;tower.classList.remove('on');
+  const f=endingsFound().length;
+  view.innerHTML=`<div class="reveal"><h1 class="title">Floor <em>58</em></h1>
+    <p class="sub">A heist you steer. Every choice changes what happens next.</p>
+    <p>One tower. One vault. Ninety minutes before the building seals itself. Your kit, your route and who you trust decide how the night ends.</p>
+    <p>Watch the clock, watch your heat, and keep an eye on the tower on the right. It shows how high you've climbed. There are ${ENDING_IDS.length} endings, and not all of them involve getting caught.</p>
+    <div class="choices"><button class="c primary" id="begin">Get in the van</button>
+    ${f?`<button class="c ghost" id="endlist">Endings found: ${f} of ${ENDING_IDS.length}</button>`:''}</div>
+    <label class="opt"><input type="checkbox" id="relax" ${relaxed()?'checked':''}> Relaxed mode: turn off countdown timers</label>
+    <p class="note">There are two clocks. The clock at the top is story time, and it only moves when you make a choice. The red bar on a few big moments is real time: seven seconds, and if you freeze, the game decides for you.</p></div>`;
+  document.getElementById('begin').onclick=start;
+  document.getElementById('relax').onchange=e=>store.set('floor58_relaxed',e.target.checked?'1':'0');
+  const e=document.getElementById('endlist');if(e)e.onclick=()=>showEndings(titleScreen);
+}
+
+function start(){newGame();setTower(0);go('start')}
+newGame();titleScreen();
+</script>
+</body>
+</html>
