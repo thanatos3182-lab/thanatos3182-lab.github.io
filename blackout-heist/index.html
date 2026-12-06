@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Blackout Heist</title>
+<style>
+:root{--s1:#0d1430;--s2:#1c2a4d;--st:1;--panel:#1a2442;--line:#2f3d66;--text:#e4e8f2;--mute:#9aa6c4;--amber:#f0a73a;--red:#d4483b;--teal:#4fb7b0}
+*{box-sizing:border-box}
+html{background:#0e1427}
+body{margin:0;background:#0e1427;color:var(--text);font:17px/1.6 Georgia,'Times New Roman',serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:rgba(14,20,39,.94);border-bottom:1px solid var(--line);padding:10px 14px 9px}
+.hrow{max-width:560px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline}
+.brand{font-weight:bold;font-size:15px;letter-spacing:.04em}
+#clock{font:15px 'Courier New',monospace;color:var(--amber)}
+.bar{max-width:560px;margin:7px auto 0;height:6px;border-radius:3px;background:linear-gradient(90deg,#1c2a4d,#44508a 55%,#f2a04a);position:relative}
+#mark{position:absolute;top:-4px;width:4px;height:14px;border-radius:2px;background:#fff;left:0;transition:left .6s ease}
+#left{max-width:560px;margin:5px auto 0;font:12px 'Courier New',monospace;color:var(--mute)}
+main{max-width:560px;margin:0 auto;padding:14px 14px 96px}
+#art{border:1px solid var(--line);border-radius:6px;overflow:hidden;aspect-ratio:16/9;background:#0b1022}
+#art svg{display:block;width:100%;height:100%}
+#where{font-style:italic;color:var(--mute);font-size:14px;margin:7px 2px 12px;min-height:1.4em}
+#text p{margin:0 0 .85em}
+.clue{background:var(--panel);border-left:3px solid var(--red);padding:9px 12px;margin:8px 0;border-radius:0 5px 5px 0;font-size:14px;line-height:1.5}
+.clue b{display:block;font-size:15px;margin-bottom:2px}
+.clue span{font-family:'Courier New',monospace;font-size:13px;color:#cdd5e8}
+.clue.new{border-left-color:var(--amber)}
+.note{font-style:italic;color:var(--mute);font-size:14px;margin:12px 0 2px}
+.choice{display:block;width:100%;text-align:left;background:var(--panel);color:var(--text);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:5px;padding:12px 14px;margin:9px 0;font:inherit;font-size:16px;cursor:pointer}
+.choice em{display:block;font:12px 'Courier New',monospace;color:var(--mute);margin-top:2px;font-style:normal}
+.choice:hover{background:#222e52}
+.choice:disabled{opacity:.5;cursor:default;border-left-color:var(--line);background:var(--panel)}
+.choice.quiet{border-left-color:var(--mute)}
+.choice.accuse{border-left-color:var(--red)}
+button:focus-visible,.clue:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.picker .clue{cursor:pointer;border-left-color:var(--line)}
+.picker .clue.sel{border-left-color:var(--amber);background:#26335e}
+.count{font:13px 'Courier New',monospace;color:var(--mute);margin:10px 0 0}
+.stars{font-size:30px;color:var(--amber);letter-spacing:4px;margin:4px 0 8px}
+h2{font-size:20px;margin:0 0 6px}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(14,20,39,.97);border-top:1px solid var(--line);padding:8px 14px;display:flex;gap:10px;justify-content:center;z-index:6}
+nav button{flex:1;max-width:270px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:10px;font:inherit;font-size:15px;cursor:pointer}
+body[data-nav="off"] nav{display:none}
+body[data-pane="story"] #file{display:none}
+body[data-pane="file"] #story{display:none}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+.tabs button{flex:1;background:transparent;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:8px;font:inherit;font-size:15px;cursor:pointer}
+.tabs button.on{color:var(--text);background:var(--panel);border-color:var(--amber)}
+.sus{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;margin:10px 0;overflow:hidden}
+.sus .pic{width:34%;flex:none;aspect-ratio:16/10}
+.sus .pic svg{display:block;width:100%;height:100%}
+.sus div.t{padding:8px 10px 8px 0;font-size:14px;line-height:1.45}
+.sus b{font-size:16px;display:block}
+.blink{animation:bl 1.6s infinite}
+@keyframes bl{0%,60%{opacity:1}70%,100%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){.blink{animation:none}#mark{transition:none}}
+</style>
+</head>
+<body data-pane="story" data-nav="off">
+<header>
+  <div class="hrow"><span class="brand">The Blackout Heist</span><span id="clock">12:30 a.m.</span></div>
+  <div class="bar"><div id="mark"></div></div>
+  <div id="left">5h 30m until dawn</div>
+</header>
+
+<main>
+  <section id="story">
+    <div id="art"></div>
+    <div id="where"></div>
+    <div id="text"></div>
+    <div id="extra"></div>
+    <div id="choices"></div>
+  </section>
+  <section id="file"></section>
+</main>
+
+<nav>
+  <button id="bMap">Map</button>
+  <button id="bFile">Case file</button>
+</nav>
+
+<script>
+const $=s=>document.querySelector(s);
+const DEADLINE=11;           // half-hour actions between 12:30 and 6:00
+const NEEDED=5;              // evidence weight needed to break Hale
+
+/* ---------- colour helpers: the sky is the clock ---------- */
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,f)=>{const A=hx(a),B=hx(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*f).toString(16).padStart(2,'0')).join('')};
+function rnd(seed){let s=seed;return()=>(s=(s*16807)%2147483647)/2147483647}
+
+/* ---------- art ---------- */
+const SK='<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient></defs><rect width="320" height="180" fill="url(#sk)"/>';
+function stars(){const r=rnd(5);let o='<g style="opacity:var(--st)">';for(let i=0;i<26;i++)o+=`<circle cx="${(r()*320).toFixed(0)}" cy="${(r()*90).toFixed(0)}" r="${(.5+r()*.9).toFixed(1)}" fill="#dfe6f5"/>`;return o+'</g>'}
+function towers(seed,y0,hmin,hmax,col,lit,wcol){const r=rnd(seed);let x=-5,o='';while(x<325){const w=18+r()*22,h=hmin+r()*(hmax-hmin);o+=`<rect x="${x.toFixed(1)}" y="${(y0-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${col}"/>`;for(let wy=y0-h+5;wy<y0-6;wy+=8)for(let wx=x+4;wx<x+w-5;wx+=7)if(r()<lit)o+=`<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="3" height="4" fill="${wcol}"/>`;x+=w+r()*3}return o}
+const pylon=(x,y,h,w)=>`<g stroke="#7384ad" stroke-width="1.2" fill="none"><polyline points="${x-w},${y+h} ${x},${y} ${x+w},${y+h}"/><line x1="${x-w*.6}" y1="${y+h*.45}" x2="${x+w*.6}" y2="${y+h*.45}"/><line x1="${x-w*.6}" y1="${y+h*.45}" x2="${x+w}" y2="${y+h}"/><line x1="${x+w*.6}" y1="${y+h*.45}" x2="${x-w}" y2="${y+h}"/><line x1="${x-w*.35}" y1="${y+h*.2}" x2="${x+w*.35}" y2="${y+h*.2}"/></g>`;
+
+function person(o){
+  return SK+'<rect width="320" height="180" fill="#0b1022" opacity=".6"/>'+
+  `<path d="M92 180 C92 138 126 126 160 126 C194 126 228 138 228 180 Z" fill="${o.body}"/>`+(o.torso||'')+
+  `<rect x="148" y="108" width="24" height="22" fill="${o.skin}"/>`+(o.back||'')+
+  `<ellipse cx="160" cy="92" rx="${o.rx||27}" ry="${o.ry||33}" fill="${o.skin}"/>`+(o.hair||'')+
+  `<circle cx="150" cy="93" r="2.2" fill="#10152a"/><circle cx="170" cy="93" r="2.2" fill="#10152a"/>`+
+  `<path d="M152 109 Q160 ${o.mouth||111} 168 109" stroke="#10152a" fill="none" stroke-width="1.7"/>`+(o.extra||'')+
+  `<text x="14" y="160" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#e4e8f2">${o.name}</text><text x="14" y="174" font-family="Georgia,serif" font-size="9" fill="#9aa6c4">${o.role}</text>`;
+}
+
+const ART={
+title:()=>SK+stars()+'<circle cx="252" cy="36" r="14" fill="#dfe6f5" opacity=".85"/>'+towers(7,165,60,120,'#18203a',.04,'#f0a73a')+towers(11,182,40,85,'#0e1326',.05,'#f0a73a')+'<circle class="blink" cx="128" cy="98" r="2.6" fill="#d4483b"/>',
+bank:()=>SK+stars()+'<rect x="0" y="150" width="320" height="30" fill="#161d36"/><rect x="40" y="84" width="240" height="68" fill="#2a3453"/><polygon points="30,84 160,44 290,84" fill="#35405f"/><rect x="30" y="82" width="260" height="6" fill="#46527a"/><text x="160" y="76" text-anchor="middle" font-family="Georgia,serif" font-size="9" letter-spacing="2" fill="#f0a73a">MERIDIAN RESERVE</text>'+[0,1,2,3,4,5].map(i=>`<rect x="${56+i*40}" y="90" width="12" height="60" fill="#4a5680"/>`).join('')+'<rect x="30" y="150" width="260" height="8" fill="#3b4668"/><rect x="20" y="158" width="280" height="22" fill="#2b3452"/><rect x="146" y="118" width="28" height="32" fill="#0f1426"/><rect x="146" y="118" width="28" height="3" fill="#f0a73a"/><circle class="blink" cx="160" cy="60" r="4" fill="#d4483b"/>',
+vault:()=>'<rect width="320" height="180" fill="#0f1527"/><rect y="150" width="320" height="30" fill="#1a2240"/><polygon points="220,60 320,20 320,150 220,120" fill="#f0a73a" opacity=".16"/><circle cx="160" cy="88" r="66" fill="#2b3555" stroke="#7e8bab" stroke-width="5"/><circle cx="160" cy="88" r="50" fill="none" stroke="#5c6989" stroke-width="3"/>'+[0,45,90,135].map(a=>`<rect x="157" y="42" width="6" height="92" fill="#7e8bab" transform="rotate(${a} 160 88)"/>`).join('')+'<circle cx="160" cy="88" r="14" fill="#9aa6c4"/><line x1="0" y1="152" x2="320" y2="104" stroke="#f0a73a" stroke-width="4" stroke-dasharray="10 6" opacity=".7"/>',
+boxes:()=>{let o='<rect width="320" height="180" fill="#0f1527"/>';for(let r=0;r<4;r++)for(let c=0;c<9;c++){const x=22+c*31,y=14+r*31,open=(r===2&&c===6);o+=`<rect x="${x}" y="${y}" width="27" height="27" fill="${open?'#f0a73a':'#2a3453'}" ${open?'opacity=".5"':''} stroke="#55618a"/><circle cx="${x+13.5}" cy="${y+13.5}" r="2" fill="#8d9abd"/>`}o+='<rect x="22" y="146" width="276" height="22" fill="#1b2342"/>';for(let i=0;i<14;i++)o+=`<polygon points="${32+i*19},157 ${38+i*19},149 ${44+i*19},157 ${38+i*19},165" fill="#6fd0c8"/>`;return o},
+gen:()=>'<rect width="320" height="180" fill="#0f1527"/><rect y="150" width="320" height="30" fill="#1a2240"/><rect x="50" y="56" width="170" height="94" rx="6" fill="#34406a"/>'+[0,1,2,3,4].map(i=>`<rect x="62" y="${68+i*10}" width="70" height="4" fill="#232d4f"/>`).join('')+'<circle cx="178" cy="92" r="22" fill="#1c2545" stroke="#7e8bab" stroke-width="3"/><line x1="178" y1="92" x2="192" y2="80" stroke="#d4483b" stroke-width="3"/><rect x="236" y="40" width="22" height="110" fill="#2a3453"/><rect x="230" y="70" width="34" height="9" rx="3" fill="#d4483b" transform="rotate(-24 247 74)"/><line x1="258" y1="66" x2="276" y2="96" stroke="#9aa6c4"/><rect x="266" y="96" width="40" height="22" fill="#f0a73a"/><text x="286" y="110" text-anchor="middle" font-family="Courier New,monospace" font-size="7" fill="#10152a">LOCKOUT</text>',
+grid:()=>SK+stars()+'<rect y="140" width="320" height="40" fill="#151c35"/>'+pylon(46,36,104,30)+pylon(130,28,112,34)+'<path d="M46 40 Q88 70 130 32 M46 62 Q88 90 130 56" stroke="#4a587f" fill="none"/>'+'<rect x="186" y="96" width="100" height="56" fill="#26304f"/><rect x="186" y="92" width="100" height="6" fill="#33406a"/><rect x="198" y="108" width="14" height="16" fill="#4fb7b0"/><rect x="220" y="108" width="14" height="16" fill="#4fb7b0"/><rect x="242" y="108" width="14" height="16" fill="#4fb7b0" opacity=".4"/><rect x="266" y="126" width="12" height="26" fill="#0f1426"/><text x="236" y="90" text-anchor="middle" font-family="Georgia,serif" font-size="8" letter-spacing="1" fill="#9aa6c4">SUBSTATION 4</text>'+[0,1,2,3].map(i=>`<rect x="${158+i*0}" y="1" width="0" height="0"/>`).join('')+'<rect x="150" y="120" width="26" height="30" fill="#3a4770"/>'+[0,1,2,3].map(i=>`<line x1="${153+i*6}" y1="120" x2="${153+i*6}" y2="150" stroke="#222c4d"/>`).join('')+'<line x1="0" y1="156" x2="320" y2="156" stroke="#55618a" stroke-dasharray="2 4"/>',
+cells:()=>{let o='<rect width="320" height="180" fill="#12182c"/><polygon points="130,0 190,0 250,180 70,180" fill="#f0a73a" opacity=".1"/><circle cx="160" cy="6" r="7" fill="#f0a73a"/><rect x="90" y="132" width="150" height="10" fill="#2b3452"/><path d="M130 132 C126 92 190 92 188 132 Z" fill="#1a2038"/><circle cx="160" cy="104" r="14" fill="#a97b5b"/><path d="M142 106 C138 78 182 78 178 106 C172 94 148 94 142 106Z" fill="#161b2d"/>';for(let i=0;i<13;i++)o+=`<rect x="${8+i*25}" y="0" width="6" height="180" fill="#3c476b"/>`;return o+'<rect x="0" y="28" width="320" height="6" fill="#3c476b"/><rect x="0" y="150" width="320" height="6" fill="#3c476b"/>'},
+hall:()=>SK+stars()+'<rect y="150" width="320" height="30" fill="#161d36"/><path d="M110 74 A50 50 0 0 1 210 74 Z" fill="#46527a"/><rect x="157" y="14" width="3" height="22" fill="#9aa6c4"/><polygon points="160,14 176,19 160,24" fill="#d4483b"/><rect x="70" y="74" width="180" height="76" fill="#2c3656"/><rect x="62" y="72" width="196" height="6" fill="#46527a"/>'+[0,1,2,3,4,5,6].map(i=>`<rect x="${78+i*26}" y="80" width="10" height="66" fill="#4a5680"/>`).join('')+'<rect x="56" y="150" width="208" height="8" fill="#3b4668"/><rect x="92" y="96" width="9" height="14" fill="#f0a73a"/><rect x="148" y="38" width="24" height="14" fill="#2c3656"/><rect x="154" y="40" width="12" height="10" fill="#f0a73a"/>',
+motel:()=>{const r=rnd(3);let rain='';for(let i=0;i<46;i++){const x=r()*320,y=r()*170;rain+=`<line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${(x-5).toFixed(0)}" y2="${(y+12).toFixed(0)}" stroke="#9db0d8" opacity=".28"/>`}return SK+stars()+'<defs><filter id="gl"><feGaussianBlur stdDeviation="2.2"/></filter></defs><rect y="156" width="320" height="24" fill="#141a30"/><rect x="26" y="98" width="228" height="58" fill="#2a3050"/><rect x="22" y="94" width="236" height="6" fill="#3a4268"/>'+[0,1,2,3,4,5].map(i=>`<rect x="${38+i*36}" y="116" width="16" height="40" fill="#161b30"/><text x="${46+i*36}" y="112" text-anchor="middle" font-family="Courier New,monospace" font-size="7" fill="#9aa6c4">${4+i}</text>`).join('')+'<rect x="182" y="124" width="16" height="14" fill="#f0a73a"/><rect x="278" y="56" width="4" height="100" fill="#3a4268"/><text x="280" y="50" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#d4483b" filter="url(#gl)">MOTEL</text><text x="280" y="50" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="bold" fill="#ff8d80">MOTEL</text>'+rain},
+map:()=>{let o='<rect width="320" height="180" fill="#12182c"/><path d="M0 128 C70 96 120 150 190 118 S290 90 320 100" stroke="#2c4a7a" stroke-width="16" fill="none" opacity=".8"/><g stroke="#2a3558" stroke-width="3" fill="none"><line x1="0" y1="60" x2="320" y2="52"/><line x1="40" y1="0" x2="60" y2="180"/><line x1="140" y1="0" x2="160" y2="180"/><line x1="240" y1="0" x2="224" y2="180"/><line x1="0" y1="150" x2="320" y2="168"/></g>';const P={bank:[110,66,'Bank'],grid:[258,44,'Substation 4'],cells:[62,118,'Precinct'],hall:[170,108,'City Hall'],motel:[262,140,'Motel']};for(const k in P){const [x,y,n]=P[k];const left=LOC[k].acts.some(a=>!S.done[a.id]);const lock=(k==='motel'&&!S.flags.lead_crane);o+=`<circle cx="${x}" cy="${y}" r="7" fill="${lock?'none':(left?'#f0a73a':'#55618a')}" stroke="${lock?'#6b7aa3':'#10152a'}" stroke-width="2" ${lock?'stroke-dasharray="3 3"':''}/><text x="${x}" y="${y+19}" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#cfd6e8">${n}</text>`}return o},
+dawn:()=>ART.grid(),
+hale:()=>person({name:'Dr. Imogen Hale',role:'Grid engineer, Brightwater Power',skin:'#c99b7b',body:'#2b3a63',torso:'<polygon points="114,136 140,128 140,180 106,180" fill="#f0842c"/><polygon points="206,136 180,128 180,180 214,180" fill="#f0842c"/><rect x="196" y="152" width="30" height="13" rx="6" fill="#2b3a63"/>',hair:'<path d="M133 88 C132 56 188 56 187 88 C180 72 140 72 133 88Z" fill="#2a1f1f"/><circle cx="160" cy="56" r="11" fill="#2a1f1f"/>',extra:'<rect x="138" y="69" width="44" height="7" rx="3" fill="#4fb7b0" opacity=".9"/>'}),
+crane:()=>person({name:'Elias Crane',role:'Head of security, Meridian Reserve',skin:'#e0b79a',body:'#1b2133',torso:'<polygon points="146,128 174,128 160,152" fill="#e8ebf2"/><polygon points="157,134 163,134 165,166 160,171 155,166" fill="#d4483b"/>',hair:'<path d="M135 84 C139 60 181 60 185 84 C177 72 143 72 135 84Z" fill="#6b5a4a"/>',mouth:106,extra:'<circle cx="150" cy="93" r="8" fill="none" stroke="#10152a" stroke-width="1.4"/><circle cx="170" cy="93" r="8" fill="none" stroke="#10152a" stroke-width="1.4"/><path d="M190 78 q4 7 0 11 q-4-4 0-11" fill="#8ed8ff"/>'}),
+moth:()=>person({name:'Silas “Moth” Okafor',role:'Career thief, held downtown',skin:'#a97b5b',body:'#232a40',back:'<path d="M124 104 C116 44 204 44 196 104 C192 130 128 130 124 104Z" fill="#161b2d"/>',rx:21,ry:27,mouth:112,extra:'<path d="M132 70 C140 54 180 54 188 70" stroke="#161b2d" stroke-width="6" fill="none"/>'}),
+marchetti:()=>person({name:'Councilwoman Adele Marchetti',role:'Chair, Reserve Fund Trust',skin:'#d1a487',body:'#2f5d62',hair:'<path d="M130 94 C124 48 196 48 190 94 L192 120 L180 100 L140 100 L128 120Z" fill="#c9c2d8"/>',mouth:109,extra:'<path d="M152 109 Q160 112 168 109" stroke="#b03a4a" stroke-width="2.4" fill="none"/>'+[0,1,2,3,4,5].map(i=>`<circle cx="${144+i*6.4}" cy="${131+Math.abs(2.5-i)*-1+3}" r="2.6" fill="#f2f0ea"/>`).join('')}),
+teo:()=>person({name:'Teo',role:'Night guard, Meridian Reserve',skin:'#b98a68',body:'#3a4a3f',hair:'<path d="M131 80 C134 54 186 54 189 80 Z" fill="#202a3a"/><rect x="127" y="78" width="66" height="6" rx="3" fill="#202a3a"/>',extra:'<path d="M148 104 Q160 98 172 104 Q160 110 148 104Z" fill="#2a2420"/><circle cx="190" cy="152" r="5" fill="#f0a73a"/>'}),
+pryce:()=>person({name:'Pryce',role:'Aide to Councilwoman Marchetti',skin:'#d8b496',body:'#4a4f66',torso:'<polygon points="148,128 172,128 160,140" fill="#e8ebf2"/><polygon points="150,134 160,138 150,144" fill="#d4483b"/><polygon points="170,134 160,138 170,144" fill="#d4483b"/><rect x="196" y="144" width="34" height="26" fill="#c9a24a"/>',hair:'<path d="M134 84 C136 58 184 58 186 84 C176 70 144 70 134 84Z" fill="#2a2a38"/>',mouth:108,extra:'<circle cx="150" cy="93" r="8" fill="none" stroke="#10152a" stroke-width="1.4"/><circle cx="170" cy="93" r="8" fill="none" stroke="#10152a" stroke-width="1.4"/>'})
+};
+
+let uidN=0;
+function svgWrap(name){
+  const u='u'+(uidN++);
+  let inner=(ART[name]||ART.title)();
+  inner=inner.split('id="sk"').join(`id="sk${u}"`).split('url(#sk)').join(`url(#sk${u})`);
+  const st=name==='dawn'?' style="--s1:#4b5a93;--s2:#f2a04a;--st:0"':'';
+  return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Scene art"${st}>${inner}</svg>`;
+}
+
+/* ---------- evidence ---------- */
+// w = how hard the clue points at the real culprit
+const CL={
+scar:{t:'The hidden hand',x:'Dr. Hale keeps her left hand in her sleeve. When it slips, a burn scar runs across the knuckles.',w:1},
+vault:{t:'Clean entry',x:'Vault 9 opened on a valid dual-key sequence. No drilling, no forcing. Whoever did it had the codes.',w:0},
+boxes:{t:'Only one box',x:'Row A diamonds untouched. Only Box 1147 was emptied. The thief was not after money.',w:0},
+gen:{t:'Generator lockout',x:'The bank’s backup generator was locked out by hand at 11:46, a minute before the blackout. Alarms and cameras had nothing to run on.',w:0},
+badge:{t:'Borrowed badge',x:'Crane’s badge opened Vault 9 at 11:49. A gala photo puts Crane across town at 11:49. Someone used a copy.',w:0},
+nerves:{t:'Jumpy Mr. Crane',x:'Crane was edgy all week, asked about the blackout drill schedule, then took tonight off for the first time in two years.',w:0},
+briefing:{t:'The December briefing',x:'The vault’s time-lock reset window was shared once, on December 2. Attendees: Crane, the utility’s engineer, and Pryce from the Councilwoman’s office.',w:1},
+loadshed:{t:'Eleven-minute test',x:'A load-shed test was authorized at 11:44 under Hale’s credentials and ran 11 minutes. Protocol caps tests at four. Hale says her account was hijacked.',w:1},
+slip:{t:'The reset window',x:'Hale described the vault’s time-lock reset in precise detail, unprompted. She was at the briefing, so it proves little alone.',w:1},
+motive:{t:'The candle in the break room',x:'A memorial to Daniel Hale, a lineman killed in the Eastbank fire of 2019. The city blamed equipment fatigue. His sister is Dr. Imogen Marlowe Hale.',w:2},
+cabinet:{t:'The new padlock',x:'Cabinet T-9 in the substation yard has a fresh padlock that is not on any maintenance schedule.',w:1},
+moth:{t:'The woman in the vest',x:'Moth says a woman in a utility vest paid him to stand on Calloway Street in a grey coat. Scarred knuckles. Smelled of hot metal.',w:2},
+burner:{t:'Signed E',x:'Moth’s burner text: Calloway at 11:30, grey coat, locker 6 key under the bench. Signed E.',w:0},
+setup:{t:'Placed to be found',x:'An anonymous tip sent patrol to Moth at 11:55, before the lights returned. He was set up.',w:0},
+ledger:{t:'Box 1147',x:'Box 1147 held the Reserve Fund ledger, the only paper proof the city drained Eastbank’s maintenance money before the fire.',w:0},
+alibiM:{t:'Marchetti’s alibi',x:'The Councilwoman was onstage at the gala at 11:47, on two cameras and in front of three hundred people.',w:0},
+pryce:{t:'The aide’s key',x:'Pryce fetched Marchetti’s key to Box 1147 two weeks ago and left it in a drop envelope. He swears he knows nothing else.',w:0},
+crane:{t:'Crane talks',x:'Crane gave “the Engineer” the vault sequence and cloned his badge. The Engineer is a woman, paid through Halcyon Grid Consulting, and promised someone else would take the fall.',w:2},
+cranePartial:{t:'Crane bolts',x:'Crane admits the badge and codes went to a “contractor,” then runs for the fire stairs before naming anyone.',w:0},
+deposit:{t:'The deposit slip',x:'$80,000 from Halcyon Grid Consulting into Crane’s account the day after the briefing. His debts, paid.',w:0},
+shell:{t:'Halcyon Grid Consulting',x:'Registered four months ago to “I. Marlowe,” with a PO box a block from Substation 4. It invoiced the bank’s vendor for a “blackout drill consult.”',w:2}
+};
+const CLUE_COUNT=Object.keys(CL).length;
+
+/* ---------- state ---------- */
+let S;
+function fresh(){S={t:0,clues:{},order:[],flags:{},done:{},visited:{},tab:'clues'}}
+fresh();
+function addClue(id){
+  if(S.clues[id])return;
+  S.clues[id]=1;S.order.push(id);
+  if(id==='nerves'||id==='badge')S.flags.lead_crane=1;
+  if(id==='deposit'||id==='crane')S.flags.halcyon=1;
+}
+function clockStr(){
+  const total=30+S.t*30,h=Math.floor(total/60)%24,m=total%60;
+  return `${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'a.m.':'p.m.'}`;
+}
+function leftStr(){
+  const mins=Math.max(0,(DEADLINE-S.t)*30);
+  return mins===0?'Dawn':`${Math.floor(mins/60)}h ${String(mins%60).padStart(2,'0')}m until dawn`;
+}
+function hud(){
+  const f=Math.min(1,S.t/DEADLINE),r=document.documentElement.style;
+  r.setProperty('--s1',mix('#0d1430','#44508a',f));
+  r.setProperty('--s2',mix('#1c2a4d','#f2a04a',f));
+  r.setProperty('--st',(1-f).toFixed(2));
+  $('#clock').textContent=clockStr();
+  $('#left').textContent=leftStr();
+  $('#mark').style.left=`calc(${(f*100).toFixed(1)}% - ${(f*4).toFixed(1)}px)`;
+}
+
+/* ---------- rendering ---------- */
+function clueCard(id,isNew){
+  const c=CL[id],d=document.createElement('div');
+  d.className='clue'+(isNew?' new':'');
+  d.innerHTML=`<b>${c.t}</b><span>${c.x}</span>`;
+  return d;
+}
+function show(v){
+  document.body.dataset.pane='story';
+  document.body.dataset.nav=v.nav===false?'off':'on';
+  hud();
+  window.scrollTo(0,0);
+  $('#art').innerHTML=svgWrap(v.art||'title');
+  $('#where').textContent=v.where||'';
+  $('#text').innerHTML=(v.paras||[]).filter(Boolean).map(p=>p.startsWith('<')?p:`<p>${p}</p>`).join('');
+  const ex=$('#extra');ex.innerHTML='';
+  if(v.found&&v.found.length){
+    const n=document.createElement('p');n.className='note';n.textContent='Added to your case file';ex.appendChild(n);
+    v.found.forEach(id=>ex.appendChild(clueCard(id,true)));
+  }
+  if(v.custom)v.custom(ex);
+  const ch=$('#choices');ch.innerHTML='';
+  (v.choices||[]).forEach(c=>{
+    const b=document.createElement('button');
+    b.className='choice'+(c.cls?' '+c.cls:'');
+    b.innerHTML=`${c.label}`+(c.sub?`<em>${c.sub}</em>`:'');
+    if(c.off)b.disabled=true;else b.onclick=c.fn;
+    ch.appendChild(b);
+  });
+}
+
+/* ---------- locations ---------- */
+const LOC={
+bank:{name:'Meridian Reserve Bank',art:'bank',
+ intro:'The vault corridor smells of hot metal and floor wax. Yellow tape crosses the door of Vault 9.',
+ again:'Back in the bank. The tape still flutters in the draft from the vault.',
+ acts:[
+ {id:'vault',label:'Examine the vault door',art:'vault',paras:['Vault 9’s door swings on a hinge as tall as a man. No drill marks, no torch scars, no pry points. The lock log shows a clean dual-key sequence, entered correctly the first time.','This wasn’t cracked. It was opened.'],clues:['vault']},
+ {id:'boxes',label:'Inventory the deposit boxes',art:'boxes',paras:['Row A holds the bank’s uncut diamonds, tray after tray, sparkling under your flashlight. Every tray is full.','One drawer stands open: Box 1147, empty. Whoever came for this wasn’t after money.'],clues:['boxes']},
+ {id:'gen',label:'Check the backup generator',art:'gen',paras:['The bank’s generator should have kicked in within seconds. It didn’t. A red lockout tag hangs from the main lever, dated tonight.','Someone threw the lockout by hand at 11:46. A minute before the city went dark, the alarms and cameras were already running on nothing.'],clues:['gen']},
+ {id:'badge',label:'Pull the badge logs',art:'vault',paras:['The vault door logged exactly one badge at 11:49: Elias Crane, head of security.','You pull the gala photos the Commissioner’s office sent over. At 11:49, Crane is across town in a tuxedo with a champagne flute. Either he can be in two places, or somebody carried a copy of his badge.'],clues:['badge']},
+ {id:'teo',label:'Talk to Teo, the night guard',dialog:{art:'teo',paras:['Teo twists his cap in both hands. “Never seen anything like it,” he says. “I don’t know what you want from me.”'],opts:[
+   {label:'Take it easy with him',paras:['You buy him a vending-machine coffee and let the quiet do the work. Teo exhales.','“Mr. Crane’s been jumpy all week. Kept asking about the blackout drill schedule. Then he takes tonight off, first time in two years.” He thinks. “And the time-lock reset window, that was only shared at the December second briefing. Mr. Crane, the utility’s engineer, and a guy named Pryce from the Councilwoman’s office. That’s the whole list.”'],clues:['nerves','briefing']},
+   {label:'Lean on him hard',paras:['Teo’s face closes like a vault door. “I want a union rep,” he says, and nothing else. You’ve bought yourself a speech about his rights and lost half an hour.'],clues:[]}]}}
+ ]},
+grid:{name:'Substation 4, Brightwater Power',art:'grid',
+ intro:'Substation 4 hums behind its fence. In the control room, Dr. Hale watches dials as if they might say something new.',
+ again:'The substation hums on, steady as a held breath.',
+ acts:[
+ {id:'audit',label:'Audit the load-shed log',art:'grid',paras:['The control room is all teal light and humming racks. Hale pulls up the log herself.','A “load-shed test” was authorized at 11:44 under her credentials. It ran eleven minutes. Test protocol caps at four.','“Someone was in my account,” Hale says evenly. “I filed a ticket on Tuesday. Check it.” The ticket exists. It’s dated. It’s clean.'],clues:['loadshed']},
+ {id:'talk',label:'Ask Hale how it was done',dialog:{art:'hale',paras:['Hale leans against a console. “Ask me anything, Detective.”'],opts:[
+   {label:'Let her explain',paras:['She talks with her hands, the right one. “Drop the grid for a few minutes and a vault’s time lock falls into reset. Doors open on the right key sequence while everything’s dark. That window is the whole trick.”','She is smooth, and very detailed about a bank system she supposedly saw once at a meeting. You make a note.'],clues:['slip']},
+   {label:'Press her on every answer',paras:['Hale’s answers get shorter and flatter. “I’ve told you what I know. If you want an engineer to confess to a blackout, find another engineer.” You’ve learned nothing and spent half an hour doing it.'],clues:[]}]}},
+ {id:'wall',label:'Look around the break room',art:'grid',paras:['The break room smells of burnt coffee. On the wall: a shelf, a candle, a photo of a young lineman in a hard hat.','The plaque reads Daniel Hale, line technician, lost in the Eastbank substation fire of 2019. The city blamed equipment fatigue. The staff list by the door gives his sister’s full name: Dr. Imogen Marlowe Hale.'],clues:['motive']},
+ {id:'yard',label:'Walk the substation yard',art:'grid',paras:['Rows of transformers, wet gravel, your flashlight bouncing off steel. At the back of Transformer Row, one cabinet stands apart.','Cabinet T-9 wears a fresh brass padlock. It isn’t on any maintenance schedule you can find.'],clues:['cabinet']}
+ ]},
+cells:{name:'Precinct holding floor',art:'cells',
+ intro:'The holding floor is quiet. Silas “Moth” Okafor sits on the bench with his hood up, looking like a man who has been framed before.',
+ again:'The holding floor. Moth hasn’t moved.',
+ acts:[
+ {id:'moth',label:'Question Silas “Moth” Okafor',dialog:{art:'moth',paras:['Moth doesn’t look up. “Third time this year someone’s decided I’m the answer,” he says.'],opts:[
+   {label:'Hear him out',paras:['You sit on the bench beside him. After a while he tells it straight: a woman in a utility vest hired him to stand on Calloway Street in a grey coat. Cash, no name. She smelled of hot metal. When she handed over the envelope, he saw her knuckles: shiny, old burns.','“She said nobody gets hurt,” he says. “I figured it was a prank.”'],clues:['moth']},
+   {label:'Play the hard cop',paras:['Moth’s jaw sets. “Lawyer,” he says. You’ve got a very quiet cell and a lost half hour.'],clues:[]}]}},
+ {id:'phone',label:'Go through his belongings',art:'cells',paras:['His phone holds one text from a burner, sent yesterday: “Calloway at 11:30. Grey coat. Locker 6 key under the bench. E.”','E. Elias? Engineer? Someone who didn’t want a name on it.'],clues:['burner']},
+ {id:'report',label:'Read the arrest report',art:'cells',paras:['Patrol picked Moth up on Calloway at 11:58, hood up, standing at the exact spot the text named.','The anonymous tip that sent them came in at 11:55, three minutes before the lights returned. Someone wanted him found.'],clues:['setup']}
+ ]},
+hall:{name:'City Hall',art:'hall',
+ intro:'City Hall at two in the morning. One window on the third floor is still lit.',
+ again:'City Hall, the lit window still burning above you.',
+ acts:[
+ {id:'marchetti',label:'Interview Councilwoman Marchetti',dialog:{art:'marchetti',paras:['The Councilwoman receives you in her office, pearls on, composure on. “Detective. Make it quick. I have a city to calm.”'],opts:[
+   {label:'Ask politely',paras:['She answers every question and says nothing. “Private papers,” she says of Box 1147, and no more. As for where she was: onstage at the gala at 11:47, two cameras, three hundred witnesses.'],clues:['alibiM']},
+   {label:'Press her about Box 1147',paras:['You set the empty drawer’s number on her desk. She goes still.','“The Reserve Fund ledger,” she says finally, very quietly. “The only paper proof of where Eastbank’s maintenance money went.” She composes herself. “I was onstage at 11:47, Detective. Three hundred witnesses and two cameras.”'],clues:['ledger','alibiM']}]}},
+ {id:'pryce',label:'Question Pryce, her aide',art:'pryce',paras:['Pryce sweats through his collar. He attended the December briefing, yes. And two weeks ago he fetched the Councilwoman’s key for Box 1147 and left it in a drop envelope, no questions asked.','“That’s all. I swear that’s all.” You believe him, which is the problem. He has nothing.'],clues:['pryce']},
+ {id:'records',label:'Search the company registry for Halcyon',art:'hall',need:()=>S.flags.halcyon?true:'You need a company name first',paras:['The records clerk pulls the file. Halcyon Grid Consulting, incorporated four months ago, registered to “I. Marlowe.” The mailing address is a PO box a block from Substation 4.','It invoiced the bank’s systems vendor for a “blackout drill consult” two weeks ago.'],clues:['shell']}
+ ]},
+motel:{name:'Harbor Motel',art:'motel',
+ intro:'Rain on a dead neon sign. One window glows in Room 9.',
+ again:'The Harbor Motel. Rain keeps coming down.',
+ acts:[
+ {id:'crane',label:'Knock on Room 9',dialog:{art:'crane',paras:['The chain rattles. Elias Crane stares at you through the gap, tie loosened, a duffel bag open on the bed behind him.'],opts:[
+   {label:'Offer him a deal',paras:['You tell him the truth: the thief used his name, and when this lands, he lands first. Unless he talks.','Crane folds. He gave “the Engineer” the vault sequence and cloned his own badge. A woman, calm, careful, paying through a consulting firm called Halcyon Grid. “She said it was a paper crime. Insured money. And she said somebody else would take the fall.”'],clues:['crane']},
+   {label:'Kick the door in',paras:['The latch gives and Crane goes white. “A contractor,” he blurts, “just a contractor!” Then he’s out through the fire exit and gone into the rain. You’ve got a broken latch and a half hour you won’t get back.'],clues:['cranePartial']}]}},
+ {id:'car',label:'Search Crane’s car in the lot',art:'motel',paras:['In the glovebox: a deposit slip. $80,000 from Halcyon Grid Consulting, the day after the December briefing. His gambling debts, paid in one move.','Halcyon. You don’t know the name, but you know who keeps the registry.'],clues:['deposit']}
+ ]}
+};
+const NAMES={hale:'Dr. Imogen Hale',crane:'Elias Crane',moth:'Silas “Moth” Okafor',marchetti:'Councilwoman Marchetti'};
+
+function remaining(id){return LOC[id].acts.filter(a=>!S.done[a.id]&&(!a.need||a.need()===true)).length}
+
+function hub(){
+  const c=['bank','grid','cells','hall','motel'].map(k=>{
+    if(k==='motel'&&!S.flags.lead_crane)return {label:LOC[k].name,sub:'No lead yet on where Crane is staying',off:true};
+    const n=remaining(k);
+    return n?{label:LOC[k].name,sub:`${n} to look into`,fn:()=>goLoc(k)}:{label:LOC[k].name,sub:'Nothing left to find',fn:()=>goLoc(k),cls:'quiet'};
+  });
+  c.push({label:'Make your accusation',sub:'No taking it back',cls:'accuse',fn:()=>accuse(false)});
+  show({art:'map',where:'Brightwater City',paras:[`${leftStr().replace(' until dawn','')} left. Every question you ask costs half an hour, and the sky is already thinning toward morning.`,'Where to?'],choices:c});
+}
+function goLoc(id){
+  const L=LOC[id],first=!S.visited[id];S.visited[id]=1;
+  const ch=L.acts.map(a=>{
+    if(S.done[a.id])return {label:a.label,sub:'Done',off:true};
+    const nd=a.need?a.need():true;
+    if(nd!==true)return {label:a.label,sub:nd,off:true};
+    return {label:a.label,sub:'30 min',fn:()=>doAct(id,a)};
+  });
+  ch.push({label:'Back to the map',cls:'quiet',fn:hub});
+  show({art:L.art,where:L.name,paras:[first?L.intro:L.again],choices:ch});
+}
+function doAct(id,a){
+  if(a.dialog){
+    const d=a.dialog;
+    show({art:d.art,where:LOC[id].name,paras:d.paras,choices:[...d.opts.map(o=>({label:o.label,sub:'30 min',fn:()=>finish(id,a,o,d.art)})),{label:'Not now',cls:'quiet',fn:()=>goLoc(id)}]});
+  }else finish(id,a,a,a.art);
+}
+function finish(id,a,res,art){
+  S.done[a.id]=1;S.t++;
+  (res.clues||[]).forEach(addClue);
+  show({art:art,where:LOC[id].name,paras:res.paras,found:res.clues||[],choices:[{label:'Continue',fn:()=>(S.t>=DEADLINE?accuse(true):goLoc(id))}]});
+}
+
+/* ---------- accusation ---------- */
+function accuse(forced){
+  const c=['hale','crane','moth','marchetti'].map(k=>({label:NAMES[k],cls:'accuse',fn:()=>pick(k)}));
+  if(!forced)c.push({label:'Not yet',cls:'quiet',fn:hub});
+  show({art:'map',where:forced?'Dawn':'Your call',nav:false,
+    paras:forced?['Six o’clock. Grey light on the harbor, black cars sliding up to the precinct curb. The Feds want the file.','You get one last answer before it leaves your hands. Who did it?']:['Name someone and that’s the case the Commissioner takes upstairs. Who did it?'],choices:c});
+}
+function pick(k){
+  if(k==='hale')return picker();
+  const end={moth:'moth',crane:'crane',marchetti:'marchetti'}[k];
+  ending(end);
+}
+function picker(){
+  const ids=S.order.slice();
+  show({art:'hale',where:'Substation 4',nav:false,
+    paras:['Hale waits in the control room, hands folded, left sleeve down. “Show me,” she says. “Show me what you’ve got.”',ids.length?'Choose up to three pieces of evidence.':'Your notebook is empty. You have nothing to show her.'],
+    custom:ex=>{
+      const sel=[],box=document.createElement('div');box.className='picker';
+      const cnt=document.createElement('p');cnt.className='count';cnt.textContent='0 of 3 chosen';
+      const go=document.createElement('button');go.className='choice accuse';go.textContent='Present the evidence';go.disabled=true;
+      ids.forEach(id=>{
+        const d=clueCard(id,false);d.tabIndex=0;d.setAttribute('role','button');
+        const tog=()=>{const i=sel.indexOf(id);if(i>=0){sel.splice(i,1);d.classList.remove('sel')}else if(sel.length<3){sel.push(id);d.classList.add('sel')}cnt.textContent=`${sel.length} of 3 chosen`;go.disabled=sel.length===0};
+        d.onclick=tog;d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}};
+        box.appendChild(d);
+      });
+      go.onclick=()=>present(sel.slice());
+      ex.appendChild(box);ex.appendChild(cnt);ex.appendChild(go);
+      if(!ids.length){go.disabled=false;go.textContent='Bluff';go.onclick=()=>present([])}
+    },
+    choices:[{label:'Think again',cls:'quiet',fn:()=>accuse(S.t>=DEADLINE)}]});
+}
+const REPLY={
+scar:'“These? Industrial burns. Half my crew has them.” She doesn’t pull the sleeve back down.',
+briefing:'“Forty people sat in that briefing.” “Three of them got the reset sheet,” you say.',
+loadshed:'“My account was compromised.” “Eleven minutes, Doctor. The protocol caps at four. You wrote the protocol.”',
+slip:'“I was at the briefing. Of course I know.” “You described it like you’d rehearsed it,” you say.',
+motive:'Her eyes go to the candle in the next room. “Don’t you say his name like it’s evidence.” “It’s a motive,” you say, quietly.',
+cabinet:'Her eyes flick toward the yard, just once.',
+moth:'“Scarred knuckles,” you say, and she finally slides the sleeve back. Same shiny, old burns. She doesn’t bother denying it.',
+crane:'“Crane gave you up,” you tell her. “A calm woman, a consulting firm, a promise someone else would take the fall.” Hale almost smiles. “Elias always did talk when he got scared.”',
+shell:'“Halcyon Grid Consulting. Registered to I. Marlowe.” “My mother’s name,” she says. “She died before the city told anyone what it did.”'
+};
+function present(sel){
+  const score=sel.reduce((a,id)=>a+CL[id].w,0);
+  if(score<NEEDED)return ending('doubt');
+  const lines=sel.map(id=>REPLY[id]).filter(Boolean);
+  show({art:'dawn',where:'Substation 4, first light',nav:false,
+    paras:[...lines,
+      'When you finish, the control room is quiet except for the hum. “The grid taught me one thing,” Hale says. “Everything has a load limit.”',
+      '“Daniel was twenty-six. The Fund took the money meant for his substation and called the fire an accident. No court would hear it. No reporter would run it. So I borrowed eleven minutes of darkness and took the proof myself. I never wanted the diamonds. I never wanted Silas hurt, only found long enough for me to finish.”',
+      S.clues.cabinet?'“The ledger is in Cabinet T-9.” You already knew. She sees it on your face.':'“The ledger is in Cabinet T-9.”',
+      'The padlock gives. The ledger is heavier than it looks. Over the transformers the sky is turning amber, and for a moment it’s only you, her, and what to do with it.'],
+    choices:[
+      {label:'Read her rights. Take the ledger to the District Attorney.',fn:()=>ending('win1')},
+      {label:'Give her five minutes at the transmitter, then take her in.',fn:()=>ending('win2')},
+      {label:'Drop the ledger in the burn barrel.',cls:'quiet',fn:()=>ending('win3')}
+    ]});
+}
+
+/* ---------- endings ---------- */
+function ending(id){
+  const E={
+  win1:{t:'By the Book',s:5,art:'dawn',p:['You read her rights in the blue light of the control room. She holds out her wrists without a word.','The ledger goes to the District Attorney under seal, chain of custody intact. By spring, Councilwoman Marchetti is indicted. By summer, the Eastbank families are in a courtroom for the first time in seven years.','Hale takes a plea. At sentencing she asks that the new Eastbank substation carry her brother’s name. The judge doesn’t say no.','It’s six o’clock. The Feds have nothing left to take.']},
+  win2:{t:'Dawn Broadcast',s:4,art:'dawn',p:['“Five minutes,” you say. “Then I’m taking you in.” Hale looks at you as if you’d handed her a lit match and a clear sky.','She puts the ledger on every channel the city has. By seven, Brightwater is awake and furious. Marchetti resigns before breakfast.','You bring Hale in at 7:05, exactly as promised. The Commissioner takes your badge at 7:30. The ledger makes the lawyers’ job harder and everyone else’s louder.','You’d do it again. You’re almost sure.']},
+  win3:{t:'Ash',s:2,art:'dawn',p:['You hold the ledger over the burn barrel. Hale doesn’t flinch. “You’re one of them,” she says. “Not yet,” you say, and let go.','The pages curl and darken. Seven years of Eastbank turn to ash.','Marchetti sends flowers. The Commissioner promotes you. Brightwater’s lights hum all night, steady and clean, and you never sleep through them again.']},
+  doubt:{t:'Reasonable Doubt',s:2,art:'hale',p:['Hale listens with polite interest, then asks for her attorney by name. Your evidence has holes you could drive a truck through.','By noon she’s walking out of the precinct. Three weeks later the Reserve Fund ledger lands in every newsroom in the city, no return address. Marchetti resigns.','Nobody is charged. The file stays open, and so do your questions.']},
+  moth:{t:'The Fall Guy',s:1,art:'moth',p:['You hand the Commissioner a thief with a record and a hood. It’s neat. It’s fast.','Moth gets eleven years for a vault he never opened.'+(S.clues.setup?' You knew the tip came in at 11:55, before any cop could have known. You did it anyway.':''),'The ledger is never seen again. Somewhere across the river, a woman in a utility vest watches the grid hum a little steadier.']},
+  crane:{t:'The Inside Man',s:2,art:'crane',p:['Crane confesses to the inside job inside an hour: the codes, the badge, the dark.',S.clues.crane?'He even tells them about the Engineer. But you can’t prove the Engineer exists, and the prosecutors shrug.':'He swears there was a contractor. He can’t name one, and nobody believes him.','The ledger is gone. The person who took it never gets a knock on the door. You wonder what you missed.']},
+  marchetti:{t:'The Wrong Target',s:1,art:'marchetti',p:['You walk the Councilwoman out in front of cameras.'+(S.clues.alibiM?' Her alibi was in your own notebook.':' You never checked where she was at 11:47.')+' Two cameras put her onstage.','Her lawyers have the story before you’ve finished the paperwork. By noon you’re the story. By Friday you’re walking a beat in the harbor district.','The real thief never has to run.']}
+  }[id];
+  show({art:E.art,where:'Case closed at '+clockStr(),nav:false,
+    paras:[`<h2>${E.t}</h2>`,`<div class="stars" aria-label="${E.s} of 5 stars">${'★'.repeat(E.s)}${'☆'.repeat(5-E.s)}</div>`,...E.p,`<span class="note">Evidence found: ${S.order.length} of ${CLUE_COUNT}. Closed at ${clockStr()}.</span>`],
+    choices:[{label:'Open the case again',cls:'quiet',fn:()=>{fresh();title()}}]});
+}
+
+/* ---------- case file ---------- */
+function renderFile(){
+  const f=$('#file');
+  const tabs=`<div class="tabs"><button class="${S.tab==='clues'?'on':''}" id="tClues">Evidence (${S.order.length})</button><button class="${S.tab==='sus'?'on':''}" id="tSus">Suspects</button></div>`;
+  f.innerHTML=tabs;
+  if(S.tab==='clues'){
+    if(!S.order.length){const p=document.createElement('p');p.className='note';p.textContent='Nothing in the file yet. Start asking questions.';f.appendChild(p)}
+    S.order.forEach(id=>f.appendChild(clueCard(id,false)));
+  }else{
+    const B={
+      hale:'Utility engineer who explained the outage and has been helpful since.',
+      crane:'Controls the bank’s security. Rumored gambling debts.',
+      moth:'Career thief, out three weeks. Arrested on Calloway Street at 11:58.',
+      marchetti:'Chairs the Reserve Fund Trust. Hasn’t said what she kept at the bank.'};
+    Object.keys(NAMES).forEach(k=>{
+      const d=document.createElement('div');d.className='sus';
+      d.innerHTML=`<div class="pic">${svgWrap(k)}</div><div class="t"><b>${NAMES[k]}</b>${B[k]}</div>`;
+      f.appendChild(d);
+    });
+  }
+  $('#tClues').onclick=()=>{S.tab='clues';renderFile()};
+  $('#tSus').onclick=()=>{S.tab='sus';renderFile()};
+}
+$('#bFile').onclick=()=>{
+  if(document.body.dataset.pane==='file'){document.body.dataset.pane='story';return}
+  renderFile();document.body.dataset.pane='file';window.scrollTo(0,0);
+};
+$('#bMap').onclick=()=>hub();
+
+/* ---------- intro ---------- */
+function title(){
+  show({art:'title',where:'',nav:false,
+    paras:['<h2>The Blackout Heist</h2>','Eleven minutes. The whole city dark. A vault standing open and a single box gone.','You have until dawn.'],
+    choices:[{label:'Take the case',fn:intro1}]});
+}
+function intro1(){
+  show({art:'title',where:'Brightwater City, 12:30 a.m.',nav:false,
+    paras:['The grid is humming again, but nobody trusts it. For eleven minutes tonight every light in Brightwater went out. When they came back, Vault 9 at Meridian Reserve Bank was standing open.','The Commissioner gave you until dawn. At six, the Feds take the file and your name comes off it.','You are Detective Nora Quill. You have a notebook, cold coffee, and five and a half hours.'],
+    choices:[{label:'Walk into the bank',fn:intro2}]});
+}
+function intro2(){
+  const res=(paras,clue)=>()=>{if(clue)addClue(clue);show({art:'hale',where:'Meridian Reserve Bank, lobby',nav:false,paras,found:clue?[clue]:[],choices:[{label:'Head out to the street',fn:hub}]})};
+  show({art:'bank',where:'Meridian Reserve Bank, lobby',nav:false,
+    paras:['Emergency lights paint the lobby red. Teo, the night guard, points you toward the vault corridor. Beside him stands a woman in a safety vest over a good wool coat: Dr. Imogen Hale, the utility’s grid engineer, called in to explain the outage.','“Whatever you need, Detective,” she says. “I’ll be at Substation 4. I’d rather stay near the grid until it’s stable.” She offers her right hand. Her left stays tucked in her sleeve.'],
+    choices:[
+      {label:'Shake her hand and thank her',fn:res(['Her grip is dry and brief. “Find them,” she says, and heads for the door.'])},
+      {label:'Watch the hand she is hiding',fn:res(['You let your eyes drift while you talk. When she reaches for a clipboard, the sleeve rides up: a pale burn scar across her knuckles. She tugs it down and heads for the door.'],'scar')},
+      {label:'Ask Teo where to start',fn:res(['Teo shrugs. “Everything’s a mess. Start anywhere.” Hale slips out into the street.'])}
+    ]});
+}
+title();
+</script>
+</body>
+</html>
