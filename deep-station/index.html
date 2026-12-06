@@ -58,6 +58,7 @@ p{margin:0 0 1em}
   border:1px solid var(--bright);border-radius:20px;padding:4px 10px;font:13px/1.3 Georgia,serif;
   cursor:pointer;white-space:nowrap}
 .spot:hover,.spot:focus-visible{background:var(--bright);color:var(--end);outline:none}
+.spot.seen{opacity:.55}
 .spot .dot{color:var(--bright)}
 .spot:hover .dot{color:var(--end)}
 .exam{background:var(--panel);border-left:3px solid var(--bright);padding:10px 12px;margin:12px 0;font-size:15px;color:var(--pale);min-height:1.4em}
@@ -116,7 +117,7 @@ const FLAG_LABELS={
 };
 
 let S;
-function newGame(){S={hull:100,o2:100,t:0,k:{},steps:0,msg:'',exam:'',loc:'control'};}
+function newGame(){S={hull:100,o2:100,t:0,k:{},steps:0,msg:'',exam:'',loc:'control',seen:{}};}
 const has=k=>!!S.k[k];
 function avail(c){
   if(c.need&&!c.need.every(has))return false;
@@ -384,18 +385,22 @@ function examineSpot(i){
   if(sp.fx)apply(sp.fx);
   S.exam=sp.ex;
   S.examClue=!!sp.clue;
-  renderNode(S.loc,n);
+  if(!S.seen)S.seen={};
+  S.seen[S.loc+':'+i]=1;
+  renderNode(S.loc,n,true);
+  var ex=document.querySelector('.exam');
+  if(ex&&ex.scrollIntoView)ex.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
-function renderNode(id,n){
+function renderNode(id,n,noAnim){
   S.loc=id;
   renderHud();
   const choices=n.choices.filter(avail);
   const locked=n.choices.filter(c=>!avail(c)&&lockHint(c));
   const msg=S.msg?`<div class="msg">${S.msg}</div>`:'';S.msg='';
   const exam=S.exam?`<div class="exam${S.examClue?' clue':''}">${S.exam}</div>`:`<div class="exam"><span class="hint">Tap something in the picture — examining is free, it costs no time.</span></div>`;
-  view.innerHTML=`<div class="reveal"><h2 class="place"><small>${ROOM_NAME[n.scene]||''}</small>${n.title}</h2>
-    <div class="scene"><img src="${SCENES[n.scene]}" alt="${n.title}">${n.spots.map((sp,i)=>`<button class="spot" data-s="${i}" style="left:${sp.x}%;top:${sp.y}%"><span class="dot">◉</span> ${sp.label}</button>`).join('')}</div>
+  view.innerHTML=`<div class="${noAnim?'':'reveal'}"><h2 class="place"><small>${ROOM_NAME[n.scene]||''}</small>${n.title}</h2>
+    <div class="scene"><img src="${SCENES[n.scene]}" alt="${n.title}">${n.spots.map((sp,i)=>`<button class="spot${S.seen&&S.seen[id+':'+i]?' seen':''}" data-s="${i}" style="left:${sp.x}%;top:${sp.y}%"><span class="dot">◉</span> ${sp.label}</button>`).join('')}</div>
     ${exam}${msg}${paras(T(n.text))}
     <div class="choices">${choices.map((c,i)=>`<button class="c ${c.cls||''}" data-i="${i}">${c.t}</button>`).join('')}${locked.map(c=>`<button class="c locked" disabled>${c.t} <em>(${lockHint(c)})</em></button>`).join('')}</div></div>`;
   const pick=c=>{S.steps++;go(T(c.to),c.fx)};
