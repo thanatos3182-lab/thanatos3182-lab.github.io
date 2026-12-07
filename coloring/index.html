@@ -32,7 +32,12 @@
   #painter { display:none; }
   #painter.on { display:block; }
   #gallery.off { display:none; }
-  .tools { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin:12px 0; }
+  .tools { background:var(--card); border:1px solid var(--line); border-radius:12px 0 0 12px; padding:12px; margin:0; position:fixed; top:0; right:0; height:100%; height:100dvh; width:min(340px, 88vw); overflow-y:auto; z-index:1000; transform:translateX(105%); transition:transform .25s ease; box-shadow:-4px 0 24px rgba(0,0,0,.6); }
+  .tools.open { transform:none; }
+  #toolsTab { position:fixed; left:0; top:44%; z-index:1001; background:var(--green); color:#000; border:1px solid var(--green); border-left:none; border-radius:0 10px 10px 0; padding:12px 8px; font-size:15px; font-weight:700; cursor:pointer; writing-mode:vertical-rl; letter-spacing:1px; box-shadow:2px 2px 12px rgba(0,0,0,.5); }
+  #fsBtn { position:absolute; top:8px; right:8px; z-index:20; background:rgba(0,0,0,.65); color:#fff; border:1px solid rgba(255,255,255,.4); border-radius:8px; padding:8px 10px; font-size:14px; cursor:pointer; }
+  .stage.fullscreen-fallback { position:fixed; inset:0; z-index:999; max-width:none; width:100%; height:100%; border:none; border-radius:0; background:#fff; }
+  .stage:fullscreen { max-width:none; width:100%; height:100%; border:none; border-radius:0; }
   .tools .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:8px 0; }
   .swatch { width:34px; height:34px; border-radius:50%; border:2px solid #fff3; cursor:pointer; padding:0; }
   .swatch.sel { border-color:#fff; outline:2px solid var(--green); }
@@ -74,7 +79,9 @@
     <h2 id="paintTitle" style="margin:12px 0 0;"></h2>
     <p class="tag" id="paintBlurb"></p>
     <p id="restored" style="color:var(--dim);"></p>
-    <div class="tools">
+    <button id="toolsTab">🛠 Tools</button>
+    <div class="tools" id="tools">
+      <div class="row"><button class="ghost" id="toolsCloseBtn">✕ Close tools</button></div>
       <div class="row" id="palette"></div>
       <div class="row">
         <label>Brush size <input type="range" id="sizeRange" min="4" max="60" value="18"> <span id="sizeVal">18</span></label>
@@ -93,6 +100,10 @@
         <button class="tog" id="zoom2Btn">2×</button>
         <button class="tog" id="zoom3Btn">3×</button>
         <button class="ghost" id="zoomResetBtn">Reset view</button>
+      </div>
+      <div class="row">
+        <button class="tog on" id="textureBtn">🎨 Show texture: On</button>
+        <label>Paint blends with the page's lines &amp; shading instead of covering them.</label>
       </div>
       <div class="row">
         <label>Mix your own colour:</label>
@@ -118,12 +129,13 @@
       </div>
     </div>
     <div class="stage" id="stage">
+      <button id="fsBtn">⛶ Full screen</button>
       <div id="zoomWrap">
         <img id="baseImg" alt="Coloring page">
         <canvas id="paint"></canvas>
       </div>
     </div>
-    <p class="note">Tip: paint with a big soft brush first for large areas, then a small brush for the details. Lower the opacity to let the raised paper show through like watercolour. Pinch to zoom in close — one finger always draws. Painter v0.3 — zoom, pencil, blender &amp; shade mixer.</p>
+    <p class="note">Tip: paint with a big soft brush first for large areas, then a small brush for the details. Lower the opacity to let the raised paper show through like watercolour. Pinch to zoom in close — one finger always draws. Painter v0.4 — fullscreen, tools drawer &amp; texture blend, plus zoom, pencil, blender &amp; shade mixer.</p>
   </div>
   <div id="printArea"><img id="printImg" alt=""><p id="printCap"></p></div>
 </main>
@@ -204,6 +216,7 @@ function renderGrid(){
 /* ---------- painter ---------- */
 var cur = null, strokes = [], curStroke = null, drawing = false;
 var tool = "brush", color = "#2bff6a", brushSize = 18, opacity = 0.85;
+var textureOn = true; /* current page's texture setting; synced on every openPainter */
 var saveTimer = null;
 var canvas = document.getElementById("paint"), ctx = canvas.getContext("2d");
 var baseImg = document.getElementById("baseImg");
@@ -336,6 +349,72 @@ document.getElementById("zoom2Btn").onclick = function(){ zoomCenter(2); };
 document.getElementById("zoom3Btn").onclick = function(){ zoomCenter(3); };
 document.getElementById("zoomResetBtn").onclick = resetZoom;
 
+/* ---------- fullscreen (view only — never saved) ---------- */
+var isFullscreen = false;
+function syncFsBtn(){
+  var b = document.getElementById("fsBtn");
+  if (b) b.textContent = isFullscreen ? "⤢ Exit full screen" : "⛶ Full screen";
+}
+function setFsFallback(on){
+  var st = document.getElementById("stage");
+  if (st && st.classList) {
+    if (on) st.classList.add("fullscreen-fallback");
+    else st.classList.remove("fullscreen-fallback");
+  }
+  isFullscreen = !!on;
+  syncFsBtn();
+}
+function toggleFullscreen(){
+  var st = document.getElementById("stage");
+  if (!st) return;
+  var fsEl = (typeof document !== "undefined" && document) ? document.fullscreenElement : undefined;
+  if (fsEl) {
+    if (typeof document.exitFullscreen === "function") {
+      try { var r0 = document.exitFullscreen(); if (r0 && r0.catch) r0.catch(function(){}); } catch(e){}
+    }
+    setFsFallback(false);
+    return;
+  }
+  if (isFullscreen) { setFsFallback(false); return; }
+  if (typeof st.requestFullscreen === "function") {
+    try {
+      var p = st.requestFullscreen();
+      if (p && typeof p.then === "function") {
+        p.then(function(){ isFullscreen = true; syncFsBtn(); }, function(){ setFsFallback(true); });
+      } else { isFullscreen = true; syncFsBtn(); }
+    } catch(e) { setFsFallback(true); }
+  } else {
+    setFsFallback(true);
+  }
+}
+if (typeof document !== "undefined" && document.addEventListener) {
+  document.addEventListener("fullscreenchange", function(){
+    var fsEl = document.fullscreenElement;
+    if (fsEl) { isFullscreen = true; syncFsBtn(); }
+    else setFsFallback(false);
+  });
+  document.addEventListener("keydown", function(e){
+    if (e && e.key === "Escape" && isFullscreen) setFsFallback(false);
+  });
+}
+document.getElementById("fsBtn").onclick = toggleFullscreen;
+
+/* ---------- tools drawer (view only — never saved) ---------- */
+var toolsOpen = false;
+function setToolsOpen(on){
+  toolsOpen = !!on;
+  var t = document.getElementById("tools");
+  if (t && t.classList) {
+    if (toolsOpen) t.classList.add("open");
+    else t.classList.remove("open");
+  }
+  var tab = document.getElementById("toolsTab");
+  if (tab) tab.textContent = toolsOpen ? "✕ Tools" : "🛠 Tools";
+}
+function toggleTools(){ setToolsOpen(!toolsOpen); }
+document.getElementById("toolsTab").onclick = toggleTools;
+document.getElementById("toolsCloseBtn").onclick = function(){ setToolsOpen(false); };
+
 var pointers = new Map();
 var pinch = null;
 function cancelStroke(){
@@ -417,6 +496,8 @@ function openPainter(id){
   document.getElementById("paintTitle").textContent = cur.title;
   document.getElementById("paintBlurb").textContent = cur.blurb + " (" + cur.cat + ")";
   baseImg.style.opacity = cur.guide;
+  textureOn = textureGet(cur.id, cur);
+  applyTexture();
   baseImg.onload = function(){
     canvas.width = baseImg.naturalWidth; canvas.height = baseImg.naturalHeight;
     var saved = storeGet(cur.id);
@@ -435,6 +516,8 @@ function openPainter(id){
 function closePainter(){
   cur = null;
   resetZoom();
+  setToolsOpen(false);
+  if (isFullscreen) setFsFallback(false);
   document.getElementById("painter").classList.remove("on");
   document.getElementById("gallery").classList.remove("off");
   try { history.replaceState(null, "", location.pathname); } catch(e){}
@@ -549,6 +632,43 @@ document.getElementById("mixSaveBtn").onclick = function(){
   renderMyPalette();
 };
 
+/* ---------- texture: paint blends with the page underneath ---------- */
+/* Per-page setting, persisted in localStorage as one JSON map. Defaults ON, */
+/* except the two black-background pages where multiply would hide the paint. */
+var TEX_KEY = "thanatosColoringV01:texture";
+var TEX_DARK = ["02-neon-botanical.jpg", "19-shadow-deer.jpg"];
+function textureDefaultFor(p){ return TEX_DARK.indexOf(p.file) < 0; }
+function textureMapGet(){
+  try { var raw = localStorage.getItem(TEX_KEY); var m = raw ? JSON.parse(raw) : {}; return (m && typeof m === "object") ? m : {}; }
+  catch(e){ return {}; }
+}
+function textureGet(id, p){
+  var m = textureMapGet();
+  if (m && typeof m[id] === "boolean") return m[id];
+  return textureDefaultFor(p);
+}
+function textureSet(id, on){
+  var m = textureMapGet(); m[id] = !!on;
+  try { localStorage.setItem(TEX_KEY, JSON.stringify(m)); } catch(e){}
+}
+function syncTextureBtn(){
+  var b = document.getElementById("textureBtn");
+  if (b) {
+    b.className = "tog" + (textureOn ? " on" : "");
+    b.textContent = textureOn ? "🎨 Show texture: On" : "🎨 Show texture: Off";
+  }
+}
+function applyTexture(){
+  if (canvas && canvas.style) canvas.style.mixBlendMode = textureOn ? "multiply" : "";
+  syncTextureBtn();
+}
+function toggleTexture(){
+  textureOn = !textureOn;
+  if (cur) textureSet(cur.id, textureOn);
+  applyTexture();
+}
+document.getElementById("textureBtn").onclick = toggleTexture;
+
 function paintLayer(){
   var off = document.createElement("canvas");
   off.width = baseImg.naturalWidth; off.height = baseImg.naturalHeight;
@@ -563,7 +683,9 @@ function composite(){
   off.width = baseImg.naturalWidth; off.height = baseImg.naturalHeight;
   var octx = off.getContext("2d");
   octx.drawImage(baseImg, 0, 0);
+  if (textureOn) octx.globalCompositeOperation = "multiply";
   octx.drawImage(paintLayer(), 0, 0);
+  octx.globalCompositeOperation = "source-over";
   return off;
 }
 document.getElementById("dlBtn").onclick = function(){
