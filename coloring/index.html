@@ -42,9 +42,12 @@
   .tools button.tog { background:var(--card); color:var(--green); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:15px; cursor:pointer; }
   .tools button.tog.on { background:var(--green); color:#000; font-weight:700; }
   #savestate { font-size:14px; color:var(--dim); }
-  .stage { position:relative; max-width:640px; margin:0 auto; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; }
+  .stage { position:relative; max-width:640px; margin:0 auto; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; touch-action:none; }
+  #zoomWrap { position:relative; transform-origin:0 0; width:100%; }
   .stage img { width:100%; display:block; }
   .stage canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; }
+  #zoomLabel { min-width:52px; text-align:center; font-weight:700; color:var(--green); }
+  #mixPreview { flex:0 0 auto; }
   #printArea { display:none; }
   @media print {
     body > *:not(#printArea) { display:none !important; }
@@ -77,7 +80,31 @@
         <label>Brush size <input type="range" id="sizeRange" min="4" max="60" value="18"> <span id="sizeVal">18</span></label>
         <label>Opacity <input type="range" id="opRange" min="20" max="100" value="85"> <span id="opVal">85%</span></label>
         <button class="tog on" id="brushBtn">🖌️ Brush</button>
+        <button class="tog" id="pencilBtn">✏️ Pencil</button>
+        <button class="tog" id="blenderBtn">👍 Blender</button>
         <button class="tog" id="eraserBtn">🧽 Eraser</button>
+      </div>
+      <div class="row">
+        <label>Zoom</label>
+        <button class="tog" id="zoomOutBtn" aria-label="Zoom out">−</button>
+        <span id="zoomLabel">100%</span>
+        <button class="tog" id="zoomInBtn" aria-label="Zoom in">+</button>
+        <button class="tog" id="zoom1Btn">1×</button>
+        <button class="tog" id="zoom2Btn">2×</button>
+        <button class="tog" id="zoom3Btn">3×</button>
+        <button class="ghost" id="zoomResetBtn">Reset view</button>
+      </div>
+      <div class="row">
+        <label>Mix your own colour:</label>
+        <label>Hue <input type="range" id="hueRange" min="0" max="360" value="140"> <span id="hueVal">140</span></label>
+        <label>Colour <input type="range" id="satRange" min="0" max="100" value="90"> <span id="satVal">90%</span></label>
+        <label>Light <input type="range" id="lightRange" min="0" max="100" value="55"> <span id="lightVal">55%</span></label>
+        <span id="mixPreview" class="swatch" title="Your mixed colour"></span>
+        <button class="ghost" id="mixSaveBtn">Save to my colours</button>
+      </div>
+      <div class="row" id="myPaletteRow" style="display:none">
+        <label>My colours</label>
+        <span id="myPalette"></span>
       </div>
       <div class="row">
         <button class="ghost" id="undoBtn">↩ Undo</button>
@@ -91,10 +118,12 @@
       </div>
     </div>
     <div class="stage" id="stage">
-      <img id="baseImg" alt="Coloring page">
-      <canvas id="paint"></canvas>
+      <div id="zoomWrap">
+        <img id="baseImg" alt="Coloring page">
+        <canvas id="paint"></canvas>
+      </div>
     </div>
-    <p class="note">Tip: paint with a big soft brush first for large areas, then a small brush for the details. Lower the opacity to let the raised paper show through like watercolour.</p>
+    <p class="note">Tip: paint with a big soft brush first for large areas, then a small brush for the details. Lower the opacity to let the raised paper show through like watercolour. Pinch to zoom in close — one finger always draws. Painter v0.3 — zoom, pencil, blender &amp; shade mixer.</p>
   </div>
   <div id="printArea"><img id="printImg" alt=""><p id="printCap"></p></div>
 </main>
@@ -187,54 +216,195 @@ function save(){
 }
 function saveSoon(){ setSaveState("Saving…"); clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); }
 function setupStroke(s){
+  if (s.kind === "blend") return;
   ctx.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
-  ctx.globalAlpha = s.erase ? 1 : s.opacity;
+  if (s.kind === "pencil") ctx.globalAlpha = s.opacity * 0.65;
+  else ctx.globalAlpha = s.erase ? 1 : s.opacity;
   ctx.strokeStyle = s.color; ctx.lineWidth = s.size;
   ctx.lineCap = "round"; ctx.lineJoin = "round";
 }
+var blendTmp = null, blendTmpCtx = null;
+function smudgeSegment(s, a, b){
+  var r = s.size / 2;
+  var dx = b[0]-a[0], dy = b[1]-a[1];
+  var len = Math.sqrt(dx*dx+dy*dy);
+  var ux = 1, uy = 0;
+  if (len > 0.01) { ux = dx/len; uy = dy/len; }
+  var mx = (a[0]+b[0])/2, my = (a[1]+b[1])/2;
+  var x0 = Math.max(0, Math.floor(mx-r)), y0 = Math.max(0, Math.floor(my-r));
+  var x1 = Math.min(canvas.width, Math.ceil(mx+r)), y1 = Math.min(canvas.height, Math.ceil(my+r));
+  var w = x1-x0, h = y1-y0;
+  if (w <= 0 || h <= 0) return;
+  var img;
+  try { img = ctx.getImageData(x0, y0, w, h); } catch(e){ return; }
+  var d = img.data, any = false;
+  for (var i = 3; i < d.length; i += 4) { if (d[i] > 0) { any = true; break; } }
+  if (!any) return;
+  var cx = w/2, cy = h/2, R = Math.max(w, h)/2 || 1;
+  for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+    var dd = Math.sqrt((x+0.5-cx)*(x+0.5-cx) + (y+0.5-cy)*(y+0.5-cy)) / R;
+    var f = dd >= 1 ? 0 : (1 - dd*dd);
+    d[(y*w + x)*4 + 3] = Math.round(d[(y*w + x)*4 + 3] * f);
+  }
+  if (!blendTmp) { blendTmp = document.createElement("canvas"); blendTmpCtx = blendTmp.getContext("2d"); }
+  blendTmp.width = w; blendTmp.height = h;
+  blendTmpCtx.putImageData(img, 0, 0);
+  var off = r * 0.5;
+  ctx.save();
+  ctx.globalAlpha = 0.35;
+  ctx.globalCompositeOperation = "source-over";
+  ctx.drawImage(blendTmp, Math.round(x0 + ux*off), Math.round(y0 + uy*off));
+  ctx.restore();
+}
+function drawSegment(s, a, b, segIdx){
+  if (s.kind === "blend") { smudgeSegment(s, a, b); return; }
+  setupStroke(s);
+  ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  if (s.kind === "pencil") {
+    var len = dist(a, b);
+    var n = Math.floor(len / 5);
+    for (var k = 0; k <= n; k++) {
+      var t = n === 0 ? 0 : k / n;
+      var px = a[0] + (b[0]-a[0])*t, py = a[1] + (b[1]-a[1])*t;
+      var off = ((segIdx*7 + k*13) % 5) - 2;
+      ctx.globalAlpha = s.opacity * 0.3;
+      ctx.fillStyle = s.color;
+      ctx.beginPath(); ctx.arc(px + off, py - off, Math.max(1, s.size*0.16), 0, Math.PI*2); ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+}
 function drawStroke(s){
   if (!s.points || s.points.length < 1) return;
-  setupStroke(s);
-  ctx.beginPath();
-  ctx.moveTo(s.points[0][0], s.points[0][1]);
-  for (var i = 1; i < s.points.length; i++) ctx.lineTo(s.points[i][0], s.points[i][1]);
-  if (s.points.length === 1) ctx.lineTo(s.points[0][0] + 0.1, s.points[0][1] + 0.1);
-  ctx.stroke();
-  ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+  if (s.points.length === 1) {
+    var p = s.points[0];
+    drawSegment(s, p, [p[0]+0.1, p[1]+0.1], 0);
+    return;
+  }
+  for (var i = 1; i < s.points.length; i++) drawSegment(s, s.points[i-1], s.points[i], i-1);
 }
 function redraw(){ ctx.clearRect(0, 0, canvas.width, canvas.height); strokes.forEach(drawStroke); }
 function pos(e){
   var r = canvas.getBoundingClientRect();
   return [ (e.clientX - r.left) * canvas.width / r.width, (e.clientY - r.top) * canvas.height / r.height ];
 }
-function dist(a, b){ var dx = a[0]-b[0], dy = a[1]-b[1]; return Math.sqrt(dx*dx + dy*dy); }
+function dist(a, b){
+  var ax = a.x !== undefined ? a.x : a[0], ay = a.y !== undefined ? a.y : a[1];
+  var bx = b.x !== undefined ? b.x : b[0], by = b.y !== undefined ? b.y : b[1];
+  var dx = ax-bx, dy = ay-by; return Math.sqrt(dx*dx + dy*dy);
+}
+/* ---------- zoom (view only — never saved) ---------- */
+var zoom = { z: 1, tx: 0, ty: 0 };
+function applyZoom(){
+  var w = document.getElementById("zoomWrap");
+  if (w) w.style.transform = "translate(" + zoom.tx + "px," + zoom.ty + "px) scale(" + zoom.z + ")";
+  var lab = document.getElementById("zoomLabel");
+  if (lab) lab.textContent = Math.round(zoom.z*100) + "%";
+}
+function clampZoom(){
+  var stage = document.getElementById("stage");
+  if (!stage) return;
+  var sw = stage.clientWidth, sh = stage.clientHeight;
+  if (!sw || !sh) return;
+  var cw = sw * zoom.z, ch = sh * zoom.z;
+  zoom.tx = cw > sw ? Math.min(0, Math.max(sw - cw, zoom.tx)) : (sw - cw)/2;
+  zoom.ty = ch > sh ? Math.min(0, Math.max(sh - ch, zoom.ty)) : (sh - ch)/2;
+}
+function zoomAt(cx, cy, nz){
+  var stage = document.getElementById("stage");
+  if (!stage) return;
+  var r = stage.getBoundingClientRect();
+  var px = cx - r.left, py = cy - r.top;
+  var oz = zoom.z;
+  nz = Math.min(4, Math.max(1, nz));
+  zoom.tx = px - (px - zoom.tx) * (nz / oz);
+  zoom.ty = py - (py - zoom.ty) * (nz / oz);
+  zoom.z = nz;
+  clampZoom(); applyZoom();
+}
+function zoomCenter(nz){
+  var stage = document.getElementById("stage");
+  if (!stage) return;
+  var r = stage.getBoundingClientRect();
+  zoomAt(r.left + r.width/2, r.top + r.height/2, nz);
+}
+function resetZoom(){ zoom = { z: 1, tx: 0, ty: 0 }; clampZoom(); applyZoom(); }
+document.getElementById("zoomInBtn").onclick = function(){ zoomCenter(zoom.z * 1.25); };
+document.getElementById("zoomOutBtn").onclick = function(){ zoomCenter(zoom.z / 1.25); };
+document.getElementById("zoom1Btn").onclick = function(){ zoomCenter(1); };
+document.getElementById("zoom2Btn").onclick = function(){ zoomCenter(2); };
+document.getElementById("zoom3Btn").onclick = function(){ zoomCenter(3); };
+document.getElementById("zoomResetBtn").onclick = resetZoom;
+
+var pointers = new Map();
+var pinch = null;
+function cancelStroke(){
+  if (!drawing) return;
+  drawing = false;
+  if (curStroke) {
+    var i = strokes.indexOf(curStroke);
+    if (i >= 0) strokes.splice(i, 1);
+    curStroke = null;
+  }
+  redraw();
+}
 canvas.addEventListener("pointerdown", function(e){
   if (!cur) return;
   e.preventDefault();
-  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 2) {
+    cancelStroke();
+    var pts = Array.from(pointers.values());
+    pinch = { d0: dist(pts[0], pts[1]), z0: zoom.z,
+      mx: (pts[0].x+pts[1].x)/2, my: (pts[0].y+pts[1].y)/2,
+      tx0: zoom.tx, ty0: zoom.ty };
+    try { canvas.setPointerCapture(e.pointerId); } catch(err){}
+    return;
+  }
+  if (pointers.size > 2) return;
+  try { canvas.setPointerCapture(e.pointerId); } catch(err){}
   drawing = true;
-  curStroke = { color: color, size: brushSize, opacity: opacity, erase: tool === "eraser", points: [pos(e)] };
+  curStroke = { kind: tool === "pencil" ? "pencil" : (tool === "blender" ? "blend" : "brush"), color: color, size: brushSize, opacity: opacity, erase: tool === "eraser", points: [pos(e)] };
   strokes.push(curStroke);
   drawStroke(curStroke);
 });
 canvas.addEventListener("pointermove", function(e){
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && pointers.size >= 2) {
+    e.preventDefault();
+    var pts = Array.from(pointers.values());
+    var m = { x: (pts[0].x+pts[1].x)/2, y: (pts[0].y+pts[1].y)/2 };
+    var d = dist(pts[0], pts[1]);
+    zoom.tx = pinch.tx0 + (m.x - pinch.mx);
+    zoom.ty = pinch.ty0 + (m.y - pinch.my);
+    zoomAt(m.x, m.y, pinch.z0 * (d / pinch.d0));
+    return;
+  }
   if (!drawing || !curStroke) return;
   e.preventDefault();
-  var p = pos(e), pts = curStroke.points;
-  if (dist(p, pts[pts.length-1]) < 1.5) return;
-  var prev = pts[pts.length-1];
-  pts.push(p);
-  setupStroke(curStroke);
-  ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
-  ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+  var p = pos(e), pts2 = curStroke.points;
+  if (dist(p, pts2[pts2.length-1]) < 1.5) return;
+  var prev = pts2[pts2.length-1];
+  var segIdx = pts2.length - 1;
+  pts2.push(p);
+  drawSegment(curStroke, prev, p, segIdx);
 });
 function endStroke(){
   if (!drawing) return;
   drawing = false; curStroke = null;
   renderGridSoon(); saveSoon();
 }
-canvas.addEventListener("pointerup", endStroke);
-canvas.addEventListener("pointercancel", endStroke);
+canvas.addEventListener("pointerup", function(e){
+  pointers.delete(e.pointerId);
+  if (pinch && pointers.size < 2) pinch = null;
+  endStroke();
+});
+canvas.addEventListener("pointercancel", function(e){
+  pointers.delete(e.pointerId);
+  if (pinch && pointers.size < 2) pinch = null;
+  endStroke();
+});
 var gridTimer = null;
 function renderGridSoon(){ clearTimeout(gridTimer); gridTimer = setTimeout(renderGrid, 600); }
 
@@ -260,9 +430,11 @@ function openPainter(id){
   baseImg.src = "images/" + cur.file;
   try { history.replaceState(null, "", "?page=" + cur.id); } catch(e){}
   window.scrollTo(0, 0);
+  resetZoom();
 }
 function closePainter(){
   cur = null;
+  resetZoom();
   document.getElementById("painter").classList.remove("on");
   document.getElementById("gallery").classList.remove("off");
   try { history.replaceState(null, "", location.pathname); } catch(e){}
@@ -276,9 +448,17 @@ document.getElementById("clearBtn").onclick = function(){
   strokes = []; redraw(); storeClear(cur.id); setSaveState("Cleared"); renderGridSoon();
 };
 document.getElementById("brushBtn").onclick = function(){ tool = "brush"; syncTools(); };
+document.getElementById("pencilBtn").onclick = function(){
+  tool = "pencil";
+  if (brushSize > 12) { brushSize = 8; sizeRange.value = 8; document.getElementById("sizeVal").textContent = 8; }
+  syncTools();
+};
+document.getElementById("blenderBtn").onclick = function(){ tool = "blender"; syncTools(); };
 document.getElementById("eraserBtn").onclick = function(){ tool = "eraser"; syncTools(); };
 function syncTools(){
   document.getElementById("brushBtn").className = "tog" + (tool === "brush" ? " on" : "");
+  document.getElementById("pencilBtn").className = "tog" + (tool === "pencil" ? " on" : "");
+  document.getElementById("blenderBtn").className = "tog" + (tool === "blender" ? " on" : "");
   document.getElementById("eraserBtn").className = "tog" + (tool === "eraser" ? " on" : "");
 }
 var sizeRange = document.getElementById("sizeRange"), opRange = document.getElementById("opRange");
@@ -303,14 +483,87 @@ opRange.oninput = function(){ opacity = +opRange.value / 100; document.getElemen
   pal.appendChild(custom);
 })();
 
+/* ---------- shade mixer ---------- */
+var mixH = 140, mixS = 90, mixL = 55;
+function hslToHex(h, s, l){
+  h = ((+h % 360) + 360) % 360; s = Math.max(0, Math.min(100, +s))/100; l = Math.max(0, Math.min(100, +l))/100;
+  var c = (1 - Math.abs(2*l - 1)) * s;
+  var x = c * (1 - Math.abs(((h/60) % 2) - 1));
+  var m = l - c/2, r = 0, g = 0, b = 0;
+  if (h < 60) { r = c; g = x; }
+  else if (h < 120) { r = x; g = c; }
+  else if (h < 180) { g = c; b = x; }
+  else if (h < 240) { g = x; b = c; }
+  else if (h < 300) { r = x; b = c; }
+  else { r = c; b = x; }
+  function hx(v){ var s2 = Math.round((v+m)*255).toString(16); return s2.length === 1 ? "0" + s2 : s2; }
+  return "#" + hx(r) + hx(g) + hx(b);
+}
+function mixPreviewOnly(){
+  var hex = hslToHex(mixH, mixS, mixL);
+  var pv = document.getElementById("mixPreview");
+  pv.style.background = hex; pv.title = hex;
+}
+function mixApply(){
+  var hex = hslToHex(mixH, mixS, mixL);
+  color = hex;
+  mixPreviewOnly();
+  document.getElementById("hueVal").textContent = mixH;
+  document.getElementById("satVal").textContent = mixS + "%";
+  document.getElementById("lightVal").textContent = mixL + "%";
+  var pal = document.getElementById("palette");
+  if (pal && pal.querySelectorAll) pal.querySelectorAll(".swatch").forEach(function(s){ s.classList.remove("sel"); });
+}
+var hueRange = document.getElementById("hueRange"), satRange = document.getElementById("satRange"), lightRange = document.getElementById("lightRange");
+hueRange.oninput = function(){ mixH = +hueRange.value; mixApply(); };
+satRange.oninput = function(){ mixS = +satRange.value; mixApply(); };
+lightRange.oninput = function(){ mixL = +lightRange.value; mixApply(); };
+var MYCOLORS_KEY = "thanatosColoringV01:myColors";
+function myColorsGet(){ try { var raw = localStorage.getItem(MYCOLORS_KEY); var a = raw ? JSON.parse(raw) : []; return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+function myColorsSet(a){ try { localStorage.setItem(MYCOLORS_KEY, JSON.stringify(a)); } catch(e){} }
+function renderMyPalette(){
+  var row = document.getElementById("myPaletteRow"), pal = document.getElementById("myPalette");
+  var cols = myColorsGet();
+  pal.innerHTML = "";
+  if (!cols.length) { row.style.display = "none"; return; }
+  row.style.display = "";
+  cols.forEach(function(c){
+    var b = document.createElement("button");
+    b.className = "swatch"; b.style.background = c; b.title = c;
+    b.onclick = function(){
+      color = c; tool = "brush"; syncTools();
+      document.getElementById("palette").querySelectorAll(".swatch").forEach(function(s){ s.classList.remove("sel"); });
+      b.classList.add("sel");
+    };
+    pal.appendChild(b);
+  });
+}
+document.getElementById("mixSaveBtn").onclick = function(){
+  var hex = hslToHex(mixH, mixS, mixL);
+  var cols = myColorsGet();
+  if (cols.indexOf(hex) < 0) {
+    cols.push(hex);
+    while (cols.length > 12) cols.shift();
+    myColorsSet(cols);
+  }
+  renderMyPalette();
+};
+
+function paintLayer(){
+  var off = document.createElement("canvas");
+  off.width = baseImg.naturalWidth; off.height = baseImg.naturalHeight;
+  var octx = off.getContext("2d");
+  var keep = ctx; ctx = octx;
+  strokes.forEach(drawStroke);
+  ctx = keep;
+  return off;
+}
 function composite(){
   var off = document.createElement("canvas");
   off.width = baseImg.naturalWidth; off.height = baseImg.naturalHeight;
   var octx = off.getContext("2d");
   octx.drawImage(baseImg, 0, 0);
-  var keep = ctx; ctx = octx;
-  strokes.forEach(drawStroke);
-  ctx = keep;
+  octx.drawImage(paintLayer(), 0, 0);
   return off;
 }
 document.getElementById("dlBtn").onclick = function(){
@@ -341,6 +594,8 @@ document.getElementById("printColoredBtn").onclick = function(){
 /* ---------- boot ---------- */
 renderFilters();
 renderGrid();
+renderMyPalette();
+mixPreviewOnly();
 (function(){
   var m = location.search.match(/[?&]page=([a-z0-9-]+)/);
   if (m) openPainter(m[1]);
