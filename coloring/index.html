@@ -51,7 +51,7 @@
   #zoomWrap { position:relative; transform-origin:0 0; width:100%; }
   .stage img { width:100%; display:block; }
   .stage canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; }
-  #zoomLabel { min-width:52px; text-align:center; font-weight:700; color:var(--green); }
+  #zoomLabel { min-width:64px; text-align:center; font-weight:700; color:var(--green); }
   #mixPreview { flex:0 0 auto; }
   #printArea { display:none; }
   @media print {
@@ -94,11 +94,13 @@
       <div class="row">
         <label>Zoom</label>
         <button class="tog" id="zoomOutBtn" aria-label="Zoom out">−</button>
-        <span id="zoomLabel">100%</span>
+        <span id="zoomLabel">1×</span>
         <button class="tog" id="zoomInBtn" aria-label="Zoom in">+</button>
         <button class="tog" id="zoom1Btn">1×</button>
         <button class="tog" id="zoom2Btn">2×</button>
         <button class="tog" id="zoom3Btn">3×</button>
+        <button class="tog" id="zoom5Btn">5×</button>
+        <button class="tog" id="zoom10Btn">10×</button>
         <button class="ghost" id="zoomResetBtn">Reset view</button>
       </div>
       <div class="row">
@@ -135,7 +137,7 @@
         <canvas id="paint"></canvas>
       </div>
     </div>
-    <p class="note">Tip: paint with a big soft brush first for large areas, then a small brush for the details. Lower the opacity to let the raised paper show through like watercolour. Pinch to zoom in close — one finger always draws. Painter v0.4 — fullscreen, tools drawer &amp; texture blend, plus zoom, pencil, blender &amp; shade mixer.</p>
+    <p class="note">Tip: paint with a big soft brush first for large areas, then a small brush for the details. Lower the opacity to let the raised paper show through like watercolour. Pinch to zoom in as close as you like — there's no zoom limit now, so you can get right into the tiny details. One finger always draws. Painter v0.5 — unlimited zoom, plus fullscreen, tools drawer &amp; texture blend, pencil, blender &amp; shade mixer.</p>
   </div>
   <div id="printArea"><img id="printImg" alt=""><p id="printCap"></p></div>
 </main>
@@ -307,12 +309,18 @@ function dist(a, b){
   var dx = ax-bx, dy = ay-by; return Math.sqrt(dx*dx + dy*dy);
 }
 /* ---------- zoom (view only — never saved) ---------- */
+/* No user-facing zoom limit: ZOOM_MAX is only a float-safety guard, never shown in the UI. */
+var ZOOM_MAX = 100;
 var zoom = { z: 1, tx: 0, ty: 0 };
+function fmtZoom(z){
+  var x = Math.round(z*10)/10;
+  return (x % 1 === 0 ? x.toFixed(0) : x.toFixed(1)) + "×";
+}
 function applyZoom(){
   var w = document.getElementById("zoomWrap");
   if (w) w.style.transform = "translate(" + zoom.tx + "px," + zoom.ty + "px) scale(" + zoom.z + ")";
   var lab = document.getElementById("zoomLabel");
-  if (lab) lab.textContent = Math.round(zoom.z*100) + "%";
+  if (lab) lab.textContent = fmtZoom(zoom.z);
 }
 function clampZoom(){
   var stage = document.getElementById("stage");
@@ -320,8 +328,14 @@ function clampZoom(){
   var sw = stage.clientWidth, sh = stage.clientHeight;
   if (!sw || !sh) return;
   var cw = sw * zoom.z, ch = sh * zoom.z;
-  zoom.tx = cw > sw ? Math.min(0, Math.max(sw - cw, zoom.tx)) : (sw - cw)/2;
-  zoom.ty = ch > sh ? Math.min(0, Math.max(sh - ch, zoom.ty)) : (sh - ch)/2;
+  /* When zoomed, the image may be panned until any of its edges reaches the
+     viewport centre — so every point of the image, corners included, can be
+     brought to the centre of the screen — but never far enough to slide the
+     image fully off-screen. When not zoomed past the viewport, stay centred. */
+  if (cw > sw) zoom.tx = Math.min(sw/2, Math.max(sw/2 - cw, zoom.tx));
+  else zoom.tx = (sw - cw)/2;
+  if (ch > sh) zoom.ty = Math.min(sh/2, Math.max(sh/2 - ch, zoom.ty));
+  else zoom.ty = (sh - ch)/2;
 }
 function zoomAt(cx, cy, nz){
   var stage = document.getElementById("stage");
@@ -329,7 +343,7 @@ function zoomAt(cx, cy, nz){
   var r = stage.getBoundingClientRect();
   var px = cx - r.left, py = cy - r.top;
   var oz = zoom.z;
-  nz = Math.min(4, Math.max(1, nz));
+  nz = Math.min(ZOOM_MAX, Math.max(1, nz));
   zoom.tx = px - (px - zoom.tx) * (nz / oz);
   zoom.ty = py - (py - zoom.ty) * (nz / oz);
   zoom.z = nz;
@@ -342,11 +356,13 @@ function zoomCenter(nz){
   zoomAt(r.left + r.width/2, r.top + r.height/2, nz);
 }
 function resetZoom(){ zoom = { z: 1, tx: 0, ty: 0 }; clampZoom(); applyZoom(); }
-document.getElementById("zoomInBtn").onclick = function(){ zoomCenter(zoom.z * 1.25); };
-document.getElementById("zoomOutBtn").onclick = function(){ zoomCenter(zoom.z / 1.25); };
+document.getElementById("zoomInBtn").onclick = function(){ zoomCenter(zoom.z * 1.5); };
+document.getElementById("zoomOutBtn").onclick = function(){ zoomCenter(zoom.z / 1.5); };
 document.getElementById("zoom1Btn").onclick = function(){ zoomCenter(1); };
 document.getElementById("zoom2Btn").onclick = function(){ zoomCenter(2); };
 document.getElementById("zoom3Btn").onclick = function(){ zoomCenter(3); };
+document.getElementById("zoom5Btn").onclick = function(){ zoomCenter(5); };
+document.getElementById("zoom10Btn").onclick = function(){ zoomCenter(10); };
 document.getElementById("zoomResetBtn").onclick = resetZoom;
 
 /* ---------- fullscreen (view only — never saved) ---------- */
