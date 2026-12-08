@@ -27,6 +27,9 @@
   .ans:active { background: #3fae5a; }
   .tile { display: inline-block; margin: 4px; width: 72px; height: 72px; font-size: 30px; background: #1d3826; color: #e8f5e9; border: 2px solid #3fae5a; border-radius: 10px; cursor: pointer; }
   .tile:active { background: #3fae5a; }
+  .tile.small { width: 56px; height: 56px; font-size: 24px; }
+  #touch2 { display: none; justify-content: space-between; padding: 0 8px 8px; gap: 8px; }
+  #touch2.show { display: flex; }
   #fb { min-height: 24px; margin-top: 10px; color: #ffd54f; font-size: 15px; }
   h1 { font-size: 16px; margin: 0; color: #7bd98a; text-shadow: 0 0 10px #3fae5a66; }
 </style>
@@ -38,7 +41,7 @@
     <span id="lives"></span>
     <span id="weapons"></span>
     <span id="score"></span>
-    <span style="margin-left:auto" class="chip">Level 1: Jungle</span>
+    <span style="margin-left:auto" class="chip" id="levelChip">Level 1: Jungle</span>
     <div id="missions"></div>
   </div>
   <div style="position:relative; flex:1; display:flex;">
@@ -56,16 +59,21 @@
     <div class="tbtn" id="bB">BREATHE</div>
     <div class="tbtn" id="bC">CALL</div>
   </div>
+  <div id="touch2">
+    <div class="tbtn" id="bV">MEET</div>
+    <div class="tbtn" id="bW">WRITE</div>
+    <div class="tbtn" id="bN">MOVE</div>
+  </div>
   <div id="foot">A learning game, not medical care. If you are in crisis, call or text 988 (US).</div>
 </div>
 <script>
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const W = 960, H = 540, GROUND = 460;
-const WORLD_END = 4200;
+let WORLD_END = 4200;
 
-// ---- Weapons table: v0.2 enables Meeting / Write / Move without restructuring ----
+// ---- Weapons table: v0.2 enables Meeting / Write / Move ----
 // Breathe (X): radial blast, kills monsters in range. Call (C): stun wave projectile.
-// Meeting (v0.2): shield circle. Write (v0.2): freeze a monster. Move (v0.2): dash.
+// Meeting (V): shield circle. Write (B): freeze a monster. Move (N): dash.
 const WEAPONS = {
   Breathe: { key: 'x', charges: 3, enabled: true },
   Call:    { key: 'c', charges: 2, enabled: true },
@@ -74,43 +82,238 @@ const WEAPONS = {
   Move:    { key: 'n', charges: 0, enabled: false },
 };
 
-const plats = [
-  [0,GROUND,W,80],
-  [300,360,120,20],[1200,340,120,20],[1860,340,120,20],
-  [2200,350,120,20],[3200,340,120,20],
-  [1250,260,100,20]
-];
-const groundSegs = [[0,800],[960,1800],[1980,2800],[2960,4200]];
-const pits = [[800,960],[1800,1980],[2800,2960]];
+// Monster factory. hp defaults to 1 (v0.1 behaviour); L3 monsters get hp 2.
+// frozen counts down while a monster is frozen solid by Write.
+function mkMon(kind,x,y,x1,x2,v,dir,drift,ph,hp){
+  const wh = (kind==='bat'||kind==='urge') ? [40,26] : [44,30];
+  return { kind, x, y, w:wh[0], h:wh[1], x1, x2, v, dir, drift, baseY:y, ph, stun:0, frozen:0, hp:hp||1, dead:false };
+}
 
-const door = { x:3900, w:40, h:110, open:false };
-const WIN_X = 4100;
-
-// Monsters: 1 HP each in v0.1. Patrol back and forth; drift toward the player
-// when close. Touch hurts. Stunned monsters stop and cannot hurt.
-const monsters = [
-  { kind:'cloud', x:1400, y:GROUND-60, w:44, h:30, x1:1300, x2:1700, v:0.9, dir:1,  drift:0.6, baseY:GROUND-60, ph:0, stun:0, dead:false },
-  { kind:'cloud', x:3300, y:GROUND-60, w:44, h:30, x1:3200, x2:3600, v:0.9, dir:-1, drift:0.6, baseY:GROUND-60, ph:2, stun:0, dead:false },
-  { kind:'bat',   x:2400, y:GROUND-70, w:40, h:26, x1:2300, x2:2700, v:1.6, dir:1,  drift:1.0, baseY:GROUND-70, ph:1, stun:0, dead:false },
-  { kind:'bat',   x:3700, y:GROUND-70, w:40, h:26, x1:3600, x2:3850, v:1.6, dir:-1, drift:1.0, baseY:GROUND-70, ph:3, stun:0, dead:false },
+// ---- Levels. v0.1's Level 1 data is unchanged; L2/L3/boss are new. ----
+const LEVELS = [
+  { // Level 1: Jungle (v0.1, unchanged)
+    name:'Level 1: Jungle', theme:'jungle', mode:'level', worldEnd:4200,
+    plats:[
+      [0,GROUND,W,80],
+      [300,360,120,20],[1200,340,120,20],[1860,340,120,20],
+      [2200,350,120,20],[3200,340,120,20],
+      [1250,260,100,20]
+    ],
+    groundSegs:[[0,800],[960,1800],[1980,2800],[2960,4200]],
+    pits:[[800,960],[1800,1980],[2800,2960]],
+    door:{ x:3900, w:40, h:110, open:false }, winX:4100,
+    monsters:[
+      mkMon('cloud',1400,GROUND-60,1300,1700,0.9, 1,0.6,0),
+      mkMon('cloud',3300,GROUND-60,3200,3600,0.9,-1,0.6,2),
+      mkMon('bat',  2400,GROUND-70,2300,2700,1.6, 1,1.0,1),
+      mkMon('bat',  3700,GROUND-70,3600,3850,1.6,-1,1.0,3),
+    ],
+    orbs:[
+      { x:350,  y:344, kind:'Breathe', got:false },
+      { x:1900, y:324, kind:'Breathe', got:false },
+      { x:3100, y:444, kind:'Breathe', got:false },
+      { x:1250, y:324, kind:'Call', got:false },
+      { x:2500, y:444, kind:'Call', got:false },
+      { x:3600, y:444, kind:'Call', got:false },
+    ],
+    heart:{ x:1300, y:244, got:false },
+    missions:[
+      { id:'clear', text:'Clear the air — defeat 3 trigger monsters', done:false, progress:0, target:3, reward:'+1 life' },
+      { id:'orbs',  text:'Collect 4 coping orbs', done:false, progress:0, target:4, reward:'+2 Breathe' },
+      { id:'door',  text:'Open the memory door', done:false, progress:0, target:1, reward:'Level complete' },
+    ],
+    doorSyms:['🍃','🪨','💧'],
+    unlocks:{}, startWeapons:{Breathe:3, Call:2},
+  },
+  { // Level 2: The City — triggers live in the streets; monsters hunt in pairs.
+    name:'Level 2: The City', theme:'city', mode:'level', worldEnd:4200,
+    plats:[
+      [0,GROUND,W,80],
+      [350,360,120,20],[1150,340,120,20],[1860,350,120,20],
+      [2350,340,120,20],[3100,350,120,20],
+      [1200,260,100,20],[2600,260,100,20]
+    ],
+    groundSegs:[[0,800],[960,1800],[1980,2800],[2960,4200]],
+    pits:[[800,960],[1800,1980],[2800,2960]],
+    door:{ x:3900, w:40, h:110, open:false }, winX:4100,
+    monsters:[
+      mkMon('urge', 1400,GROUND-70,1300,1700,2.0, 1,1.0,0),
+      mkMon('urge', 1500,GROUND-70,1300,1700,1.8,-1,1.0,1),
+      mkMon('smoke',2400,GROUND-60,2300,2700,1.2, 1,0.8,2),
+      mkMon('smoke',2500,GROUND-60,2300,2700,1.1,-1,0.8,3),
+      mkMon('cloud',3300,GROUND-60,3200,3600,1.0, 1,0.7,0),
+      mkMon('bat',  3700,GROUND-70,3600,3850,1.8,-1,1.0,1),
+    ],
+    orbs:[
+      { x:350,  y:344, kind:'Breathe', got:false },
+      { x:1900, y:334, kind:'Breathe', got:false },
+      { x:1250, y:324, kind:'Call', got:false },
+      { x:1000, y:444, kind:'Meeting', got:false },
+      { x:2600, y:444, kind:'Meeting', got:false },
+      { x:3100, y:444, kind:'Write', got:false },
+      { x:3600, y:444, kind:'Move', got:false },
+    ],
+    heart:{ x:1300, y:244, got:false },
+    missions:[
+      { id:'clear', text:'Clear the streets — defeat 4 trigger monsters', done:false, progress:0, target:4, reward:'+1 life' },
+      { id:'orbs',  text:'Collect 5 coping orbs', done:false, progress:0, target:5, reward:'+2 Breathe' },
+      { id:'door',  text:'Open the memory door', done:false, progress:0, target:1, reward:'Level complete' },
+    ],
+    doorSyms:['🌃','🌙','🚦','⭐'],
+    // Meeting is in the start loadout; Write unlocks on the clear mission,
+    // Move unlocks on the orbs mission.
+    unlocks:{ clear:['Write'], orbs:['Move'] },
+    startWeapons:{Breathe:3, Call:2, Meeting:2},
+  },
+  { // Level 3: The Long Night — everything at once; monsters have 2 HP.
+    name:'Level 3: The Long Night', theme:'night', mode:'level', worldEnd:4200,
+    plats:[
+      [0,GROUND,W,80],
+      [300,350,120,20],[1100,330,120,20],[1860,340,120,20],
+      [2300,330,120,20],[3150,340,120,20],
+      [1150,250,100,20],[2400,250,100,20]
+    ],
+    groundSegs:[[0,800],[960,1800],[1980,2800],[2960,4200]],
+    pits:[[800,960],[1800,1980],[2800,2960]],
+    door:{ x:3900, w:40, h:110, open:false }, winX:4100,
+    monsters:[
+      mkMon('smoke',1400,GROUND-60,1300,1700,1.6, 1,0.9,0,2),
+      mkMon('urge', 1500,GROUND-70,1300,1700,2.2,-1,1.1,1,2),
+      mkMon('bat',  2400,GROUND-70,2300,2700,2.0, 1,1.0,2,2),
+      mkMon('cloud',2500,GROUND-60,2300,2700,1.3,-1,0.8,3,1),
+      mkMon('urge', 3300,GROUND-70,3200,3600,2.2, 1,1.1,0,2),
+      mkMon('smoke',3400,GROUND-60,3200,3600,1.5,-1,0.9,1,1),
+      mkMon('bat',  3750,GROUND-70,3600,3900,2.1, 1,1.0,2,1),
+    ],
+    orbs:[
+      { x:350,  y:334, kind:'Breathe', got:false },
+      { x:1900, y:314, kind:'Breathe', got:false },
+      { x:2700, y:444, kind:'Breathe', got:false },
+      { x:1250, y:314, kind:'Call', got:false },
+      { x:1000, y:444, kind:'Meeting', got:false },
+      { x:1500, y:444, kind:'Write', got:false },
+      { x:2200, y:444, kind:'Move', got:false },
+      { x:3050, y:444, kind:'Meeting', got:false },
+      { x:3600, y:444, kind:'Write', got:false },
+    ],
+    heart:{ x:1300, y:234, got:false },
+    missions:[
+      { id:'clear', text:'Survive the night — defeat 5 trigger monsters', done:false, progress:0, target:5, reward:'+1 life' },
+      { id:'orbs',  text:'Collect 6 coping orbs', done:false, progress:0, target:6, reward:'+2 Breathe' },
+      { id:'door',  text:'Open the memory door', done:false, progress:0, target:1, reward:'Level complete' },
+    ],
+    doorSyms:['🌑','⭐','🌌','🕯️','🖤'],
+    unlocks:{}, startWeapons:{Breathe:4, Call:3, Meeting:3, Write:3, Move:3},
+  },
+  { // Final Boss: Addiction — pattern-based arena fight.
+    name:'Final Boss: Addiction', theme:'boss', mode:'boss', worldEnd:960,
+    plats:[
+      [0,GROUND,W,80],
+      [280,350,140,20],[560,350,140,20]
+    ],
+    groundSegs:[[0,960]],
+    pits:[],
+    door:{ x:0, w:0, h:0, open:true }, winX:Infinity,
+    monsters:[],
+    orbs:[],
+    heart:null,
+    missions:[
+      { id:'boss', text:'Defeat Addiction', done:false, progress:0, target:1, reward:'Quest complete' },
+    ],
+    doorSyms:[],
+    unlocks:{}, startWeapons:{Breathe:5, Call:4, Meeting:3, Write:3, Move:3},
+  },
 ];
 
-// Coping orbs: +2 charges of their weapon when collected. Heart: +1 life (max 5).
-const orbs = [
-  { x:350,  y:344, kind:'Breathe', got:false },
-  { x:1900, y:324, kind:'Breathe', got:false },
-  { x:3100, y:444, kind:'Breathe', got:false },
-  { x:1250, y:324, kind:'Call', got:false },
-  { x:2500, y:444, kind:'Call', got:false },
-  { x:3600, y:444, kind:'Call', got:false },
-];
-const heart = { x:1300, y:244, got:false };
+// ---- Current level state (loaded from LEVELS by loadLevel) ----
+let levelIdx = 0, level = LEVELS[0];
+let plats = [], groundSegs = [], pits = [], door = {x:0,w:0,h:0,open:true}, WIN_X = 4100;
+let monsters = [], orbs = [], heart = null, missions = [];
+let boss = null;
+const waves = []; // boss craving waves {x,y,vx,w,h,delay}
+let shieldT = 0, dashT = 0, shieldMsgCd = 0, orbTimer = 0;
+let levelSelectOpen = false;
 
-const missions = [
-  { id:'clear', text:'Clear the air — defeat 3 trigger monsters', done:false, progress:0, target:3, reward:'+1 life' },
-  { id:'orbs',  text:'Collect 4 coping orbs', done:false, progress:0, target:4, reward:'+2 Breathe' },
-  { id:'door',  text:'Open the memory door', done:false, progress:0, target:1, reward:'Level complete' },
-];
+// ---- Save: v0.1 had no save key, so v0.2 starts one (same style as other games). ----
+const SAVE_KEY = 'recoveryQuestV02';
+function loadSave(){
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
+    return { unlocked: Math.min(4, Math.max(1, s.unlocked || 1)), best: s.best || 0 };
+  } catch (e) { return { unlocked: 1, best: 0 }; }
+}
+function writeSave(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+let save = loadSave();
+function unlockNext(){
+  save.unlocked = Math.max(save.unlocked, Math.min(4, levelIdx + 2));
+  if (levelIdx === 3) save.best = Math.max(save.best || 0, score);
+  writeSave();
+}
+
+function unlockWeapon(name, charges){
+  const w = WEAPONS[name];
+  if (!w || w.enabled) return;
+  w.enabled = true; w.charges = charges || 2;
+  toast(name + ' unlocked!');
+  updateTouch2();
+}
+function updateTouch2(){
+  document.getElementById('touch2').classList.toggle('show',
+    WEAPONS.Meeting.enabled || WEAPONS.Write.enabled || WEAPONS.Move.enabled);
+}
+
+function loadLevel(i){
+  levelIdx = i; level = LEVELS[i];
+  WORLD_END = level.worldEnd;
+  plats = JSON.parse(JSON.stringify(level.plats));
+  groundSegs = JSON.parse(JSON.stringify(level.groundSegs));
+  pits = JSON.parse(JSON.stringify(level.pits));
+  door = JSON.parse(JSON.stringify(level.door));
+  WIN_X = level.winX;
+  monsters = level.monsters.map(m => ({...m}));
+  orbs = level.orbs.map(o => ({...o}));
+  heart = level.heart ? {...level.heart} : null;
+  missions = level.missions.map(m => ({...m}));
+  for (const w of Object.values(WEAPONS)){ w.enabled = false; w.charges = 0; }
+  for (const [n, c] of Object.entries(level.startWeapons)){ WEAPONS[n].enabled = true; WEAPONS[n].charges = c; }
+  p = { x:60, y:GROUND-40, vx:0, vy:0, w:26, h:40, onG:false, face:1, anim:0 };
+  lives = 3; inv = 0; won = false; over = false; hurtFlash = 0;
+  cam = 0; paused = false; puzzleOpen = false;
+  ticks = 0; kills = 0; orbCount = 0; coyote = 0; weaponCd = 0;
+  toastMsg = ''; toastT = 0; flashMsg = ''; flashT = 0;
+  memory = null; prevX = prevC = prevV = prevB = prevN = false;
+  parts.length = 0; projectiles.length = 0; blasts.length = 0; waves.length = 0;
+  shieldT = 0; dashT = 0; shieldMsgCd = 0; orbTimer = 0;
+  boss = null;
+  const nSp = level.theme === 'jungle' ? 26 : level.theme === 'city' ? 40 : level.theme === 'night' ? 40 : 30;
+  spores = Array.from({length: nSp}, () => ({x: Math.random()*WORLD_END,
+    y: level.theme === 'city' ? Math.random()*H : 150 + Math.random()*260, ph: Math.random()*7}));
+  if (level.mode === 'boss') initBoss();
+  document.getElementById('levelChip').textContent = level.name;
+  document.title = 'Recovery Quest — ' + level.name;
+  updateTouch2();
+}
+
+function startLevel(i){
+  loadLevel(i);
+  overlay(false); paused = false; levelSelectOpen = false;
+}
+
+function showLevelSelect(){
+  levelSelectOpen = true; paused = true;
+  const names = ['Level 1: Jungle', 'Level 2: The City', 'Level 3: The Long Night', 'Final Boss: Addiction'];
+  document.getElementById('qtext').textContent = 'RECOVERY QUEST — choose your level. Finish a level to unlock the next.';
+  document.getElementById('fb').textContent = save.best ? ('Best score: ' + save.best) : '';
+  const box = document.getElementById('answers'); box.innerHTML = '';
+  names.forEach((n, i) => {
+    const b = document.createElement('button'); b.className = 'ans';
+    const locked = i + 1 > save.unlocked;
+    b.textContent = (locked ? '🔒 ' : '') + n;
+    b.disabled = locked;
+    b.onclick = () => { levelSelectOpen = false; startLevel(i); };
+    box.appendChild(b);
+  });
+  overlay(true);
+}
 
 let p = { x:60, y:GROUND-40, vx:0, vy:0, w:26, h:40, onG:false, face:1, anim:0 };
 let lives = 3, inv = 0, won = false, over = false, hurtFlash = 0;
@@ -119,17 +322,19 @@ let ticks = 0, score = 0, kills = 0, orbCount = 0;
 let coyote = 0, weaponCd = 0;
 let toastMsg = '', toastT = 0, flashMsg = '', flashT = 0;
 let memory = null;
-let prevX = false, prevC = false;
+let prevX = false, prevC = false, prevV = false, prevB = false, prevN = false;
 const parts = [];       // particles {x,y,vx,vy,life,col,r}
 const projectiles = []; // Call waves {x,y,vx,travelled}
 const blasts = [];      // Breathe rings {x,y,r,life}
-const spores = Array.from({length:26},()=>({x:Math.random()*WORLD_END, y:150+Math.random()*260, ph:Math.random()*7}));
+let spores = Array.from({length:26},()=>({x:Math.random()*WORLD_END, y:150+Math.random()*260, ph:Math.random()*7}));
 
 const keys = {};
 const L = document.getElementById('bL'), R = document.getElementById('bR'), J = document.getElementById('bJ'), BB = document.getElementById('bB'), BC = document.getElementById('bC');
-let tL=false,tR=false,tJ=false,tB=false,tC=false;
+const BV = document.getElementById('bV'), BW = document.getElementById('bW'), BN = document.getElementById('bN');
+let tL=false,tR=false,tJ=false,tB=false,tC=false,tV=false,tW=false,tN=false;
 const hold=(el,set)=>{ ['pointerdown','pointerenter'].forEach(e=>el.addEventListener(e,ev=>{if(ev.buttons!==undefined&&ev.buttons===0&&e==='pointerenter')return;set(true);})); ['pointerup','pointerleave','pointercancel'].forEach(e=>el.addEventListener(e,()=>set(false))); };
 hold(L,v=>tL=v); hold(R,v=>tR=v); hold(J,v=>tJ=v); hold(BB,v=>tB=v); hold(BC,v=>tC=v);
+hold(BV,v=>tV=v); hold(BW,v=>tW=v); hold(BN,v=>tN=v);
 addEventListener('keydown',e=>{ keys[e.key]=true; if(e.key===' ')e.preventDefault(); });
 addEventListener('keyup',e=>keys[e.key]=false);
 
@@ -160,10 +365,26 @@ function completeMission(id){
   m.done = true; m.progress = m.target; score += 200;
   if (id==='clear') lives = Math.min(5, lives+1);
   if (id==='orbs') WEAPONS.Breathe.charges += 2;
+  if (level.unlocks && level.unlocks[id]) for (const w of level.unlocks[id]) unlockWeapon(w, 2);
   toast('Mission complete: ' + m.text + ' (' + m.reward + ')');
 }
-function addKill(){ kills++; missions[0].progress = kills; if (kills>=3) completeMission('clear'); }
-function addOrb(){ orbCount++; missions[1].progress = orbCount; if (orbCount>=4) completeMission('orbs'); }
+function addKill(){
+  kills++;
+  const m = missions.find(x=>x.id==='clear');
+  if (m){ m.progress = kills; if (kills>=m.target) completeMission('clear'); }
+}
+function addOrb(){
+  orbCount++;
+  const m = missions.find(x=>x.id==='orbs');
+  if (m){ m.progress = orbCount; if (orbCount>=m.target) completeMission('orbs'); }
+}
+
+function damageMonster(m, dmg){
+  if (m.dead) return;
+  m.hp = (m.hp || 1) - dmg;
+  if (m.hp <= 0) killMonster(m);
+  else burst(m.x+m.w/2, m.y+m.h/2, '#ffd54f', 8, true);
+}
 
 function killMonster(m){
   if (m.dead) return;
@@ -183,16 +404,49 @@ function useWeapon(name){
     for (const m of monsters){
       if (m.dead) continue;
       const dx = (m.x+m.w/2)-(p.x+13), dy = (m.y+m.h/2)-(p.y+20);
-      if (Math.hypot(dx,dy) < 130) killMonster(m);
+      if (Math.hypot(dx,dy) < 130) damageMonster(m, 1);
     }
+    // Breathe also clears boss craving waves in range, and can hit the boss
+    // while it is open (damageBoss refuses while shielded).
+    for (let i=waves.length-1;i>=0;i--){
+      const wv = waves[i];
+      if (Math.hypot((wv.x+wv.w/2)-(p.x+13), (wv.y+wv.h/2)-(p.y+20)) < 150){
+        waves.splice(i,1); score += 25;
+        burst(wv.x+wv.w/2, wv.y+wv.h/2, '#7fd8ff', 12, true);
+      }
+    }
+    if (boss && !boss.dead && Math.hypot((boss.x+60)-(p.x+13), (boss.y+45)-(p.y+20)) < 180) damageBoss(1);
   } else if (name === 'Call'){
     projectiles.push({x:p.x+13 + p.face*20, y:p.y+20, vx:8*p.face, travelled:0});
+    burst(p.x+13, p.y+20, '#ffd54f', 10, true);
+  } else if (name === 'Meeting'){
+    // Shield circle: blocks monster / wave / swoop contact for ~4 seconds.
+    shieldT = 240;
+    burst(p.x+13, p.y+20, '#3fae5a', 16, true);
+  } else if (name === 'Write'){
+    // Freeze the nearest monster in range solid.
+    let best = null, bd = 1e9;
+    for (const m of monsters){
+      if (m.dead) continue;
+      const d = Math.hypot((m.x+m.w/2)-(p.x+13), (m.y+m.h/2)-(p.y+20));
+      if (d < bd){ bd = d; best = m; }
+    }
+    if (best && bd < 240){
+      best.frozen = 300;
+      burst(best.x+best.w/2, best.y+best.h/2, '#bfe9ff', 16, true);
+    } else flash('No monster in range to freeze!');
+  } else if (name === 'Move'){
+    // Dash: a burst of speed in the facing direction, with brief i-frames
+    // so it can carry you through a craving wave or a swoop.
+    dashT = 12; inv = Math.max(inv, 24);
     burst(p.x+13, p.y+20, '#ffd54f', 10, true);
   }
 }
 
-function hurt(){
+function hurt(pit){
   if (inv>0) return;
+  // Meeting's shield blocks attacks, but it cannot save you from a pit.
+  if (shieldT>0 && !pit){ burst(p.x+13, p.y+20, '#3fae5a', 10, true); return; }
   lives--; inv=90; hurtFlash=20;
   burst(p.x+13,p.y+20,'#e74c3c',18,true);
   if (lives<=0) showGameOver();
@@ -209,33 +463,175 @@ function showGameOver(){
 }
 function showWin(){
   won = true; paused = true; score += 500;
+  unlockNext();
   const mins = missions.filter(m=>m.done).length;
-  document.getElementById('qtext').textContent = 'LEVEL 1 COMPLETE — you reached the sunrise.';
-  document.getElementById('answers').innerHTML = '<div style="font-size:16px;line-height:1.6">Score: '+score+'<br>Time: '+Math.round(ticks/60)+'s<br>Missions: '+mins+'/3<br><br>Level 2 coming in v0.2.</div>';
+  const titles = [
+    'LEVEL 1 COMPLETE — you reached the sunrise.',
+    'LEVEL 2 COMPLETE — you reached the city lights.',
+    'LEVEL 3 COMPLETE — dawn is coming. The boss waits.',
+  ];
+  document.getElementById('qtext').textContent = titles[levelIdx] || titles[0];
+  document.getElementById('answers').innerHTML = '<div style="font-size:16px;line-height:1.6">Score: '+score+'<br>Time: '+Math.round(ticks/60)+'s<br>Missions: '+mins+'/3</div>';
   document.getElementById('fb').textContent = '';
-  const btn = document.createElement('button'); btn.className='ans'; btn.textContent='Play again';
-  btn.onclick = ()=>{ location.reload(); };
-  document.getElementById('answers').appendChild(btn);
+  const box = document.getElementById('answers');
+  const mkBtn = (label, fn)=>{ const b=document.createElement('button'); b.className='ans'; b.textContent=label; b.onclick=fn; box.appendChild(b); };
+  if (levelIdx < 2) mkBtn('Next: ' + LEVELS[levelIdx+1].name, ()=>startLevel(levelIdx+1));
+  else mkBtn('Face Addiction — the final boss', ()=>startLevel(3));
+  mkBtn('Play again', ()=>startLevel(levelIdx));
+  mkBtn('Level select', ()=>{ overlay(false); showLevelSelect(); });
   overlay(true);
+}
+function showBossWin(){
+  won = true; paused = true; score += 1000;
+  unlockNext();
+  document.getElementById('qtext').textContent = 'ADDICTION BEATEN — you finished Recovery Quest.';
+  document.getElementById('answers').innerHTML = '<div style="font-size:16px;line-height:1.6">Score: '+score+'<br>Time: '+Math.round(ticks/60)+'s<br><br>You faced it with every tool you had — breathe, call, meet, write, move — and you kept going. One day at a time.</div>';
+  document.getElementById('fb').textContent = '';
+  const box = document.getElementById('answers');
+  const mkBtn = (label, fn)=>{ const b=document.createElement('button'); b.className='ans'; b.textContent=label; b.onclick=fn; box.appendChild(b); };
+  mkBtn('Play again', ()=>startLevel(3));
+  mkBtn('Level select', ()=>{ overlay(false); showLevelSelect(); });
+  overlay(true);
+}
+
+// ---- Final Boss: Addiction ----
+// Pattern-based, not button-mashable. The boss cycles idle -> telegraph ->
+// attack -> open. It can only be hurt while OPEN (green glow, "NOW — HIT
+// IT!"); hitting it while shielded wastes the charge. Attacks are always
+// telegraphed 60 ticks ahead, so the player can learn the patterns.
+//   wave:  a craving wave sweeps the ground — jump it, Breathe it away, or
+//           shield through it.
+//   spawn: trigger monsters join the fight (freeze them, stun them, or
+//           breathe them away).
+//   swoop: the boss dives across the arena — dash through it (Move) or
+//           shield, or jump clear.
+function initBoss(){
+  boss = { x:700, y:GROUND-90, w:120, h:90, hp:12, maxHp:12,
+    state:'idle', t:150, phase:1, attack:'', atkIdx:0, dead:false, flash:0 };
+  waves.length = 0; orbTimer = 0;
+}
+function bossPhase(){ return boss.hp > 8 ? 1 : boss.hp > 4 ? 2 : 3; }
+function damageBoss(n){
+  if (!boss || boss.dead) return;
+  if (boss.state !== 'open'){
+    if (shieldMsgCd <= 0){ flash('Addiction is shielded — wait for the opening!'); shieldMsgCd = 90; }
+    return;
+  }
+  boss.hp -= n; boss.flash = 12; score += 100;
+  burst(boss.x+60, boss.y+45, '#7fd8ff', 20, true);
+  if (boss.hp <= 0){
+    boss.dead = true; score += 1000;
+    completeMission('boss');
+    showBossWin();
+  } else if (bossPhase() !== boss.phase){
+    boss.phase = bossPhase();
+    toast('Addiction grows desperate...');
+  }
+}
+function bossTelegraph(attack){
+  boss.state = 'telegraph'; boss.attack = attack; boss.t = 60;
+  toast(attack === 'wave' ? 'Addiction is gathering a craving wave...'
+    : attack === 'swoop' ? 'Addiction is rearing back to swoop!'
+    : 'Addiction is calling more triggers...');
+}
+function bossUpdate(){
+  if (!boss || boss.dead) return;
+  if (boss.flash > 0) boss.flash--;
+  boss.t--;
+  if (boss.state === 'idle'){
+    // Drift slowly toward the player's side of the arena.
+    const bcx = boss.x + 60, pcx = p.x + 13;
+    if (Math.abs(bcx - pcx) > 120) boss.x += Math.sign(pcx - bcx) * 0.5;
+    if (boss.x < 60) boss.x = 60;
+    if (boss.x > WORLD_END - 180) boss.x = WORLD_END - 180;
+    if (boss.t <= 0){
+      const attacks = boss.phase >= 2 ? ['wave','spawn','swoop'] : ['wave','spawn'];
+      bossTelegraph(attacks[boss.atkIdx % attacks.length]); boss.atkIdx++;
+    }
+  } else if (boss.state === 'telegraph'){
+    if (boss.t <= 0){
+      if (boss.attack === 'wave'){
+        const dir = Math.sign((p.x + 13) - (boss.x + 60)) || 1;
+        const speed = 4.2 + boss.phase * 0.6;
+        waves.push({x:boss.x+60-25, y:GROUND-44, vx:dir*speed, w:50, h:44, delay:0});
+        if (boss.phase >= 3) waves.push({x:boss.x+60-25, y:GROUND-44, vx:dir*speed, w:50, h:44, delay:30});
+        boss.state = 'open'; boss.t = 100;
+      } else if (boss.attack === 'spawn'){
+        const n = boss.phase >= 2 ? 2 : 1;
+        for (let k = 0; k < n; k++){
+          const kind = Math.random() < 0.5 ? 'cloud' : 'bat';
+          const sx = Math.random() < 0.5 ? 100 : 820;
+          monsters.push(mkMon(kind, sx, GROUND - (kind === 'cloud' ? 60 : 70),
+            60, 900, kind === 'cloud' ? 1.2 : 1.8, Math.random() < 0.5 ? 1 : -1, 0.8, Math.random()*7, 1));
+        }
+        boss.state = 'open'; boss.t = 100;
+      } else if (boss.attack === 'swoop'){
+        boss.state = 'attack'; boss.t = 45;
+      }
+    }
+  } else if (boss.state === 'attack'){
+    // Swoop: dive across the arena toward the player.
+    const dir = Math.sign((p.x + 13) - (boss.x + 60)) || 1;
+    boss.x += dir * 9;
+    boss.y = GROUND - 90 + Math.sin((45 - boss.t) / 45 * Math.PI) * 10;
+    if (boss.x < 60) boss.x = 60;
+    if (boss.x > WORLD_END - 180) boss.x = WORLD_END - 180;
+    if (boss.t <= 0){ boss.state = 'open'; boss.t = 100; boss.y = GROUND - 90; }
+  } else if (boss.state === 'open'){
+    if (boss.t <= 0){ boss.state = 'idle'; boss.t = boss.phase === 1 ? 150 : boss.phase === 2 ? 110 : 80; }
+  }
+  // Boss body contact: stomp while open damages; otherwise it hurts (or is
+  // blocked by the Meeting shield inside hurt()).
+  const bcx = boss.x + 60, bcy = boss.y + 45, pcx = p.x + 13, pcy = p.y + 20;
+  if (Math.abs(bcx - pcx) < 62 && Math.abs(bcy - pcy) < 55){
+    if (p.vy > 3 && p.y + p.h < boss.y + 18){
+      p.vy = -9;
+      if (boss.state === 'open') damageBoss(1);
+      else if (shieldMsgCd <= 0){ flash('Addiction is shielded — wait for the opening!'); shieldMsgCd = 90; }
+    } else if (inv <= 0){
+      hurt();
+      if (!over){ p.x += (pcx < bcx ? -40 : 40); p.vy = -6; }
+    }
+  }
+  // Craving waves: sweep the ground; jump over them or Breathe them away.
+  for (let i = waves.length - 1; i >= 0; i--){
+    const wv = waves[i];
+    if (wv.delay > 0){ wv.delay--; continue; }
+    wv.x += wv.vx;
+    if (wv.x < -80 || wv.x > WORLD_END + 80){ waves.splice(i, 1); continue; }
+    if (Math.abs((wv.x + wv.w/2) - pcx) < (wv.w/2 + 12) && Math.abs((wv.y + wv.h/2) - pcy) < (wv.h/2 + 18) && p.y + p.h > wv.y + 8){
+      waves.splice(i, 1);
+      if (inv <= 0) hurt();
+    }
+  }
+  // Arena orb drops: a coping orb drifts in every ~15 seconds so the fight
+  // is never unwinnable on charges.
+  orbTimer++;
+  if (orbTimer > 900 && orbs.filter(o => !o.got).length < 2){
+    orbTimer = 0;
+    const kinds = ['Breathe','Call','Meeting','Write','Move'];
+    orbs.push({x: 150 + Math.random()*660, y: GROUND-16,
+      kind: kinds[Math.floor(Math.random()*kinds.length)], got:false});
+  }
 }
 function overlay(v){ document.getElementById('overlay').classList.toggle('show', v); }
 
-// ---- Memory Door: 6 face-down tiles, 3 pairs. No quiz, no right/wrong lecture.
-// Wrong flips just flip back after a short delay; the puzzle can never soft-lock.
-const MEM_SYMS = ['🍃','🪨','💧'];
+// ---- Memory Door: face-down tiles, one pair per symbol. No quiz, no
+// right/wrong lecture. Wrong flips just flip back after a short delay; the
+// puzzle can never soft-lock. L1 has 3 pairs, L2 has 4, L3 has 5.
 function openMemoryPuzzle(){
   paused = true; puzzleOpen = true;
-  const syms = [...MEM_SYMS, ...MEM_SYMS];
+  const syms = [...level.doorSyms, ...level.doorSyms];
   for (let i=syms.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [syms[i],syms[j]]=[syms[j],syms[i]]; }
   memory = { tiles: syms.map(s=>({sym:s, flipped:false, matched:false})), buttons: [], lock:false, open:true };
-  document.getElementById('qtext').textContent = 'MEMORY DOOR — match the three pairs to open it.';
+  document.getElementById('qtext').textContent = 'MEMORY DOOR — match the ' + level.doorSyms.length + ' pairs to open it.';
   document.getElementById('fb').textContent = '';
   const box = document.getElementById('answers'); box.innerHTML='';
   // Tiles are appended straight to the answers box (not to a created wrapper
   // div) so the game also runs under a minimal DOM stub that only equips
   // getElementById elements with appendChild.
   memory.tiles.forEach((t,i)=>{
-    const b=document.createElement('button'); b.className='tile'; b.textContent='?';
+    const b=document.createElement('button'); b.className = syms.length > 6 ? 'tile small' : 'tile'; b.textContent='?';
     b.onclick=()=>flipTile(i);
     memory.buttons.push(b); box.appendChild(b);
   });
@@ -275,6 +671,8 @@ function step(){
   if (inv>0) inv--;
   if (hurtFlash>0) hurtFlash--;
   if (weaponCd>0) weaponCd--;
+  if (shieldT>0) shieldT--;
+  if (shieldMsgCd>0) shieldMsgCd--;
   if (toastT>0) toastT--;
   if (flashT>0) flashT--;
 
@@ -283,6 +681,7 @@ function step(){
   // 180px pit, so any jump not timed to the very edge landed in the pit. 4.8 gives
   // a ~269px max jump, so a normal jump clears every pit with room to spare.
   p.vx = (right?4.8:0) - (left?4.8:0);
+  if (dashT>0){ p.vx = 12*p.face; dashT--; if (inv<18) inv = 18; }
   if (left) p.face=-1; if (right) p.face=1;
   if (Math.abs(p.vx)>0 && p.onG) p.anim += 0.35;
   if (p.onG) coyote = 6; else if (coyote>0) coyote--;
@@ -294,9 +693,13 @@ function step(){
 
   // weapons are edge-triggered (one press = one use, even if the key is held)
   const xDown = keys.x || tB, cDown = keys.c || tC;
+  const vDown = keys.v || tV, bDown = keys.b || tW, nDown = keys.n || tN;
   if (xDown && !prevX) useWeapon('Breathe');
   if (cDown && !prevC) useWeapon('Call');
-  prevX = xDown; prevC = cDown;
+  if (vDown && !prevV) useWeapon('Meeting');
+  if (bDown && !prevB) useWeapon('Write');
+  if (nDown && !prevN) useWeapon('Move');
+  prevX = xDown; prevC = cDown; prevV = vDown; prevB = bDown; prevN = nDown;
 
   // ground / platform landing (one-way platforms: pass through from below)
   p.onG = false;
@@ -307,11 +710,11 @@ function step(){
   // pits: lose a life, respawn on the solid ground just before the pit
   for (const [a,b] of pits){
     if (p.x+p.w>a && p.x<b && p.y+p.h>=GROUND-4 && p.y+p.h<GROUND+30){
-      hurt();
+      hurt(true);
       if (!over){ p.x = a-50; p.y = -40; p.vy = 0; }
     }
   }
-  if (p.y > H+80){ hurt(); if (!over){ p.x = Math.max(60, p.x-120); p.y = -40; p.vy=0; } }
+  if (p.y > H+80){ hurt(true); if (!over){ p.x = Math.max(60, p.x-120); p.y = -40; p.vy=0; } }
 
   // memory door tripwire: the player centre crossing the door centre opens the
   // puzzle — it cannot be jumped over.
@@ -328,7 +731,7 @@ function step(){
       burst(o.x, o.y, '#ffd54f', 20, true);
     }
   }
-  if (!heart.got && Math.abs(p.x+p.w/2-heart.x)<30 && Math.abs(p.y+p.h/2-heart.y)<44){
+  if (heart && !heart.got && Math.abs(p.x+p.w/2-heart.x)<30 && Math.abs(p.y+p.h/2-heart.y)<44){
     heart.got = true; lives = Math.min(5, lives+1); score += 50;
     burst(heart.x, heart.y, '#e74c3c', 24, true);
     toast('Extra life! (' + lives + ' hearts)');
@@ -347,14 +750,20 @@ function step(){
         break;
       }
     }
+    if (!hit && boss && !boss.dead && Math.abs(pr.x-(boss.x+60))<70 && Math.abs(pr.y-(boss.y+45))<60){
+      damageBoss(1); hit = true;
+      burst(boss.x+60, boss.y+45, '#ffd54f', 14, true);
+    }
     if (hit || pr.travelled>400) projectiles.splice(i,1);
   }
   // Breathe rings
   for (let i=blasts.length-1;i>=0;i--){ const b=blasts[i]; b.r+=10; b.life-=0.08; if(b.life<=0) blasts.splice(i,1); }
 
-  // monsters: patrol, drift toward the player when close, sine bob / swoop
+  // monsters: patrol, drift toward the player when close, sine bob / swoop.
+  // Frozen monsters (Write) sit out entirely; stunned monsters (Call) too.
   for (const m of monsters){
     if (m.dead) continue;
+    if (m.frozen>0){ m.frozen--; continue; }
     if (m.stun>0){ m.stun--; continue; }
     m.x += m.v * m.dir;
     if (m.x < m.x1 || m.x + m.w > m.x2) m.dir *= -1;
@@ -364,15 +773,18 @@ function step(){
       if (m.x < m.x1-150) m.x = m.x1-150;
       if (m.x + m.w > m.x2+150) m.x = m.x2+150 - m.w;
     }
-    if (m.kind==='cloud') m.y = m.baseY + Math.sin(ticks*0.05 + m.ph)*10;
+    if (m.kind==='cloud' || m.kind==='smoke') m.y = m.baseY + Math.sin(ticks*0.05 + m.ph)*10;
     else m.y = m.baseY + Math.sin(ticks*0.12 + m.ph)*15;
     const dx = Math.abs(mcx - pcx), dy = Math.abs((m.y+m.h/2) - (p.y+p.h/2));
     if (dx < 30 && dy < 40){
-      if (p.vy>3 && p.y+p.h < m.y+18){ killMonster(m); p.vy=-9; }
-      else if (inv<=0){ hurt(); if(!over){ p.x += (pcx < mcx ? -30 : 30); p.vy = -6; } }
+      if (p.vy>3 && p.y+p.h < m.y+18){ damageMonster(m, 1); p.vy=-9; }
+      else if (inv<=0 && m.frozen<=0){ hurt(); if(!over){ p.x += (pcx < mcx ? -30 : 30); p.vy = -6; } }
     }
   }
   for (let i=monsters.length-1;i>=0;i--) if (monsters[i].dead) monsters.splice(i,1);
+
+  // boss arena logic
+  if (level.mode === 'boss') bossUpdate();
 
   // win: door open and past the sunrise line
   if (door.open && p.x > WIN_X && !won) showWin();
@@ -383,9 +795,132 @@ function step(){
 
 function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
 
+// ---- Theme scenery (drawn in screen space, before the camera translate) ----
+function drawSkyAlt(){
+  const theme = level.theme;
+  if (theme === 'city'){
+    // Night city: deep blue-purple sky, moon, lit buildings (2 parallax layers), rain.
+    const g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#0b1030'); g.addColorStop(0.6,'#1a2340'); g.addColorStop(1,'#2c2a4a');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#f4f1de'; ctx.beginPath(); ctx.arc(W-130,80,30,0,7); ctx.fill();
+    ctx.fillStyle='rgba(244,241,222,0.25)'; ctx.beginPath(); ctx.arc(W-130,80,48,0,7); ctx.fill();
+    for(let i=0;i<14;i++){ const bx=((i*173 - cam*0.2)%(W+400))-200, bh=120+((i*67)%140);
+      ctx.fillStyle='#141a33'; ctx.fillRect(bx, GROUND-bh, 90, bh); }
+    for(let i=0;i<12;i++){ const bx=((i*211 - cam*0.4)%(W+460))-230, bh=180+((i*89)%160);
+      ctx.fillStyle='#0e1226'; ctx.fillRect(bx, GROUND-bh, 120, bh);
+      for(let wy=GROUND-bh+16; wy<GROUND-14; wy+=26){
+        for(let wx=bx+12; wx<bx+108; wx+=26){
+          if (((wx*7+wy*13+i)%5)===0){ ctx.fillStyle='rgba(255,214,120,0.85)'; ctx.fillRect(wx,wy,12,16); }
+        }
+      }
+    }
+    ctx.strokeStyle='rgba(160,190,255,0.4)'; ctx.lineWidth=1;
+    for (const f of spores){
+      const fx=f.x-cam*0.8, fy=(f.y + ticks*3 + f.ph*40)%H;
+      if(fx<-20||fx>W+20) continue;
+      ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(fx-3,fy+14); ctx.stroke();
+    }
+  } else if (theme === 'night'){
+    // The Long Night: near-black sky, twinkling stars, big moon, fog bands.
+    const g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#02020a'); g.addColorStop(0.6,'#0a1424'); g.addColorStop(1,'#122036');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    for (const f of spores){
+      const fx=f.x-cam*0.3; if(fx<-5||fx>W+5) continue;
+      const tw=0.3+0.7*Math.abs(Math.sin(ticks*0.05+f.ph));
+      ctx.fillStyle=`rgba(255,255,255,${tw})`;
+      ctx.beginPath(); ctx.arc(fx, f.y, 1.6, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle='#e8ecf5'; ctx.beginPath(); ctx.arc(W-150,100,46,0,7); ctx.fill();
+    ctx.fillStyle='rgba(232,236,245,0.2)'; ctx.beginPath(); ctx.arc(W-150,100,70,0,7); ctx.fill();
+    ctx.fillStyle='rgba(140,170,200,0.06)';
+    for(let i=0;i<3;i++){ const fy=300+i*60+Math.sin(ticks*0.01+i)*8; ctx.fillRect(0,fy,W,26); }
+  } else {
+    // Boss arena: storm sky, blood moon, rising embers.
+    const g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#1a0505'); g.addColorStop(0.6,'#2b0a1e'); g.addColorStop(1,'#12060f');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#c0392b'; ctx.beginPath(); ctx.arc(W/2,90,40,0,7); ctx.fill();
+    ctx.fillStyle='rgba(192,57,43,0.25)'; ctx.beginPath(); ctx.arc(W/2,90,64,0,7); ctx.fill();
+    for (const f of spores){
+      const fx=f.x-cam*0.5; if(fx<-5||fx>W+5) continue;
+      let ey=(f.y - ticks*0.8 + f.ph*60)%H; if(ey<0) ey+=H;
+      const glow=0.4+0.4*Math.sin(ticks*0.1+f.ph);
+      ctx.fillStyle=`rgba(255,${120+Math.floor(glow*80)},60,${glow})`;
+      ctx.beginPath(); ctx.arc(fx, ey, 2.4, 0, 7); ctx.fill();
+    }
+  }
+}
+// ---- Theme ground + decor (drawn in world space, after the camera translate) ----
+function drawGroundAlt(){
+  if (level.theme === 'city'){
+    for(const [a,b] of groundSegs){
+      const gg=ctx.createLinearGradient(0,GROUND,0,H);
+      gg.addColorStop(0,'#33383f'); gg.addColorStop(1,'#14161a');
+      ctx.fillStyle=gg; ctx.fillRect(a,GROUND,b-a,H-GROUND);
+      ctx.fillStyle='#454b54'; ctx.fillRect(a,GROUND,b-a,8);
+      ctx.fillStyle='#d8b13a';
+      for(let gx=a+20;gx<b-20;gx+=70) ctx.fillRect(gx,GROUND+38,34,4);
+      ctx.strokeStyle='rgba(0,0,0,0.4)'; ctx.lineWidth=1;
+      for(let gx=a+40;gx<b;gx+=120){ ctx.beginPath(); ctx.moveTo(gx,GROUND+14); ctx.lineTo(gx+18,GROUND+30); ctx.lineTo(gx+8,GROUND+52); ctx.stroke(); }
+    }
+  } else if (level.theme === 'night'){
+    for(const [a,b] of groundSegs){
+      const gg=ctx.createLinearGradient(0,GROUND,0,H);
+      gg.addColorStop(0,'#0d1f14'); gg.addColorStop(1,'#050d08');
+      ctx.fillStyle=gg; ctx.fillRect(a,GROUND,b-a,H-GROUND);
+      ctx.fillStyle='#1d3a24'; ctx.fillRect(a,GROUND,b-a,8);
+      ctx.strokeStyle='#2a4a30'; ctx.lineWidth=2;
+      for(let gx=a;gx<b;gx+=34){ ctx.beginPath(); ctx.moveTo(gx,GROUND); ctx.quadraticCurveTo(gx+4,GROUND-10,gx+8,GROUND-14); ctx.stroke(); }
+    }
+  } else { // boss
+    for(const [a,b] of groundSegs){
+      const gg=ctx.createLinearGradient(0,GROUND,0,H);
+      gg.addColorStop(0,'#241019'); gg.addColorStop(1,'#0a0508');
+      ctx.fillStyle=gg; ctx.fillRect(a,GROUND,b-a,H-GROUND);
+      ctx.fillStyle='#3a1a26'; ctx.fillRect(a,GROUND,b-a,8);
+      ctx.strokeStyle='rgba(255,60,40,0.55)'; ctx.lineWidth=2;
+      for(let gx=a+50;gx<b;gx+=150){ ctx.beginPath(); ctx.moveTo(gx,GROUND+10); ctx.lineTo(gx+24,GROUND+34); ctx.lineTo(gx+10,GROUND+58); ctx.stroke(); }
+    }
+  }
+}
+function drawDecorAlt(){
+  if (level.theme === 'city'){
+    // Streetlights + puddles.
+    for(let i=0;i<24;i++){ const lx=i*190+60;
+      if (lx < cam-40 || lx > cam+W+40) continue;
+      ctx.strokeStyle='#222'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(lx,GROUND); ctx.lineTo(lx,GROUND-90); ctx.stroke();
+      ctx.strokeStyle='#222'; ctx.beginPath(); ctx.moveTo(lx,GROUND-90); ctx.lineTo(lx+22,GROUND-90); ctx.stroke();
+      const lg=ctx.createRadialGradient(lx+22,GROUND-84,2,lx+22,GROUND-84,34);
+      lg.addColorStop(0,'rgba(255,220,140,0.9)'); lg.addColorStop(1,'rgba(255,220,140,0)');
+      ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx+22,GROUND-84,34,0,7); ctx.fill();
+      ctx.fillStyle='#ffd88a'; ctx.beginPath(); ctx.arc(lx+22,GROUND-86,6,0,7); ctx.fill();
+      ctx.fillStyle='rgba(120,160,220,0.18)'; ctx.beginPath(); ctx.ellipse(lx+30,GROUND+8,26,5,0,0,7); ctx.fill();
+    }
+  } else if (level.theme === 'night'){
+    // Dead trees.
+    for(let i=0;i<22;i++){ const tx=i*200+40;
+      if (tx < cam-60 || tx > cam+W+60) continue;
+      ctx.strokeStyle='#0a0f0a'; ctx.lineWidth=6;
+      ctx.beginPath(); ctx.moveTo(tx,GROUND); ctx.lineTo(tx+6,GROUND-110); ctx.stroke();
+      ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(tx+4,GROUND-60); ctx.lineTo(tx-24,GROUND-100); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(tx+5,GROUND-80); ctx.lineTo(tx+30,GROUND-120); ctx.stroke();
+    }
+  } else { // boss: broken pillars
+    for(let i=0;i<10;i++){ const px2=i*110+40;
+      if (px2 < cam-40 || px2 > cam+W+40) continue;
+      ctx.fillStyle='#2a1218'; ctx.fillRect(px2,GROUND-70-(i%3)*20,26,70+(i%3)*20);
+      ctx.fillStyle='#3d1a24'; ctx.fillRect(px2-4,GROUND-70-(i%3)*20,34,10);
+    }
+  }
+}
+
 function draw(){
   const pr = p.x/WORLD_END;
-  // ---- SKY (jungle morning) ----
+  // ---- SKY (theme) ----
+  if (level.theme==='jungle'){
   const g = ctx.createLinearGradient(0,0,0,H);
   g.addColorStop(0,'#6db3e8'); g.addColorStop(0.55,'#a8dc9a'); g.addColorStop(1,'#d8f0b0');
   ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
@@ -419,9 +954,11 @@ function draw(){
     ctx.fillStyle=`rgba(255,240,140,${glow})`;
     ctx.beginPath(); ctx.arc(fx, f.y+Math.sin(ticks*0.05+f.ph)*14, 2.2,0,7); ctx.fill();
   }
+  } else { drawSkyAlt(); }
 
   ctx.save(); ctx.translate(-cam,0);
   // ---- GROUND ----
+  if (level.theme==='jungle'){
   for(const [a,b] of groundSegs){
     const gg=ctx.createLinearGradient(0,GROUND,0,H);
     gg.addColorStop(0,'#4d8a48'); gg.addColorStop(0.12,'#3a6e3a'); gg.addColorStop(1,'#234d22');
@@ -433,7 +970,9 @@ function draw(){
     ctx.fillStyle='rgba(0,0,0,0.25)';
     for(let sx=a;sx<b;sx+=60){ ctx.fillRect(sx+((sx*7)%30),GROUND+30+((sx*13)%30),4,3); }
   }
-  // pits: rocky walls + murky water
+  } else { drawGroundAlt(); }
+  // pits
+  if (level.theme==='jungle'){
   for (const [a,b] of pits){
     const wg=ctx.createLinearGradient(0,GROUND,0,H);
     wg.addColorStop(0,'#0d2b1a'); wg.addColorStop(1,'#04140b');
@@ -442,6 +981,13 @@ function draw(){
     for(let k=0;k<4;k++){ ctx.beginPath(); ctx.ellipse((a+b)/2,GROUND+34+k*16+k,(b-a)/2-k*12,5+Math.sin(ticks*0.05+k)*2,0,0,7); ctx.fill(); }
     ctx.fillStyle='#243d1e'; ctx.fillRect(a-8,GROUND-4,8,H-GROUND+4); ctx.fillRect(b,GROUND-4,8,H-GROUND+4);
     ctx.fillStyle='#37552c'; ctx.fillRect(a-8,GROUND-4,8,8); ctx.fillRect(b,GROUND-4,8,8);
+  }
+  } else if (level.theme!=='boss'){
+    // city / night gaps: dark chasm with a hazard lip
+    for (const [a,b] of pits){
+      ctx.fillStyle='#05070a'; ctx.fillRect(a,GROUND+6,b-a,H-GROUND-6);
+      ctx.fillStyle='#c0392b'; ctx.fillRect(a-8,GROUND-4,8,6); ctx.fillRect(b,GROUND-4,8,6);
+    }
   }
   // platforms: stone ledges with moss
   for (const [px,py,pw,ph] of plats){
@@ -453,12 +999,14 @@ function draw(){
     ctx.strokeStyle='rgba(0,0,0,0.3)'; ctx.lineWidth=1;
     for(let lx=px+14;lx<px+pw;lx+=18){ ctx.beginPath(); ctx.moveTo(lx,py+6); ctx.lineTo(lx,py+ph); ctx.stroke(); }
   }
-  // bushes on ground
+  // bushes / decor (theme)
+  if (level.theme==='jungle'){
   for(let i=0;i<60;i++){ const bx=i*95+((i*i)%40); if(bx<0||bx>WORLD_END) continue;
     if(bx>740&&bx<1020) continue; if(bx>1740&&bx<2040) continue; if(bx>2740&&bx<3020) continue;
     ctx.fillStyle=i%2?'#1d4a24':'#23602c';
     ctx.beginPath(); ctx.arc(bx,GROUND-6,18,Math.PI,0); ctx.arc(bx+20,GROUND-6,13,Math.PI,0); ctx.arc(bx-18,GROUND-6,12,Math.PI,0); ctx.fill();
   }
+  } else { drawDecorAlt(); }
   // ---- MEMORY DOOR: stone arch with the three memory symbols ----
   {
     const col = door.open ? '#3fae5a' : '#c0392b';
@@ -494,7 +1042,7 @@ function draw(){
     ctx.strokeStyle=isB?'#1a5a7a':'#8a6a00'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(o.x,o.y+bob,11,0,7); ctx.stroke();
   }
   // ---- EXTRA-LIFE HEART ----
-  if (!heart.got){
+  if (heart && !heart.got){
     const bob=Math.sin(ticks*0.06+heart.x)*5, glow=0.5+0.4*Math.sin(ticks*0.1+heart.x);
     const tg=ctx.createRadialGradient(heart.x,heart.y+bob,2,heart.x,heart.y+bob,26);
     tg.addColorStop(0,`rgba(255,120,120,${glow})`); tg.addColorStop(1,'rgba(255,60,60,0)');
@@ -524,7 +1072,7 @@ function draw(){
       ctx.moveTo(cx-8,cy+7); for(let k=0;k<4;k++){ ctx.lineTo(cx-6+k*4,cy+10+(k%2?3:0)); } ctx.stroke();
       ctx.fillStyle='#c0392b'; ctx.font='bold 9px sans-serif'; ctx.textAlign='center';
       ctx.fillText('CRAVING', cx, m.y-8); ctx.textAlign='left';
-    } else {
+    } else if (m.kind==='bat'){
       // Doubt Bat: dark wings that flap, red eyes
       const flap = Math.sin(ticks*0.4 + m.ph)*8;
       ctx.fillStyle='#5b2a86';
@@ -537,6 +1085,33 @@ function draw(){
       ctx.fillStyle='#ff5252'; ctx.beginPath(); ctx.arc(cx-5,cy-2,3,0,7); ctx.arc(cx+5,cy-2,3,0,7); ctx.fill();
       ctx.fillStyle='#c0392b'; ctx.font='bold 9px sans-serif'; ctx.textAlign='center';
       ctx.fillText('DOUBT', cx, m.y-8); ctx.textAlign='left';
+    } else if (m.kind==='urge'){
+      // Urge: a fast magenta bat — city trigger that chases.
+      const flap = Math.sin(ticks*0.5 + m.ph)*9;
+      ctx.fillStyle='#a02868';
+      ctx.beginPath(); ctx.moveTo(cx-6,cy); ctx.quadraticCurveTo(cx-26,cy-14-flap,cx-30,cy+4); ctx.quadraticCurveTo(cx-18,cy+8,cx-6,cy+6); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx+6,cy); ctx.quadraticCurveTo(cx+26,cy-14-flap,cx+30,cy+4); ctx.quadraticCurveTo(cx+18,cy+8,cx+6,cy+6); ctx.fill();
+      ctx.fillStyle='#d63384'; ctx.beginPath(); ctx.arc(cx,cy,14,0,7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx-10,cy-10); ctx.lineTo(cx-13,cy-20); ctx.lineTo(cx-5,cy-12); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx+10,cy-10); ctx.lineTo(cx+13,cy-20); ctx.lineTo(cx+5,cy-12); ctx.fill();
+      ctx.fillStyle='#ff8ad0'; ctx.beginPath(); ctx.arc(cx-5,cy-2,3,0,7); ctx.arc(cx+5,cy-2,3,0,7); ctx.fill();
+      ctx.fillStyle='#c0392b'; ctx.font='bold 9px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('URGE', cx, m.y-8); ctx.textAlign='left';
+    } else if (m.kind==='smoke'){
+      // Smoke: a purple-grey cloud — a trigger that hangs in the air.
+      const eg=ctx.createRadialGradient(cx,cy,4,cx,cy,34);
+      eg.addColorStop(0,'rgba(110,90,160,0.55)'); eg.addColorStop(1,'rgba(110,90,160,0)');
+      ctx.fillStyle=eg; ctx.beginPath(); ctx.arc(cx,cy,34,0,7); ctx.fill();
+      ctx.fillStyle='#6a5a9a';
+      ctx.beginPath(); ctx.arc(cx,cy,18,0,7); ctx.arc(cx-12,cy+6,11,0,7); ctx.arc(cx+12,cy+6,11,0,7); ctx.fill();
+      ctx.fillStyle='#8e7cc3'; ctx.beginPath(); ctx.arc(cx,cy-3,15,0,7); ctx.fill();
+      const dx=Math.sign(p.x-m.x)*2;
+      ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(cx-7,cy-4,4.5,0,7); ctx.arc(cx+7,cy-4,4.5,0,7); ctx.fill();
+      ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(cx-7+dx,cy-3,2.2,0,7); ctx.arc(cx+7+dx,cy-3,2.2,0,7); ctx.fill();
+      ctx.strokeStyle='#2a1a3a'; ctx.lineWidth=2; ctx.beginPath();
+      ctx.moveTo(cx-11,cy-10); ctx.lineTo(cx-3,cy-7); ctx.moveTo(cx+11,cy-10); ctx.lineTo(cx+3,cy-7); ctx.stroke();
+      ctx.fillStyle='#c0392b'; ctx.font='bold 9px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('SMOKE', cx, m.y-8); ctx.textAlign='left';
     }
     if (m.stun>0){
       ctx.fillStyle='#ffd54f'; ctx.font='bold 16px sans-serif'; ctx.textAlign='center';
@@ -544,6 +1119,67 @@ function draw(){
       ctx.strokeStyle='rgba(255,213,79,0.7)'; ctx.lineWidth=2;
       ctx.beginPath(); ctx.arc(cx,cy,26,0,7); ctx.stroke();
     }
+    if (m.frozen>0){
+      ctx.strokeStyle='rgba(180,230,255,0.9)'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(cx,cy,26,0,7); ctx.stroke();
+      ctx.fillStyle='#bfe9ff'; ctx.font='bold 14px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('❄', cx, m.y-16); ctx.textAlign='left';
+    }
+  }
+  // ---- BOSS: ADDICTION ----
+  if (boss && !boss.dead){
+    const bcx = boss.x+60, bcy = boss.y+45;
+    const telegraph = boss.state==='telegraph';
+    const open = boss.state==='open';
+    const eg=ctx.createRadialGradient(bcx,bcy,10,bcx,bcy,90);
+    eg.addColorStop(0, open?'rgba(63,174,90,0.5)':'rgba(120,20,20,0.55)'); eg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=eg; ctx.beginPath(); ctx.arc(bcx,bcy,90,0,7); ctx.fill();
+    ctx.fillStyle= telegraph ? '#7a1f18' : '#3a0d12';
+    ctx.beginPath(); ctx.arc(bcx,bcy,52,0,7); ctx.arc(bcx-34,bcy+18,28,0,7); ctx.arc(bcx+34,bcy+18,28,0,7); ctx.fill();
+    ctx.fillStyle='#5b1a24'; ctx.beginPath(); ctx.arc(bcx,bcy-6,44,0,7); ctx.fill();
+    // horns
+    ctx.fillStyle='#2a0a10';
+    ctx.beginPath(); ctx.moveTo(bcx-38,bcy-38); ctx.lineTo(bcx-52,bcy-66); ctx.lineTo(bcx-22,bcy-46); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(bcx+38,bcy-38); ctx.lineTo(bcx+52,bcy-66); ctx.lineTo(bcx+22,bcy-46); ctx.fill();
+    // eyes: red, tracking the player
+    const edx=Math.sign(p.x-boss.x)*3;
+    ctx.fillStyle='#ff3b30'; ctx.beginPath(); ctx.arc(bcx-18+edx,bcy-12,7,0,7); ctx.arc(bcx+18+edx,bcy-12,7,0,7); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(bcx-18+edx,bcy-12,2.5,0,7); ctx.arc(bcx+18+edx,bcy-12,2.5,0,7); ctx.fill();
+    // jagged mouth
+    ctx.strokeStyle='#ff6b5e'; ctx.lineWidth=3; ctx.beginPath();
+    ctx.moveTo(bcx-26,bcy+16); for(let k=0;k<6;k++){ ctx.lineTo(bcx-22+k*9,bcy+22+(k%2?5:0)); } ctx.stroke();
+    ctx.fillStyle='#ff5252'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('ADDICTION', bcx, boss.y-14); ctx.textAlign='left';
+    if (telegraph){
+      ctx.strokeStyle=`rgba(255,60,40,${0.5+0.5*Math.sin(ticks*0.4)})`; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.arc(bcx,bcy,64,0,7); ctx.stroke();
+      ctx.fillStyle='#ff6b5e'; ctx.font='bold 13px sans-serif'; ctx.textAlign='center';
+      ctx.fillText(boss.attack==='wave'?'INCOMING WAVE':boss.attack==='swoop'?'INCOMING SWOOP':'SUMMONING TRIGGERS', bcx, boss.y-30); ctx.textAlign='left';
+    }
+    if (open){
+      ctx.strokeStyle='rgba(63,174,90,0.9)'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.arc(bcx,bcy,64,0,7); ctx.stroke();
+      ctx.fillStyle='#9fd8a8'; ctx.font='bold 13px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('NOW — HIT IT!', bcx, boss.y-30); ctx.textAlign='left';
+    }
+    if (boss.flash>0){ ctx.fillStyle=`rgba(255,255,255,${boss.flash/24})`; ctx.beginPath(); ctx.arc(bcx,bcy,54,0,7); ctx.fill(); }
+  }
+  // ---- CRAVING WAVES (boss) ----
+  for (const wv of waves){
+    if (wv.delay>0) continue;
+    ctx.fillStyle='#8e2f26';
+    ctx.beginPath(); ctx.ellipse(wv.x+wv.w/2, wv.y+wv.h/2, wv.w/2, wv.h/2, 0, 0, 7); ctx.fill();
+    ctx.fillStyle='#c0392b';
+    ctx.beginPath(); ctx.ellipse(wv.x+wv.w/2, wv.y+wv.h/2-4, wv.w/2-6, wv.h/2-8, 0, 0, 7); ctx.fill();
+    ctx.fillStyle='#ff8a75'; ctx.font='bold 10px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('CRAVE', wv.x+wv.w/2, wv.y+wv.h/2+4); ctx.textAlign='left';
+  }
+  // ---- MEETING SHIELD ----
+  if (shieldT>0){
+    ctx.strokeStyle=`rgba(63,174,90,${0.5+0.3*Math.sin(ticks*0.2)})`; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.arc(p.x+13, p.y+20, 44, 0, 7); ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(p.x+13, p.y+20, 36, 0, 7); ctx.stroke();
   }
   // ---- CALL WAVES ----
   for (const pr of projectiles){
@@ -594,6 +1230,16 @@ function draw(){
   }
   ctx.restore();
 
+  // Boss HP bar (screen space)
+  if (boss && !boss.dead){
+    const bw=300, bx=(W-bw)/2, by=54;
+    ctx.fillStyle='rgba(0,0,0,0.6)'; rr(bx-6,by-16,bw+12,30,8); ctx.fill();
+    ctx.fillStyle='#3a0d12'; rr(bx,by-8,bw,12,6); ctx.fill();
+    ctx.fillStyle='#c0392b'; rr(bx,by-8,bw*Math.max(0,boss.hp/boss.maxHp),12,6); ctx.fill();
+    ctx.fillStyle='#ff8a75'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('ADDICTION  ' + boss.hp + '/' + boss.maxHp, W/2, by+18); ctx.textAlign='left';
+  }
+
   if (hurtFlash>0){ ctx.fillStyle=`rgba(255,0,0,${hurtFlash/40})`; ctx.fillRect(0,0,W,H); }
   // vignette
   const vg=ctx.createRadialGradient(W/2,H/2,H/3,W/2,H/2,H*0.85);
@@ -616,7 +1262,7 @@ function draw(){
   }
   // HUD
   document.getElementById('lives').textContent = '❤'.repeat(lives);
-  document.getElementById('weapons').innerHTML = ['Breathe','Call'].map(n=>{
+  document.getElementById('weapons').innerHTML = Object.keys(WEAPONS).filter(n=>WEAPONS[n].enabled).map(n=>{
     const w = WEAPONS[n];
     return `<span class="chip ${w.charges>0?'on':''}">${n} ×${w.charges}</span>`;
   }).join('');
@@ -627,6 +1273,8 @@ function draw(){
 }
 
 function loop(){ step(); draw(); requestAnimationFrame(loop); }
+loadLevel(0);
+showLevelSelect();
 loop();
 </script>
 </body>
