@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12151c">
+<title>Night Shift: a beginner CTF</title>
+<style>
+:root{
+  --ink:#12151c; --panel:#1a1f2a; --panel2:#232a3a; --line:#323b50;
+  --text:#e9ecf2; --dim:#9aa5b8;
+  --c:#22b8d8; --m:#e5408a; --y:#f4c430; --good:#4fd18b; --bad:#ff7b7b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--ink);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 80px}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--panel2);padding:1px 6px;border-radius:5px;font-size:.92em;color:var(--y)}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:5;background:rgba(18,21,28,.96);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:8px 12px}
+.bar .grow{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700;color:var(--y);white-space:nowrap}
+
+/* buttons */
+.btn{min-height:48px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-weight:600;cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--c);border-color:var(--c);color:#04222a}
+.btn.ghost{background:transparent}
+.btn.sq{min-width:48px;padding:10px 0;font-size:22px;line-height:1}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.block{width:100%}
+
+/* title */
+.hero{padding-top:36px;text-align:left}
+.logo{font:900 clamp(44px,15vw,72px)/.95 "Arial Black",Impact,system-ui,sans-serif;letter-spacing:-1px;margin:18px 0 14px;color:var(--text);text-shadow:-4px 0 var(--c),4px 0 var(--m)}
+.tag{font-family:Georgia,"Times New Roman",serif;font-size:19px;line-height:1.55;color:#cfd6e4;margin:0 0 22px}
+.reg{display:block}
+.fine{color:var(--dim);font-size:14px;margin-top:22px}
+
+/* cards + text */
+.h2{font:800 26px/1.2 system-ui,sans-serif;margin:18px 0 10px}
+.h3{font:700 19px/1.3 system-ui,sans-serif;margin:24px 0 4px}
+.sub{color:var(--dim);margin:0 0 12px;font-size:15px}
+.story{font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.65}
+.story p{margin:0 0 12px}
+.story em{color:#ffd9e8}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+.cipher{background:#0e1117;border:1px dashed var(--line);border-radius:8px;padding:12px;word-break:break-all;font-size:15px;line-height:1.55;user-select:text;-webkit-user-select:text}
+.outbox{background:#0e1117;border:1px solid var(--c);border-radius:8px;padding:12px;margin-top:10px;word-break:break-word;min-height:46px;font-size:15px}
+.stepper{display:flex;align-items:center;gap:12px;margin:12px 0 0;flex-wrap:wrap}
+.num{font:700 22px ui-monospace,monospace;min-width:36px;text-align:center;color:var(--y)}
+.msg{white-space:pre-wrap;margin:12px 0 0;padding:12px;background:#0e1117;border-radius:8px;min-height:60px;font:inherit}
+.msg .flagtxt,.flagtxt{color:var(--y);font-family:ui-monospace,monospace}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:14px}
+.tile .em{font-size:28px}
+
+/* menu rows */
+.rows{margin-top:10px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:12px 14px;margin:0 0 10px;min-height:64px;cursor:pointer}
+.row:nth-child(3n+2){border-left-color:var(--m)}
+.row:nth-child(3n){border-left-color:var(--y)}
+.row[disabled]{opacity:.45;cursor:default}
+.row .t{font-weight:700}
+.row .b{color:var(--dim);font-size:14px}
+.row .grow{flex:1}
+.row .st{font-weight:700;color:var(--good);white-space:nowrap}
+
+/* form */
+.field{width:100%;background:#0e1117;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px}
+textarea.field{resize:vertical}
+.flagform{display:flex;gap:8px;margin:14px 0 6px}
+.flagform .field{flex:1;min-width:0}
+.fb{min-height:24px;margin:4px 0;font-weight:600}
+.fb.bad{color:var(--bad)} .fb.good{color:var(--good)}
+.hint{background:var(--panel);border-left:4px solid var(--m);padding:10px 12px;border-radius:6px;margin:10px 0;font-size:15px}
+.result{border:2px solid var(--good);background:#13251d;border-radius:12px;padding:14px;margin:16px 0}
+.result h3{margin:0 0 6px;color:var(--good)}
+.learn{color:#d6f5e5;margin:8px 0 14px}
+
+/* web mockups */
+.web{background:#eef1f5;color:#1b2330;border-radius:10px;padding:14px;font-size:15px;line-height:1.5}
+.web h4{margin:0 0 6px;font-size:18px}
+.web pre{white-space:pre-wrap;margin:0;font:inherit}
+.web .lnk{display:block;margin:8px 0;min-height:44px;width:100%;text-align:left;background:#fff;border:1px solid #c5cdd9;border-radius:8px;padding:10px;color:#0b5c75;font-weight:600}
+.src{background:#0c0f14;color:#cfd8e6;border-radius:10px;padding:12px;font:13px/1.55 ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre}
+.src .cm{color:var(--y)}
+.urlbar{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+.urlbar .host{font-size:12px;color:var(--dim);max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.urlbar .field{flex:1;min-width:0;padding:10px}
+.logbox{background:#0c0f14;border-radius:8px;padding:10px;max-height:300px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre;color:#cfd8e6;margin-top:10px}
+.small{font-size:13px;color:var(--dim);margin:6px 0 0}
+table.morse{border-collapse:collapse;font:13px ui-monospace,monospace;margin-top:8px;width:100%}
+table.morse td{padding:3px 6px;border-bottom:1px solid var(--line)}
+
+/* toolkit */
+.overlay{position:fixed;inset:0;background:rgba(5,7,10,.72);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--panel);border-top:3px solid var(--m);border-radius:16px 16px 0 0;width:100%;max-width:640px;max-height:88vh;overflow:auto;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.tabs button{min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--c);color:#04222a;border-color:var(--c);font-weight:700}
+.out{background:#0e1117;border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0;white-space:pre-wrap;word-break:break-word;min-height:48px;font:15px ui-monospace,monospace;user-select:text;-webkit-user-select:text}
+.out.err{color:var(--bad)}
+@media (prefers-reduced-motion:no-preference){.btn,.row,.tile{transition:background .12s}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+
+/* ---------- helpers ---------- */
+const el=(tag,attrs,...kids)=>{
+  const e=document.createElement(tag);
+  for(const k in (attrs||{})){
+    const v=attrs[k];
+    if(v==null||v===false)continue;
+    if(k==='class')e.className=v;
+    else if(k==='html')e.innerHTML=v;
+    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v);
+  }
+  for(const kid of kids.flat()){ if(kid==null)continue; e.append(kid.nodeType?kid:document.createTextNode(kid)); }
+  return e;
+};
+const app=document.getElementById('app');
+
+/* ---------- save state (works even if storage is blocked) ---------- */
+const KEY='nightshift_ctf_v1';
+let memState=null;
+function load(){
+  try{const r=localStorage.getItem(KEY); if(r) return JSON.parse(r);}catch(e){}
+  return memState||{solved:{},hints:{}};
+}
+let S=load(); S.solved=S.solved||{}; S.hints=S.hints||{};
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){memState=S;} }
+
+/* ---------- encoders / decoders ---------- */
+const T={
+  caesar(s,n){n=((n%26)+26)%26;return s.replace(/[a-z]/gi,c=>{const b=c<='Z'?65:97;return String.fromCharCode((c.charCodeAt(0)-b+n)%26+b);});},
+  toHex:s=>[...s].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join(' '),
+  fromHex(s){
+    const h=s.replace(/0x/gi,'').replace(/[^0-9a-f]/gi,'');
+    if(!h.length||h.length%2) throw new Error('Hex needs pairs of characters (0-9 and a-f).');
+    let o=''; for(let i=0;i<h.length;i+=2) o+=String.fromCharCode(parseInt(h.substr(i,2),16)); return o;
+  },
+  toBin:s=>[...s].map(c=>c.charCodeAt(0).toString(2).padStart(8,'0')).join(' '),
+  fromBin(s){
+    const b=s.replace(/[^01]/g,'');
+    if(!b.length||b.length%8) throw new Error('Binary needs groups of 8 digits (0 and 1).');
+    let o=''; for(let i=0;i<b.length;i+=8) o+=String.fromCharCode(parseInt(b.substr(i,8),2)); return o;
+  },
+  toB64:s=>btoa(s),
+  fromB64(s){ try{return atob(s.trim().replace(/\s+/g,''));}catch(e){throw new Error("That doesn't look like valid Base64.");} },
+  toPct:s=>[...s].map(c=>'%'+c.charCodeAt(0).toString(16).toUpperCase().padStart(2,'0')).join(''),
+  fromPct(s){ try{return decodeURIComponent(s.trim());}catch(e){throw new Error('That is not valid % encoding.');} },
+  rev:s=>[...s].reverse().join('')
+};
+const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..'};
+
+/* ---------- toolkit sheet ---------- */
+function closeTool(){ const o=document.getElementById('tool'); if(o)o.remove(); }
+function openTool(tab,text){
+  closeTool();
+  let cur=tab||'b64', shift=3, all=false;
+  const tools=[
+    {id:'b64',name:'Base64',run:s=>T.fromB64(s)},
+    {id:'hex',name:'Hex',run:s=>T.fromHex(s)},
+    {id:'bin',name:'Binary',run:s=>T.fromBin(s)},
+    {id:'pct',name:'% codes',run:s=>T.fromPct(s)},
+    {id:'rev',name:'Reverse',run:s=>T.rev(s)},
+    {id:'cae',name:'Caesar',run:s=>T.caesar(s,-shift)}
+  ];
+  const inp=el('textarea',{class:'field mono',rows:'4',placeholder:'Paste or type the text here',autocapitalize:'off',autocorrect:'off',spellcheck:'false'});
+  if(text) inp.value=text;
+  const out=el('div',{class:'out'});
+  const tabs=el('div',{class:'tabs',role:'group','aria-label':'Tool type'});
+  const shiftRow=el('div',{class:'stepper'});
+  const numEl=el('span',{class:'num'});
+  const allBtn=el('button',{class:'btn ghost',onclick:()=>{all=!all;run();}},'Try all 25 shifts');
+  const allOut=el('div',{class:'out',hidden:''});
+  shiftRow.append(el('span',{},'Move letters back by'),
+    el('button',{class:'btn sq','aria-label':'Less',onclick:()=>{shift=(shift+25)%26;run();}},'−'),numEl,
+    el('button',{class:'btn sq','aria-label':'More',onclick:()=>{shift=(shift+1)%26;run();}},'+'),allBtn);
+  function run(){
+    const t=tools.find(x=>x.id===cur);
+    tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===cur)));
+    shiftRow.hidden=cur!=='cae'; allOut.hidden=!(cur==='cae'&&all);
+    numEl.textContent=shift;
+    if(!inp.value.trim()){ out.className='out'; out.textContent='Result shows here.'; allOut.textContent=''; return; }
+    try{ out.className='out'; out.textContent=t.run(inp.value); }
+    catch(e){ out.className='out err'; out.textContent=e.message; }
+    if(cur==='cae'&&all){
+      let s=''; for(let i=1;i<26;i++) s+=(i<10?' ':'')+i+': '+T.caesar(inp.value,-i)+'\n'; allOut.textContent=s;
+    }
+  }
+  tools.forEach(t=>tabs.append(el('button',{'data-id':t.id,'aria-pressed':'false',onclick:()=>{cur=t.id;run();}},t.name)));
+  inp.addEventListener('input',run);
+  const sheet=el('div',{class:'sheet',role:'dialog','aria-label':'Toolkit'},
+    el('h3',{},'Toolkit'),
+    el('p',{class:'sub'},'Pick a tool, paste your text, read the result. Decoding happens on your phone.'),
+    tabs,inp,out,shiftRow,allOut,
+    el('button',{class:'btn block',onclick:closeTool},'Close'));
+  const ov=el('div',{class:'overlay',id:'tool',onclick:e=>{if(e.target===ov)closeTool();}},sheet);
+  document.body.append(ov);
+  run();
+}
+
+/* ---------- reusable evidence widgets ---------- */
+function shifter(cipher,start){
+  let n=start||0;
+  const out=el('div',{class:'outbox mono'}), num=el('span',{class:'num'});
+  const draw=()=>{num.textContent=n; out.textContent=T.caesar(cipher,-n);};
+  const w=el('div',{},
+    el('div',{class:'cipher mono'},cipher),
+    el('div',{class:'stepper'},el('span',{},'Move letters back by'),
+      el('button',{class:'btn sq','aria-label':'Less',onclick:()=>{n=(n+25)%26;draw();}},'−'),num,
+      el('button',{class:'btn sq','aria-label':'More',onclick:()=>{n=(n+1)%26;draw();}},'+')),
+    out);
+  draw(); return w;
+}
+function textWithTool(text,tab,label){
+  return el('div',{},
+    el('div',{class:'cipher mono'},text),
+    el('div',{style:'margin-top:10px'},el('button',{class:'btn',onclick:()=>openTool(tab,text)},label||'Open toolkit with this text')));
+}
+
+/* ---------- log generator (deterministic) ---------- */
+function makeLog(){
+  let seed=7; const rnd=n=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed%n;};
+  const L=[]; const p2=n=>String(n).padStart(2,'0');
+  const add=(d,t,m)=>L.push(d+' '+t+' srv '+m);
+  const pid=()=>1000+rnd(8000), port=()=>30000+rnd(30000);
+  const ok=(d,t,u,ip)=>{const p=pid(); add(d,t,'sshd['+p+']: Accepted password for '+u+' from '+ip+' port '+port()+' ssh2'); add(d,t,'sshd['+p+']: pam_unix(sshd:session): session opened for user '+u);};
+  const bad=(d,t,u,ip)=>add(d,t,'sshd['+pid()+']: Failed password for '+u+' from '+ip+' port '+port()+' ssh2');
+  const cron=(d,t)=>add(d,t,'CRON['+pid()+']: pam_unix(cron:session): session opened for user root');
+  cron('Dec 06','00:00:03');
+  ok('Dec 06','09:02:41','dee','10.0.4.12');
+  ok('Dec 06','09:15:07','maria','10.0.4.31');
+  bad('Dec 06','13:43:58','sam','10.0.4.27'); ok('Dec 06','13:44:19','sam','10.0.4.27');
+  cron('Dec 06','15:00:01');
+  ok('Dec 06','16:58:52','maria','10.0.4.31');
+  cron('Dec 07','00:00:02');
+  const A='198.51.100.23', names=['root','admin','test','oracle','guest','dee','backup'];
+  for(let i=0;i<28;i++){
+    const s=2*3600+3*60+10+i*23;
+    bad('Dec 07',p2(Math.floor(s/3600))+':'+p2(Math.floor(s%3600/60))+':'+p2(s%60),names[i%7],A);
+  }
+  ok('Dec 07','02:14:30','dee',A);
+  add('Dec 07','02:19:44','sshd['+pid()+']: Received disconnect from '+A+' port '+port()+':11: disconnected by user');
+  ok('Dec 07','08:59:30','dee','10.0.4.12');
+  ok('Dec 07','09:20:11','sam','10.0.4.27');
+  return L;
+}
+
+/* ---------- challenges ---------- */
+const STORY=[
+{
+  id:'desk',title:'Desk 14',blurb:'Dee\'s desk is the only one with a light on.',points:100,min:25,cost:25,
+  flag:'FLAG{sticky_notes_are_not_a_vault}',
+  story:`<p>11:48 PM. Your first night as junior IT tech at Marlow &amp; Finch Printing. Every printer in the building just spat out the same page: <em>"THE PRESSES ARE STOPPED. FIND THE FLAGS. — D."</em></p>
+<p>Dee, the night sysadmin, isn't answering. Her desk is the only one with a light on, and her monitor is locked.</p>
+<p>A <b>flag</b> is a secret phrase that looks like <code>FLAG{example}</code>. Find one, type it in below, and the trail continues. Tap things on her desk to look closer.</p>`,
+  build(box){
+    const items=[
+      ['🖥️','Monitor','A password prompt. Cursor blinking. No hint in sight.'],
+      ['☕','Mug','"World\'s okayest sysadmin." Still warm. Dee left in a hurry.'],
+      ['⌨️','Keyboard','You lift it. A pink sticky note is taped underneath:\n\n"Backup key: FLAG{sticky_notes_are_not_a_vault}"'],
+      ['🪴','Plant','Plastic. Dusty. Nothing hiding in the pot.'],
+      ['🗄️','Drawer','Locked. It needs a key you haven\'t found yet.'],
+      ['📝','Yellow note','"Toner order: cyan is low. Again."']
+    ];
+    const msg=el('div',{class:'msg'},'Tap something on the desk.');
+    const grid=el('div',{class:'tiles'});
+    items.forEach(([e,n,t])=>grid.append(el('button',{class:'tile',onclick:()=>{msg.textContent=t;}},el('span',{class:'em'},e),n)));
+    box.append(grid,msg);
+  },
+  hints:['Everything on the desk can be tapped. Try them all.','People hide things where they think no one will look: under, behind, inside.','Tap the keyboard. The flag is on the note under it.'],
+  learn:'Physical security counts. Passwords and keys on sticky notes are one of the most common problems found in real security audits. Real intruders check the obvious spots first, and so should you.'
+},
+{
+  id:'caesar',title:'The cipher mug',blurb:'A mug with a message that makes no sense.',points:100,min:25,cost:25,
+  flag:'FLAG{caesar_was_here}',
+  story:`<p>The backup key opens Dee's drawer. Inside is a second mug, the kind handed out at conferences, with a line of nonsense printed on it and a tiny note: <em>"Julius would approve."</em></p>
+<p>Julius Caesar hid messages by shifting every letter a fixed number of steps along the alphabet. To read one, shift the letters back. The note on the mug says the shift is <b>3</b>.</p>`,
+  build(box){ box.append(shifter(T.caesar('FLAG{caesar_was_here}',3),0)); },
+  hints:['Use the shifter on the mug. Move the letters back by 3.','Back by 3 means the letter I becomes F.','Set the shifter to 3 and type the result as shown.'],
+  learn:'A Caesar cipher swaps each letter for one a fixed distance away. It is over 2000 years old and breaks in seconds, because there are only 25 shifts to try. ROT13 is the same idea with a shift of 13.'
+},
+{
+  id:'voicemail',title:'Voicemail',blurb:'One saved message, mangled by the transcriber.',points:100,min:25,cost:25,
+  flag:'FLAG{base64_is_not_encryption}',
+  story:`<p>Also in the drawer: an old desk phone with a blinking light. One voicemail. The transcription app mangled it into this.</p>
+<p>It uses only letters and numbers, and may end in one or two <code>=</code> signs. That is a strong clue.</p>`,
+  build(box){
+    box.append(textWithTool(T.toB64("Hey, it's Dee. Don't panic. Check the company intranet, the web team left something behind in the page. FLAG{base64_is_not_encryption}"),'b64'));
+  },
+  hints:['That is Base64, a way to write data using only letters and digits. The toolkit can decode it.','Open the toolkit with the button, then read the result. Decoding happens live.','The flag is at the end of the decoded message.'],
+  learn:'Base64 is not a secret code. It is just another way of writing the same data, and anyone can reverse it without a key. If you see a string ending in = or ==, try decoding it.'
+},
+{
+  id:'source',title:'The intranet page',blurb:'Dee says the web team left something in the page.',points:100,min:25,cost:25,
+  flag:'FLAG{view_source_is_free}',
+  story:`<p>The voicemail points you at the company intranet. It looks harmless. But every web page is just text your browser downloads, and your browser will show you that text if you ask.</p>`,
+  build(box){
+    const web=el('div',{class:'web'});
+    const lines=['<!DOCTYPE html>','<html>','<head>','  <title>Marlow &amp; Finch Intranet</title>','</head>','<body>','  <h1>Staff Intranet</h1>','  <p>Welcome back!</p>','  <!-- TODO: remove before launch. test key: FLAG{view_source_is_free} -->','  <p>Cafeteria: soup.</p>','</body>','</html>'];
+    const src=el('div',{class:'src'}); lines.forEach(l=>{const s=el('div',{class:l.includes('<!--')?'cm':''}); s.textContent=l; src.append(s);});
+    const page=el('div',{class:'web'},el('h4',{},'Marlow & Finch Staff Intranet'),el('p',{},'Welcome back!'),el('p',{},'Cafeteria: soup. Printer rooms close at midnight. Report outages to IT.'));
+    let showSrc=false;
+    const holder=el('div',{});
+    const btn=el('button',{class:'btn block',style:'margin-top:10px',onclick:()=>{showSrc=!showSrc;draw();}});
+    function draw(){ holder.replaceChildren(showSrc?src:page); btn.textContent=showSrc?'Back to the page':'View page source'; }
+    box.append(holder,btn); draw();
+  },
+  hints:['The page itself shows nothing useful. Tap "View page source" to see what the browser really received.','Look for lines starting with <!-- . Those are comments the page never shows.','The flag is inside the highlighted comment.'],
+  learn:'Anything a website sends to your browser can be read by you, including comments developers forgot about. Never put secrets in a page, even in a comment. On a computer, press Ctrl+U or type view-source: before a web address.'
+},
+{
+  id:'paths',title:'Places nobody links to',blurb:'The footer mentions an old backup server.',points:100,min:25,cost:25,
+  flag:'FLAG{robots_txt_tells_secrets}',
+  story:`<p>Nothing else on that page, but the footer mentions an old backup server. Not linked anywhere.</p>
+<p>Websites often publish a public file that asks search engines to stay out of certain folders. That file is accidentally a map of what the owners would rather hide.</p>
+<p>Use the address bar below. Type a path and tap Go.</p>`,
+  build(box){
+    const pages={
+      '/':{h:'Staff Intranet',t:'Welcome. Nothing to see here.\nBackup server: moved. Ask IT.'},
+      '/admin/':{h:'403 Forbidden',t:'You need to be logged in.'},
+      '/robots.txt':{h:'robots.txt',t:'User-agent: *\nDisallow: /admin/\nDisallow: /backup-2019/'},
+      '/backup-2019/':{h:'Index of /backup-2019/',t:'',links:['/backup-2019/readme.txt','/backup-2019/payroll.csv']},
+      '/backup-2019/readme.txt':{h:'readme.txt',t:'Old backup notes.\nPayroll is encrypted.\nFLAG{robots_txt_tells_secrets}'},
+      '/backup-2019/payroll.csv':{h:'payroll.csv',t:'Access denied: file is encrypted.'}
+    };
+    const inp=el('input',{class:'field mono',value:'/',autocapitalize:'off',autocorrect:'off',spellcheck:'false','aria-label':'Path'});
+    const view=el('div',{class:'web'});
+    function go(p){
+      p=(p||'').trim().toLowerCase().split('?')[0]; if(p[0]!=='/')p='/'+p;
+      if(!pages[p]&&pages[p+'/'])p+='/';
+      inp.value=p; view.replaceChildren();
+      const pg=pages[p]||{h:'404 Not found',t:'No page at '+p};
+      view.append(el('h4',{},pg.h)); if(pg.t) view.append(el('pre',{},pg.t));
+      (pg.links||[]).forEach(l=>view.append(el('button',{class:'lnk',onclick:()=>go(l)},l.split('/').pop())));
+    }
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go(inp.value);}});
+    box.append(el('div',{class:'urlbar'},el('span',{class:'host mono'},'intranet.marlow.example'),inp,el('button',{class:'btn primary',onclick:()=>go(inp.value)},'Go')),view);
+    go('/');
+  },
+  hints:['Every site has a public file telling search engine bots which places not to visit.','It is called robots.txt. Type /robots.txt and tap Go.','robots.txt lists /backup-2019/. Open that folder, then open readme.txt inside it.'],
+  learn:'robots.txt is meant for search engines, but it is public to everyone, so listing a folder there advertises it. Attackers read it first. Real protection comes from login checks, not from hoping nobody looks.'
+},
+{
+  id:'password',title:'Dee\'s password',blurb:'The staff directory has a profile. The login has no hint.',points:100,min:25,cost:25,
+  flag:'FLAG{pets_and_years_are_guessable}',
+  story:`<p>The backup folder points to the staff directory and the file server login for Dee's account. No hint about the password. But people love building passwords from things they love, and the directory has a profile page.</p>
+<p>Read the profile, then try a few guesses.</p>`,
+  build(box){
+    const prof=el('div',{class:'web'},el('h4',{},'Dee Marlow'),
+      el('pre',{},'Role: Night sysadmin\nPet: Biscuit, a beagle\nBorn: 1987\nFavorite snack: pretzels\nLives: not telling'));
+    const pw=el('input',{class:'field mono',placeholder:'Password',autocapitalize:'off',autocorrect:'off',spellcheck:'false','aria-label':'Password'});
+    const fb=el('div',{class:'fb'}); let tries=0;
+    const done=el('div',{class:'web',hidden:''});
+    function tryLogin(){
+      const v=pw.value.trim().toLowerCase(); tries++;
+      if(v==='biscuit1987'||v==='1987biscuit'){
+        fb.textContent=''; done.hidden=false; done.replaceChildren(el('h4',{},'Logged in as dee'),el('pre',{},'Inbox: 1 message.\n"Someone has been in the server. Find who."\n\nFLAG{pets_and_years_are_guessable}'));
+      } else {
+        fb.className='fb bad'; fb.textContent='Wrong password. Attempt '+tries+'.'+(tries>=5?' No lockout after 5 failures either. That is a second problem.':'');
+      }
+    }
+    pw.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tryLogin();}});
+    box.append(prof,el('div',{class:'card'},el('div',{class:'small',style:'margin:0 0 8px'},'Username: dee'),pw,
+      el('button',{class:'btn primary block',style:'margin-top:10px',onclick:tryLogin},'Log in'),fb),done);
+  },
+  hints:['Read the profile. What would someone pick as a password without thinking hard?','Try a pet\'s name followed by a year, all lowercase.','The password is biscuit1987.'],
+  learn:'Passwords made of pets, names and birth years are easy to guess, especially when the answers are on a public profile. Use a long random passphrase and a password manager. Servers should also lock accounts after a few failed tries.'
+},
+{
+  id:'logs',title:'Reading the logs',blurb:'Someone got in. The login log knows who.',points:100,min:25,cost:25,
+  flag:'FLAG{198.51.100.23}',
+  story:`<p>Dee's inbox says someone has been in the server. Check the login log, find the IP address of the intruder, and submit it as <code>FLAG{address}</code>.</p>
+<p>An IP address identifies a device on a network. Office devices here start with <code>10.0.</code>. The log is long, so use the filter box to narrow it down.</p>`,
+  build(box){
+    const L=makeLog();
+    const f=el('input',{class:'field mono',placeholder:'Filter the log, for example: Failed',autocapitalize:'off',autocorrect:'off',spellcheck:'false','aria-label':'Filter log'});
+    const info=el('div',{class:'small'}); const lb=el('div',{class:'logbox'});
+    function draw(){
+      const q=f.value.trim().toLowerCase(); const rows=q?L.filter(l=>l.toLowerCase().includes(q)):L;
+      lb.textContent=rows.join('\n')||'No lines match.'; info.textContent='Showing '+rows.length+' of '+L.length+' lines. Scroll sideways for long lines.';
+    }
+    f.addEventListener('input',draw); box.append(f,info,lb); draw();
+  },
+  hints:['Type Accepted in the filter to see only the successful logins.','One successful login came from an address that does not start with 10.0.','That same address failed dozens of times first: a guessing attack. Submit it as FLAG{address}.'],
+  learn:'Logs are a diary your servers keep. A burst of failed logins followed by a success from an unfamiliar address is the classic sign of a password-guessing (brute-force) attack. Filtering by keyword, like grep on Linux, is the first skill of every defender.'
+},
+{
+  id:'final',title:'The last message',blurb:'One more message on every screen in the building.',points:100,min:25,cost:25,
+  flag:'FLAG{welcome_to_the_team}',ending:true,
+  story:`<p>With the intruder's address noted, one last message flickers onto every screen in the building. Strange format: pairs of characters, only ever <code>0</code> to <code>9</code> and <code>a</code> to <code>f</code>.</p>
+<p>That is <b>hexadecimal</b>. Each pair is one character, written in base 16.</p>`,
+  build(box){
+    box.append(textWithTool(T.toHex("Hi, rookie. It was me, Dee. There was never an intruder. I built tonight to see how you think. You looked at the desk, read the source, followed the logs. FLAG{welcome_to_the_team}"),'hex'));
+  },
+  hints:['Each pair of characters is one letter. The toolkit has a Hex tool.','Tap the button under the message, and the toolkit decodes it live.','The flag is at the end of the decoded text.'],
+  learn:'Hex is how computers show raw bytes in a readable way. You will see it in file headers, network captures, and malware samples. Spotting Base64, hex, and simple ciphers on sight is a core CTF skill, and you just used all three.'
+}
+];
+
+const SIDE=[
+{
+  id:'s_rev',title:'Backwards note',blurb:'A note on the fridge. Written the wrong way round.',points:50,min:10,cost:15,
+  flag:'FLAG{reverse_is_cool}',
+  story:`<p>A note on the break room fridge. Someone is having fun.</p>`,
+  build(box){ box.append(textWithTool(T.rev('FLAG{reverse_is_cool}'),'rev')); },
+  hints:['Try reading it from the right edge.','The toolkit has a Reverse tool.','Reverse the whole thing, braces and all.'],
+  learn:'Reversal is a classic beginner twist. Spot it when text looks like a mirror, such as a closing brace } showing up first.'
+},
+{
+  id:'s_bin',title:'Binary door code',blurb:'The supply closet keypad shows ones and zeros.',points:50,min:10,cost:15,
+  flag:'FLAG{eight_bits}',
+  story:`<p>The supply closet has a screen instead of a lock. It just shows this.</p>`,
+  build(box){ box.append(textWithTool(T.toBin('FLAG{eight_bits}'),'bin')); },
+  hints:['Only 0s and 1s, in groups of 8. Each group is one character.','The toolkit has a Binary tool.','Decode it and read the whole result.'],
+  learn:'A byte is 8 bits. Each group of 8 ones and zeros is one character, and 01000110 is the letter F.'
+},
+{
+  id:'s_morse',title:'Dots and dashes',blurb:'The coffee machine beeps in a pattern.',points:50,min:10,cost:15,
+  flag:'FLAG{signal}',
+  story:`<p>The coffee machine beeps a pattern all night. Someone wrote it down. Decode the word with the chart, then submit it as <code>FLAG{word}</code>.</p>`,
+  build(box){
+    const w='SIGNAL'; box.append(el('div',{class:'cipher mono'},[...w].map(c=>MORSE[c]).join('  ')));
+    const tbl=el('table',{class:'morse'}); const ks=Object.keys(MORSE);
+    for(let i=0;i<ks.length;i+=3){ const tr=el('tr'); for(let j=i;j<i+3&&j<ks.length;j++) tr.append(el('td',{},ks[j]+'  '+MORSE[ks[j]])); tbl.append(tr); }
+    box.append(el('details',{style:'margin-top:10px'},el('summary',{style:'min-height:44px;cursor:pointer;padding-top:8px'},'Morse chart'),tbl));
+  },
+  hints:['Each group is one letter. Groups are separated by spaces.','The first group, three dots, is S.','The word is SIGNAL. Submit FLAG{signal}.'],
+  learn:'Morse is another simple substitution: each letter maps to dots and dashes. Many CTFs use it in audio and image puzzles.'
+},
+{
+  id:'s_acro',title:'The print room poster',blurb:'A poster that reads strangely.',points:50,min:10,cost:15,
+  flag:'FLAG{patch}',
+  story:`<p>A poster in the print room. The lines read a bit oddly. Read it carefully, then submit the hidden word as <code>FLAG{word}</code>.</p>`,
+  build(box){
+    const lines=['Printers jam at midnight.','All the trays are empty.','Toner is always low.','Cables hang from the ceiling.','Honestly, who designed this?'];
+    box.append(el('div',{class:'msg',style:'margin-top:0;font-family:Georgia,serif;font-size:17px;line-height:1.7'},lines.join('\n')));
+  },
+  hints:['Look at how each line starts.','Read the first letter of every line, top to bottom.','P, A, T, C, H. Put it in FLAG{}.'],
+  learn:'An acrostic hides a message in the first letters of each line. In CTFs, when text reads oddly, check first letters, last letters, and capital letters.'
+},
+{
+  id:'s_pct',title:'Percent signs',blurb:'A link that is all % symbols.',points:50,min:10,cost:15,
+  flag:'FLAG{url_encoding_rocks}',
+  story:`<p>A link in Dee's browser history. The address is nothing but percent signs.</p>`,
+  build(box){ box.append(textWithTool(T.toPct('FLAG{url_encoding_rocks}'),'pct')); },
+  hints:['A % followed by two characters is one character written in hex.','The toolkit has a % codes tool.','Paste it in and read the decoded flag.'],
+  learn:'Web addresses cannot hold certain characters, so they are written as % plus hex. Attackers also use it to sneak past simple filters.'
+},
+{
+  id:'s_cae2',title:'Unknown shift',blurb:'Another cipher from Julius. This time with no shift given.',points:50,min:10,cost:15,
+  flag:'FLAG{try_every_shift}',
+  story:`<p>Another note signed with a laurel wreath. No shift this time, so you will have to find it.</p>`,
+  build(box){
+    const c=T.caesar('FLAG{try_every_shift}',11);
+    box.append(shifter(c,0),el('div',{style:'margin-top:10px'},el('button',{class:'btn',onclick:()=>openTool('cae',c)},'Show all shifts in toolkit')));
+  },
+  hints:['There are only 25 possible shifts. Try each, or let the toolkit list them all.','You know the flag starts with FLAG. Find the shift that turns the first letters into FLAG.','The shift is 11.'],
+  learn:'With only 25 possible shifts, a Caesar cipher falls to brute force: try them all and look for readable text. Using a known start like FLAG{ is called a known-plaintext clue.'
+}
+];
+const ALL={}; STORY.concat(SIDE).forEach(c=>ALL[c.id]=c);
+
+/* ---------- scoring ---------- */
+const pts=c=>Math.max(c.min,c.points-c.cost*(S.hints[c.id]||0));
+const total=()=>Object.values(S.solved).reduce((a,b)=>a+b,0);
+const normalize=s=>{s=s.trim(); if(!/^flag\{/i.test(s)) s='FLAG{'+s+'}'; return s.toLowerCase();};
+
+/* ---------- screens ---------- */
+let scoreEl=null;
+function header(title,onBack,showTool){
+  scoreEl=el('span',{class:'pill'},String(total())+' pts');
+  return el('div',{class:'bar'},
+    onBack?el('button',{class:'btn ghost',style:'min-height:44px;padding:6px 12px',onclick:onBack,'aria-label':'Back'},'‹ Back'):null,
+    el('div',{class:'grow'},title), scoreEl,
+    showTool?el('button',{class:'btn',style:'min-height:44px;padding:6px 12px','aria-label':'Open toolkit',onclick:()=>openTool('b64','')},'🧰'):null);
+}
+function setScreen(...nodes){ closeTool(); app.replaceChildren(...nodes); window.scrollTo(0,0); }
+
+function regMark(){
+  const ns='http://www.w3.org/2000/svg'; const s=document.createElementNS(ns,'svg');
+  s.setAttribute('viewBox','0 0 60 60'); s.setAttribute('width','56'); s.setAttribute('height','56'); s.setAttribute('class','reg'); s.setAttribute('aria-hidden','true');
+  s.innerHTML='<g fill="none" stroke-width="2.5"><circle cx="30" cy="30" r="14" stroke="#22b8d8"/><circle cx="30" cy="30" r="6" stroke="#e5408a"/><path d="M30 2v56M2 30h56" stroke="#f4c430"/></g>';
+  return s;
+}
+
+function screenTitle(){
+  const started=Object.keys(S.solved).length>0;
+  const page=el('div',{class:'wrap hero'},
+    regMark(),
+    el('h1',{class:'logo'},'Night Shift'),
+    el('p',{class:'tag'},'You are the new IT tech at a printing company. At midnight, every press stops and the only clue is a message from the night sysadmin. Follow the trail, solve the puzzles, find the flags.'),
+    el('div',{class:'card'},el('b',{},'New to CTFs?'),el('p',{class:'sub',style:'margin:6px 0 0'},'A CTF (capture the flag) is a set of puzzles where the prize is a secret phrase. Each one here teaches a real skill, there are hints if you get stuck, and nothing needs any prior experience.')),
+    el('button',{class:'btn primary block',onclick:screenMenu},started?'Continue your shift':'Start the night shift'),
+    el('p',{class:'fine'},'8 story chapters and 6 side quests. Everything is fictional and runs on your phone, offline. Learn the tricks, use them for good.'));
+  setScreen(page);
+}
+
+function screenMenu(){
+  const wrap=el('div',{class:'wrap'});
+  wrap.append(el('h2',{class:'h2'},'Your shift'));
+  wrap.append(el('div',{class:'h3'},'Story'),el('p',{class:'sub'},'Each chapter unlocks the next.'));
+  const rows=el('div',{class:'rows'});
+  STORY.forEach((c,i)=>{
+    const locked=i>0&&S.solved[STORY[i-1].id]==null;
+    const done=S.solved[c.id]!=null;
+    rows.append(el('button',{class:'row',disabled:locked?'':null,onclick:()=>{if(!locked)screenPlay(c.id);}},
+      el('div',{class:'grow'},el('div',{class:'t'},(i+1)+'. '+c.title),el('div',{class:'b'},locked?'Locked: solve the previous chapter.':c.blurb)),
+      el('div',{class:'st'},done?'✓ '+S.solved[c.id]:(locked?'🔒':''))));
+  });
+  wrap.append(rows);
+  wrap.append(el('div',{class:'h3'},'Side quests'),el('p',{class:'sub'},'Quick extra beginner puzzles. Play them in any order, any time.'));
+  const rows2=el('div',{class:'rows'});
+  SIDE.forEach(c=>{
+    const done=S.solved[c.id]!=null;
+    rows2.append(el('button',{class:'row',onclick:()=>screenPlay(c.id)},
+      el('div',{class:'grow'},el('div',{class:'t'},c.title),el('div',{class:'b'},c.blurb)),
+      el('div',{class:'st'},done?'✓ '+S.solved[c.id]:'')));
+  });
+  wrap.append(rows2);
+  let armed=false;
+  const reset=el('button',{class:'btn ghost block',style:'margin-top:20px',onclick:()=>{
+    if(!armed){armed=true;reset.textContent='Tap again to erase all progress';return;}
+    S={solved:{},hints:{}}; save(); screenTitle();
+  }},'Reset progress');
+  wrap.append(reset);
+  setScreen(header('Night Shift',screenTitle,true),wrap);
+}
+
+function screenPlay(id){
+  const c=ALL[id]; const isStory=STORY.includes(c); const idx=STORY.indexOf(c);
+  const wrap=el('div',{class:'wrap'});
+  wrap.append(el('h2',{class:'h2'},c.title),el('div',{class:'story',html:c.story}));
+  const ev=el('div',{class:'card'}); c.build(ev); wrap.append(ev);
+
+  const hintBox=el('div',{}); const hintBtn=el('button',{class:'btn block',onclick:()=>{
+    const n=S.hints[id]||0; if(n<c.hints.length){S.hints[id]=n+1;save();drawHints();}
+  }});
+  function drawHints(){
+    hintBox.replaceChildren();
+    const n=S.hints[id]||0;
+    for(let i=0;i<n;i++) hintBox.append(el('div',{class:'hint'},el('b',{},'Hint '+(i+1)+': '),c.hints[i]));
+    if(S.solved[id]!=null){hintBtn.hidden=true;return;}
+    hintBtn.hidden=false;
+    if(n>=c.hints.length){hintBtn.disabled=true;hintBtn.textContent='No more hints';}
+    else hintBtn.textContent='Show hint '+(n+1)+' of '+c.hints.length+' (−'+c.cost+' pts)';
+  }
+  drawHints();
+
+  const fb=el('div',{class:'fb',role:'status'});
+  const inp=el('input',{class:'field mono',placeholder:'FLAG{...}',autocapitalize:'off',autocorrect:'off',spellcheck:'false','aria-label':'Flag'});
+  const submit=el('button',{class:'btn primary',onclick:check},'Submit');
+  const form=el('div',{class:'flagform'},inp,submit);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check();}});
+  const result=el('div',{});
+
+  function showResult(fresh){
+    const earned=S.solved[id];
+    form.hidden=true; fb.textContent=''; drawHints();
+    const box=el('div',{class:'result'},
+      el('h3',{},'Flag captured: +'+earned+' pts'),
+      el('div',{class:'flagtxt',style:'margin-bottom:8px'},c.flag),
+      el('div',{class:'learn'},el('b',{},'What you learned: '),c.learn));
+    if(c.ending){
+      const got=STORY.reduce((a,x)=>a+(S.solved[x.id]||0),0), max=STORY.reduce((a,x)=>a+x.points,0), pct=got/max*100;
+      const rank=pct>=95?'Night Shift Legend':pct>=75?'Sysadmin material':pct>=50?'Solid rookie':'Hired anyway';
+      box.append(el('p',{class:'story',style:'color:#fff'},'6:02 AM. Dee leans in the doorway with two coffees. "Told you the desk was the first place to look," she says. "Welcome to the team."'),
+        el('p',{},el('b',{},'Story score: '+got+' / '+max+'. Rank: '+rank+'.')));
+    }
+    const next=isStory&&idx<STORY.length-1?STORY[idx+1]:null;
+    box.append(next?el('button',{class:'btn primary block',onclick:()=>screenPlay(next.id)},'Next: '+next.title):null,
+      el('button',{class:'btn block',style:'margin-top:8px',onclick:screenMenu},'Back to menu'));
+    result.replaceChildren(box);
+    if(scoreEl) scoreEl.textContent=total()+' pts';
+    if(fresh) box.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function check(){
+    const v=inp.value; if(!v.trim()){fb.className='fb bad';fb.textContent='Type a flag first.';return;}
+    if(normalize(v)===c.flag.toLowerCase()){
+      if(S.solved[id]==null){S.solved[id]=pts(c);save();}
+      showResult(true);
+    } else { fb.className='fb bad'; fb.textContent='Not quite. Flags look like FLAG{...}. Check the spelling and try again.'; }
+  }
+
+  wrap.append(hintBox,hintBtn,el('div',{style:'height:8px'}),form,fb,result);
+  setScreen(header(isStory?(idx+1)+'. '+c.title:c.title,screenMenu,true),wrap);
+  if(S.solved[id]!=null) showResult(false);
+}
+
+screenTitle();
+})();
+</script>
+</body>
+</html>
