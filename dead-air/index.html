@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0d17">
+<title>Dead Air: a beginner CTF</title>
+<style>
+:root{
+  --ink:#0f0d17; --panel:#191625; --panel2:#241f35; --line:#383050;
+  --text:#ece8f5; --dim:#a79fbd;
+  --amber:#ffb000; --red:#ff3b3b; --green:#3ddc84; --blue:#6ab7ff;
+  --good:#3ddc84; --bad:#ff7b7b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--ink);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 80px}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--panel2);padding:1px 6px;border-radius:5px;font-size:.92em;color:var(--amber)}
+
+.bar{position:sticky;top:0;z-index:5;background:rgba(15,13,23,.96);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:8px 12px}
+.bar .grow{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700;color:var(--amber);white-space:nowrap}
+
+.btn{min-height:48px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-weight:600;cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#201600}
+.btn.ghost{background:transparent}
+.btn.sq{min-width:48px;padding:10px 0;font-size:22px;line-height:1}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.block{width:100%}
+
+.hero{padding-top:30px}
+.sign{display:inline-block;border:3px solid var(--red);color:var(--red);font:800 15px/1 system-ui;letter-spacing:3px;padding:8px 14px;border-radius:8px;box-shadow:0 0 18px rgba(255,59,59,.55),inset 0 0 10px rgba(255,59,59,.25)}
+.logo{font:900 clamp(52px,17vw,84px)/.92 "Arial Black",Impact,system-ui,sans-serif;letter-spacing:-2px;margin:18px 0 14px}
+.logo span{color:var(--amber)}
+.tag{font-family:Georgia,"Times New Roman",serif;font-size:19px;line-height:1.55;color:#d6d0e6;margin:0 0 22px}
+.fine{color:var(--dim);font-size:14px;margin-top:22px}
+
+.meter{display:flex;gap:4px;margin:6px 0 4px}
+.meter i{flex:1;height:14px;border-radius:3px;background:#2a2440;display:block}
+.meter i.on.g{background:var(--green)} .meter i.on.a{background:var(--amber)} .meter i.on.r{background:var(--red)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+.h2{font:800 26px/1.2 system-ui,sans-serif;margin:18px 0 10px}
+.h3{font:700 19px/1.3 system-ui,sans-serif;margin:24px 0 4px}
+.sub{color:var(--dim);margin:0 0 12px;font-size:15px}
+.story{font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.65}
+.story p{margin:0 0 12px}
+.story em{color:#ffe0a8}
+.cipher{background:#0b0912;border:1px dashed var(--line);border-radius:8px;padding:12px;word-break:break-all;font-size:15px;line-height:1.55;user-select:text;-webkit-user-select:text}
+.outbox{background:#0b0912;border:1px solid var(--amber);border-radius:8px;padding:12px;margin-top:10px;word-break:break-word;min-height:46px;font-size:15px}
+.msg{white-space:pre-wrap;margin:12px 0 0;padding:12px;background:#0b0912;border-radius:8px;min-height:56px}
+.flagtxt{color:var(--amber);font-family:ui-monospace,monospace;word-break:break-all}
+.small{font-size:13px;color:var(--dim);margin:6px 0 0}
+
+.rows{margin-top:10px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--green);border-radius:10px;padding:12px 14px;margin:0 0 10px;min-height:64px;cursor:pointer}
+.row:nth-child(3n+2){border-left-color:var(--amber)}
+.row:nth-child(3n){border-left-color:var(--red)}
+.row[disabled]{opacity:.45;cursor:default}
+.row .t{font-weight:700}
+.row .b{color:var(--dim);font-size:14px}
+.row .grow{flex:1}
+.row .st{font-weight:700;color:var(--good);white-space:nowrap}
+
+.field{width:100%;background:#0b0912;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px}
+textarea.field{resize:vertical}
+.flagform{display:flex;gap:8px;margin:14px 0 6px}
+.flagform .field{flex:1;min-width:0}
+.fb{min-height:24px;margin:4px 0;font-weight:600}
+.fb.bad{color:var(--bad)}
+.hint{background:var(--panel);border-left:4px solid var(--red);padding:10px 12px;border-radius:6px;margin:10px 0;font-size:15px}
+.result{border:2px solid var(--good);background:#10261a;border-radius:12px;padding:14px;margin:16px 0}
+.result h3{margin:0 0 6px;color:var(--good)}
+.learn{color:#d6f5e5;margin:8px 0 14px}
+
+.guide{background:#1a1628;border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:12px;padding:14px;margin:14px 0}
+.guide h4{margin:0 0 6px;font-size:17px}
+.guide p{margin:0 0 10px;font-size:15.5px}
+.guide .step{background:#0b0912;border-left:4px solid var(--blue);border-radius:6px;padding:10px 12px;margin:8px 0;font-size:15px;white-space:pre-wrap}
+.guide .step.last{border-left-color:var(--good)}
+.ex{font:13.5px/1.5 ui-monospace,Menlo,monospace;background:#07060b;border-radius:8px;padding:10px;margin:8px 0;white-space:pre;overflow-x:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;font:13px ui-monospace,monospace}
+.chip{min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;text-align:left}
+.chip[aria-pressed=true]{border-color:var(--amber);background:#33290f}
+.chipnote{min-height:48px;background:#0b0912;border-radius:8px;padding:10px 12px;font-size:15px}
+.then{color:var(--dim);font-size:14px;margin:12px 0 -6px}
+
+.web{background:#f0eef5;color:#1c1830;border-radius:10px;padding:14px;font-size:15px;line-height:1.5}
+.web h4{margin:0 0 6px;font-size:18px}
+.web pre{white-space:pre-wrap;margin:0;font:inherit}
+.web .lnk{display:block;margin:8px 0;min-height:44px;width:100%;text-align:left;background:#fff;border:1px solid #c9c3d9;border-radius:8px;padding:10px;color:#2b45a8;font-weight:600;text-decoration:underline}
+.web .meta{font:13px/1.5 ui-monospace,Menlo,monospace;color:#3a3555;background:#e4e0ee;border-radius:6px;padding:8px;margin:8px 0;word-break:break-all}
+.hdr{background:#0b0912;color:#d8d2ea;border-radius:8px;padding:12px;font:12.5px/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:72px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;cursor:pointer;text-align:left;font-size:14px}
+.tile b{word-break:break-all}
+table.kv{border-collapse:collapse;width:100%;font:13.5px ui-monospace,Menlo,monospace}
+table.kv td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
+table.kv td:first-child{color:var(--dim);white-space:nowrap}
+
+.overlay{position:fixed;inset:0;background:rgba(4,3,8,.74);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--panel);border-top:3px solid var(--amber);border-radius:16px 16px 0 0;width:100%;max-width:640px;max-height:88vh;overflow:auto;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.tabs button{min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--amber);color:#201600;border-color:var(--amber);font-weight:700}
+.out{background:#0b0912;border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0;white-space:pre-wrap;word-break:break-word;min-height:48px;font:15px ui-monospace,monospace;user-select:text;-webkit-user-select:text}
+.out.err{color:var(--bad)}
+.stepper{display:flex;align-items:center;gap:12px;margin:12px 0 0;flex-wrap:wrap}
+.num{font:700 22px ui-monospace,monospace;min-width:36px;text-align:center;color:var(--amber)}
+@media (prefers-reduced-motion:no-preference){.btn,.row,.tile{transition:background .12s}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+
+const el=(tag,attrs,...kids)=>{
+  const e=document.createElement(tag);
+  for(const k in (attrs||{})){
+    const v=attrs[k];
+    if(v==null||v===false)continue;
+    if(k==='class')e.className=v;
+    else if(k==='html')e.innerHTML=v;
+    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v);
+  }
+  for(const kid of kids.flat()){ if(kid==null)continue; e.append(kid.nodeType?kid:document.createTextNode(kid)); }
+  return e;
+};
+const app=document.getElementById('app');
+
+/* save state */
+const KEY='deadair_ctf_v1'; let memState=null;
+function load(){ try{const r=localStorage.getItem(KEY); if(r) return JSON.parse(r);}catch(e){} return memState||{solved:{},hints:{}}; }
+let S=load(); S.solved=S.solved||{}; S.hints=S.hints||{};
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){memState=S;} }
+
+/* data baked in at build time */
+const HASHES={"5f4dcc3b5aa765d61d8327deb882cf99": "password", "e10adc3949ba59abbe56e057f20f883e": "123456", "d8578edf8458ce06fbc5bb76a58c5ca4": "qwerty", "0d107d09f5bbe40cade3de5c71e9e9b7": "letmein", "40be4e59b9a2a2b5dffb918c0e86b3d7": "welcome", "8621ffdbc5698829397d97767ac13db3": "dragon", "d0763edaa9d9bd2a9516280e9044d885": "monkey", "0571749e2ac330a7455809c6b0e7af90": "sunshine", "37b4e2d82900d5e94b8da524fbeb33c0": "football", "f25a2fc72690b780b2a14e140ef6a9e0": "iloveyou", "21232f297a57a5a743894a0e4a801fc3": "admin", "e99a18c428cb38d5f260853678922e03": "abc123", "dc4005be1aa1ec2a9ffaac9055fbd5ac": "radio123", "9cf7068a0ba8358dd3f5a118c3f5363e": "pinehollow", "3bf1114a986ba87ed28fc1b5884fc2f8": "shadow"};
+const EPOCH=1796609670;
+const EPOCH_DATE=new Date(EPOCH*1000).toISOString().slice(0,10);
+const MIKE_HASH='0571749e2ac330a7455809c6b0e7af90', DRAGON_HASH='8621ffdbc5698829397d97767ac13db3';
+
+/* encoders / decoders */
+const T={
+  toHex:s=>[...s].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join(' '),
+  fromHex(s){
+    const t=s.trim();
+    if(!t) throw new Error('Nothing to decode.');
+    const parts=t.split(/[\s,]+/).map(p=>p.replace(/^0x/i,''));
+    const bad=parts.find(p=>!/^[0-9a-f]+$/i.test(p));
+    if(bad!==undefined) throw new Error('Hex only uses 0-9 and a-f (spaces or commas between bytes are fine). Not valid hex: "'+bad.slice(0,12)+'"');
+    if(parts.some(p=>p.length%2)) throw new Error('Each group needs an even number of digits: one byte is two characters.');
+    const h=parts.join('');
+    let o=''; for(let i=0;i<h.length;i+=2) o+=String.fromCharCode(parseInt(h.substr(i,2),16)); return o;
+  },
+  toB64:s=>btoa(s),
+  fromB64(s){ try{return atob(s.trim().replace(/\s+/g,''));}catch(e){throw new Error("That doesn't look like valid Base64.");} },
+  rev:s=>[...s].reverse().join(''),
+  atbash:s=>s.replace(/[a-z]/gi,c=>{const b=c<='Z'?65:97;return String.fromCharCode(b+25-(c.charCodeAt(0)-b));}),
+  hash(s){
+    const h=s.trim().toLowerCase();
+    if(!/^[0-9a-f]{32}$/.test(h)) throw new Error('An MD5 hash is exactly 32 characters, 0-9 and a-f.');
+    if(HASHES[h]) return 'Match found. This hash is the password:\n'+HASHES[h]+'\n\nNote: MD5 is used in this game only because it is easy to teach. Real systems should never store passwords with plain MD5.';
+    return 'No match in the built-in list of common passwords.';
+  },
+  time(s){
+    const n=Number(s.trim());
+    if(!isFinite(n)||s.trim()==='') throw new Error('Type a number of seconds, like 1700000000.');
+    const d=new Date(n*1000); if(isNaN(d.getTime())) throw new Error('That number is out of range.');
+    return d.toUTCString()+'\nDate (UTC): '+d.toISOString().slice(0,10);
+  }
+};
+
+/* toolkit */
+function closeTool(){ const o=document.getElementById('tool'); if(o)o.remove(); }
+function openTool(tab,text){
+  closeTool();
+  let cur=tab||'b64';
+  const tools=[
+    {id:'b64',name:'Base64',run:T.fromB64,help:'Turns Base64 text back into plain text.'},
+    {id:'hex',name:'Hex',run:T.fromHex,help:'Turns pairs like 48 69 into letters.'},
+    {id:'rev',name:'Reverse',run:T.rev,help:'Flips text back to front.'},
+    {id:'atb',name:'Atbash',run:T.atbash,help:'Swaps A with Z, B with Y, and so on.'},
+    {id:'hash',name:'Hash lookup',run:T.hash,help:'Compares a 32-character MD5 hash against a list of common passwords. MD5 is used here only because it is easy to teach: it is not suitable for storing real passwords.'},
+    {id:'time',name:'Time',run:T.time,help:'Turns a Unix timestamp (seconds since 1970) into a date.'}
+  ];
+  const inp=el('textarea',{class:'field mono',rows:'4',placeholder:'Paste or type the text here',autocapitalize:'off',autocorrect:'off',spellcheck:'false'});
+  if(text) inp.value=text;
+  const out=el('div',{class:'out'}), help=el('p',{class:'small'});
+  const tabs=el('div',{class:'tabs',role:'group','aria-label':'Tool type'});
+  let lastOk='';
+  function run(){
+    const t=tools.find(x=>x.id===cur); help.textContent=t.help;
+    tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===cur)));
+    if(!inp.value.trim()){ out.className='out'; out.textContent='Result shows here.'; lastOk=''; return; }
+    try{ out.className='out'; lastOk=t.run(inp.value); out.textContent=lastOk; }
+    catch(e){ out.className='out err'; out.textContent=e.message; lastOk=''; }
+  }
+  tools.forEach(t=>tabs.append(el('button',{'data-id':t.id,'aria-pressed':'false',onclick:()=>{cur=t.id;run();}},t.name)));
+  inp.addEventListener('input',run);
+  const sheet=el('div',{class:'sheet',role:'dialog','aria-label':'Toolkit'},
+    el('h3',{},'Toolkit'),
+    el('p',{class:'sub'},'Pick a tool and paste your text. Results show live. Some puzzles have more than one layer: use the button to feed a result back in. These tools are built for plain ASCII text (English letters, digits, punctuation), not as general-purpose Unicode encoders.'),
+    tabs,help,inp,out,
+    el('button',{class:'btn block',style:'margin-bottom:8px',onclick:()=>{ if(lastOk){inp.value=lastOk;run();} }},'Use result as new input'),
+    el('button',{class:'btn block',onclick:closeTool},'Close'));
+  const ov=el('div',{class:'overlay',id:'tool',onclick:e=>{if(e.target===ov)closeTool();}},sheet);
+  document.body.append(ov); run();
+}
+function textWithTool(text,tab,label,prefill){
+  return el('div',{},el('div',{class:'cipher mono'},text),
+    el('div',{style:'margin-top:10px'},el('button',{class:'btn',onclick:()=>openTool(tab,prefill!=null?prefill:text)},label||'Open toolkit with this text')));
+}
+
+/* ---------- challenges ---------- */
+const STORY=[
+{
+  id:'sender',title:'The weird email',blurb:'Mike clicked something he shouldn\'t have.',points:100,min:25,cost:25,
+  flag:'FLAG{pinehollowradio-support.example}',
+  story:`<p>11:52 PM, Sunday. You are the volunteer who "knows computers" at Pine Hollow Community Radio, 88.1 FM. The overnight automation has been playing the same five seconds of static on a loop for an hour, and the ON AIR sign will not stop flashing.</p>
+<p>Station manager Rosa is on a flight. Her text: <em>"Mike's account sent something weird. Can you look? Don't touch the transmitter."</em></p>
+<p>She forwards the email Mike got that afternoon. He says he clicked, typed his login, then felt silly. The station's real domain is <code>pinehollowradio.example</code>. Find the domain the email really came from and submit it as <code>FLAG{domain}</code>.</p>`,
+  build(box){
+    box.append(el('div',{class:'web'},
+      el('div',{class:'meta'},'From: "Pine Hollow IT" <support@pinehollowradio-support.example>\nTo: mike@pinehollowradio.example\nSubject: Action required: verify your login'),
+      el('pre',{},'Hi Mike,\n\nWe are upgrading the station systems tonight. To keep your account active, please verify your login within 24 hours.\n\nThank you,\nPine Hollow IT Team')));
+  },
+  hints:['The name in quotes is just a label. The real address is inside the angle brackets.','Look at everything after the @ sign. That is the domain.','Compare it with the real domain. Notice the extra word tacked on the end.'],
+  learn:'Anyone can type any display name. The domain after the @ is what counts, and fake ones often add words like "support" or "secure", or swap letters. Always compare the sender\'s domain to the real one, character by character.',
+  teach:{what:`<b>What you're looking at:</b> a possible phishing email, a message that pretends to be someone you trust so you will give up a password. The skill is reading the sender properly.`,
+   anatomy:[['"Bank Support"','The display name. Anyone can set this to anything. It proves nothing.'],['help','The mailbox name, before the @. Also easy to choose.'],['@mybank-secure.example','The domain, after the @. This is what you compare against the real one. Extra words, different endings and swapped letters are all warning signs.']],
+   steps:[`Example sender: <div class="ex" style="margin:6px 0">"Bank Support" &lt;help@mybank-secure.example&gt;</div>`,`The real bank is <b>mybank.example</b>. The email's domain is <b>mybank-secure.example</b>. It looks close, but it is a different domain, and whoever owns it is not the bank.`,`The question to ask each time: is the domain exactly the real one?`,`Now check Mike's email against the station's real domain.`]}
+},
+{
+  id:'links',title:'Where the link goes',blurb:'Three links. One is a trap.',points:100,min:25,cost:25,
+  flag:'FLAG{account-verify.example}',alt:['FLAG{pinehollowradio.example.account-verify.example}'],
+  story:`<p>The email has three links. A link can say one thing and go somewhere else. On a phone you long-press to preview it. Tap each one below to see where it really goes.</p>
+<p>One is the trap. Submit the site that link really belongs to as <code>FLAG{site}</code>.</p>`,
+  build(box){
+    const links=[['Verify my login now','https://pinehollowradio.example.account-verify.example/login'],['Pine Hollow website','https://pinehollowradio.example/'],['Unsubscribe','https://pinehollowradio.example/unsub']];
+    const pv=el('div',{class:'meta mono'},'Tap a link to preview its destination.');
+    const w=el('div',{class:'web'},el('pre',{},'Click here to finish your account upgrade:\n'));
+    links.forEach(([t,u])=>w.append(el('button',{class:'lnk',onclick:()=>{pv.textContent='This link goes to:\n'+u;}},t)));
+    w.append(pv); box.append(w);
+  },
+  hints:['Preview all three links. Two of them look normal.','The part that matters is at the end of the host name, just before the first single slash.','Read the host from right to left: the last two parts name the real site.'],
+  learn:'To find who really owns a link, read the host name from right to left. The last two parts, just before the first single "/", are the real site. Anything written in front of them, even the station\'s own name, is just decoration an attacker added.',
+  teach:{what:`<b>What you're looking at:</b> link text versus link destination. The words on a button can say anything. Only the address behind it matters.`,
+   steps:[`A web address has parts: <div class="ex" style="margin:6px 0">https://login.shop.example/cart\n        ^^^^^^^^^^^^^^^^^\n        the host</div>`,`Read the host from the right. <b>.example</b> is the ending, <b>shop</b> sits next to it, and <b>login</b> is a sub-name the owner of shop.example chose.`,`So <b>login.shop.example</b> belongs to <b>shop.example</b>. But <b>shop.example.evil.example</b> belongs to <b>evil.example</b>: the first part is just a trick to look familiar.`,`Now preview each link below and apply the same right-to-left reading.`]}
+},
+{
+  id:'headers',title:'Email headers',blurb:'The email\'s travel log and ID check.',points:100,min:25,cost:25,
+  flag:'FLAG{fail}',
+  story:`<p>Rosa sends the raw headers of the same email. Headers are the message's travel log, plus the results of automatic ID checks the receiving mail server runs.</p>
+<p>One of those checks, called <b>SPF</b>, tells you whether the sender was allowed to send mail for the domain it claims. What was the SPF result? Submit it as <code>FLAG{word}</code>.</p>`,
+  build(box){
+    box.append(el('div',{class:'hdr'},'Return-Path: <bounce@mailer-x.example>\nReceived: from mailer-x.example (203.0.113.50)\n  by mx.pinehollowradio.example; Sun, 07 Dec 2026 21:14:08 +0000\nFrom: "Pine Hollow IT" <support@pinehollowradio-support.example>\nReply-To: <urgent.helpdesk@free-mail.example>\nTo: mike@pinehollowradio.example\nSubject: Action required: verify your login\nAuthentication-Results: mx.pinehollowradio.example;\n  spf=fail smtp.mailfrom=mailer-x.example;\n  dkim=none; dmarc=fail\nX-Mailer: BulkSend 2.1'));
+  },
+  hints:['Find the line that begins Authentication-Results.','The spf= part is the one you want. The word after the = sign is the result.','The result is a single word. Submit it in FLAG{}.'],
+  learn:'Headers show where a message really came from and what the mail server concluded. "spf=pass" means the sender was allowed to send for that domain, "fail" means it was not. A Reply-To that differs from the From address is another common phishing sign.',
+  teach:{what:`<b>What you're looking at:</b> email headers. Every mail server that handles a message adds lines to it. Most people never see them, but investigators read them first.`,
+   anatomy:[['Return-Path:','Where bounced mail goes. If it differs from From, that is worth noting.'],['Received:','One entry per mail server that handled the message. The bottom one is the oldest.'],['From:','What the reader sees. Easy to fake.'],['Reply-To:','Where your reply actually goes. If it differs from From, ask why.'],['Authentication-Results:','The receiving server\'s verdict on whether the sender was allowed to send for that domain. SPF, DKIM and DMARC each say pass, fail or none. Pass is good, fail is bad, none means the check is not set up.']],
+   steps:[`Example verdict line: <div class="ex" style="margin:6px 0">Authentication-Results: mx.shop.example;\n  spf=pass; dkim=pass; dmarc=pass</div>`,`Everything says pass: the sender is probably who they claim.`,`If the line said <b>spf=fail</b>, the server saw mail claiming to be from the domain but sent from somewhere that domain does not allow.`,`Find the same line in Mike's headers and read what it says.`]}
+},
+{
+  id:'files',title:'The attachment',blurb:'One file is not what its name says.',points:100,min:25,cost:25,
+  flag:'FLAG{mz}',
+  story:`<p>Mike also opened an attachment. The sender sent four files. Your scanner shows each file's name and its first few bytes, in hex.</p>
+<p>A file's extension (the .mp3 part) is just part of its name, and anyone can rename a file. The first bytes say what it truly is. Find the file that is not what its name claims, decode its first two bytes to letters, and submit them as <code>FLAG{letters}</code>.</p>`,
+  build(box){
+    const files=[['show_schedule.pdf','25 50 44 46 2D 31 2E 34'],['station_logo.png','89 50 4E 47 0D 0A 1A 0A'],['holiday_playlist.mp3','4D 5A 90 00 03 00 00 00'],['notes.zip','50 4B 03 04 14 00 00 00']];
+    const msg=el('div',{class:'msg mono'},'Tap a file to see its first bytes.');
+    const grid=el('div',{class:'tiles'});
+    files.forEach(([n,h])=>grid.append(el('button',{class:'tile',onclick:()=>{msg.textContent=n+'\nFirst bytes: '+h;}},el('b',{},n))));
+    box.append(grid,msg,
+      el('div',{class:'small',style:'margin-top:12px'},'Reference: what the first bytes mean'),
+      el('table',{class:'kv'},
+        el('tr',{},el('td',{},'25 50 44 46'),el('td',{},'PDF document')),
+        el('tr',{},el('td',{},'89 50 4E 47'),el('td',{},'PNG image')),
+        el('tr',{},el('td',{},'50 4B'),el('td',{},'ZIP archive')),
+        el('tr',{},el('td',{},'49 44 33'),el('td',{},'MP3 audio (an ID3 tag)')),
+        el('tr',{},el('td',{},'4D 5A'),el('td',{},'Windows program (.exe)'))),
+      el('div',{style:'margin-top:10px'},el('button',{class:'btn',onclick:()=>openTool('hex','')},'Open hex tool')));
+  },
+  hints:['Compare each file\'s first bytes with the reference table.','One file has the signature of a different file type than its name claims.','It is the "mp3". Its first two bytes are 4D 5A. Decode them with the hex tool.'],
+  learn:'Many file types begin with fixed bytes called magic bytes or a file signature. Executables start with 4D 5A, the letters "MZ". A program renamed to look like music is a classic way to trick someone into running it, and the signature gives it away.',
+  teach:{what:`<b>What you're looking at:</b> file signatures. The name of a file is just a label that anyone can change. The first few bytes of its contents tell you what it truly is.`,
+   steps:[`Example: a file called <b>photo.jpg</b> starts with <b>25 50 44 46</b>.`,`Hex pairs are letters: 25 = %, 50 = P, 44 = D, 46 = F. So the bytes spell <b>%PDF</b>.`,`That is the signature of a PDF. This "photo" is actually a PDF, so it deserves suspicion.`,`Now compare each file below against the reference table.`]}
+},
+{
+  id:'photo',title:'The profile photo',blurb:'A photo can say more than it shows.',points:100,min:25,cost:25,
+  flag:'FLAG{lot_b}',alt:['FLAG{lot b}','FLAG{lotb}'],
+  story:`<p>The attacker made a new account on the volunteer forum and uploaded a profile photo. Photos carry hidden details called metadata: the camera, the date, and often exactly where it was taken.</p>
+<p>Read the metadata and use the station's list of known places to work out where the photo was taken. Submit the place as <code>FLAG{place}</code>, lowercase with underscores.</p>`,
+  build(box){
+    box.append(el('div',{class:'small',style:'margin:0 0 6px'},'Photo metadata'),
+      el('table',{class:'kv'},
+        el('tr',{},el('td',{},'Camera'),el('td',{},'PhoneCo X2')),
+        el('tr',{},el('td',{},'Taken'),el('td',{},'2026-12-07 20:41')),
+        el('tr',{},el('td',{},'GPS'),el('td',{},'44.05234, -123.08655')),
+        el('tr',{},el('td',{},'Software'),el('td',{},'QuickEdit 4.2')),
+        el('tr',{},el('td',{},'Owner'),el('td',{},'p.rollins'))),
+      el('div',{class:'small',style:'margin:14px 0 6px'},'Known places (GPS)'),
+      el('table',{class:'kv'},
+        el('tr',{},el('td',{},'Station front door'),el('td',{},'44.05210, -123.08680')),
+        el('tr',{},el('td',{},'Lot A'),el('td',{},'44.05192, -123.08701')),
+        el('tr',{},el('td',{},'Lot B'),el('td',{},'44.05234, -123.08655')),
+        el('tr',{},el('td',{},'Roof'),el('td',{},'44.05210, -123.08690'))));
+  },
+  hints:['The GPS row in the photo metadata is the key.','Compare its numbers with the known places, digit by digit.','The numbers match one place exactly. Write it with an underscore.'],
+  learn:'Photos taken on phones usually record GPS coordinates, the device model and the time. Posting one online can reveal where you were. Investigators use this, and so should you: strip metadata before sharing photos of anything sensitive.',
+  teach:{what:`<b>What you're looking at:</b> metadata, data about data. A photo file contains the picture plus a hidden record of how and where it was made. This record is called EXIF.`,
+   anatomy:[['Camera','The device that took the photo. Useful for linking photos to the same person.'],['Taken','The date and time. Compare it with other events to build a timeline.'],['GPS','Latitude and longitude of where the photo was taken. Matching these numbers to a map or list tells you the place.'],['Software','Programs that edited the photo. A sign it was changed.'],['Owner','A name saved by the phone or app. Not always filled in.']],
+   steps:[`Example: a photo with <b>GPS 10.0000, 20.0000</b> and a list: Cafe = 10.0000, 20.0000; Park = 10.0100, 20.0100.`,`Compare the numbers. They match the Cafe exactly, so the photo was taken at the Cafe.`,`Closer numbers mean closer places. Tiny differences in the last digits still mean "within a few metres".`,`Now compare the photo's GPS with the station's list.`]}
+},
+{
+  id:'cookie',title:'The admin panel',blurb:'The site decides who you are with a note in your browser.',points:100,min:25,cost:25,
+  flag:'FLAG{cookies_are_user_controlled}',
+  story:`<p>Next, the attacker got into the station's web admin panel. The panel decides who you are using a <b>cookie</b>, a small note your browser stores and sends back with every request.</p>
+<p>Cookies live on the visitor's own device, which means the visitor can edit them. Try it: change your cookie so the site treats you as an admin.</p>`,
+  build(box){
+    let role='guest';
+    const page=el('div',{class:'web'});
+    const draw=()=>{
+      page.replaceChildren();
+      if(role==='admin'){ page.append(el('h4',{},'Schedule editor (admin)'),el('pre',{},'Overnight: LOOP.WAV   [replace]\nMorning: Mike\'s Wake-Up Show\n\nAdmin note: FLAG{cookies_are_user_controlled}')); }
+      else { page.append(el('h4',{},'Access denied'),el('pre',{},'This area is for admins only.\nYou are viewing this site as: '+role)); }
+    };
+    const val=el('input',{class:'field mono',value:'guest',autocapitalize:'off',autocorrect:'off',spellcheck:'false','aria-label':'role cookie value'});
+    const apply=()=>{ role=val.value.trim().toLowerCase()||'guest'; draw(); };
+    val.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();apply();}});
+    box.append(el('div',{class:'hint',style:'border-left-color:#6ab7ff;margin:0 0 10px'},el('b',{},'Simulated exercise. '),'This is a practice cookie inside the game. It does not change a real browser cookie, and it does not log in to any real server.'),
+      el('div',{class:'small',style:'margin:0 0 6px'},'Practice cookies for this site (simulated)'),
+      el('table',{class:'kv'},
+        el('tr',{},el('td',{},'session'),el('td',{},'a91f3c07')),
+        el('tr',{},el('td',{},'theme'),el('td',{},'dark')),
+        el('tr',{},el('td',{},'role'),el('td',{},val))),
+      el('button',{class:'btn primary block',style:'margin:10px 0',onclick:apply},'Save cookie and reload page'),page);
+    draw();
+  },
+  hints:['Look at the cookie table. One value says who the site thinks you are.','Edit the role value. What is the opposite of a guest?','Type admin and reload.'],
+  learn:'Cookies are stored on the visitor\'s device, so a site must never trust a cookie to say what you are allowed to do. Real sites store permissions on the server and use a random session ID in the cookie. Trusting "role=admin" from the browser is a classic beginner mistake.',
+  teach:{what:`<b>What you're looking at:</b> cookies. A website cannot remember who you are between page loads on its own, so it hands your browser a note to carry back each time. That note is a cookie.`,
+   steps:[`Example: a shop sets the cookie <b>cart=3</b>, meaning you have 3 items.`,`Your browser stores that note and sends it back each time. You can open your browser's developer tools and edit it to <b>cart=300</b>.`,`If the shop trusts the cookie without checking its own records, it now thinks you have 300 items. The lesson: whatever the browser holds, the user can change.`,`Look at the cookies below. Which one controls your permissions? Can you change it?`]}
+},
+{
+  id:'hash',title:'The leaked hash',blurb:'A paste site dump has Mike\'s login.',points:100,min:25,cost:25,
+  flag:'FLAG{sunshine}',
+  story:`<p>A paste site now has a dump that includes Mike's login. His password is stored as a <b>hash</b>, a scrambled fingerprint of the password. You cannot reverse a hash. But you can take a list of common passwords, hash each one, and see whether any fingerprint matches.</p>
+<p>The toolkit's Hash lookup tool contains that kind of list. What was Mike's password? Submit it as <code>FLAG{password}</code>.</p>`,
+  build(box){
+    box.append(textWithTool('user: mike\nhash: '+MIKE_HASH,'hash','Open hash lookup',MIKE_HASH));
+  },
+  hints:['Open the Hash lookup tool. It needs the long string after "hash:".','Paste only the 32-character hash into the tool.','The tool prints the matching password. Put it in FLAG{}.'],
+  learn:'A hash is a one-way fingerprint. It can\'t be reversed, but the same password always gives the same hash, so attackers just hash common passwords and compare. That is why weak passwords fall instantly. MD5 is also very fast and unsalted here, which makes it unsuitable for real password storage. Modern systems should use a deliberately slow, salted password-hashing function: Argon2id, scrypt, or bcrypt.',
+  teach:{what:`<b>What you're looking at:</b> a password hash. Sites should not store passwords directly. They store a hash, so a stolen database doesn't reveal passwords immediately.`,
+   steps:[`Hashing the word "password" with MD5 always gives <b>5f4dcc3b5aa765d61d8327deb882cf99</b>. Every time, on every computer.`,`That sameness is the weakness. An attacker with a dump of hashes keeps a table of hashes for common passwords.`,`To "crack" one, they look the hash up in the table. If it is there, the password is found, no guessing needed.`,`<b>Important:</b> MD5 is used in this game only because it is simple to demonstrate. It is fast, which helps attackers, so it is not suitable for real password storage. Modern systems should use Argon2id, scrypt, or bcrypt, which are deliberately slow and salted.`,`Now look up Mike's hash in the toolkit.`]}
+},
+{
+  id:'final',title:'Layers',blurb:'One long line of text on the studio monitor.',points:100,min:25,cost:25,
+  flag:'FLAG{turn_off_old_accounts}',ending:true,
+  story:`<p>The looping static stops. The studio monitor shows one long line of text. It looks like Base64. But when you decode it, you get something that looks like hex. Layers.</p>
+<p>Keep decoding until it reads as English. The toolkit's <b>Use result as new input</b> button feeds each result into the next step.</p>`,
+  build(box){
+    const msg="You got me. I'm Pete. I volunteered here until last spring. My account was never turned off, and the old password still worked. I only wanted to hear my own show again. FLAG{turn_off_old_accounts}";
+    box.append(textWithTool(T.toB64(T.toHex(msg)),'b64'));
+  },
+  hints:['Start with Base64. Decode it.','The result is pairs of characters from 0-9 and a-f. Press Use result as new input, then switch to Hex.','The final text ends with the flag.'],
+  learn:'Attackers (and CTF authors) stack encodings to hide things. Decode one layer at a time and recognise each: Base64 has letters, digits and = at the end; hex is pairs from 0-9 and a-f. And the real cause here was not hacking skill: an old account was never turned off. Offboarding matters.',
+  teach:{what:`<b>What you're looking at:</b> layered encoding. The message was wrapped more than once. Each wrapper is a skill you already know.`,
+   steps:[`Example: <b>NDggNjk=</b> looks like Base64 (ends in =).`,`Base64 decode gives <b>48 69</b>. That is hex: pairs from 0-9 and a-f.`,`Hex decode gives <b>Hi</b>. Done: two layers, read in order.`,`After each step, ask: what does this look like now? Then use the matching tool. The toolkit can feed each result back in for you.`]}
+}
+];
+
+const SIDE=[
+{
+  id:'s_atb',title:'Mirror alphabet',blurb:'A note where A and Z have swapped places.',points:50,min:10,cost:15,
+  flag:'FLAG{mirror_alphabet}',
+  story:`<p>A sticky note on the console. The letters look wrong, as if the alphabet is reflected.</p>`,
+  build(box){ box.append(textWithTool(T.atbash('FLAG{mirror_alphabet}'),'atb')); },
+  hints:['A cipher that swaps the first letter with the last, the second with the second-last, and so on.','It is called Atbash. The toolkit has an Atbash tool.','Decode the whole text and read it.'],
+  learn:'Atbash flips the alphabet: A becomes Z, B becomes Y. It is its own reverse, so applying it twice gives the original.',
+  teach:{what:`<b>What you're looking at:</b> a simple substitution cipher where the alphabet is mirrored.`,steps:[`Example: <b>SVOOL</b> with A↔Z, B↔Y, ...`,`S → H, V → E, O → L, O → L, L → O. That gives <b>HELLO</b>.`]}
+},
+{
+  id:'s_caps',title:'Odd capitals',blurb:'A sentence that capitalises the wrong letters.',points:50,min:10,cost:15,
+  flag:'FLAG{relay}',
+  story:`<p>A line from a handwritten log. Some letters are capitalised that should not be. Collect them and submit the word as <code>FLAG{word}</code>.</p>`,
+  build(box){ box.append(el('div',{class:'msg',style:'margin-top:0;font-family:Georgia,serif;font-size:18px'},'tuRned thE Lights off, then wAited, Yawning')); },
+  hints:['Look at the capital letters in the middle of words.','Write the capitals down in order.','R, E, L, A, Y.'],
+  learn:'Odd capitals, extra spaces and unusual punctuation can all carry a hidden message. In CTFs, text that reads strangely deserves a closer look.',
+  teach:{what:`<b>What you're looking at:</b> a message hidden in capital letters.`,steps:[`Example: <b>mY cAt TalkS</b>. The capitals are Y, A, T, S.`,`Collect them in order to read the hidden word.`]}
+},
+{
+  id:'s_hidden',title:'Invisible text',blurb:'A web page that is hiding a line.',points:50,min:10,cost:15,
+  flag:'FLAG{select_all_reveals}',
+  story:`<p>The station's "thank you" page seems to end abruptly. Maybe there is more than meets the eye. Tap the button to highlight everything on the page.</p>`,
+  build(box){
+    let on=false;
+    const hid=el('span',{style:'color:#f0eef5'},'FLAG{select_all_reveals}');
+    const page=el('div',{class:'web'},el('h4',{},'Thanks for listening!'),el('pre',{},'Pine Hollow Radio is run by volunteers.\nSponsor messages follow.\n'),hid);
+    const btn=el('button',{class:'btn block',style:'margin-top:10px',onclick:()=>{on=!on;hid.style.cssText=on?'color:#fff;background:#2b45a8':'color:#f0eef5';btn.textContent=on?'Remove highlight':'Highlight everything';}},'Highlight everything');
+    box.append(page,btn);
+  },
+  hints:['Text can be coloured the same as the background.','Tap the highlight button.','Read the line that appears.'],
+  learn:'Text coloured the same as its background is invisible but still there. Selecting everything (or viewing the source) reveals it. Never rely on invisibility to hide information.',
+  teach:{what:`<b>What you're looking at:</b> a page that may contain text you cannot see.`,steps:[`Example: white text on a white page is invisible, but selecting all paints a highlight over it, and it shows.`,`Check pages that feel unfinished.`]}
+},
+{
+  id:'s_time',title:'Unix time',blurb:'A login time written as one big number.',points:50,min:10,cost:15,
+  flag:'FLAG{'+EPOCH_DATE+'}',
+  story:`<p>A log shows the attacker's login time as <code>${EPOCH}</code>. That is a Unix timestamp. Convert it with the toolkit's Time tool and submit the date as <code>FLAG{YYYY-MM-DD}</code>.</p>`,
+  build(box){ box.append(textWithTool(String(EPOCH),'time','Open time tool')); },
+  hints:['A Unix timestamp counts seconds since 1 January 1970 (UTC).','The toolkit has a Time tool that does the conversion.','The tool prints the date. Use the year-month-day form.'],
+  learn:'Computers often store time as seconds since 1970. Converting these is a daily task when reading logs, and it makes it possible to line up events from different systems.',
+  teach:{what:`<b>What you're looking at:</b> a Unix timestamp, seconds counted since 1 January 1970 at midnight UTC.`,steps:[`Example: <b>86400</b> seconds is exactly one day, so it means 2 January 1970.`,`The Time tool does the arithmetic for bigger numbers.`]}
+},
+{
+  id:'s_hash2',title:'Another hash',blurb:'A second leaked login.',points:50,min:10,cost:15,
+  flag:'FLAG{dragon}',
+  story:`<p>Another account from the same dump. You know what to do.</p>`,
+  build(box){ box.append(textWithTool('user: rosa\nhash: '+DRAGON_HASH,'hash','Open hash lookup',DRAGON_HASH)); },
+  hints:['Use the Hash lookup tool.','Paste only the 32-character string.','Submit the password it finds.'],
+  learn:'If a password is in a common-password list, its hash is found immediately. Long random passphrases are not. And remember: real systems should use Argon2id, scrypt, or bcrypt, never plain MD5.',
+  teach:{what:`<b>What you're looking at:</b> another password hash, the same technique as before.`,steps:[`Same steps: copy the hash, look it up, read the password.`]}
+},
+{
+  id:'s_layer',title:'Two layers, short',blurb:'Reversed, then wrapped.',points:50,min:10,cost:15,
+  flag:'FLAG{two_layers_deep}',
+  story:`<p>A short one for practice. Two layers again, but a different pair than before.</p>`,
+  build(box){ box.append(textWithTool(T.toB64(T.rev('FLAG{two_layers_deep}')),'b64')); },
+  hints:['Start with Base64.','The result looks backwards. Use Use result as new input, then the Reverse tool.','Read the final result.'],
+  learn:'Always decode one layer at a time and look at what you have: Base64 first, then something that looks mirrored, so reverse it.',
+  teach:{what:`<b>What you're looking at:</b> two layers again. Decode, look at what you have, decode again.`,steps:[`Example: <b>b2xsZWg=</b> decodes to <b>olleh</b>, which is backwards. Reversed, it is <b>hello</b>.`]}
+}
+];
+const ALL={}; STORY.concat(SIDE).forEach(c=>ALL[c.id]=c);
+
+/* scoring */
+const pts=c=>Math.max(c.min,c.points-c.cost*(S.hints[c.id]||0));
+const total=()=>Object.values(S.solved).reduce((a,b)=>a+b,0);
+const norm=s=>{s=s.trim(); if(!/^flag\{/i.test(s)) s='FLAG{'+s+'}'; return s.toLowerCase();};
+
+/* guide card */
+function guideCard(c){
+  const t=c.teach; if(!t) return null;
+  const card=el('div',{class:'guide'});
+  card.append(el('h4',{},'Field guide'),el('p',{html:t.what}));
+  if(t.anatomy){
+    const note=el('div',{class:'chipnote'},'Tap each piece to see what it means.');
+    const chips=el('div',{class:'chips'});
+    t.anatomy.forEach(([part,ex])=>{
+      const b=el('button',{class:'chip','aria-pressed':'false',onclick:()=>{
+        chips.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));
+        b.setAttribute('aria-pressed','true'); note.textContent=ex;
+      }},part);
+      chips.append(b);
+    });
+    card.append(chips,note);
+  }
+  const box=el('div',{}); let n=0;
+  const btn=el('button',{class:'btn block',style:'margin-top:10px'},'Walk me through an example');
+  btn.addEventListener('click',()=>{
+    if(n<t.steps.length){
+      const last=n===t.steps.length-1;
+      box.append(el('div',{class:'step'+(last?' last':''),html:t.steps[n]}));
+      n++;
+      btn.textContent=n>=t.steps.length?'Example finished':'Next step ('+n+' of '+t.steps.length+')';
+      if(n>=t.steps.length) btn.disabled=true;
+    }
+  });
+  card.append(box,btn); return card;
+}
+
+/* screens */
+let scoreEl=null;
+function header(title,onBack){
+  scoreEl=el('span',{class:'pill'},'Total '+total()+' pts');
+  return el('div',{class:'bar'},
+    onBack?el('button',{class:'btn ghost',style:'min-height:44px;padding:6px 12px',onclick:onBack,'aria-label':'Back'},'‹ Back'):null,
+    el('div',{class:'grow'},title),scoreEl,
+    el('button',{class:'btn',style:'min-height:44px;padding:6px 12px','aria-label':'Open toolkit',onclick:()=>openTool('b64','')},'🧰'));
+}
+function setScreen(...nodes){ closeTool(); app.replaceChildren(...nodes); window.scrollTo(0,0); }
+
+function screenTitle(){
+  const started=Object.keys(S.solved).length>0;
+  setScreen(el('div',{class:'wrap hero'},
+    el('div',{class:'sign'},'ON AIR'),
+    el('h1',{class:'logo'},'Dead',el('br'),el('span',{},'Air')),
+    el('p',{class:'tag'},'It is midnight at Pine Hollow Community Radio, and the station is broadcasting nothing but a looping five seconds of static. You are the volunteer who knows computers. Work out what happened, one clue at a time.'),
+    el('div',{class:'card'},el('b',{},'New to CTFs?'),el('p',{class:'sub',style:'margin:6px 0 0'},'A CTF (capture the flag) is a set of puzzles where the prize is a secret phrase. Every puzzle here starts with a Field guide that explains what you are looking at and walks through an example, so no experience is needed.')),
+    el('button',{class:'btn primary block',onclick:screenMenu},started?'Continue':'Go on air'),
+    el('p',{class:'fine'},'8 story chapters and 6 side quests. Everything is fictional and runs on your phone, offline. Learn the tricks, use them for good.')));
+}
+
+function scoreLine(){
+  const sg=STORY.reduce((a,x)=>a+(S.solved[x.id]||0),0), sm=STORY.reduce((a,x)=>a+x.points,0);
+  const qg=SIDE.reduce((a,x)=>a+(S.solved[x.id]||0),0), qm=SIDE.reduce((a,x)=>a+x.points,0);
+  return el('p',{class:'sub'},'Story '+sg+' / '+sm+'  ·  Side quests '+qg+' / '+qm+'  ·  Total '+(sg+qg)+' pts. Your final rank counts story chapters only.');
+}
+function screenMenu(){
+  const wrap=el('div',{class:'wrap'});
+  wrap.append(el('h2',{class:'h2'},'The investigation'));
+  wrap.append(scoreLine());
+  const m=el('div',{class:'meter','aria-label':'Story progress'});
+  STORY.forEach((c,i)=>m.append(el('i',{class:(S.solved[c.id]!=null?'on ':'')+(i<5?'g':i<7?'a':'r')})));
+  wrap.append(m,el('div',{class:'h3'},'Story'),el('p',{class:'sub'},'Each chapter unlocks the next.'));
+  const rows=el('div',{class:'rows'});
+  STORY.forEach((c,i)=>{
+    const locked=i>0&&S.solved[STORY[i-1].id]==null, done=S.solved[c.id]!=null;
+    rows.append(el('button',{class:'row',disabled:locked?'':null,onclick:()=>{if(!locked)screenPlay(c.id);}},
+      el('div',{class:'grow'},el('div',{class:'t'},(i+1)+'. '+c.title),el('div',{class:'b'},locked?'Locked: solve the previous chapter.':c.blurb)),
+      el('div',{class:'st'},done?'✓ '+S.solved[c.id]:(locked?'🔒':''))));
+  });
+  wrap.append(rows,el('div',{class:'h3'},'Side quests'),el('p',{class:'sub'},'Quick extra beginner puzzles. Any order, any time.'));
+  const rows2=el('div',{class:'rows'});
+  SIDE.forEach(c=>{
+    const done=S.solved[c.id]!=null;
+    rows2.append(el('button',{class:'row',onclick:()=>screenPlay(c.id)},
+      el('div',{class:'grow'},el('div',{class:'t'},c.title),el('div',{class:'b'},c.blurb)),
+      el('div',{class:'st'},done?'✓ '+S.solved[c.id]:'')));
+  });
+  wrap.append(rows2);
+  let armed=false, timer=null;
+  const disarm=()=>{armed=false;clearTimeout(timer);reset.textContent='Reset progress';};
+  const reset=el('button',{class:'btn ghost block',style:'margin-top:20px',onblur:disarm,onclick:()=>{
+    if(!armed){armed=true;reset.textContent='Tap again to erase all progress';timer=setTimeout(disarm,5000);return;}
+    clearTimeout(timer); S={solved:{},hints:{}}; save(); screenTitle();
+  }},'Reset progress');
+  wrap.append(reset);
+  setScreen(header('Dead Air',screenTitle),wrap);
+}
+
+function screenPlay(id){
+  const c=ALL[id], isStory=STORY.includes(c), idx=STORY.indexOf(c);
+  const wrap=el('div',{class:'wrap'});
+  wrap.append(el('h2',{class:'h2'},c.title),el('div',{class:'story',html:c.story}));
+  const gc=guideCard(c); if(gc) wrap.append(gc);
+  wrap.append(el('div',{class:'then'},'Now you try:'));
+  const ev=el('div',{class:'card'}); c.build(ev); wrap.append(ev);
+
+  const hintBox=el('div',{});
+  const hintBtn=el('button',{class:'btn block',onclick:()=>{ const n=S.hints[id]||0; if(n<c.hints.length){S.hints[id]=n+1;save();drawHints();} }});
+  function drawHints(){
+    hintBox.replaceChildren(); const n=S.hints[id]||0;
+    for(let i=0;i<n;i++) hintBox.append(el('div',{class:'hint'},el('b',{},'Hint '+(i+1)+': '),c.hints[i]));
+    if(S.solved[id]!=null){hintBtn.hidden=true;return;}
+    hintBtn.hidden=false;
+    if(n>=c.hints.length){hintBtn.disabled=true;hintBtn.textContent='No more hints';}
+    else hintBtn.textContent='Show hint '+(n+1)+' of '+c.hints.length+' (−'+c.cost+' pts)';
+  }
+  drawHints();
+
+  const fb=el('div',{class:'fb',role:'status'});
+  const inp=el('input',{class:'field mono',placeholder:'FLAG{...}',autocapitalize:'off',autocorrect:'off',spellcheck:'false','aria-label':'Flag'});
+  const form=el('div',{class:'flagform'},inp,el('button',{class:'btn primary',onclick:check},'Submit'));
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check();}});
+  const result=el('div',{});
+
+  function showResult(fresh){
+    const earned=S.solved[id]; form.hidden=true; fb.textContent=''; drawHints();
+    const box=el('div',{class:'result'},
+      el('h3',{},'Flag captured: +'+earned+' pts'),
+      el('div',{class:'flagtxt',style:'margin-bottom:8px'},c.flag),
+      el('div',{class:'learn'},el('b',{},'What you learned: '),c.learn));
+    if(c.ending){
+      const got=STORY.reduce((a,x)=>a+(S.solved[x.id]||0),0), max=STORY.reduce((a,x)=>a+x.points,0), pct=got/max*100;
+      const rank=pct>=95?'Chief Engineer':pct>=75?'Station Hero':pct>=50?'Reliable Volunteer':'Still on the Schedule';
+      box.append(el('p',{class:'story',style:'color:#fff'},'4:31 AM. You disable Pete\'s account, reset every password, and turn off the loop. The ON AIR sign settles to a steady red, and the station plays music again. Rosa lands, reads your report, and texts back one word: "Hired."'),
+        el('p',{},el('b',{},'Story score: '+got+' / '+max+'. Rank: '+rank+'.')),
+        el('p',{class:'sub',style:'color:#bfe9d3'},'Your rank is based on the story chapters only. Side quests ('+SIDE.reduce((a,x)=>a+(S.solved[x.id]||0),0)+' / '+SIDE.reduce((a,x)=>a+x.points,0)+' pts so far) add to the total in the top bar but not to the rank.'));
+    }
+    const next=isStory&&idx<STORY.length-1?STORY[idx+1]:null;
+    box.append(next?el('button',{class:'btn primary block',onclick:()=>screenPlay(next.id)},'Next: '+next.title):null,
+      el('button',{class:'btn block',style:'margin-top:8px',onclick:screenMenu},'Back to menu'));
+    result.replaceChildren(box);
+    if(scoreEl) scoreEl.textContent='Total '+total()+' pts';
+    if(fresh) box.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function check(){
+    const v=inp.value; if(!v.trim()){fb.className='fb bad';fb.textContent='Type a flag first.';return;}
+    const ok=[c.flag].concat(c.alt||[]).some(f=>norm(v)===f.toLowerCase());
+    if(ok){ if(S.solved[id]==null){S.solved[id]=pts(c);save();} showResult(true); }
+    else { fb.className='fb bad'; fb.textContent='Not quite. Flags look like FLAG{...}. Check the spelling and try again.'; }
+  }
+
+  wrap.append(hintBox,hintBtn,el('div',{style:'height:8px'}),form,fb,result);
+  setScreen(header(isStory?(idx+1)+'. '+c.title:c.title,screenMenu),wrap);
+  if(S.solved[id]!=null) showResult(false);
+}
+
+screenTitle();
+})();
+</script>
+</body>
+</html>

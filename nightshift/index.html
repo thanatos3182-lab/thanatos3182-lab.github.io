@@ -158,14 +158,21 @@ const T={
   caesar(s,n){n=((n%26)+26)%26;return s.replace(/[a-z]/gi,c=>{const b=c<='Z'?65:97;return String.fromCharCode((c.charCodeAt(0)-b+n)%26+b);});},
   toHex:s=>[...s].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join(' '),
   fromHex(s){
-    const h=s.replace(/0x/gi,'').replace(/[^0-9a-f]/gi,'');
-    if(!h.length||h.length%2) throw new Error('Hex needs pairs of characters (0-9 and a-f).');
+    const t=s.trim();
+    if(!t) throw new Error('Nothing to decode.');
+    const parts=t.split(/[\s,]+/).map(p=>p.replace(/^0x/i,''));
+    const bad=parts.find(p=>!/^[0-9a-f]+$/i.test(p));
+    if(bad!==undefined) throw new Error('Hex only uses 0-9 and a-f (spaces or commas between bytes are fine). Not valid hex: "'+bad.slice(0,12)+'"');
+    if(parts.some(p=>p.length%2)) throw new Error('Each group needs an even number of digits: one byte is two characters.');
+    const h=parts.join('');
     let o=''; for(let i=0;i<h.length;i+=2) o+=String.fromCharCode(parseInt(h.substr(i,2),16)); return o;
   },
   toBin:s=>[...s].map(c=>c.charCodeAt(0).toString(2).padStart(8,'0')).join(' '),
   fromBin(s){
-    const b=s.replace(/[^01]/g,'');
-    if(!b.length||b.length%8) throw new Error('Binary needs groups of 8 digits (0 and 1).');
+    if(!s.trim()) throw new Error('Nothing to decode.');
+    if(/[^01\s]/.test(s)) throw new Error('Binary only uses 0 and 1 (spaces between bytes are fine).');
+    const b=s.replace(/\s+/g,'');
+    if(b.length%8) throw new Error('Binary needs groups of 8 digits.');
     let o=''; for(let i=0;i<b.length;i+=8) o+=String.fromCharCode(parseInt(b.substr(i,8),2)); return o;
   },
   toB64:s=>btoa(s),
@@ -216,7 +223,7 @@ function openTool(tab,text){
   inp.addEventListener('input',run);
   const sheet=el('div',{class:'sheet',role:'dialog','aria-label':'Toolkit'},
     el('h3',{},'Toolkit'),
-    el('p',{class:'sub'},'Pick a tool, paste your text, read the result. Decoding happens on your phone.'),
+    el('p',{class:'sub'},'Pick a tool, paste your text, read the result. Decoding happens on your phone. These tools are built for plain ASCII text (English letters, digits, punctuation), not as general-purpose Unicode encoders.'),
     tabs,inp,out,shiftRow,allOut,
     el('button',{class:'btn block',onclick:closeTool},'Close'));
   const ov=el('div',{class:'overlay',id:'tool',onclick:e=>{if(e.target===ov)closeTool();}},sheet);
@@ -553,7 +560,7 @@ const normalize=s=>{s=s.trim(); if(!/^flag\{/i.test(s)) s='FLAG{'+s+'}'; return 
 /* ---------- screens ---------- */
 let scoreEl=null;
 function header(title,onBack,showTool){
-  scoreEl=el('span',{class:'pill'},String(total())+' pts');
+  scoreEl=el('span',{class:'pill'},'Total '+total()+' pts');
   return el('div',{class:'bar'},
     onBack?el('button',{class:'btn ghost',style:'min-height:44px;padding:6px 12px',onclick:onBack,'aria-label':'Back'},'‹ Back'):null,
     el('div',{class:'grow'},title), scoreEl,
@@ -580,9 +587,15 @@ function screenTitle(){
   setScreen(page);
 }
 
+function scoreLine(){
+  const sg=STORY.reduce((a,x)=>a+(S.solved[x.id]||0),0), sm=STORY.reduce((a,x)=>a+x.points,0);
+  const qg=SIDE.reduce((a,x)=>a+(S.solved[x.id]||0),0), qm=SIDE.reduce((a,x)=>a+x.points,0);
+  return el('p',{class:'sub'},'Story '+sg+' / '+sm+'  ·  Side quests '+qg+' / '+qm+'  ·  Total '+(sg+qg)+' pts. Your final rank counts story chapters only.');
+}
 function screenMenu(){
   const wrap=el('div',{class:'wrap'});
   wrap.append(el('h2',{class:'h2'},'Your shift'));
+  wrap.append(scoreLine());
   wrap.append(el('div',{class:'h3'},'Story'),el('p',{class:'sub'},'Each chapter unlocks the next.'));
   const rows=el('div',{class:'rows'});
   STORY.forEach((c,i)=>{
@@ -602,10 +615,11 @@ function screenMenu(){
       el('div',{class:'st'},done?'✓ '+S.solved[c.id]:'')));
   });
   wrap.append(rows2);
-  let armed=false;
-  const reset=el('button',{class:'btn ghost block',style:'margin-top:20px',onclick:()=>{
-    if(!armed){armed=true;reset.textContent='Tap again to erase all progress';return;}
-    S={solved:{},hints:{}}; save(); screenTitle();
+  let armed=false, timer=null;
+  const disarm=()=>{armed=false;clearTimeout(timer);reset.textContent='Reset progress';};
+  const reset=el('button',{class:'btn ghost block',style:'margin-top:20px',onblur:disarm,onclick:()=>{
+    if(!armed){armed=true;reset.textContent='Tap again to erase all progress';timer=setTimeout(disarm,5000);return;}
+    clearTimeout(timer); S={solved:{},hints:{}}; save(); screenTitle();
   }},'Reset progress');
   wrap.append(reset);
   setScreen(header('Night Shift',screenTitle,true),wrap);
@@ -651,13 +665,14 @@ function screenPlay(id){
       const got=STORY.reduce((a,x)=>a+(S.solved[x.id]||0),0), max=STORY.reduce((a,x)=>a+x.points,0), pct=got/max*100;
       const rank=pct>=95?'Night Shift Legend':pct>=75?'Sysadmin material':pct>=50?'Solid rookie':'Hired anyway';
       box.append(el('p',{class:'story',style:'color:#fff'},'6:02 AM. Dee leans in the doorway with two coffees. "Told you the desk was the first place to look," she says. "Welcome to the team."'),
-        el('p',{},el('b',{},'Story score: '+got+' / '+max+'. Rank: '+rank+'.')));
+        el('p',{},el('b',{},'Story score: '+got+' / '+max+'. Rank: '+rank+'.')),
+        el('p',{class:'sub',style:'color:#bfe9d3'},'Your rank is based on the story chapters only. Side quests ('+SIDE.reduce((a,x)=>a+(S.solved[x.id]||0),0)+' / '+SIDE.reduce((a,x)=>a+x.points,0)+' pts so far) add to the total in the top bar but not to the rank.'));
     }
     const next=isStory&&idx<STORY.length-1?STORY[idx+1]:null;
     box.append(next?el('button',{class:'btn primary block',onclick:()=>screenPlay(next.id)},'Next: '+next.title):null,
       el('button',{class:'btn block',style:'margin-top:8px',onclick:screenMenu},'Back to menu'));
     result.replaceChildren(box);
-    if(scoreEl) scoreEl.textContent=total()+' pts';
+    if(scoreEl) scoreEl.textContent='Total '+total()+' pts';
     if(fresh) box.scrollIntoView({behavior:'smooth',block:'start'});
   }
   function check(){
