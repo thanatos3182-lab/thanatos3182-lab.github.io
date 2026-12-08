@@ -157,7 +157,7 @@
         <canvas id="paint"></canvas>
       </div>
     </div>
-    <p class="note">Tip: paint with a big soft brush first for large areas, then a small brush for the details. Lower the opacity to let the raised paper show through like watercolour. Pinch to zoom in as close as you like — there's no zoom limit now, so you can get right into the tiny details. One finger always draws. Painter v0.6 — grain and hatch pencil textures with a texture-strength slider, an eyedropper, one-tap darker/lighter shade steps and a tappable colour wheel, plus unlimited zoom, fullscreen, tools drawer &amp; texture blend, pencil, blender &amp; shade mixer.</p>
+    <p class="note">Tip: paint with a big soft brush first for large areas, then a small brush for the details. Lower the opacity to let the raised paper show through like watercolour. Pinch to zoom in as close as you like — there's no zoom limit now, so you can get right into the tiny details. One finger always draws. Painter v0.7 — ten new tattoo-flash pages (skull & roses, koi, dragon, raven, snake & dagger, owl, wolf, moth & moon, sacred heart, sun & moon) with a Tattoo filter, plus grain and hatch pencil textures with a texture-strength slider, an eyedropper, one-tap darker/lighter shade steps and a tappable colour wheel, plus unlimited zoom, fullscreen, tools drawer &amp; texture blend, pencil, blender &amp; shade mixer.</p>
   </div>
   <div id="printArea"><img id="printImg" alt=""><p id="printCap"></p></div>
 </main>
@@ -191,9 +191,19 @@ var PAGES = [
   {id:"mossy-falls", title:"The Mossy Falls", file:"26-mossy-falls.jpg", cat:"Forest & Deer", guide:1, blurb:"A waterfall in fine lines over mossy rock, with a frog, a koi, a snail and a bird on the ledges."},
   {id:"tall-falls", title:"The Tall Falls", file:"27-tall-falls.jpg", cat:"Forest & Deer", guide:1, blurb:"A tall waterfall in fine raised lines, ferns and mushrooms framing the pool."},
   {id:"girl-frog", title:"The Girl and the Frog", file:"28-girl-frog.jpg", cat:"Mystical", guide:1, blurb:"A girl reaching down to a frog through black water, drawn in bold black ink — paint it bright."},
-  {id:"snake-lotus", title:"The Snake and the Lotus", file:"29-snake-lotus.jpg", cat:"Mystical", guide:1, blurb:"A small white relief — a cobra curled around a lotus flower with a sleeping face. A quiet little page."}
+  {id:"snake-lotus", title:"The Snake and the Lotus", file:"29-snake-lotus.jpg", cat:"Mystical", guide:1, blurb:"A small white relief — a cobra curled around a lotus flower with a sleeping face. A quiet little page."},
+  {id:"tattoo-skull-roses", title:"The Skull and Roses", file:"30-tattoo-skull-roses.jpg", cat:"Tattoo", guide:1, blurb:"Tattoo flash — a skull wreathed in roses, leaves and thorny vines."},
+  {id:"tattoo-koi", title:"The Tattoo Koi", file:"31-tattoo-koi.jpg", cat:"Tattoo", guide:1, blurb:"Tattoo flash — two koi circling through waves and lotus flowers."},
+  {id:"tattoo-dragon", title:"The Dragon", file:"32-tattoo-dragon.jpg", cat:"Tattoo", guide:1, blurb:"Tattoo flash — a coiled dragon among swirling clouds, every scale raised in the paper."},
+  {id:"tattoo-raven", title:"The Raven", file:"33-tattoo-raven.jpg", cat:"Tattoo", guide:1, blurb:"Tattoo flash — a raven with wings spread wide under a crescent moon."},
+  {id:"tattoo-snake-dagger", title:"The Snake and the Dagger", file:"34-tattoo-snake-dagger.jpg", cat:"Tattoo", guide:1, blurb:"Tattoo flash — a snake coiled around an ornate dagger, roses at its base."},
+  {id:"tattoo-owl", title:"The Tattoo Owl", file:"35-tattoo-owl.jpg", cat:"Tattoo", guide:1, blurb:"Tattoo flash — an owl with wings spread wide, feather over feather."},
+  {id:"tattoo-wolf", title:"The Tattoo Wolf", file:"36-tattoo-wolf.jpg", cat:"Tattoo", guide:1, blurb:"Tattoo flash — a wolf howling at the full moon over the pines."},
+  {id:"tattoo-moth-moon", title:"The Moth and the Moon", file:"37-tattoo-moth-moon.jpg", cat:"Tattoo", guide:1, blurb:"Tattoo flash — an ornate moth under a crescent moon and stars."},
+  {id:"tattoo-sacred-heart", title:"The Sacred Heart", file:"38-tattoo-sacred-heart.jpg", cat:"Tattoo", guide:1, blurb:"Tattoo flash — a flaming sacred heart wrapped in thorns and roses."},
+  {id:"tattoo-sun-moon", title:"The Sun and the Moon", file:"39-tattoo-sun-moon.jpg", cat:"Tattoo", guide:1, blurb:"Tattoo flash — the sun and moon face to face among the stars."}
 ];
-var CATS = ["All", "Forest & Deer", "White Relief", "Botanical", "Mystical"];
+var CATS = ["All", "Forest & Deer", "White Relief", "Botanical", "Mystical", "Tattoo"];
 var PALETTE = ["#2bff6a","#1d7a3a","#7CFC00","#FFD700","#FF8C00","#E25822","#D6336C","#9B30FF","#3B82F6","#00BFFF","#8B4513","#FFFFFF","#222222"];
 var KEY = function(id){ return "thanatosColoringV01:" + id; };
 function storeGet(id){ try { var raw = localStorage.getItem(KEY(id)); return raw ? JSON.parse(raw) : null; } catch(e){ return null; } }
