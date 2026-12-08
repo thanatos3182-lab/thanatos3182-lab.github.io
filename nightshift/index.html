@@ -106,6 +106,18 @@ table.morse td{padding:3px 6px;border-bottom:1px solid var(--line)}
 .tabs button[aria-pressed=true]{background:var(--c);color:#04222a;border-color:var(--c);font-weight:700}
 .out{background:#0e1117;border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0;white-space:pre-wrap;word-break:break-word;min-height:48px;font:15px ui-monospace,monospace;user-select:text;-webkit-user-select:text}
 .out.err{color:var(--bad)}
+
+.guide{background:#171d29;border:1px solid var(--line);border-left:6px solid var(--y);border-radius:12px;padding:14px;margin:14px 0}
+.guide h4{margin:0 0 6px;font-size:17px}
+.guide p{margin:0 0 10px;font-size:15.5px}
+.guide .step{background:#0e1117;border-left:4px solid var(--c);border-radius:6px;padding:10px 12px;margin:8px 0;font-size:15px;white-space:pre-wrap}
+.guide .step.last{border-left-color:var(--good)}
+.guide .ex{font:13.5px/1.5 ui-monospace,Menlo,monospace;background:#0c0f14;border-radius:8px;padding:10px;margin:8px 0;white-space:pre;overflow-x:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;font:13px ui-monospace,monospace}
+.chip{min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--y);background:#2c2a18}
+.chipnote{min-height:48px;background:#0e1117;border-radius:8px;padding:10px 12px;font-size:15px}
+.then{color:var(--dim);font-size:14px;margin:12px 0 -6px}
 @media (prefers-reduced-motion:no-preference){.btn,.row,.tile{transition:background .12s}}
 </style>
 </head>
@@ -474,6 +486,65 @@ const SIDE=[
 ];
 const ALL={}; STORY.concat(SIDE).forEach(c=>ALL[c.id]=c);
 
+
+/* ---------- teaching layer: explain, demonstrate, then let the player work it out ---------- */
+const TEACH={
+desk:{what:`<b>What you're doing:</b> physical reconnaissance. Before anyone touches a keyboard, a good investigator looks at the room. People leave information lying around: paper, screens, drawers.`,
+ steps:[`Scan first. List every object in the area before touching anything.`,`Ask of each object: could this hold information? Paper, screens, and anything with a hiding place count.`,`Check the boring spots: under things, behind things, inside things.\n\nExample: a receptionist's desk has a calendar, a phone, and a plant. The corner of the calendar says "wifi: guest2024". That is a finding.`,`Now it's your turn. You decide which objects are worth a closer look.`]},
+caesar:{what:`<b>What you're looking at:</b> a substitution cipher. Every letter was swapped for another one a fixed distance along the alphabet. The distance is called the <i>shift</i>.`,
+ steps:[`Example with shift 1. Ciphertext: <b>IFMMP</b>`,`Move each letter back by 1:\nI → H\nF → E\nM → L\nM → L\nP → O`,`Result: <b>HELLO</b>. Spaces and symbols such as { } and _ are not letters, so they stay the same.`,`Your mug has a different shift and a flag inside. Use the shifter and watch the output until it reads like English.`]},
+voicemail:{what:`<b>What you're looking at:</b> encoding, which is not the same as encryption. Base64 rewrites data using only letters, digits, + and /. There is no key, so anyone can reverse it.`,
+ steps:[`How to spot it: only letters and digits, sometimes ending in = or ==, and the length is a multiple of 4.`,`Example: <b>SGVsbG8=</b> fits all three.`,`Paste it into the toolkit's Base64 tab. It decodes to <b>Hello</b>.`,`Always read what comes out. Decoding is only step one: the message itself may tell you where to go next.`]},
+source:{what:`<b>What you're looking at:</b> HTML, the text a website sends to your browser. The browser turns it into the page you see, but it keeps comments (<code>&lt;!-- like this --&gt;</code>) hidden. The text is still delivered to you.`,
+ steps:[`The page you see is the <i>finished</i> result. The source is what was actually sent.`,`Example source:\n<div class="ex" style="margin:6px 0">&lt;p&gt;Welcome!&lt;/p&gt;\n&lt;!-- old login: admin / admin --&gt;</div>The visitor sees only "Welcome!". The comment is invisible on the page but readable in the source.`,`Investigators read source top to bottom and look for anything that was not meant for visitors: comments, hidden fields, odd links.`,`Now view the source of the intranet page and read it the same way.`]},
+paths:{what:`<b>What you're looking at:</b> a web address has a <i>path</i>, the part after the site name, like <code>/shop/cart</code>. Sites also have paths that are not linked from anywhere. They still work if you type them.`,
+ steps:[`Sites keep a public file at <code>/robots.txt</code> telling search engines which folders to skip. Humans can read it too.`,`Example: you open <code>/robots.txt</code> on a made-up shop and see:\n<div class="ex" style="margin:6px 0">User-agent: *\nDisallow: /staff/</div>"Disallow" means "please do not index this". It also means the folder exists.`,`Next you would visit <code>/staff/</code>, look at what is listed, and open files that look interesting.`,`Your turn: the address bar below works the same way. Start by looking for that public file.`]},
+password:{what:`<b>What you're looking at:</b> guessing a password from public information. Attackers read profiles, social media, and company pages first. People tend to build passwords from things they care about.`,
+ steps:[`Collect facts first. Example profile: Sam, dog named Rex, born 2001.`,`Build likely guesses from the facts: <code>rex2001</code>, <code>rex01</code>, <code>2001rex</code>. Pet plus year is the most common pattern.`,`Try the most likely guesses first. Real systems lock accounts after a few failures, so guessing smart beats guessing fast.`,`Now read Dee's profile, build your own list of candidates, and try them.`]},
+logs:{what:`<b>What you're looking at:</b> a log. Servers write a line every time something happens. This one is an SSH log: SSH is how people log into a Linux server remotely. Each line says who tried to log in, from where, and whether it worked.`,
+ anatomy:{line:[['Dec 07 02:03:10','When it happened.'],['srv','Which machine wrote this line.'],['sshd[2201]','The program that wrote it: the SSH server, and its process number. You can usually ignore the number.'],['Failed password','The result. This one was rejected. A success says "Accepted".'],['for root','The account name someone tried to log in as.'],['from 198.51.100.23','The IP address the attempt came from: the sender\'s address on the network.'],['port 51822 ssh2','Technical detail. Almost never matters when you are starting out.']]},
+ steps:[`Never read a long log line by line. Filter first.`,`Example mini-log:\n<div class="ex" style="margin:6px 0">Failed password for amy from 10.0.0.5\nFailed password for root from 203.0.113.9\nFailed password for root from 203.0.113.9\nAccepted password for amy from 10.0.0.5</div>`,`Filtering for "Failed" shows who is failing. One address failing repeatedly, and for the powerful account "root", looks like someone guessing.`,`Then look at <i>successes</i>. A success is only suspicious if it comes from somewhere unexpected, or right after a streak of failures from the same place.`,`Your log is longer and has more noise. Use the same two moves: filter, then compare.`]},
+final:{what:`<b>What you're looking at:</b> hexadecimal, a way to write bytes using 0 to 9 and a to f. Two hex characters make one byte, and a byte is one character of text.`,
+ steps:[`Example: <b>48 69</b>`,`<b>48</b> in hex is 4×16 + 8 = 72. In the ASCII table, 72 is the letter H.\n<b>69</b> is 6×16 + 9 = 105, which is i.`,`So <b>48 69</b> is <b>Hi</b>. The toolkit's Hex tab does this arithmetic for you.`,`Decode the message on your screen, then read it all the way through. It is the end of the story.`]},
+s_rev:{what:`<b>What you're looking at:</b> text written backwards. A closing brace } appearing first is a good sign.`,steps:[`Example: <b>}olleh{</b> reversed is <b>{hello}</b>.`,`Use the toolkit's Reverse tool, or read from the right.`]},
+s_bin:{what:`<b>What you're looking at:</b> binary. Computers store everything as 0s and 1s. Eight of them make one byte, and one byte is one character.`,steps:[`Example: <b>01001000</b> = 64 + 8 = 72, and 72 is the letter H.`,`Doing this by hand is slow. The toolkit's Binary tab decodes all the groups at once.`]},
+s_morse:{what:`<b>What you're looking at:</b> Morse code. Each letter is a pattern of dots and dashes, and gaps separate the letters.`,steps:[`Example: <b>... --- ...</b> is S, O, S.`,`Look each group up in the chart, write the letters, then wrap the word as FLAG{word}.`]},
+s_acro:{what:`<b>What you're looking at:</b> an acrostic. A message hidden in the first letters of each line.`,steps:[`Example:\n<div class="ex" style="margin:6px 0">Cats sleep all day\nAlways at home\nTails curled up</div>First letters: C, A, T.`,`When text reads oddly, check first letters, last letters, and capital letters.`]},
+s_pct:{what:`<b>What you're looking at:</b> percent-encoding. Web addresses cannot hold every character, so a character can be written as % plus two hex digits.`,steps:[`Example: <b>%48%69</b> means 0x48 and 0x69, which are H and i. So it is <b>Hi</b>.`,`The toolkit's % codes tool decodes the whole string at once.`]},
+s_cae2:{what:`<b>What you're looking at:</b> a Caesar cipher where nobody told you the shift. There are only 25 possibilities, so you try them all.`,steps:[`Brute force: try every shift and look for readable English. The toolkit's Caesar tab can list all 25 at once.`,`Shortcut: you know the real text starts with FLAG{. Find the shift that turns the first four letters into FLAG.`]}
+};
+
+function guideCard(id){
+  const t=TEACH[id]; if(!t) return null;
+  const card=el('div',{class:'guide'});
+  card.append(el('h4',{},'Field guide'),el('p',{html:t.what}));
+  if(t.anatomy){
+    const note=el('div',{class:'chipnote'},'Tap each piece of a log line to see what it means.');
+    const chips=el('div',{class:'chips'});
+    t.anatomy.line.forEach(([part,ex],i)=>{
+      const b=el('button',{class:'chip','aria-pressed':'false',onclick:()=>{
+        chips.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));
+        b.setAttribute('aria-pressed','true'); note.textContent=ex;
+      }},part);
+      chips.append(b);
+    });
+    card.append(chips,note);
+  }
+  const stepsBox=el('div',{}); let n=0;
+  const btn=el('button',{class:'btn block',style:'margin-top:10px'},'Walk me through an example');
+  btn.addEventListener('click',()=>{
+    if(n<t.steps.length){
+      const last=n===t.steps.length-1;
+      stepsBox.append(el('div',{class:'step'+(last?' last':''),html:t.steps[n]}));
+      n++;
+      btn.textContent=n>=t.steps.length?'Example finished':'Next step ('+n+' of '+t.steps.length+')';
+      if(n>=t.steps.length) btn.disabled=true;
+    }
+  });
+  card.append(stepsBox,btn);
+  return card;
+}
+
 /* ---------- scoring ---------- */
 const pts=c=>Math.max(c.min,c.points-c.cost*(S.hints[c.id]||0));
 const total=()=>Object.values(S.solved).reduce((a,b)=>a+b,0);
@@ -544,6 +615,8 @@ function screenPlay(id){
   const c=ALL[id]; const isStory=STORY.includes(c); const idx=STORY.indexOf(c);
   const wrap=el('div',{class:'wrap'});
   wrap.append(el('h2',{class:'h2'},c.title),el('div',{class:'story',html:c.story}));
+  const gc=guideCard(id); if(gc) wrap.append(gc);
+  wrap.append(el('div',{class:'then'},'Now you try:'));
   const ev=el('div',{class:'card'}); c.build(ev); wrap.append(ev);
 
   const hintBox=el('div',{}); const hintBtn=el('button',{class:'btn block',onclick:()=>{
