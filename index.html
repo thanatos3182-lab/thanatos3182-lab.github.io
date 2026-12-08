@@ -38,6 +38,9 @@
   a { color:var(--green); }
   .note { border:1px dashed var(--line); border-radius:12px; padding:14px; color:var(--dim); line-height:1.6; }
   footer { text-align:center; color:var(--dim); padding:20px; font-size:13px; }
+  .filter-chips { display:flex; gap:8px; flex-wrap:wrap; margin:14px 0 4px; }
+  .filter-chips button { background:var(--card); color:var(--green); border:1px solid var(--line); padding:8px 14px; border-radius:999px; cursor:pointer; font-size:14px; }
+  .filter-chips button.active { background:var(--green); color:#000; font-weight:700; }
 </style>
 </head>
 <body>
@@ -55,6 +58,7 @@
   <button data-tab="education">Recovery Education</button>
   <button data-tab="edugames">Educational Games</button>
   <button data-tab="stories">Interactive Stories</button>
+  <button data-tab="investigations">Interactive Investigations</button>
   <button data-tab="coloring">Coloring</button>
   <button data-tab="recovery">Recovery Tech</button>
   <button data-tab="dev">Development</button>
@@ -65,7 +69,7 @@
       <div class="card tap" data-tab="publishing" tabindex="0"><h3>📚 Publishing</h3><p>Books &amp; stories — Wattpad horror, recovery stories, Maximus stories.</p></div>
       <div class="card tap" data-tab="comics" tabindex="0"><h3>🐾 Comics</h3><p>Maximus universe + Welcome Back. Tap to open Comics.</p></div>
       <div class="card tap" data-tab="education" tabindex="0"><h3>🎓 Recovery Education</h3><p>Courses &amp; manuals — Recovery Learning Laboratory, The Science of Rebuilding Yourself.</p></div>
-      <div class="card tap" data-tab="edugames" tabindex="0"><h3>🕹️ Educational Games</h3><p>Learn by playing — Thought Detective, Emotion Lab, Identity Patch, System Restore, The Connection Crew, The Trigger Map, The Slip &amp; Return, The Body Battery, The Next Chapter, Recovery Quest, Recovery Run, Recovery Kombat, The Hollow Temple, Trigger Runner, Neural Network: Root Access, The Craving Firewall, SOC SIM, Linux Quest, Node-7 Breach, Specter Lab, BLACKSITE: The Last Signal, Night Shift, Maximus Adventures, and more coming.</p></div>
+      <div class="card tap" data-tab="edugames" tabindex="0"><h3>🕹️ Educational Games</h3><p>Learn by playing — Thought Detective, Emotion Lab, Identity Patch, System Restore, The Connection Crew, The Trigger Map, The Slip &amp; Return, The Body Battery, The Next Chapter, Recovery Quest, Recovery Run, Recovery Kombat, The Hollow Temple, Trigger Runner, Neural Network: Root Access, The Craving Firewall, SOC SIM, Linux Quest, Node-7 Breach, Specter Lab, BLACKSITE: The Last Signal, Maximus Adventures, and more coming.</p></div>
       <div class="card tap" data-tab="stories" tabindex="0"><h3>📖 Interactive Stories</h3><p>Stories you steer — The Last Crossing, Aphelion, Sable Ridge, Relay 9, Blackout Heist, Floor 58, The Deep Station. Every choice changes where it goes.</p></div>
       <div class="card tap" data-tab="coloring" tabindex="0"><h3>🎨 Coloring Studio</h3><p>Lineless, intricate adult coloring pages — paint them right here, print them blank or colored. Your work is saved on your device.</p></div>
       <div class="card tap" data-tab="productions" tabindex="0"><h3>🎬 Productions</h3><p>Creative projects — Flintstones-style cartoon shorts. Tap to open Productions.</p></div>
@@ -246,6 +250,15 @@
 
   <section class="tab" id="tab-edugames"><h2>Educational Games</h2>
     <p>Learn by playing — real skills, real scenarios, no lectures.</p>
+    <div class="filter-chips" id="game-filters">
+      <button data-filter="all" class="active">All</button>
+      <button data-filter="choices">Recovery Choices</button>
+      <button data-filter="action">Recovery Action</button>
+      <button data-filter="terminal">Recovery Terminal</button>
+      <button data-filter="cyber">Cybersecurity &amp; IT</button>
+      <button data-filter="entertainment">Entertainment</button>
+    </div>
+    <div class="game-section" data-cat="choices">
     <h3>🎯 Recovery — Choices</h3>
     <div class="grid">
       <div class="card">
@@ -330,6 +343,8 @@
         <p><a href="games/next-chapter/">▶ Play The Next Chapter right here →</a></p>
       </div>
     </div>
+    </div>
+    <div class="game-section" data-cat="action">
     <h3>⚔️ Recovery — Action</h3>
     <div class="grid">
       <div class="card">
@@ -368,6 +383,8 @@
         <p><a href="games/trigger-runner/">▶ Play Trigger Runner right here →</a></p>
       </div>
     </div>
+    </div>
+    <div class="game-section" data-cat="terminal">
     <h3>💻 Recovery — Terminal</h3>
     <div class="grid">
       <div class="card">
@@ -385,6 +402,8 @@
         <p><a href="games/craving-firewall/">▶ Play The Craving Firewall right here →</a></p>
       </div>
     </div>
+    </div>
+    <div class="game-section" data-cat="cyber">
     <h3>🛡️ Cybersecurity & IT</h3>
     <div class="grid">
       <div class="card">
@@ -422,14 +441,9 @@
         <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">Terminal game</span>
         <p><a href="blacksite.html">▶ Play BLACKSITE right here →</a></p>
       </div>
-      <div class="card">
-        <h3>🌙 Night Shift: a beginner CTF</h3>
-        <p>You're the new IT tech at Marlow &amp; Finch Printing. At midnight every press stops, and the only clue is a message from the night sysadmin. Follow the trail, solve the puzzles, find the flags.</p>
-        <p>8 story chapters and 6 side quests teaching real security skills — sticky-note passwords, Caesar ciphers, Base64, view-source, robots.txt, weak passwords, hunting an intruder through the logs, and hex. Built-in decoder toolkit, hints if you get stuck, and no experience needed.</p>
-        <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">Beginner friendly</span><span class="pill">v0.1 Beta</span>
-        <p><a href="nightshift/">▶ Play Night Shift right here →</a></p>
-      </div>
     </div>
+    </div>
+    <div class="game-section" data-cat="entertainment">
     <h3>🎮 Entertainment</h3>
     <div class="grid">
       <div class="card">
@@ -438,6 +452,7 @@
         <span class="pill">Plays in browser</span><span class="pill">2D platformer</span>
         <p><a href="games/maximus-adventures/">▶ Play Maximus Adventures right here →</a></p>
       </div>
+    </div>
     </div>
     <p class="note">Welcome Back plays in the browser too — find it on the Development tab.</p>
   </section>
@@ -485,6 +500,20 @@
         <p>Station Hadal, 10,900 metres down. You are June Park, alone on the night watch — a black stone hums in the lab tank, something knocks on the hull in a pattern, and the radio speaks in your voice. Twelve half-hours until the relief sub docks at dawn.</p>
         <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">12 endings</span><span class="pill">v0.1</span>
         <p><a href="deep-station/">▶ Play The Deep Station right here →</a></p>
+      </div>
+    </div>
+  </section>
+  <section class="tab" id="tab-investigations"><h2>Interactive Investigations</h2>
+    <p>Stories you don't just read. Mysteries you don't just watch. Investigations you have to solve.</p>
+    <p>Explore. Investigate. Decode. Discover.</p>
+    <p>Cybersecurity mysteries · Digital escape rooms · Interactive detective stories · Technical investigation simulations · Story-driven learning experiences</p>
+    <div class="grid">
+      <div class="card">
+        <h3>🌙 Night Shift: a beginner CTF</h3>
+        <p>You're the new IT tech at Marlow &amp; Finch Printing. At midnight every press stops, and the only clue is a message from the night sysadmin. Follow the trail, solve the puzzles, find the flags.</p>
+        <p>8 story chapters and 6 side quests teaching real security skills — sticky-note passwords, Caesar ciphers, Base64, view-source, robots.txt, weak passwords, hunting an intruder through the logs, and hex. Built-in decoder toolkit, hints if you get stuck, and no experience needed.</p>
+        <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">Beginner friendly</span><span class="pill">v0.1 Beta</span>
+        <p><a href="nightshift/">▶ Play Night Shift right here →</a></p>
       </div>
     </div>
   </section>
@@ -820,6 +849,16 @@
       window.location.href = card.dataset.href;
     });
     card.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); window.location.href = card.dataset.href; } });
+  });
+  // Educational Games filter chips
+  document.querySelectorAll('#game-filters button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('#game-filters button').forEach(function(b){ b.classList.toggle('active', b === btn); });
+      var f = btn.dataset.filter;
+      document.querySelectorAll('#tab-edugames .game-section').forEach(function(sec){
+        sec.style.display = (f === 'all' || sec.dataset.cat === f) ? '' : 'none';
+      });
+    });
   });
 </script>
 </body>
