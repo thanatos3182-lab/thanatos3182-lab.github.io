@@ -53,6 +53,8 @@
   .stage canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; }
   #zoomLabel { min-width:64px; text-align:center; font-weight:700; color:var(--green); }
   #mixPreview { flex:0 0 auto; }
+  #colorWheel { width:220px; height:220px; max-width:100%; border-radius:50%; border:2px solid var(--line); cursor:pointer; touch-action:manipulation; background:#fff; }
+  #currentColor { flex:0 0 auto; }
   #printArea { display:none; }
   @media print {
     body > *:not(#printArea) { display:none !important; }
@@ -88,8 +90,15 @@
         <label>Opacity <input type="range" id="opRange" min="20" max="100" value="85"> <span id="opVal">85%</span></label>
         <button class="tog on" id="brushBtn">🖌️ Brush</button>
         <button class="tog" id="pencilBtn">✏️ Pencil</button>
+        <button class="tog" id="grainBtn">✏️ Grain pencil</button>
+        <button class="tog" id="hatchBtn">✏️ Hatch pencil</button>
         <button class="tog" id="blenderBtn">👍 Blender</button>
         <button class="tog" id="eraserBtn">🧽 Eraser</button>
+        <button class="tog" id="dropperBtn">💧 Eyedropper</button>
+      </div>
+      <div class="row">
+        <label>Pencil texture <input type="range" id="textureRange" min="0" max="100" value="65"> <span id="textureVal">65%</span></label>
+        <label>Light and feathery to heavy and dark, for the grain and hatch pencils.</label>
       </div>
       <div class="row">
         <label>Zoom</label>
@@ -106,6 +115,17 @@
       <div class="row">
         <button class="tog on" id="textureBtn">🎨 Show texture: On</button>
         <label>Paint blends with the page's lines &amp; shading instead of covering them.</label>
+      </div>
+      <div class="row">
+        <label>Your colour:</label>
+        <span id="currentColor" class="swatch" title="Current colour"></span>
+        <button class="ghost" id="darkerBtn">🌑 Darker</button>
+        <button class="ghost" id="lighterBtn">☀️ Lighter</button>
+        <label>One tap makes the same colour a shade darker or lighter.</label>
+      </div>
+      <div class="row">
+        <label>Tap the colour wheel:</label>
+        <canvas id="colorWheel" width="220" height="220" title="Tap to pick a colour" aria-label="Colour wheel — tap to pick a colour"></canvas>
       </div>
       <div class="row">
         <label>Mix your own colour:</label>
@@ -137,7 +157,7 @@
         <canvas id="paint"></canvas>
       </div>
     </div>
-    <p class="note">Tip: paint with a big soft brush first for large areas, then a small brush for the details. Lower the opacity to let the raised paper show through like watercolour. Pinch to zoom in as close as you like — there's no zoom limit now, so you can get right into the tiny details. One finger always draws. Painter v0.5 — unlimited zoom, plus fullscreen, tools drawer &amp; texture blend, pencil, blender &amp; shade mixer.</p>
+    <p class="note">Tip: paint with a big soft brush first for large areas, then a small brush for the details. Lower the opacity to let the raised paper show through like watercolour. Pinch to zoom in as close as you like — there's no zoom limit now, so you can get right into the tiny details. One finger always draws. Painter v0.6 — grain and hatch pencil textures with a texture-strength slider, an eyedropper, one-tap darker/lighter shade steps and a tappable colour wheel, plus unlimited zoom, fullscreen, tools drawer &amp; texture blend, pencil, blender &amp; shade mixer.</p>
   </div>
   <div id="printArea"><img id="printImg" alt=""><p id="printCap"></p></div>
 </main>
@@ -218,6 +238,9 @@ function renderGrid(){
 /* ---------- painter ---------- */
 var cur = null, strokes = [], curStroke = null, drawing = false;
 var tool = "brush", color = "#2bff6a", brushSize = 18, opacity = 0.85;
+var textureStrength = 0.65; /* grain/hatch pencil texture, 0..1 */
+var prevTool = "brush"; /* tool to return to after the eyedropper */
+var strokeSeedCounter = 0;
 var textureOn = true; /* current page's texture setting; synced on every openPainter */
 var saveTimer = null;
 var canvas = document.getElementById("paint"), ctx = canvas.getContext("2d");
@@ -231,7 +254,7 @@ function save(){
 }
 function saveSoon(){ setSaveState("Saving…"); clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); }
 function setupStroke(s){
-  if (s.kind === "blend") return;
+  if (s.kind === "blend" || s.kind === "grain" || s.kind === "hatch") return;
   ctx.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
   if (s.kind === "pencil") ctx.globalAlpha = s.opacity * 0.65;
   else ctx.globalAlpha = s.erase ? 1 : s.opacity;
@@ -271,8 +294,75 @@ function smudgeSegment(s, a, b){
   ctx.drawImage(blendTmp, Math.round(x0 + ux*off), Math.round(y0 + uy*off));
   ctx.restore();
 }
+/* Seeded RNG (mulberry32): grain/hatch strokes store a seed, and every
+   segment derives its randomness from seed + segment index alone, so a
+   stroke replays pixel-identical from autosave — the same replay-safe
+   contract the blender already has. */
+function strokeRng(seed, segIdx){
+  var a = ((seed >>> 0) ^ Math.imul(segIdx + 1, 0x9E3779B9)) >>> 0;
+  return function(){
+    a = (a + 0x6D2B79F5) >>> 0;
+    var t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function grainSegment(s, a, b, segIdx){
+  var tex = (typeof s.tex === "number") ? Math.max(0, Math.min(1, s.tex)) : 0.65;
+  var rng = strokeRng(s.seed || 1, segIdx);
+  var len = dist(a, b);
+  var step = Math.max(2, s.size * 0.25);
+  var samples = Math.max(1, Math.ceil(len / step));
+  var per = Math.max(1, Math.round((s.size / 4) * (0.3 + tex * 1.7)));
+  var r = s.size / 2;
+  ctx.globalCompositeOperation = "source-over";
+  ctx.fillStyle = s.color;
+  for (var i = 0; i <= samples; i++) {
+    var t = samples === 0 ? 0 : i / samples;
+    var cx = a[0] + (b[0] - a[0]) * t, cy = a[1] + (b[1] - a[1]) * t;
+    for (var k = 0; k < per; k++) {
+      var ang = rng() * Math.PI * 2;
+      var rad = Math.sqrt(rng()) * r;
+      var gx = cx + Math.cos(ang) * rad, gy = cy + Math.sin(ang) * rad;
+      var gr = 0.7 + rng() * Math.max(0.6, s.size * 0.07);
+      ctx.globalAlpha = s.opacity * (0.18 + tex * 0.72) * (0.45 + rng() * 0.55);
+      ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+}
+function hatchSegment(s, a, b, segIdx){
+  var tex = (typeof s.tex === "number") ? Math.max(0, Math.min(1, s.tex)) : 0.65;
+  var rng = strokeRng(s.seed || 1, segIdx);
+  var len = dist(a, b);
+  var spacing = Math.max(3, s.size * (0.62 - tex * 0.38));
+  var samples = Math.max(1, Math.ceil(len / spacing));
+  var ang = -0.65; /* fixed shading angle, like hand hatching */
+  var ux = Math.cos(ang), uy = Math.sin(ang);
+  var px = -uy, py = ux;
+  ctx.globalCompositeOperation = "source-over";
+  ctx.strokeStyle = s.color;
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for (var i = 0; i <= samples; i++) {
+    var t = samples === 0 ? 0 : i / samples;
+    var cx = a[0] + (b[0] - a[0]) * t, cy = a[1] + (b[1] - a[1]) * t;
+    var jitter = (rng() - 0.5) * spacing * 0.7;
+    cx += px * jitter; cy += py * jitter;
+    var half = (s.size * (0.42 + tex * 0.38)) * (0.8 + rng() * 0.4);
+    ctx.lineWidth = Math.max(1, s.size * (0.05 + tex * 0.09));
+    ctx.globalAlpha = s.opacity * (0.3 + tex * 0.62) * (0.75 + rng() * 0.25);
+    ctx.beginPath();
+    ctx.moveTo(cx - ux * half, cy - uy * half);
+    ctx.lineTo(cx + ux * half, cy + uy * half);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+}
 function drawSegment(s, a, b, segIdx){
   if (s.kind === "blend") { smudgeSegment(s, a, b); return; }
+  if (s.kind === "grain") { grainSegment(s, a, b, segIdx); return; }
+  if (s.kind === "hatch") { hatchSegment(s, a, b, segIdx); return; }
   setupStroke(s);
   ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
   if (s.kind === "pencil") {
@@ -458,8 +548,16 @@ canvas.addEventListener("pointerdown", function(e){
   }
   if (pointers.size > 2) return;
   try { canvas.setPointerCapture(e.pointerId); } catch(err){}
+  if (tool === "dropper") {
+    var picked = pickColorAt(pos(e));
+    if (picked) selectColor(picked);
+    tool = (prevTool === "dropper" ? "brush" : prevTool);
+    syncTools();
+    return;
+  }
   drawing = true;
-  curStroke = { kind: tool === "pencil" ? "pencil" : (tool === "blender" ? "blend" : "brush"), color: color, size: brushSize, opacity: opacity, erase: tool === "eraser", points: [pos(e)] };
+  strokeSeedCounter++;
+  curStroke = { kind: tool === "pencil" ? "pencil" : (tool === "blender" ? "blend" : (tool === "grain" ? "grain" : (tool === "hatch" ? "hatch" : "brush"))), color: color, size: brushSize, opacity: opacity, erase: tool === "eraser", tex: textureStrength, seed: ((Date.now() ^ Math.imul(strokeSeedCounter, 0x9E3779B9)) >>> 0) || 1, points: [pos(e)] };
   strokes.push(curStroke);
   drawStroke(curStroke);
 });
@@ -487,7 +585,11 @@ canvas.addEventListener("pointermove", function(e){
 });
 function endStroke(){
   if (!drawing) return;
-  drawing = false; curStroke = null;
+  drawing = false;
+  /* Grain/hatch: redraw once so the finished canvas is exactly what a
+     replay from autosave will produce (the initial tap dot is normalised). */
+  if (curStroke && (curStroke.kind === "grain" || curStroke.kind === "hatch")) redraw();
+  curStroke = null;
   renderGridSoon(); saveSoon();
 }
 canvas.addEventListener("pointerup", function(e){
@@ -553,16 +655,37 @@ document.getElementById("pencilBtn").onclick = function(){
   syncTools();
 };
 document.getElementById("blenderBtn").onclick = function(){ tool = "blender"; syncTools(); };
+document.getElementById("grainBtn").onclick = function(){
+  tool = "grain";
+  if (brushSize > 36) { brushSize = 24; sizeRange.value = 24; document.getElementById("sizeVal").textContent = 24; }
+  if (brushSize < 8) { brushSize = 12; sizeRange.value = 12; document.getElementById("sizeVal").textContent = 12; }
+  syncTools();
+};
+document.getElementById("hatchBtn").onclick = function(){
+  tool = "hatch";
+  if (brushSize > 36) { brushSize = 24; sizeRange.value = 24; document.getElementById("sizeVal").textContent = 24; }
+  if (brushSize < 8) { brushSize = 12; sizeRange.value = 12; document.getElementById("sizeVal").textContent = 12; }
+  syncTools();
+};
+document.getElementById("dropperBtn").onclick = function(){
+  if (tool !== "dropper") prevTool = tool;
+  tool = "dropper"; syncTools(); setToolsOpen(false);
+};
 document.getElementById("eraserBtn").onclick = function(){ tool = "eraser"; syncTools(); };
 function syncTools(){
   document.getElementById("brushBtn").className = "tog" + (tool === "brush" ? " on" : "");
   document.getElementById("pencilBtn").className = "tog" + (tool === "pencil" ? " on" : "");
+  document.getElementById("grainBtn").className = "tog" + (tool === "grain" ? " on" : "");
+  document.getElementById("hatchBtn").className = "tog" + (tool === "hatch" ? " on" : "");
   document.getElementById("blenderBtn").className = "tog" + (tool === "blender" ? " on" : "");
   document.getElementById("eraserBtn").className = "tog" + (tool === "eraser" ? " on" : "");
+  document.getElementById("dropperBtn").className = "tog" + (tool === "dropper" ? " on" : "");
 }
 var sizeRange = document.getElementById("sizeRange"), opRange = document.getElementById("opRange");
 sizeRange.oninput = function(){ brushSize = +sizeRange.value; document.getElementById("sizeVal").textContent = brushSize; };
 opRange.oninput = function(){ opacity = +opRange.value / 100; document.getElementById("opVal").textContent = opRange.value + "%"; };
+var textureRange = document.getElementById("textureRange");
+textureRange.oninput = function(){ textureStrength = +textureRange.value / 100; document.getElementById("textureVal").textContent = textureRange.value + "%"; };
 (function buildPalette(){
   var pal = document.getElementById("palette");
   PALETTE.forEach(function(c){
@@ -570,21 +693,20 @@ opRange.oninput = function(){ opacity = +opRange.value / 100; document.getElemen
     b.className = "swatch" + (c === color ? " sel" : "");
     b.style.background = c; b.title = c; b.setAttribute("aria-label", "Colour " + c);
     b.onclick = function(){
-      color = c; tool = "brush"; syncTools();
-      pal.querySelectorAll(".swatch").forEach(function(s){ s.classList.remove("sel"); });
+      selectColor(c);
       b.classList.add("sel");
     };
     pal.appendChild(b);
   });
   var custom = document.createElement("input");
   custom.type = "color"; custom.value = "#2bff6a"; custom.title = "Pick any colour";
-  custom.oninput = function(){ color = custom.value; tool = "brush"; syncTools(); };
+  custom.oninput = function(){ selectColor(custom.value); };
   pal.appendChild(custom);
 })();
 
 /* ---------- shade mixer ---------- */
 var mixH = 140, mixS = 90, mixL = 55;
-function hslToHex(h, s, l){
+function hslToRgb(h, s, l){
   h = ((+h % 360) + 360) % 360; s = Math.max(0, Math.min(100, +s))/100; l = Math.max(0, Math.min(100, +l))/100;
   var c = (1 - Math.abs(2*l - 1)) * s;
   var x = c * (1 - Math.abs(((h/60) % 2) - 1));
@@ -595,8 +717,124 @@ function hslToHex(h, s, l){
   else if (h < 240) { g = x; b = c; }
   else if (h < 300) { r = x; b = c; }
   else { r = c; b = x; }
-  function hx(v){ var s2 = Math.round((v+m)*255).toString(16); return s2.length === 1 ? "0" + s2 : s2; }
+  return [Math.round((r+m)*255), Math.round((g+m)*255), Math.round((b+m)*255)];
+}
+function rgbToHex(r, g, b){
+  function hx(v){ var s2 = Math.max(0, Math.min(255, Math.round(v))).toString(16); return s2.length === 1 ? "0" + s2 : s2; }
   return "#" + hx(r) + hx(g) + hx(b);
+}
+function hslToHex(h, s, l){
+  var rgb = hslToRgb(h, s, l);
+  return rgbToHex(rgb[0], rgb[1], rgb[2]);
+}
+function hexToRgb(hex){
+  var mm = /^#([0-9a-fA-F]{6})$/.exec(hex || "");
+  if (!mm) return null;
+  return [parseInt(mm[1].slice(0,2),16), parseInt(mm[1].slice(2,4),16), parseInt(mm[1].slice(4,6),16)];
+}
+function hexToHsl(hex){
+  var rgb = hexToRgb(hex);
+  if (!rgb) return null;
+  var r = rgb[0]/255, g = rgb[1]/255, b = rgb[2]/255;
+  var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  var l = (mx + mn) / 2, h = 0, s = 0;
+  if (mx !== mn) {
+    var d = mx - mn;
+    s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+    if (mx === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+    else if (mx === g) h = ((b - r) / d + 2) * 60;
+    else h = ((r - g) / d + 4) * 60;
+  }
+  return [Math.round(h) % 360, Math.round(s * 100), Math.round(l * 100)];
+}
+function syncColorUI(){
+  var cc = document.getElementById("currentColor");
+  if (cc) { cc.style.background = color; cc.title = color; }
+  var pv = document.getElementById("mixPreview");
+  if (pv) { pv.style.background = color; pv.title = color; }
+}
+function selectColor(hex){
+  if (!hexToRgb(hex)) return;
+  color = hex.toLowerCase();
+  var hsl = hexToHsl(color);
+  if (hsl) {
+    mixH = hsl[0]; mixS = hsl[1]; mixL = hsl[2];
+    var hr = document.getElementById("hueRange"), sr = document.getElementById("satRange"), lr = document.getElementById("lightRange");
+    if (hr) hr.value = mixH;
+    if (sr) sr.value = mixS;
+    if (lr) lr.value = mixL;
+    document.getElementById("hueVal").textContent = mixH;
+    document.getElementById("satVal").textContent = mixS + "%";
+    document.getElementById("lightVal").textContent = mixL + "%";
+  }
+  var pal = document.getElementById("palette");
+  if (pal && pal.querySelectorAll) pal.querySelectorAll(".swatch").forEach(function(s){ s.classList.remove("sel"); });
+  var my = document.getElementById("myPalette");
+  if (my && my.querySelectorAll) my.querySelectorAll(".swatch").forEach(function(s){ s.classList.remove("sel"); });
+  /* Picking a colour keeps a pencil-like tool in hand; anything else
+     (eraser, blender, eyedropper) returns to the brush. */
+  if (tool !== "pencil" && tool !== "grain" && tool !== "hatch") tool = "brush";
+  syncTools();
+  syncColorUI();
+}
+function shadeStep(dir){
+  var hsl = hexToHsl(color);
+  if (!hsl) return;
+  var nl = Math.max(0, Math.min(100, hsl[2] + dir * 8));
+  selectColor(hslToHex(hsl[0], hsl[1], nl));
+}
+document.getElementById("darkerBtn").onclick = function(){ shadeStep(-1); };
+document.getElementById("lighterBtn").onclick = function(){ shadeStep(1); };
+/* Colour wheel: hue around the circle, saturation out from the centre,
+   lightness 100 at the centre falling to 55 at the rim. */
+function wheelColorAt(nx, ny){
+  var r = Math.min(1, Math.sqrt(nx*nx + ny*ny));
+  var hue = Math.atan2(ny, nx) * 180 / Math.PI;
+  if (hue < 0) hue += 360;
+  return hslToHex(hue, r * 100, 100 - 45 * r);
+}
+function drawColorWheel(){
+  var w = document.getElementById("colorWheel");
+  if (!w || !w.getContext) return;
+  w.width = 220; w.height = 220;
+  var wctx = w.getContext("2d");
+  if (!wctx || !wctx.createImageData) return;
+  var img = wctx.createImageData(220, 220);
+  for (var y = 0; y < 220; y++) for (var x = 0; x < 220; x++) {
+    var nx = (x + 0.5 - 110) / 110, ny = (y + 0.5 - 110) / 110;
+    var i = (y * 220 + x) * 4;
+    if (nx*nx + ny*ny > 1) { img.data[i+3] = 0; continue; }
+    var rgb = hexToRgb(wheelColorAt(nx, ny));
+    img.data[i] = rgb[0]; img.data[i+1] = rgb[1]; img.data[i+2] = rgb[2]; img.data[i+3] = 255;
+  }
+  wctx.putImageData(img, 0, 0);
+}
+document.getElementById("colorWheel").onclick = function(e){
+  var w = document.getElementById("colorWheel");
+  var r = w.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  var nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+  var ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+  selectColor(wheelColorAt(nx, ny));
+};
+/* Eyedropper: sample the page exactly as displayed (guide + paint,
+   texture blend included) and make it the current colour. */
+function pickColorAt(p){
+  if (!cur || !baseImg.naturalWidth || !baseImg.naturalHeight) return null;
+  var x = Math.max(0, Math.min(baseImg.naturalWidth - 1, Math.floor(p[0])));
+  var y = Math.max(0, Math.min(baseImg.naturalHeight - 1, Math.floor(p[1])));
+  try {
+    var comp = composite();
+    var d = comp.getContext("2d").getImageData(x, y, 1, 1).data;
+    var a = d[3] / 255;
+    return rgbToHex(d[0]*a + 255*(1-a), d[1]*a + 255*(1-a), d[2]*a + 255*(1-a));
+  } catch(e) {
+    try {
+      var pd = ctx.getImageData(x, y, 1, 1).data;
+      if (pd[3] > 0) return rgbToHex(pd[0], pd[1], pd[2]);
+    } catch(e2){}
+    return null;
+  }
 }
 function mixPreviewOnly(){
   var hex = hslToHex(mixH, mixS, mixL);
@@ -612,6 +850,7 @@ function mixApply(){
   document.getElementById("lightVal").textContent = mixL + "%";
   var pal = document.getElementById("palette");
   if (pal && pal.querySelectorAll) pal.querySelectorAll(".swatch").forEach(function(s){ s.classList.remove("sel"); });
+  syncColorUI();
 }
 var hueRange = document.getElementById("hueRange"), satRange = document.getElementById("satRange"), lightRange = document.getElementById("lightRange");
 hueRange.oninput = function(){ mixH = +hueRange.value; mixApply(); };
@@ -630,8 +869,7 @@ function renderMyPalette(){
     var b = document.createElement("button");
     b.className = "swatch"; b.style.background = c; b.title = c;
     b.onclick = function(){
-      color = c; tool = "brush"; syncTools();
-      document.getElementById("palette").querySelectorAll(".swatch").forEach(function(s){ s.classList.remove("sel"); });
+      selectColor(c);
       b.classList.add("sel");
     };
     pal.appendChild(b);
@@ -734,6 +972,8 @@ renderFilters();
 renderGrid();
 renderMyPalette();
 mixPreviewOnly();
+drawColorWheel();
+syncColorUI();
 (function(){
   var m = location.search.match(/[?&]page=([a-z0-9-]+)/);
   if (m) openPainter(m[1]);
