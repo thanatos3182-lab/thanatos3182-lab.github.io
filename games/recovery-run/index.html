@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-<title>Recovery Run: Trigger Jungle</title>
+<title>Recovery Run</title>
 <style>
   :root { font-family: "Trebuchet MS", system-ui, sans-serif; }
   * { box-sizing: border-box; }
@@ -32,7 +32,7 @@
     <h1>RECOVERY RUN</h1>
     <span id="lives"></span>
     <span id="tools"></span>
-    <span style="margin-left:auto" class="chip">Reach the Sunrise Gate</span>
+    <span style="margin-left:auto" class="chip" id="goal">Reach the Sunrise Gate</span>
   </div>
   <div style="position:relative; flex:1; display:flex;">
     <canvas id="cv" width="960" height="540"></canvas>
@@ -52,49 +52,106 @@
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const W = 960, H = 540, GROUND = 460;
 
-const PUZZLES = [
-  { scene: "A craving fog rolls in thick. The gate won't open until you pick a way through.", a: ["Argue with it until it stops", "Wait it out — ten minutes, breathe slow", "Just one, to take the edge off"], c: 1, tool: "Breathe" },
-  { scene: "Your old corner. The pull is strong. The gate is waiting.", a: ["Take the long way — text your sponsor", "Cut through the old spot, head down", "Stand here and test your willpower"], c: 0, tool: "Call" },
-  { scene: "The jungle goes quiet. Restlessness creeps in.", a: ["Scroll your old contacts", "Lie down and sleep the day away", "Find a meeting — or take a walk"], c: 2, tool: "Meeting" },
-  { scene: "Yesterday's slip is shouting at you. The gate won't move.", a: ["Bury it. Tell no one.", "One day at a time. Start again today.", "It's over — recovery's done"], c: 1, tool: "Write" },
-  { scene: "Anger is pounding on the gate, looking for a fight.", a: ["Move your body, then talk it out", "Bottle it up and keep walking", "Make them pay for it"], c: 0, tool: "Move" }
-];
 const TOOLNAMES = ["Breathe","Call","Meeting","Write","Move"];
 
-const plats = [
-  [0,GROUND,W,80],
-  [320,370,140,20],[560,330,150,20],[820,380,120,20],
-  [1100,GROUND,900,80],
-  [1180,380,110,20],[1420,340,130,20],
-  [2280,GROUND,1200,80],
-  [2380,390,120,20],[2650,350,130,20],[2950,390,120,20],
-  [3800,GROUND,1200,80]
-];
-const gates = [
-  {x:660,  pi:0, open:false, w:36, h:110, drop:1130},
-  {x:2010, pi:1, open:false, w:36, h:110, drop:2310},
-  {x:3380, pi:2, open:false, w:36, h:110, drop:3830},
-  {x:4300, pi:3, open:false, w:36, h:110},
-  {x:4650, pi:4, open:false, w:36, h:110}
-];
-const pits = [[700,1100],[2050,2280],[3420,3800]];
-const enemies = [
-  {x:880, x1:830, x2:1080, v:1.2, y:GROUND-34},
-  {x:1500, x1:1140, x2:2000, v:1.6, y:GROUND-34},
-  {x:2760, x1:2320, x2:2900, v:1.8, y:GROUND-34},
-  {x:3100, x1:3000, x2:3350, v:2.1, y:GROUND-34},
-  {x:4200, x1:3900, x2:4600, v:2.2, y:GROUND-34},
-  {x:4700, x1:4600, x2:4900, v:2.4, y:GROUND-34}
-];
-const tools = [ {x:600,y:300,tool:"Breathe",got:false},{x:1470,y:310,tool:"Meeting",got:false},{x:2700,y:320,tool:"Move",got:false},{x:4100,y:GROUND-40,tool:"Write",got:false},{x:4850,y:GROUND-40,tool:"Call",got:false} ];
-const WORLD_END = 4980;
+// Zone definitions. Both zones share the same proven geometry (platforms,
+// gates, pits, tool orbs); Zone 2 has new gate scenes, a city palette, and
+// slightly faster craving shadows. Gate puzzles teach the same five tools in
+// the same order — same skill, new setting.
+function makeWorld(enemyBoost){
+  return {
+    plats: [
+      [0,GROUND,W,80],
+      [320,370,140,20],[560,330,150,20],[820,380,120,20],
+      [1100,GROUND,900,80],
+      [1180,380,110,20],[1420,340,130,20],
+      [2280,GROUND,1200,80],
+      [2380,390,120,20],[2650,350,130,20],[2950,390,120,20],
+      [3800,GROUND,1200,80]
+    ],
+    gates: [
+      {x:660,  pi:0, open:false, w:36, h:110, drop:1130},
+      {x:2010, pi:1, open:false, w:36, h:110, drop:2310},
+      {x:3380, pi:2, open:false, w:36, h:110, drop:3830},
+      {x:4300, pi:3, open:false, w:36, h:110},
+      {x:4650, pi:4, open:false, w:36, h:110}
+    ],
+    pits: [[700,1100],[2050,2280],[3420,3800]],
+    enemies: [
+      {x:880, x1:830, x2:1080, v:1.2+enemyBoost, y:GROUND-34},
+      {x:1500, x1:1140, x2:2000, v:1.6+enemyBoost, y:GROUND-34},
+      {x:2760, x1:2320, x2:2900, v:1.8+enemyBoost, y:GROUND-34},
+      {x:3100, x1:3000, x2:3350, v:2.1+enemyBoost, y:GROUND-34},
+      {x:4200, x1:3900, x2:4600, v:2.2+enemyBoost, y:GROUND-34},
+      {x:4700, x1:4600, x2:4900, v:2.4+enemyBoost, y:GROUND-34}
+    ],
+    tools: [ {x:600,y:300,tool:"Breathe",got:false},{x:1470,y:310,tool:"Meeting",got:false},{x:2700,y:320,tool:"Move",got:false},{x:4100,y:GROUND-40,tool:"Write",got:false},{x:4850,y:GROUND-40,tool:"Call",got:false} ],
+    worldEnd: 4980
+  };
+}
 
-let p = { x:60, y:GROUND-40, vx:0, vy:0, w:26, h:40, onG:false, face:1, anim:0 };
-let lives = 3, inv = 0, won = false, hurtFlash = 0;
-let cam = 0, paused = false, curGate = null;
-let ticks = 0;
+const ZONES = [
+  { name: "Trigger Jungle", label: "🌴 Zone 1: Trigger Jungle", theme: "jungle", enemyBoost: 0,
+    puzzles: [
+      { scene: "A craving fog rolls in thick. The gate won't open until you pick a way through.", a: ["Argue with it until it stops", "Wait it out — ten minutes, breathe slow", "Just one, to take the edge off"], c: 1, tool: "Breathe" },
+      { scene: "Your old corner. The pull is strong. The gate is waiting.", a: ["Take the long way — text your sponsor", "Cut through the old spot, head down", "Stand here and test your willpower"], c: 0, tool: "Call" },
+      { scene: "The jungle goes quiet. Restlessness creeps in.", a: ["Scroll your old contacts", "Lie down and sleep the day away", "Find a meeting — or take a walk"], c: 2, tool: "Meeting" },
+      { scene: "Yesterday's slip is shouting at you. The gate won't move.", a: ["Bury it. Tell no one.", "One day at a time. Start again today.", "It's over — recovery's done"], c: 1, tool: "Write" },
+      { scene: "Anger is pounding on the gate, looking for a fight.", a: ["Move your body, then talk it out", "Bottle it up and keep walking", "Make them pay for it"], c: 0, tool: "Move" }
+    ] },
+  { name: "The City Streets", label: "🏙️ Zone 2: The City Streets", theme: "city", enemyBoost: 0.3,
+    puzzles: [
+      { scene: "Payday. Cash in your pocket, and the old corner is calling.", a: ["Spend it fast so it's gone", "Wait it out — ten minutes, breathe slow", "Just one, to take the edge off"], c: 1, tool: "Breathe" },
+      { scene: "Old friends on the corner wave you over. 'One night won't hurt.'", a: ["Take the long way — text your sponsor", "Go over, just to say hi", "Stand here and test your willpower"], c: 0, tool: "Call" },
+      { scene: "The evening stretches out empty. Nothing to do, nowhere to be.", a: ["Scroll your old contacts", "Wander back to the old spot", "Find a meeting — or take a walk"], c: 2, tool: "Meeting" },
+      { scene: "Your boss tore into you in front of everyone. The day's shouting at you now.", a: ["Bury it. Tell no one.", "One day at a time. Start again today.", "Quit on the spot and walk out"], c: 1, tool: "Write" },
+      { scene: "A stranger shoves past you on the sidewalk, looking for a fight.", a: ["Move your body, then talk it out", "Bottle it up and keep walking", "Make them pay for it"], c: 0, tool: "Move" }
+    ] }
+];
+
+// Progress: how many zones are unlocked (1 = Jungle only). Same localStorage
+// save pattern as the other hub games.
+const SAVE_KEY = 'recoveryRunV02';
+let unlocked = 1;
+try { const sv = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); if (sv.unlocked) unlocked = Math.max(1, Math.min(ZONES.length, sv.unlocked)); } catch(e){}
+function saveProgress(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify({unlocked})); } catch(e){} }
+
+let zoneIdx = 0, theme = 'jungle';
+let PUZZLES, plats, gates, pits, enemies, tools, WORLD_END;
+let p, lives, inv, won, hurtFlash, cam, paused, curGate, ticks;
 const parts = []; // particles {x,y,vx,vy,life,col,r}
-const fireflies = Array.from({length:26},()=>({x:Math.random()*WORLD_END, y:150+Math.random()*260, ph:Math.random()*7}));
+let fireflies = [];
+
+function loadZone(i){
+  zoneIdx = i;
+  const z = ZONES[i];
+  theme = z.theme;
+  PUZZLES = z.puzzles;
+  const w = makeWorld(z.enemyBoost);
+  plats = w.plats; gates = w.gates; pits = w.pits; enemies = w.enemies; tools = w.tools; WORLD_END = w.worldEnd;
+  p = { x:60, y:GROUND-40, vx:0, vy:0, w:26, h:40, onG:false, face:1, anim:0 };
+  lives = 3; inv = 0; won = false; hurtFlash = 0;
+  cam = 0; paused = false; curGate = null; ticks = 0;
+  parts.length = 0;
+  fireflies = Array.from({length:26},()=>({x:Math.random()*WORLD_END, y:150+Math.random()*260, ph:Math.random()*7}));
+  document.getElementById('goal').textContent = z.label + ' — reach the Sunrise Gate';
+}
+
+function showZoneSelect(){
+  paused = true;
+  document.getElementById('qtext').textContent = 'RECOVERY RUN — pick your zone.';
+  const box = document.getElementById('answers'); box.innerHTML=''; document.getElementById('fb').textContent='';
+  ZONES.forEach((z,i)=>{
+    const b=document.createElement('button'); b.className='ans';
+    const locked = i+1 > unlocked;
+    b.textContent = z.label + (locked ? ' 🔒 clear the Jungle first' : '');
+    b.disabled = locked;
+    if (locked) b.style.opacity = '0.45';
+    b.onclick=()=>{ overlay(false); loadZone(i); };
+    box.appendChild(b);
+  });
+  overlay(true);
+}
 
 const keys = {};
 const L = document.getElementById('bL'), R = document.getElementById('bR'), J = document.getElementById('bJ');
@@ -188,12 +245,17 @@ function step(){
   for (let i=enemies.length-1;i>=0;i--) if(enemies[i].dead) enemies.splice(i,1);
 
   if (p.x > WORLD_END-60 && !won){ won=true; paused=true;
+    if (zoneIdx+2 > unlocked){ unlocked = Math.min(ZONES.length, zoneIdx+2); saveProgress(); }
     document.getElementById('qtext').textContent = "YOU MADE IT TO THE SUNRISE GATE.";
     const got = TOOLNAMES.filter(n=>tools.some(t=>t.got&&t.tool===n));
-    document.getElementById('answers').innerHTML = '<div style="font-size:16px;line-height:1.6">Tools carried through: '+(got.join(', ')||'none, but you still made it')+'<br><br>Every trigger you crossed, you crossed sober. One day at a time.</div>';
-    document.getElementById('fb').textContent='Tap anywhere to walk it again.';
+    const box = document.getElementById('answers');
+    box.innerHTML = '<div style="font-size:16px;line-height:1.6">'+(theme==='city'?'Dawn breaks over the rooftops.<br><br>':'')+'Tools carried through: '+(got.join(', ')||'none, but you still made it')+'<br><br>Every trigger you crossed, you crossed sober. One day at a time.</div>';
+    document.getElementById('fb').textContent='';
+    const mk=(label,fn)=>{ const b=document.createElement('button'); b.className='ans'; b.textContent=label; b.onclick=fn; box.appendChild(b); };
+    if (zoneIdx===0) mk('🏙️ Enter Zone 2: The City Streets', ()=>{ overlay(false); loadZone(1); });
+    mk(zoneIdx===0 ? '🌴 Walk the Jungle again' : '🏙️ Walk the City again', ()=>{ overlay(false); loadZone(zoneIdx); });
+    if (zoneIdx===1) mk('🌴 Back to the Jungle', ()=>{ overlay(false); loadZone(0); });
     overlay(true);
-    document.getElementById('overlay').onclick=()=>{ location.reload(); };
   }
 
   cam = Math.max(0, Math.min(p.x - W/2 + 100, WORLD_END - W));
@@ -229,6 +291,7 @@ function draw(){
   ctx.fillStyle=`rgba(255,255,255,${0.08+pr*0.18})`;
   for(let i=0;i<8;i++){ const cx=((i*430+ticks*0.15 - cam*0.15)%(W+500))-250, cy=60+((i*53)%90);
     ctx.beginPath(); ctx.ellipse(cx,cy,70,16,0,0,7); ctx.ellipse(cx+40,cy-10,50,14,0,0,7); ctx.ellipse(cx-40,cy-6,40,12,0,0,7); ctx.fill(); }
+  if (theme==='jungle'){
   // far canopy silhouette
   ctx.fillStyle=`rgba(${Math.round(8+pr*60)},${Math.round(25+pr*50)},${Math.round(18+pr*30)},1)`;
   for(let i=0;i<26;i++){ const tx=((i*300 - cam*0.25)%(W+400))-200;
@@ -253,8 +316,30 @@ function draw(){
     ctx.beginPath(); ctx.arc(fx, f.y+Math.sin(ticks*0.05+f.ph)*14, 7,0,7); ctx.fill();
   }
 
+  } else {
+  // far skyline silhouette
+  for(let i=0;i<26;i++){ const bx=((i*300 - cam*0.25)%(W+400))-200, bh=150+((i*73)%170);
+    ctx.fillStyle=`rgb(${Math.round(16+pr*70)},${Math.round(22+pr*55)},${Math.round(40+pr*45)})`;
+    ctx.fillRect(bx,GROUND-bh,150,bh);
+    for(let wy=GROUND-bh+16; wy<GROUND-24; wy+=26) for(let wx=bx+14; wx<bx+132; wx+=26){
+      if(((i*31+wx*7+wy*13)%5)<2){ ctx.fillStyle=`rgba(255,214,130,${0.55*(1-pr*0.6)})`; ctx.fillRect(wx,wy,9,12); } }
+  }
+  // mid buildings
+  for(let i=0;i<20;i++){ const bx=((i*340 - cam*0.45)%(W+460))-230, bh=210+((i*97)%150);
+    ctx.fillStyle='#141e2e'; ctx.fillRect(bx,GROUND-bh,190,bh);
+    ctx.fillStyle='#0d1522'; ctx.fillRect(bx,GROUND-bh,190,10);
+    for(let wy=GROUND-bh+26; wy<GROUND-30; wy+=34) for(let wx=bx+18; wx<bx+164; wx+=34){
+      if(((i*41+wx*3+wy*11)%4)<2){ ctx.fillStyle=`rgba(255,224,150,${0.8*(1-pr*0.5)})`; ctx.fillRect(wx,wy,13,17); }
+      else { ctx.fillStyle='rgba(90,120,160,0.35)'; ctx.fillRect(wx,wy,13,17); } }
+    // neon sign (no words, just glow)
+    if(i%3===0){ const nc=['rgba(255,110,180,','rgba(90,220,255,','rgba(140,255,170,'][i%3];
+      ctx.fillStyle=nc+(0.35+0.2*Math.sin(ticks*0.06+i))+')'; rr(bx+120,GROUND-bh+34,16,74,4); ctx.fill();
+      ctx.fillStyle=nc+'0.9)'; rr(bx+125,GROUND-bh+40,6,62,3); ctx.fill(); }
+  }
+  }
   ctx.save(); ctx.translate(-cam,0);
   // ---- GROUND ----
+  if (theme==='jungle'){
   const segs=[[0,700],[1100,2050],[2280,3420],[3800,5000]];
   for(const [a,b] of segs){
     const gg=ctx.createLinearGradient(0,GROUND,0,H);
@@ -269,6 +354,27 @@ function draw(){
     ctx.fillStyle='rgba(0,0,0,0.25)';
     for(let sx=a;sx<b;sx+=60){ ctx.fillRect(sx+((sx*7)%30),GROUND+30+((sx*13)%30),4,3); }
   }
+  } else {
+  const segs=[[0,700],[1100,2050],[2280,3420],[3800,5000]];
+  for(const [a,b] of segs){
+    const gg=ctx.createLinearGradient(0,GROUND,0,H);
+    gg.addColorStop(0,'#3d4654'); gg.addColorStop(0.14,'#2c333f'); gg.addColorStop(1,'#161b23');
+    ctx.fillStyle=gg; ctx.fillRect(a,GROUND,b-a,H-GROUND);
+    // sidewalk strip + curb
+    ctx.fillStyle='#5a6577'; ctx.fillRect(a,GROUND,b-a,10);
+    ctx.fillStyle='#79859a'; ctx.fillRect(a,GROUND,b-a,3);
+    // sidewalk seams
+    ctx.strokeStyle='rgba(0,0,0,0.35)'; ctx.lineWidth=2;
+    for(let gx=a+40;gx<b;gx+=80){ ctx.beginPath(); ctx.moveTo(gx,GROUND); ctx.lineTo(gx,GROUND+10); ctx.stroke(); }
+    // lane dashes on the asphalt
+    ctx.fillStyle='rgba(255,213,79,0.55)';
+    for(let gx=a+20;gx<b-40;gx+=90) ctx.fillRect(gx,GROUND+44,44,5);
+    // asphalt speckles
+    ctx.fillStyle='rgba(255,255,255,0.10)';
+    for(let sx=a;sx<b;sx+=54){ ctx.fillRect(sx+((sx*7)%30),GROUND+24+((sx*13)%34),3,2); }
+  }
+  }
+  if (theme==='jungle'){
   // pits: rocky walls + animated murky water
   for (const [a,b] of pits){
     const wg=ctx.createLinearGradient(0,GROUND,0,H);
@@ -279,6 +385,20 @@ function draw(){
     ctx.fillStyle='#243d1e'; ctx.fillRect(a-8,GROUND-4,8,H-GROUND+4); ctx.fillRect(b,GROUND-4,8,H-GROUND+4);
     ctx.fillStyle='#37552c'; ctx.fillRect(a-8,GROUND-4,8,8); ctx.fillRect(b,GROUND-4,8,8);
   }
+  } else {
+  // pits: broken street gaps with steam
+  for (const [a,b] of pits){
+    const wg=ctx.createLinearGradient(0,GROUND,0,H);
+    wg.addColorStop(0,'#0a0e14'); wg.addColorStop(1,'#03050a');
+    ctx.fillStyle=wg; ctx.fillRect(a,GROUND+6,b-a,H-GROUND-6);
+    for(let k=0;k<4;k++){ const sx=a+40+k*((b-a-80)/3), rise=(ticks*0.7+k*47)%70;
+      ctx.fillStyle=`rgba(200,215,230,${0.16*(1-rise/70)})`;
+      ctx.beginPath(); ctx.ellipse(sx+Math.sin(ticks*0.03+k)*8,GROUND+52-rise,20+rise*0.3,8+rise*0.12,0,0,7); ctx.fill(); }
+    ctx.fillStyle='#232a35'; ctx.fillRect(a-8,GROUND-4,8,H-GROUND+4); ctx.fillRect(b,GROUND-4,8,H-GROUND+4);
+    ctx.fillStyle='#4a5568'; ctx.fillRect(a-8,GROUND-4,8,8); ctx.fillRect(b,GROUND-4,8,8);
+  }
+  }
+  if (theme==='jungle'){
   // platforms: wooden with moss
   for (const [px,py,pw,ph] of plats){
     if(px===0&&pw===W) continue;
@@ -292,11 +412,37 @@ function draw(){
     ctx.strokeStyle='#6b4a22'; ctx.lineWidth=2;
     ctx.beginPath(); ctx.moveTo(px+pw-4,py+ph); ctx.quadraticCurveTo(px+pw+6,py+ph+22,px+pw-2,py+ph+40); ctx.stroke();
   }
+  } else {
+  // platforms: shop awnings
+  for (const [px,py,pw,ph] of plats){
+    if(px===0&&pw===W) continue;
+    for(let sx=px; sx<px+pw; sx+=18){ ctx.fillStyle=((sx/18)|0)%2 ? '#7a3b4d' : '#a34a63'; ctx.fillRect(sx,py,Math.min(18,px+pw-sx),ph-5); }
+    ctx.fillStyle='#5d2c3a';
+    for(let sx=px; sx<px+pw; sx+=18){ ctx.beginPath(); ctx.arc(sx+9,py+ph-5,9,0,Math.PI); ctx.fill(); }
+    ctx.strokeStyle='#2c333f'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(px+4,py); ctx.lineTo(px+4,py-26); ctx.moveTo(px+pw-4,py); ctx.lineTo(px+pw-4,py-26); ctx.stroke();
+  }
+  }
+  if (theme==='jungle'){
   // bushes on ground
   for(let i=0;i<60;i++){ const bx=i*95+((i*i)%40)-cam*0; if(bx<0||bx>WORLD_END) continue;
     if(bx>640&&bx<1120) continue; if(bx>2000&&bx<2320) continue; if(bx>3380&&bx<3840) continue;
     ctx.fillStyle=i%2?'#1d4a24':'#23602c';
     ctx.beginPath(); ctx.arc(bx,GROUND-6,18,Math.PI,0); ctx.arc(bx+20,GROUND-6,13,Math.PI,0); ctx.arc(bx-18,GROUND-6,12,Math.PI,0); ctx.fill();
+  }
+  } else {
+  // street lamps + hydrants on the sidewalk
+  for(let i=0;i<28;i++){ const lx=i*190+70; if(lx<0||lx>WORLD_END) continue;
+    if(lx>640&&lx<1120) continue; if(lx>2000&&lx<2320) continue; if(lx>3380&&lx<3840) continue;
+    ctx.strokeStyle='#232a35'; ctx.lineWidth=5; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(lx,GROUND); ctx.lineTo(lx,GROUND-120); ctx.quadraticCurveTo(lx,GROUND-138,lx+22,GROUND-138); ctx.stroke();
+    const lg=ctx.createRadialGradient(lx+24,GROUND-136,2,lx+24,GROUND-136,44);
+    lg.addColorStop(0,`rgba(255,224,150,${0.75*(1-pr*0.55)})`); lg.addColorStop(1,'rgba(255,224,150,0)');
+    ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx+24,GROUND-136,44,0,7); ctx.fill();
+    ctx.fillStyle='#ffe6a8'; ctx.beginPath(); ctx.arc(lx+24,GROUND-136,5,0,7); ctx.fill();
+    if(i%4===1){ ctx.fillStyle='#a33327'; rr(lx+52,GROUND-22,12,22,4); ctx.fill();
+      ctx.beginPath(); ctx.arc(lx+58,GROUND-22,7,Math.PI,0); ctx.fill(); }
+  }
   }
   // ---- GATES: stone arch + glowing seal ----
   for (const gt of gates){
@@ -405,6 +551,8 @@ function draw(){
 }
 
 function loop(){ step(); draw(); requestAnimationFrame(loop); }
+loadZone(0);
+showZoneSelect();
 loop();
 </script>
 </body>
