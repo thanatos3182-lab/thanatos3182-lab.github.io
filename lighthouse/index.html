@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07131a">
+<title>The Lighthouse: a beginner CTF</title>
+<style>
+:root{--ink:#07131a;--panel:#0e2230;--panel2:#143044;--line:#26506b;--text:#eef7f2;--dim:#a9c4bb;--c:#2bff6a;--amber:#f4c430;--sea:#35c4d8;--good:#4fd18b;--bad:#ff8f8f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--ink);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 80px}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--panel2);padding:1px 6px;border-radius:5px;font-size:.92em;color:var(--amber)}
+.bar{position:sticky;top:0;z-index:5;background:rgba(7,19,26,.97);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:8px 12px}
+.bar .grow{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700;color:var(--amber);white-space:nowrap}
+.btn{min-height:48px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-weight:600;cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--c);border-color:var(--c);color:#04220f}
+.btn.ghost{background:transparent}.btn.sq{min-width:48px;padding:10px 0;font-size:22px;line-height:1}
+.btn[disabled]{opacity:.5;cursor:default}.btn.block{width:100%}
+.hero{padding-top:30px}.beam{font-size:54px;line-height:1}
+.logo{font:900 clamp(40px,13vw,68px)/.98 "Arial Black",Impact,system-ui,sans-serif;letter-spacing:-1px;margin:14px 0;color:var(--text);text-shadow:-3px 0 var(--sea),3px 0 var(--amber)}
+.tag{font-family:Georgia,"Times New Roman",serif;font-size:19px;line-height:1.55;color:#d8eadf;margin:0 0 22px}
+.fine{color:var(--dim);font-size:14px;margin-top:22px}
+.h2{font:800 26px/1.2 system-ui,sans-serif;margin:18px 0 10px}
+.h3{font:700 19px/1.3 system-ui,sans-serif;margin:24px 0 4px}
+.sub{color:var(--dim);margin:0 0 12px;font-size:15px}
+.story{font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.65}.story p{margin:0 0 12px}.story em{color:#ffe9a8}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+.cipher{background:#051018;border:1px dashed var(--line);border-radius:8px;padding:12px;word-break:break-all;font-size:15px;line-height:1.55;user-select:text;-webkit-user-select:text}
+.outbox{background:#051018;border:1px solid var(--sea);border-radius:8px;padding:12px;margin-top:10px;word-break:break-word;min-height:46px;font-size:15px}
+.stepper{display:flex;align-items:center;gap:12px;margin:12px 0 0;flex-wrap:wrap}
+.num{font:700 22px ui-monospace,monospace;min-width:36px;text-align:center;color:var(--amber)}
+.msg{white-space:pre-wrap;margin:12px 0 0;padding:12px;background:#051018;border-radius:8px;min-height:60px}
+.flagtxt{color:var(--amber);font-family:ui-monospace,monospace;word-break:break-all}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:88px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:14px;padding:8px}
+.tile .em{font-size:28px}
+.rows{margin-top:10px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--sea);border-radius:10px;padding:12px 14px;margin:0 0 10px;min-height:64px;cursor:pointer}
+.row:nth-child(3n+2){border-left-color:var(--c)}.row:nth-child(3n){border-left-color:var(--amber)}
+.row[disabled]{opacity:.45;cursor:default}.row .t{font-weight:700}.row .b{color:var(--dim);font-size:14px}.row .grow{flex:1}.row .st{font-weight:700;color:var(--good);white-space:nowrap}
+.field{width:100%;background:#051018;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;min-height:48px}
+textarea.field{resize:vertical}
+.flagform{display:flex;gap:8px;margin:14px 0 6px}.flagform .field{flex:1;min-width:0}
+.fb{min-height:24px;margin:4px 0;font-weight:600}.fb.bad{color:var(--bad)}.fb.good{color:var(--good)}
+.hint{background:var(--panel);border-left:4px solid var(--amber);padding:10px 12px;border-radius:6px;margin:10px 0;font-size:15px}
+.result{border:2px solid var(--good);background:#0d2a1c;border-radius:12px;padding:14px;margin:16px 0}
+.result h3{margin:0 0 6px;color:var(--good)}.learn{color:#d6f5e5;margin:8px 0 14px}
+.web{background:#eef4f1;color:#17303a;border-radius:10px;padding:14px;font-size:15px;line-height:1.5}
+.web h4{margin:0 0 6px;font-size:18px}.web pre{white-space:pre-wrap;margin:0;font:inherit}
+.src{background:#040c12;color:#cfe8dc;border-radius:10px;padding:12px;font:13px/1.55 ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre;margin-top:10px}
+.src .cm{color:var(--amber)}
+.urlbar{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+.urlbar .host{font-size:12px;color:var(--dim);max-width:36%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.urlbar .field{flex:1;min-width:0;padding:10px}
+.logbox{background:#040c12;border-radius:8px;padding:10px;max-height:320px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre;color:#cfe8dc;margin-top:10px}
+.small{font-size:13px;color:var(--dim);margin:6px 0 0}
+table.morse{border-collapse:collapse;font:13px ui-monospace,monospace;margin-top:8px;width:100%}
+table.morse td{padding:3px 6px;border-bottom:1px solid var(--line)}
+.overlay{position:fixed;inset:0;background:rgba(2,8,12,.75);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--panel);border-top:3px solid var(--amber);border-radius:16px 16px 0 0;width:100%;max-width:640px;max-height:88vh;overflow:auto;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.tabs button{min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--sea);color:#04222a;border-color:var(--sea);font-weight:700}
+.out{background:#051018;border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0;white-space:pre-wrap;word-break:break-word;min-height:48px;font:15px ui-monospace,monospace;user-select:text;-webkit-user-select:text}
+.out.err{color:var(--bad)}
+.guide{background:#0d2436;border:1px solid var(--line);border-left:6px solid var(--amber);border-radius:12px;padding:14px;margin:14px 0}
+.guide h4{margin:0 0 6px;font-size:17px}.guide p{margin:0 0 10px;font-size:15.5px}
+.guide .step{background:#051018;border-left:4px solid var(--sea);border-radius:6px;padding:10px 12px;margin:8px 0;font-size:15px;white-space:pre-wrap}
+.guide .step.last{border-left-color:var(--good)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{min-height:44px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);cursor:pointer}
+.then{color:var(--dim);font-size:14px;margin:12px 0 -6px}
+.poster{font-family:Georgia,serif;font-size:18px;line-height:1.7;background:#102a3a;border:1px solid var(--line);border-radius:8px;padding:14px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+const el=(tag,attrs,...kids)=>{
+  const e=document.createElement(tag);
+  for(const k in (attrs||{})){
+    const v=attrs[k];
+    if(v==null||v===false)continue;
+    if(k==='class')e.className=v;
+    else if(k==='html')e.innerHTML=v;
+    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v);
+  }
+  for(const kid of kids.flat()){ if(kid==null)continue; e.append(kid.nodeType?kid:document.createTextNode(kid)); }
+  return e;
+};
+const app=document.getElementById('app');
+const KEY='lighthouse_ctf_v1';
+let memState=null;
+function load(){ try{const r=localStorage.getItem(KEY); if(r) return JSON.parse(r);}catch(e){} return memState||{solved:{},hints:{}}; }
+let S=load(); S.solved=S.solved||{}; S.hints=S.hints||{};
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){memState=S;} }
+
+const T={
+  caesar(s,n){n=((n%26)+26)%26;return s.replace(/[a-z]/gi,c=>{const b=c<='Z'?65:97;return String.fromCharCode((c.charCodeAt(0)-b+n)%26+b);});},
+  fromHex(s){
+    const t=s.trim(); if(!t) throw new Error('Nothing to decode.');
+    const parts=t.split(/[\s,]+/).map(p=>p.replace(/^0x/i,''));
+    const bad=parts.find(p=>!/^[0-9a-f]+$/i.test(p));
+    if(bad!==undefined) throw new Error('Hex only uses 0-9 and a-f. Not valid hex: "'+bad.slice(0,12)+'"');
+    if(parts.some(p=>p.length%2)) throw new Error('Each group needs an even number of digits: one byte is two characters.');
+    const h=parts.join(''); let o=''; for(let i=0;i<h.length;i+=2) o+=String.fromCharCode(parseInt(h.substr(i,2),16)); return o;
+  },
+  fromBin(s){
+    if(!s.trim()) throw new Error('Nothing to decode.');
+    if(/[^01\s]/.test(s)) throw new Error('Binary only uses 0 and 1 (spaces between bytes are fine).');
+    const b=s.replace(/\s+/g,''); if(b.length%8) throw new Error('Binary needs groups of 8 digits.');
+    let o=''; for(let i=0;i<b.length;i+=8) o+=String.fromCharCode(parseInt(b.substr(i,8),2)); return o;
+  },
+  fromB64(s){ try{return atob(s.trim().replace(/\s+/g,''));}catch(e){throw new Error("That doesn't look like valid Base64.");} },
+  fromPct(s){ try{return decodeURIComponent(s.trim());}catch(e){throw new Error('That is not valid % encoding.');} },
+  rev:s=>[...s].reverse().join('')
+};
+const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..'};
+
+function closeTool(){ const o=document.getElementById('tool'); if(o)o.remove(); }
+function openTool(tab,text){
+  closeTool();
+  let cur=tab||'b64', shift=3, all=false;
+  const tools=[
+    {id:'b64',name:'Base64',run:s=>T.fromB64(s)},
+    {id:'hex',name:'Hex',run:s=>T.fromHex(s)},
+    {id:'bin',name:'Binary',run:s=>T.fromBin(s)},
+    {id:'pct',name:'% codes',run:s=>T.fromPct(s)},
+    {id:'rev',name:'Reverse',run:s=>T.rev(s)},
+    {id:'cae',name:'Caesar',run:s=>T.caesar(s,-shift)}
+  ];
+  const inp=el('textarea',{class:'field mono',rows:'4',placeholder:'Paste or type the text here',autocapitalize:'off',autocorrect:'off',spellcheck:'false'});
+  if(text) inp.value=text;
+  const out=el('div',{class:'out'});
+  const tabs=el('div',{class:'tabs',role:'group','aria-label':'Tool type'});
+  const shiftRow=el('div',{class:'stepper'});
+  const numEl=el('span',{class:'num'});
+  const allBtn=el('button',{class:'btn ghost',onclick:()=>{all=!all;run();}},'Try all 25 shifts');
+  const allOut=el('div',{class:'out',hidden:''});
+  shiftRow.append(el('span',{},'Move letters back by'),
+    el('button',{class:'btn sq','aria-label':'Less',onclick:()=>{shift=(shift+25)%26;run();}},'−'),numEl,
+    el('button',{class:'btn sq','aria-label':'More',onclick:()=>{shift=(shift+1)%26;run();}},'+'),allBtn);
+  function run(){
+    const t=tools.find(x=>x.id===cur);
+    tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===cur)));
+    shiftRow.hidden=cur!=='cae'; allOut.hidden=!(cur==='cae'&&all);
+    numEl.textContent=shift;
+    if(!inp.value.trim()){ out.className='out'; out.textContent='Result shows here.'; allOut.textContent=''; return; }
+    try{ out.className='out'; out.textContent=t.run(inp.value); }
+    catch(e){ out.className='out err'; out.textContent=e.message; }
+    if(cur==='cae'&&all){ let s=''; for(let i=1;i<26;i++) s+=(i<10?' ':'')+i+': '+T.caesar(inp.value,-i)+'\n'; allOut.textContent=s; }
+  }
+  tools.forEach(t=>tabs.append(el('button',{'data-id':t.id,'aria-pressed':'false',onclick:()=>{cur=t.id;run();}},t.name)));
+  inp.addEventListener('input',run);
+  const sheet=el('div',{class:'sheet',role:'dialog','aria-label':'Toolkit'},
+    el('h3',{},'Decoder toolkit'),
+    el('p',{class:'sub'},'Pick a tool, paste your text, read the result. Decoding happens on your phone. These tools are built for plain ASCII text (English letters, digits, punctuation).'),
+    tabs,inp,out,shiftRow,allOut,
+    el('button',{class:'btn block',onclick:closeTool},'Close'));
+  const ov=el('div',{class:'overlay',id:'tool',onclick:e=>{if(e.target===ov)closeTool();}},sheet);
+  document.body.append(ov);
+  run();
+}
+function shifter(cipher,start){
+  let n=start||0;
+  const out=el('div',{class:'outbox mono'}), num=el('span',{class:'num'});
+  const draw=()=>{num.textContent=n; out.textContent=T.caesar(cipher,-n);};
+  const w=el('div',{},
+    el('div',{class:'cipher mono'},cipher),
+    el('div',{class:'stepper'},el('span',{},'Move letters back by'),
+      el('button',{class:'btn sq','aria-label':'Less',onclick:()=>{n=(n+25)%26;draw();}},'−'),num,
+      el('button',{class:'btn sq','aria-label':'More',onclick:()=>{n=(n+1)%26;draw();}},'+')),
+    out);
+  draw(); return w;
+}
+function textWithTool(text,tab,label){
+  return el('div',{},
+    el('div',{class:'cipher mono'},text),
+    el('div',{style:'margin-top:10px'},el('button',{class:'btn',onclick:()=>openTool(tab,text)},label||'Open toolkit with this text')));
+}
+function makeLog(){
+  const L=[]; let pid=4100;
+  const add=(t,m)=>L.push('Oct 14 '+t+' harbour sshd['+(pid+=37)+']: '+m);
+  const ok=(t,u,ip)=>add(t,'Accepted password for '+u+' from '+ip+' port '+(51000+pid%9000)+' ssh2');
+  const bad=(t,u,ip)=>add(t,'Failed password for '+u+' from '+ip+' port '+(51000+pid%9000)+' ssh2');
+  ok('18:02:11','elias','192.168.1.20');
+  ok('18:20:44','harbour_ops','192.168.1.8');
+  bad('19:05:02','elias','192.168.1.20'); ok('19:05:31','elias','192.168.1.20');
+  ok('20:41:09','relief','192.168.1.34');
+  const A='203.0.113.47', names=['root','admin','keeper','elias','test','guest'];
+  for(let i=0;i<24;i++){
+    const s=21*3600+12*60+i*19;
+    const p2=n=>String(n).padStart(2,'0');
+    bad(p2(Math.floor(s/3600))+':'+p2(Math.floor(s%3600/60))+':'+p2(s%60),names[i%6],A);
+  }
+  ok('21:21:03','elias',A);
+  add('21:24:50','Received disconnect from '+A+' port 52210:11: disconnected by user');
+  ok('21:40:12','elias','192.168.1.20');
+  ok('22:03:55','harbour_ops','192.168.1.8');
+  return L;
+}
+
+const STORY=[
+{
+  id:'cottage',title:'The Cottage Door',blurb:'Tea still warm. Keeper gone. Start by looking around.',points:100,min:25,cost:25,
+  flag:'FLAG{warm_tea_cold_trail}',
+  story:`<p>The light is turning. That is the first good thing.</p><p>The second thing is stranger: keeper Elias's cottage door is open, his tea is still warm, his coat is on its hook — and Elias is nowhere. Fog is coming in off the water, and you are the relief keeper. Until you know where he went, the light is yours.</p><p>His logbook lies open. The last line reads: <em>“If I am not back by dark, follow the trail. Start where I start every shift.”</em></p>`,
+  build(box){
+    const msg=el('div',{class:'msg'},'Tap things in the cottage to look closer.');
+    const items=[
+      ['🫖','Teapot','Still warm. He left in a hurry, not long ago.'],
+      ['🧥','Coat','Dry, pockets empty. Whatever called him out, he did not stop for a coat.'],
+      ['📖','Logbook','Weather, tides, lamp checks. The last page is torn out cleanly.'],
+      ['🌊','Tide chart','Tonight: high tide 23:10. A pencil circle around the rocks past the point.'],
+      ['🛢️','Oil can','Full. The lamp will not need it tonight.'],
+      ['🍪','Biscuit tin','Inside the lid, taped where only a keeper would look, a sticky note: FLAG{warm_tea_cold_trail}']
+    ];
+    const tiles=el('div',{class:'tiles'});
+    items.forEach(it=>tiles.append(el('button',{class:'tile',onclick:()=>{msg.textContent=it[1]+': '+it[2];}},el('span',{class:'em'},it[0]),it[1])));
+    box.append(el('p',{class:'sub'},'Look around the cottage.'),tiles,msg);
+  },
+  hints:['Everything in the cottage can be tapped. Try them all.','Keepers hide things where only a keeper would look: inside, under, behind.','Tap the biscuit tin. The flag is on the note inside the lid.'],
+  learn:'Recon first: look at everything before touching anything. And secrets on sticky notes are not secrets — anyone who walks in can read them.'
+},
+{
+  id:'lamp',title:'The Lamp Room Cipher',blurb:'A chalked message by the lens, shifted out of shape.',points:100,min:25,cost:25,
+  flag:'FLAG{lamp_still_turning}',
+  story:`<p>Up the iron stairs, the lamp room is warm and humming, the great lens turning slow and steady. Elias chalked a line on the slate by the door — but the letters are wrong.</p><p>Underneath, in smaller chalk: <em>“Shifted by three, like always. — E”</em></p>`,
+  build(box){
+    box.append(el('p',{class:'sub'},'Use the shifter. Move every letter back by 3 and read what Elias chalked.'),
+      shifter('WKH ODPS LV OLW DQG WKH OHQV LV FOHDQ IODJ{odps_vwloo_wxuqlqj}',0));
+  },
+  hints:['Use the shifter under the message. Move the letters back by 3.','Back by 3 means W becomes T, and I becomes F.','Set the shifter to 3 and type the flag exactly as it appears.'],
+  learn:'A Caesar cipher shifts every letter by the same amount. Once you know the shift, the whole message falls open — which is why it hides nothing from anyone who tries a few shifts.'
+},
+{
+  id:'radio',title:'Static on Channel Nine',blurb:'The radio transcript came out as alphabet soup.',points:100,min:25,cost:25,
+  flag:'FLAG{fog_on_channel_nine}',
+  story:`<p>Back downstairs, the harbour radio is still on. The little printer that logs every transmission has spat out one line from 21:40 — but the transcriber mangled it into letters, digits, and a stray equals sign.</p><p>It looks like noise. It is not noise. It is an encoding.</p>`,
+  build(box){
+    box.append(el('p',{class:'sub'},'This is the transcript exactly as printed. The toolkit can read it.'),
+      textWithTool('UmFkaW8gbG9nIDIxOjQwLiBFbGlhcyB0byBoYXJib3VyOiBzbWFsbCBib2F0IGluIHRyb3VibGUgcGFzdCB0aGUgcG9pbnQuIEkgYW0gZ29pbmcgb3V0IHRvIHRoZW0uIEtlZXAgdGhlIGxpZ2h0IHR1cm5pbmcuIEZMQUd7Zm9nX29uX2NoYW5uZWxfbmluZX0=','b64','Open toolkit with the transcript'));
+  },
+  hints:['That is Base64 — a way of writing data using only letters, digits, and sometimes =. The toolkit decodes it.','Open the toolkit with the button. Decoding happens live as you look.','Read the whole decoded message. The flag is at the end, and the message tells you Elias went out to a boat.'],
+  learn:'Base64 is an encoding, not encryption. Anyone can decode it with no key at all. It makes data safe to carry, never safe to keep secret.'
+},
+{
+  id:'source',title:'The Harbour Page',blurb:'The harbour authority page looks harmless. Pages lie.',points:100,min:25,cost:25,
+  flag:'FLAG{harbour_comments_hide}',
+  story:`<p>The radio log says Elias called the harbour. So you open the harbour authority's little intranet page on the cottage computer — duty roster, tide times, weather.</p><p>Nothing about a boat. But every web page is just text your browser downloads, and your browser will show you that text if you ask. What a page <em>shows</em> and what a page <em>contains</em> are two different things.</p>`,
+  build(box){
+    const page=el('div',{class:'web'},
+      el('h4',{},'Harbour Authority — Duty Board'),
+      el('p',{},'Keeper on duty: Elias (relief: you). High tide 23:10. Fog expected after 22:00.'),
+      el('p',{},'Small craft advisory past the point. Report anything unusual to harbour_ops.'));
+    const src=el('div',{class:'src',hidden:'',
+      html:'&lt;html&gt;\n&lt;head&gt;&lt;title&gt;Duty Board&lt;/title&gt;&lt;/head&gt;\n&lt;body&gt;\n  &lt;h1&gt;Harbour Authority — Duty Board&lt;/h1&gt;\n  &lt;p&gt;Keeper on duty: Elias&lt;/p&gt;\n  <span class="cm">&lt;!-- E: if the fog takes the radio, the old boathouse folder still has my notes. FLAG{harbour_comments_hide} --&gt;</span>\n&lt;/body&gt;\n&lt;/html&gt;'});
+    const btn=el('button',{class:'btn',style:'margin-top:10px',onclick:()=>{src.hidden=!src.hidden;btn.textContent=src.hidden?'View page source':'Hide page source';}},'View page source');
+    box.append(page,btn,src);
+  },
+  hints:['The page itself shows nothing useful. Tap “View page source” to see what the browser really received.','Look for lines starting with <!-- . Those are comments: in the file, never on the page.','The flag is inside the highlighted comment — and it points at an old boathouse folder.'],
+  learn:'HTML comments are invisible on the page but sent to every visitor. View-source is free for anyone, so nothing secret belongs in a comment.'
+},
+{
+  id:'robots',title:'Places the Map Leaves Blank',blurb:'A folder nobody links to is still a folder.',points:100,min:25,cost:25,
+  flag:'FLAG{robots_point_the_way}',
+  story:`<p>“The old boathouse folder,” the comment said. But the duty board links nowhere near a boathouse.</p><p>Every website keeps a small public file that tells search-engine robots which places <em>not</em> to visit. It is meant to keep things quiet. Read it, and it works like a signpost to everything someone wanted hidden.</p>`,
+  build(box){
+    const inp=el('input',{class:'field mono',placeholder:'/robots.txt',autocapitalize:'off',autocorrect:'off',spellcheck:'false','aria-label':'Path'});
+    const view=el('div',{class:'msg'},'Type a path and tap Go. Start with /robots.txt');
+    function go(){
+      let p=inp.value.trim(); if(!p) p='/';
+      if(p[0]!=='/') p='/'+p;
+      if(p==='/robots.txt') view.textContent='User-agent: *\nDisallow: /old-boathouse/\nDisallow: /lamp-room-backups/';
+      else if(p==='/old-boathouse/'||p==='/old-boathouse') view.textContent='Index of /old-boathouse/\n\n  keeper-note.txt\n  tide-1998.txt\n\n(Type the full path to open a file.)';
+      else if(p==='/old-boathouse/keeper-note.txt') view.textContent='Elias, keeper note:\nIf you found this, you read the robots file like I hoped. FLAG{robots_point_the_way}\nNext: my harbour mailbox. You know me well enough to guess the password — that is the problem, and the lesson.';
+      else if(p==='/old-boathouse/tide-1998.txt') view.textContent='Tides, 1998. Nothing here but old water.';
+      else if(p==='/lamp-room-backups/'||p==='/lamp-room-backups') view.textContent='403 — locked. Even the robots were told to stay out.';
+      else if(p==='/') view.textContent='Harbour Authority — Duty Board. Nothing new.';
+      else view.textContent='404 — no such path: '+p;
+    }
+    const goBtn=el('button',{class:'btn primary',onclick:go},'Go');
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go();}});
+    box.append(el('div',{class:'urlbar'},el('span',{class:'host mono'},'harbour-authority.local'),inp,goBtn),view);
+  },
+  hints:['The public file that tells robots where not to go is called robots.txt. Type /robots.txt and tap Go.','robots.txt lists /old-boathouse/. Open that folder.','Inside is keeper-note.txt. Open /old-boathouse/keeper-note.txt and read it.'],
+  learn:'robots.txt is a request, not a lock. Listing a private folder there advertises it to anyone curious. Real privacy needs a login, not a polite note.'
+},
+{
+  id:'password',title:"Elias's Password",blurb:'His profile is public. So is everything he loves.',points:100,min:25,cost:25,
+  flag:'FLAG{inbox_by_the_sea}',
+  story:`<p>Elias's harbour mailbox might hold the harbour's reply. The login asks for a password with no hint at all.</p><p>But the staff directory has his profile, written by Elias himself, proud as anything. People build passwords out of things they love. Elias is people.</p>`,
+  build(box){
+    let attempts=0;
+    const profile=el('div',{class:'web'},
+      el('h4',{},'Staff profile — Elias, Keeper'),
+      el('p',{},'Keeper since 1998. Born 1968, raised two streets from this harbour.'),
+      el('p',{},'Lives with Mackerel, a one-eyed cat who supervises the lamp room and judges everyone.'),
+      el('p',{},'Tea: strong. Music: sea shanties. Passwords: “something I will never forget.”'));
+    const user=el('input',{class:'field mono',value:'elias',autocapitalize:'off',autocorrect:'off',spellcheck:'false','aria-label':'Username'});
+    const pass=el('input',{class:'field mono',placeholder:'Password',type:'text',autocapitalize:'off',autocorrect:'off',spellcheck:'false','aria-label':'Password'});
+    const out=el('div',{class:'msg'},'Harbour mailbox login. Wrong attempts so far: 0. Notice: nothing slows you down or locks you out.');
+    function login(){
+      if(pass.value.trim().toLowerCase()==='mackerel1968'){
+        out.textContent='Welcome, Elias.\n\nInbox (1 unread) — harbour_ops: “Boat past the point reports engine trouble. Elias, if you go out, leave the light turning and a trail for your relief.”\n\nTucked in the message footer: FLAG{inbox_by_the_sea}';
+      } else {
+        attempts++;
+        out.textContent='Login failed. Wrong attempts so far: '+attempts+'. Still no lockout, no delay, no warning — a guesser could keep trying all night.';
+      }
+    }
+    const btn=el('button',{class:'btn primary block',style:'margin-top:10px',onclick:login},'Log in');
+    pass.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();login();}});
+    box.append(profile,el('div',{style:'height:10px'}),user,el('div',{style:'height:8px'}),pass,btn,out);
+  },
+  hints:['Read the profile. What would Elias pick as a password without thinking hard?','Try a pet\u2019s name followed by a year, all lowercase.','The password is mackerel1968 — his cat, then his birth year.'],
+  learn:'Pet names and birth years are guessable from public profiles. Strong passwords are long, random, and unique — and logins should slow down or lock out after repeated failures.'
+},
+{
+  id:'logs',title:'Footprints in the Access Log',blurb:'Someone else tried Elias\u2019s door tonight.',points:100,min:25,cost:25,
+  flag:'FLAG{203.0.113.47}',
+  story:`<p>The mailbox footer had one more line: <em>“And check the access log. Someone has been rattling my door.”</em></p><p>Every login attempt on the harbour server is written down — who, when, from where, success or failure. Local addresses here start with <code>192.168.</code> Filter the log and find the stranger: a burst of failures, then one success that should never have happened.</p>`,
+  build(box){
+    const lines=makeLog();
+    const inp=el('input',{class:'field mono',placeholder:'Filter the log… try: Accepted',autocapitalize:'off',autocorrect:'off',spellcheck:'false','aria-label':'Log filter'});
+    const view=el('div',{class:'logbox'});
+    const count=el('p',{class:'small'});
+    function draw(){
+      const q=inp.value.trim().toLowerCase();
+      const shown=q?lines.filter(l=>l.toLowerCase().includes(q)):lines;
+      view.textContent=shown.join('\n')||'(no lines match)';
+      count.textContent=shown.length+' of '+lines.length+' lines shown.';
+    }
+    inp.addEventListener('input',draw);
+    const chips=el('div',{class:'chips'});
+    ['Accepted','Failed','192.168.','elias',''].forEach(c=>{
+      chips.append(el('button',{class:'chip',onclick:()=>{inp.value=c;draw();}},c||'Show all'));
+    });
+    box.append(inp,chips,count,view,
+      el('p',{class:'small'},'When you find the intruder\u2019s address, submit it as FLAG{address}.'));
+    draw();
+  },
+  hints:['Tap the Accepted chip to see only successful logins.','One successful login came from an address that does not start with 192.168.','That same address failed two dozen times first — a guessing attack. Submit it as FLAG{address}.'],
+  learn:'Logs tell the truth people forget. A burst of failures followed by a success from a strange address is the fingerprint of password guessing.'
+},
+{
+  id:'final',title:'The Last Signal',blurb:'One more message, in pairs of characters.',points:100,min:25,cost:25,
+  flag:'FLAG{light_kept_for_everyone}',ending:true,
+  story:`<p>The fog is at the windows now, and the light sweeps over it, steady as a heartbeat. On the radio printer, one last line has appeared — Elias's handwriting, scanned from the boathouse terminal, pairs of characters all the way.</p><p>This is the end of the trail he left. Decode it, and keep the light turning.</p>`,
+  build(box){
+    box.append(el('p',{class:'sub'},'Each pair is one character, written in hex. The toolkit reads it.'),
+      textWithTool('49 66 20 79 6f 75 20 61 72 65 20 72 65 61 64 69 6e 67 20 74 68 69 73 2c 20 74 68 65 20 6c 69 67 68 74 20 64 69 64 20 69 74 73 20 6a 6f 62 2e 20 49 20 72 6f 77 65 64 20 74 6f 20 74 68 65 20 73 74 72 61 6e 64 65 64 20 62 6f 61 74 20 61 6e 64 20 73 74 61 79 65 64 20 75 6e 74 69 6c 20 74 68 65 20 74 69 64 65 20 74 75 72 6e 65 64 2e 20 54 68 61 6e 6b 20 79 6f 75 20 66 6f 72 20 6b 65 65 70 69 6e 67 20 77 61 74 63 68 2e 20 46 4c 41 47 7b 6c 69 67 68 74 5f 6b 65 70 74 5f 66 6f 72 5f 65 76 65 72 79 6f 6e 65 7d','hex','Open toolkit with the last signal'));
+  },
+  hints:['Each pair of characters is one letter. The toolkit has a Hex tool.','Tap the button under the message and the toolkit decodes it live.','Read the whole decoded message. The flag is at the end.'],
+  learn:'Hex writes each byte as two characters from 0-9 and a-f. Like Base64, it is an encoding anyone can reverse — a way to carry data, not to hide it.'
+}
+];
+
+const SIDE=[
+{
+  id:'s_rev',title:'Backwards at the Boathouse',blurb:'A note pinned up the wrong way round.',points:50,min:10,cost:15,
+  flag:'FLAG{backwards_at_the_boathouse}',
+  story:`<p>On the boathouse door, a note flutters in the sea wind. Elias pinned it up backwards — or wrote it that way on purpose, which with Elias is always possible.</p>`,
+  build(box){ box.append(textWithTool('}esuohtaob_eht_ta_sdrawkcab{GALF','rev','Open toolkit with the note')); },
+  hints:['Try reading it from the right edge.','The toolkit has a Reverse tool.','Reverse the whole thing, braces and all.'],
+  learn:'Reversing text hides it from a glance and from nothing else. If a } shows up first, read backwards.'
+},
+{
+  id:'s_bin',title:'Binary Below Deck',blurb:'The stores locker keypad shows ones and zeros.',points:50,min:10,cost:15,
+  flag:'FLAG{binary_below_deck}',
+  story:`<p>The stores locker below the lamp room has a keypad with a little screen. Tonight the screen shows nothing but ones and zeros, in neat groups of eight.</p>`,
+  build(box){ box.append(textWithTool('01000110 01001100 01000001 01000111 01111011 01100010 01101001 01101110 01100001 01110010 01111001 01011111 01100010 01100101 01101100 01101111 01110111 01011111 01100100 01100101 01100011 01101011 01111101','bin','Open toolkit with the keypad text')); },
+  hints:['Only 0s and 1s, in groups of 8. Each group is one character.','The toolkit has a Binary tool.','Decode it and read the whole result.'],
+  learn:'Eight bits make one byte, and one byte holds one character. Binary looks forbidding and decodes mechanically.'
+},
+{
+  id:'s_morse',title:'The Foghorn Pattern',blurb:'The foghorn is spelling something, slow and loud.',points:50,min:10,cost:15,
+  flag:'FLAG{lantern}',
+  story:`<p>Out in the fog, the harbour foghorn sounds — short, long, short — in a pattern too regular to be weather. Elias taught every relief keeper the same lesson: a signal you can hear is a message you can read.</p><p>Short blast is a dot. Long blast is a dash. Here is tonight\u2019s pattern, with a chart to read it by.</p>`,
+  build(box){
+    box.append(el('div',{class:'cipher mono'},'.-.. .- -. - . .-. -.'));
+    const rows=Object.keys(MORSE).map(k=>'<tr><td>'+k+'</td><td>'+MORSE[k]+'</td></tr>').join('');
+    box.append(el('div',{html:'<table class="morse">'+rows+'</table>'}),
+      el('p',{class:'small'},'Each group is one letter. Submit the word as FLAG{word} in lowercase.'));
+  },
+  hints:['Each group between spaces is one letter. Find each group in the chart.','The first group, .-.. , is L. The second, .- , is A.','The word is LANTERN. Submit FLAG{lantern}.'],
+  learn:'Morse code turns letters into short and long signals. It still works when radios fail — which is why the sea never gave it up.'
+},
+{
+  id:'s_acro',title:'The Safety Poster',blurb:'A poster by the stairs that reads strangely.',points:50,min:10,cost:15,
+  flag:'FLAG{beacon}',
+  story:`<p>By the cottage stairs hangs Elias\u2019s hand-painted safety poster. The advice is sound. The wording is… arranged. Elias never arranged anything by accident.</p>`,
+  build(box){
+    box.append(el('div',{class:'poster',html:'Breathe before you climb.<br>Every step, one hand on the rail.<br>Always check the lamp oil.<br>Count the flashes, know your light.<br>Oil the hinge before winter.<br>Never trust a calm sea completely.'}));
+  },
+  hints:['Look at how each line starts.','Read the first letter of every line, top to bottom.','B, E, A, C, O, N. Put it in FLAG{} in lowercase.'],
+  learn:'An acrostic hides a message in the first letters of lines. Poets use it for love notes; puzzle-makers use it for flags.'
+},
+{
+  id:'s_pct',title:'Percent on the Pier',blurb:'A painted link that is all % symbols.',points:50,min:10,cost:15,
+  flag:'FLAG{percent_on_the_pier}',
+  story:`<p>Someone — Elias, obviously — painted a web address on the pier post in white paint. Half of it is percent signs. Web addresses cannot hold every character, so characters get written as % plus two hex digits.</p>`,
+  build(box){ box.append(textWithTool('%46%4C%41%47%7B%70%65%72%63%65%6E%74%5F%6F%6E%5F%74%68%65%5F%70%69%65%72%7D','pct','Open toolkit with the painted link')); },
+  hints:['A % followed by two characters is one character written in hex.','The toolkit has a % codes tool.','Paste it in and read the decoded flag.'],
+  learn:'Percent-encoding lets addresses carry characters they otherwise could not. It is readable by anyone — encoding is not hiding.'
+},
+{
+  id:'s_cae2',title:'Unknown Bearing',blurb:'Another chalk cipher. This time, no shift given.',points:50,min:10,cost:15,
+  flag:'FLAG{seven_shifts_to_shore}',
+  story:`<p>On the harbour wall, chalk again — Elias\u2019s hand, but no helpful note about the shift this time. There are only 25 possibilities. A keeper with patience, or a toolkit, can try them all.</p>`,
+  build(box){
+    const c='MSHN{zlclu_zopmaz_av_zovyl}';
+    box.append(shifter(c,0),
+      el('div',{style:'margin-top:10px'},el('button',{class:'btn',onclick:()=>openTool('cae',c)},'Show all 25 shifts in toolkit')));
+  },
+  hints:['There are only 25 possible shifts. Try each, or let the toolkit list them all.','You know the flag starts with FLAG. Find the shift that turns the first letters into FLAG.','The shift is 7.'],
+  learn:'Brute force means trying every possibility. With only 25 shifts, a Caesar cipher falls to patience alone — small key spaces are weak key spaces.'
+}
+];
+
+const GUIDES={
+  cottage:{what:'<b>What you\u2019re looking at:</b> a room, and a keeper who left in a hurry. Before any clever tools, the first security skill is simply looking — carefully, everywhere.',
+    steps:['Worked example: a desk with a monitor, a mug, and a keyboard. Most people look at the monitor. The interesting thing is usually where nobody looks — under, behind, inside.',
+      'Your turn: tap every object in the cottage. One of them is hiding Elias\u2019s first note.']},
+  lamp:{what:'<b>What you\u2019re looking at:</b> a Caesar cipher. Every letter has been moved the same number of places along the alphabet.',
+    steps:['Worked example: shifting HELLO forward by 3 gives KHOOR. H→K, E→H, L→O, O→R.',
+      'To undo it, move every letter back by the same amount. K back 3 is H.',
+      'Your turn: Elias shifted by three. Set the shifter to 3 and read the slate.']},
+  radio:{what:'<b>What you\u2019re looking at:</b> Base64. It writes any data using only A–Z, a–z, 0–9, and sometimes + / and = padding at the end.',
+    steps:['How to spot it: only letters and digits, sometimes ending in = or ==, and the length is a multiple of 4.',
+      'Worked example: <b>SGVsbG8=</b> decodes to <b>Hello</b>. No key, no password — anyone can do it.',
+      'Your turn: open the toolkit with the transcript and read the whole message, not just the flag. It tells you where Elias went.']},
+  source:{what:'<b>What you\u2019re looking at:</b> a web page. Your browser downloads the page\u2019s text, then draws it. View-source shows the text itself.',
+    steps:['Worked example: a page shows “Welcome!” but its source contains <!-- todo: remove the test account -->. Visitors never see the comment. Anyone who views source does.',
+      'Comments start with <!-- and end with -->. They are sent to every visitor.',
+      'Your turn: tap “View page source” and look for a comment.']},
+  robots:{what:'<b>What you\u2019re looking at:</b> robots.txt, a public file at the root of a site that asks search engines not to visit certain paths.',
+    steps:['Worked example: a site\u2019s /robots.txt says Disallow: /staff-only/. Polite robots stay out. Curious humans now know exactly where to look.',
+      'It is a request, not a lock. Nothing stops anyone opening the listed path.',
+      'Your turn: open /robots.txt, follow the disallowed folder, and read the file inside.']},
+  password:{what:'<b>What you\u2019re looking at:</b> a login, and a public profile. Passwords built from personal facts are guesses waiting to happen.',
+    steps:['Worked example: someone whose profile says “dog Biscuit, born 1990” very often has the password biscuit1990. Attackers try exactly that first.',
+      'Notice the login here never locks or slows down. Unlimited guesses plus a guessable password is an open door.',
+      'Your turn: read Elias\u2019s profile. Pet name plus birth year, all lowercase.']},
+  logs:{what:'<b>What you\u2019re looking at:</b> an access log — a line for every login attempt, with the address it came from.',
+    steps:['Worked example: ten “Failed password” lines from one strange address, then one “Accepted” from the same address. That is password guessing that finally worked.',
+      'Local addresses on this harbour network start with 192.168. Anything else came from outside.',
+      'Your turn: filter for Accepted, find the outsider, then check how many failures came before it.']},
+  final:{what:'<b>What you\u2019re looking at:</b> hex. Each byte of text is written as two characters from 0–9 and a–f.',
+    steps:['Worked example: <b>48 69</b> — 48 in hex is 4×16+8 = 72, and 72 is the letter H. 69 is 105, the letter i. So 48 69 is “Hi”.',
+      'The toolkit\u2019s Hex tab does this arithmetic for the whole message at once.',
+      'Your turn: decode the last signal and read it all the way through. It is the end of the story.']},
+  s_rev:{what:'<b>What you\u2019re looking at:</b> text written backwards. A closing brace } appearing first is a good sign.',
+    steps:['Worked example: }olleh{ reversed is {hello}.','Your turn: use the toolkit\u2019s Reverse tool, or read from the right.']},
+  s_bin:{what:'<b>What you\u2019re looking at:</b> binary. Computers store everything as 0s and 1s. Eight of them make one byte, and one byte is one character.',
+    steps:['Worked example: 01001000 = 64 + 8 = 72, and 72 is the letter H.','Your turn: the toolkit\u2019s Binary tab decodes all the groups at once.']},
+  s_morse:{what:'<b>What you\u2019re looking at:</b> Morse code. Short signal = dot, long signal = dash, each group of signals is one letter.',
+    steps:['Worked example: ... is S, --- is O, so ... --- ... spells SOS.','Your turn: match each foghorn group to the chart, one letter at a time.']},
+  s_acro:{what:'<b>What you\u2019re looking at:</b> a poster whose lines were chosen a little too carefully.',
+    steps:['Worked example: “Cats / Are / Really / Sleepy” — first letters spell CARS.','Your turn: read the first letter of every poster line, top to bottom.']},
+  s_pct:{what:'<b>What you\u2019re looking at:</b> percent-encoding. Addresses cannot hold every character, so a character can be written as % plus two hex digits.',
+    steps:['Worked example: %48%69 means 0x48 and 0x69, which are H and i. So it is “Hi”.','Your turn: the toolkit\u2019s % codes tool decodes the whole string at once.']},
+  s_cae2:{what:'<b>What you\u2019re looking at:</b> a Caesar cipher where nobody told you the shift. There are only 25 possibilities, so you try them all.',
+    steps:['Worked example: if the text starts KHOOR and you suspect HELLO, K back to H is a shift of 3 — then check the rest.',
+      'Your turn: brute-force it. The toolkit\u2019s Caesar tab can list all 25 shifts at once; look for the one starting with FLAG.']}
+};
+function guideCard(id){
+  const t=GUIDES[id]; if(!t) return null;
+  const card=el('div',{class:'guide'},el('h4',{},'📖 Field guide'),el('p',{html:t.what}));
+  const stepsBox=el('div',{}); let n=0;
+  const btn=el('button',{class:'btn block',style:'margin-top:10px'},'Walk me through an example');
+  btn.addEventListener('click',()=>{
+    if(n<t.steps.length){
+      const last=n===t.steps.length-1;
+      stepsBox.append(el('div',{class:'step'+(last?' last':''),html:t.steps[n]}));
+      n++;
+      btn.textContent=n>=t.steps.length?'Example finished':'Next step ('+n+' of '+t.steps.length+')';
+      if(n>=t.steps.length) btn.disabled=true;
+    }
+  });
+  card.append(stepsBox,btn);
+  return card;
+}
+
+const ALL={}; STORY.concat(SIDE).forEach(c=>ALL[c.id]=c);
+const pts=c=>Math.max(c.min,c.points-c.cost*(S.hints[c.id]||0));
+const total=()=>Object.values(S.solved).reduce((a,b)=>a+b,0);
+const normalize=s=>s.trim().toLowerCase();
+
+let scoreEl=null;
+function header(title,onBack,showTool){
+  scoreEl=el('span',{class:'pill'},'Total '+total()+' pts');
+  return el('div',{class:'bar'},
+    onBack?el('button',{class:'btn ghost',style:'min-height:44px;padding:6px 12px',onclick:onBack,'aria-label':'Back'},'‹ Back'):null,
+    el('div',{class:'grow'},title), scoreEl,
+    showTool?el('button',{class:'btn',style:'min-height:44px;padding:6px 12px','aria-label':'Open toolkit',onclick:()=>openTool('b64','')},'🧰'):null);
+}
+function setScreen(...nodes){ closeTool(); app.replaceChildren(...nodes); window.scrollTo(0,0); }
+
+function screenTitle(){
+  const started=Object.keys(S.solved).length>0;
+  const page=el('div',{class:'wrap hero'},
+    el('div',{class:'beam','aria-hidden':'true'},'🗼'),
+    el('h1',{class:'logo'},'The Lighthouse'),
+    el('p',{class:'tag'},'The light is turning, the tea is still warm — and keeper Elias is gone. You are the relief keeper, fog is coming in, and Elias left a trail of puzzles so the light would never go unwatched. Follow it.'),
+    el('div',{class:'card'},el('b',{},'New to CTFs?'),el('p',{class:'sub',style:'margin:6px 0 0'},'A CTF (capture the flag) is a set of puzzles where the prize is a secret phrase. Each one here teaches a real skill, there are hints if you get stuck, and nothing needs any prior experience.')),
+    el('button',{class:'btn primary block',onclick:screenMenu},started?'Continue your watch':'Start your watch'),
+    el('p',{class:'fine'},'8 story chapters and 6 side quests. Everything is fictional and runs on your phone, offline. Learn the tricks, use them for good.'));
+  setScreen(page);
+}
+function scoreLine(){
+  const sg=STORY.reduce((a,x)=>a+(S.solved[x.id]||0),0), sm=STORY.reduce((a,x)=>a+x.points,0);
+  const qg=SIDE.reduce((a,x)=>a+(S.solved[x.id]||0),0), qm=SIDE.reduce((a,x)=>a+x.points,0);
+  return el('p',{class:'sub'},'Story '+sg+' / '+sm+'  ·  Side quests '+qg+' / '+qm+'  ·  Total '+(sg+qg)+' pts. Your final rank counts story chapters only.');
+}
+function screenMenu(){
+  const wrap=el('div',{class:'wrap'});
+  wrap.append(el('h2',{class:'h2'},'Your watch'));
+  wrap.append(scoreLine());
+  wrap.append(el('div',{class:'h3'},'Story'),el('p',{class:'sub'},'Each chapter unlocks the next.'));
+  const rows=el('div',{class:'rows'});
+  STORY.forEach((c,i)=>{
+    const locked=i>0&&S.solved[STORY[i-1].id]==null;
+    const done=S.solved[c.id]!=null;
+    rows.append(el('button',{class:'row',disabled:locked?'':null,onclick:()=>{if(!locked)screenPlay(c.id);}},
+      el('div',{class:'grow'},el('div',{class:'t'},(i+1)+'. '+c.title),el('div',{class:'b'},locked?'Locked: solve the previous chapter.':c.blurb)),
+      el('div',{class:'st'},done?'✓ '+S.solved[c.id]:(locked?'🔒':''))));
+  });
+  wrap.append(rows);
+  wrap.append(el('div',{class:'h3'},'Side quests'),el('p',{class:'sub'},'Quick extra beginner puzzles. Play them in any order, any time.'));
+  const rows2=el('div',{class:'rows'});
+  SIDE.forEach(c=>{
+    const done=S.solved[c.id]!=null;
+    rows2.append(el('button',{class:'row',onclick:()=>screenPlay(c.id)},
+      el('div',{class:'grow'},el('div',{class:'t'},c.title),el('div',{class:'b'},c.blurb)),
+      el('div',{class:'st'},done?'✓ '+S.solved[c.id]:'')));
+  });
+  wrap.append(rows2);
+  let armed=false, timer=null;
+  const reset=el('button',{class:'btn ghost block',style:'margin-top:20px',onclick:()=>{
+    if(!armed){armed=true;reset.textContent='Tap again to erase all progress';timer=setTimeout(()=>{armed=false;reset.textContent='Reset progress';},5000);return;}
+    clearTimeout(timer); S={solved:{},hints:{}}; save(); screenTitle();
+  }},'Reset progress');
+  wrap.append(reset);
+  setScreen(header('The Lighthouse',screenTitle,true),wrap);
+}
+function screenPlay(id){
+  const c=ALL[id]; const isStory=STORY.includes(c); const idx=STORY.indexOf(c);
+  const wrap=el('div',{class:'wrap'});
+  wrap.append(el('h2',{class:'h2'},c.title),el('div',{class:'story',html:c.story}));
+  const gc=guideCard(id); if(gc) wrap.append(gc);
+  wrap.append(el('div',{class:'then'},'Now you try:'));
+  const ev=el('div',{class:'card'}); c.build(ev); wrap.append(ev);
+
+  const hintBox=el('div',{}); const hintBtn=el('button',{class:'btn block',onclick:()=>{
+    const n=S.hints[id]||0; if(n<c.hints.length){S.hints[id]=n+1;save();drawHints();}
+  }});
+  function drawHints(){
+    hintBox.replaceChildren();
+    const n=S.hints[id]||0;
+    for(let i=0;i<n;i++) hintBox.append(el('div',{class:'hint'},el('b',{},'Hint '+(i+1)+': '),c.hints[i]));
+    if(S.solved[id]!=null){hintBtn.hidden=true;return;}
+    hintBtn.hidden=false;
+    if(n>=c.hints.length){hintBtn.disabled=true;hintBtn.textContent='No more hints';}
+    else hintBtn.textContent='Show hint '+(n+1)+' of '+c.hints.length+' (−'+c.cost+' pts)';
+  }
+  drawHints();
+
+  const fb=el('div',{class:'fb',role:'status'});
+  const inp=el('input',{class:'field mono',placeholder:'FLAG{...}',autocapitalize:'off',autocorrect:'off',spellcheck:'false','aria-label':'Flag'});
+  const submit=el('button',{class:'btn primary',onclick:check},'Submit');
+  const form=el('div',{class:'flagform'},inp,submit);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check();}});
+  const result=el('div',{});
+
+  function showResult(fresh){
+    const earned=S.solved[id];
+    form.hidden=true; fb.textContent=''; drawHints();
+    const box=el('div',{class:'result'},
+      el('h3',{},'Flag captured: +'+earned+' pts'),
+      el('div',{class:'flagtxt',style:'margin-bottom:8px'},c.flag),
+      el('div',{class:'learn'},el('b',{},'What you learned: '),c.learn));
+    if(c.ending){
+      const got=STORY.reduce((a,x)=>a+(S.solved[x.id]||0),0), max=STORY.reduce((a,x)=>a+x.points,0), pct=got/max*100;
+      const rank=pct>=95?'Keeper of the Light':pct>=75?'Senior Relief Keeper':pct>=50?'Steady Hand':'Foghorn Rookie';
+      box.append(el('p',{class:'story',style:'color:#fff'},'Near dawn the fog thins, and a small boat limps into the harbour with Elias at the tiller, soaked, grinning, and very much alive. He rowed out to the stranded boat, stayed with its crew until the tide turned, and left you a trail so the light would be kept the whole night through. “You kept her turning,” he says, and puts the kettle on.'),
+        el('p',{},el('b',{},'Story score: '+got+' / '+max+'. Rank: '+rank+'.')),
+        el('p',{class:'sub',style:'color:#bfe9d3'},'Your rank is based on the story chapters only. Side quests ('+SIDE.reduce((a,x)=>a+(S.solved[x.id]||0),0)+' / '+SIDE.reduce((a,x)=>a+x.points,0)+' pts so far) add to the total in the top bar but not to the rank.'));
+    }
+    const next=isStory&&idx<STORY.length-1?STORY[idx+1]:null;
+    box.append(next?el('button',{class:'btn primary block',onclick:()=>screenPlay(next.id)},'Next: '+next.title):null,
+      el('button',{class:'btn block',style:'margin-top:8px',onclick:screenMenu},'Back to menu'));
+    result.replaceChildren(box);
+    if(scoreEl) scoreEl.textContent='Total '+total()+' pts';
+    if(fresh&&box.scrollIntoView) box.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function check(){
+    const v=inp.value; if(!v.trim()){fb.className='fb bad';fb.textContent='Type a flag first.';return;}
+    if(normalize(v)===c.flag.toLowerCase()){
+      if(S.solved[id]==null){S.solved[id]=pts(c);save();}
+      showResult(true);
+    } else { fb.className='fb bad'; fb.textContent='Not quite. Flags look like FLAG{...}. Check the spelling and try again.'; }
+  }
+  wrap.append(hintBox,hintBtn,el('div',{style:'height:8px'}),form,fb,result);
+  setScreen(header(isStory?(idx+1)+'. '+c.title:c.title,screenMenu,true),wrap);
+  if(S.solved[id]!=null) showResult(false);
+}
+screenTitle();
+})();
+</script>
+</body>
+</html>
