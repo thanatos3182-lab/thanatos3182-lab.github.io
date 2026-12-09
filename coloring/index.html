@@ -181,7 +181,7 @@
       </div>
       <div id="precisionLoupe"><canvas id="loupeCanvas" width="192" height="192"></canvas><div id="loupeMarker"></div></div>
     </div>
-    <p class="note">Tip: paint with a big soft brush first for large areas, then a small brush for the details. Lower the opacity to let the raised paper show through like watercolour. Pinch to zoom in as close as you like — there's no zoom limit now, so you can get right into the tiny details. Use ✋ Move picture to drag the page precisely with one finger without drawing; painting tools draw with one finger, and a second finger cancels a just-started stroke so pinch and pan don't leave stray lines. Painter v0.9 — Precision Mode with fine brush sizes, stroke stabilization and a permanent corner magnifier, plus a picture-texture strength slider that presses the page's shading through every tool, and 39 pages including ten tattoo-flash pages, move tool, stray-line guard, grain, hatch, cross-hatch, stipple and chalk pencils, an eyedropper, one-tap darker/lighter shade steps and a tappable colour wheel, plus unlimited zoom, fullscreen, tools drawer, pencil, blender &amp; shade mixer. Turn on 🎯 Precision Mode for detail work; the magnified window stays in the top corner and shows exactly where your tip will land.</p>
+    <p class="note">Tip: paint with a big soft brush first for large areas, then a small brush for the details. Lower the opacity to let the raised paper show through like watercolour. Pinch to zoom in as close as you like — there's no zoom limit now, so you can get right into the tiny details. Use ✋ Move picture to drag the page precisely with one finger without drawing; painting tools draw with one finger, and a second finger cancels a just-started stroke so pinch and pan don't leave stray lines. Painter v0.10 — Precision Mode with fine brush sizes, stroke stabilization and a permanent corner magnifier, plus a picture-texture strength slider that presses the page's shading through every tool, and 51 pages including ten tattoo-flash pages and twelve skulls &amp; graveyard pages, move tool, stray-line guard, grain, hatch, cross-hatch, stipple and chalk pencils, an eyedropper, one-tap darker/lighter shade steps and a tappable colour wheel, plus unlimited zoom, fullscreen, tools drawer, pencil, blender &amp; shade mixer. Turn on 🎯 Precision Mode for detail work; the magnified window stays in the top corner and shows exactly where your tip will land.</p>
   </div>
   <div id="printArea"><img id="printImg" alt=""><p id="printCap"></p></div>
 </main>
@@ -225,9 +225,24 @@ var PAGES = [
   {id:"tattoo-wolf", title:"The Tattoo Wolf", file:"36-tattoo-wolf.jpg", cat:"Tattoo", guide:1, blurb:"Tattoo flash — a wolf howling at the full moon over the pines."},
   {id:"tattoo-moth-moon", title:"The Moth and the Moon", file:"37-tattoo-moth-moon.jpg", cat:"Tattoo", guide:1, blurb:"Tattoo flash — an ornate moth under a crescent moon and stars."},
   {id:"tattoo-sacred-heart", title:"The Sacred Heart", file:"38-tattoo-sacred-heart.jpg", cat:"Tattoo", guide:1, blurb:"Tattoo flash — a flaming sacred heart wrapped in thorns and roses."},
-  {id:"tattoo-sun-moon", title:"The Sun and the Moon", file:"39-tattoo-sun-moon.jpg", cat:"Tattoo", guide:1, blurb:"Tattoo flash — the sun and moon face to face among the stars."}
+  {id:"tattoo-sun-moon", title:"The Sun and the Moon", file:"39-tattoo-sun-moon.jpg", cat:"Tattoo", guide:1, blurb:"Tattoo flash — the sun and moon face to face among the stars."},
+  {id:"skull-candle", title:"The Skull and the Candle", file:"40-skull-candle.jpg", img:"40-skull-candle.jpg", cat:"Skulls & Graveyard", guide:1, blurb:"Skulls & graveyard — a skull with a lit candle on top, wax running down the bone."},
+  {id:"gargoyle-ledge", title:"The Gargoyle on the Ledge", file:"41-gargoyle-ledge.jpg", img:"41-gargoyle-ledge.jpg", cat:"Skulls & Graveyard", guide:1, blurb:"Skulls & graveyard — a gargoyle perched on a cathedral ledge over the gothic stonework."},
+  {id:"graveyard-gate", title:"The Graveyard Gate", file:"42-graveyard-gate.jpg", img:"42-graveyard-gate.jpg", cat:"Skulls & Graveyard", guide:1, blurb:"Skulls & graveyard — an iron graveyard gate under a full moon."},
+  {id:"stone-angel", title:"The Stone Angel", file:"43-stone-angel.jpg", img:"43-stone-angel.jpg", cat:"Skulls & Graveyard", guide:1, blurb:"Skulls & graveyard — a stone angel watching over a weathered tombstone."},
+  {id:"skull-moths", title:"The Skull and the Moths", file:"44-skull-moths.jpg", img:"44-skull-moths.jpg", cat:"Skulls & Graveyard", guide:1, blurb:"Skulls & graveyard — moths rising in a spiral from an old skull."},
+  {id:"gargoyle-crypt", title:"The Gargoyles at the Crypt", file:"45-gargoyle-crypt.jpg", img:"45-gargoyle-crypt.jpg", cat:"Skulls & Graveyard", guide:1, blurb:"Skulls & graveyard — two gargoyles flanking a crypt door."},
+  {id:"mausoleum-ivy", title:"The Mausoleum and Ivy", file:"46-mausoleum-ivy.jpg", img:"46-mausoleum-ivy.jpg", cat:"Skulls & Graveyard", guide:1, blurb:"Skulls & graveyard — a haunted mausoleum wrapped in ivy."},
+  {id:"raven-skull", title:"The Raven and the Skull", file:"47-raven-skull.jpg", img:"47-raven-skull.jpg", cat:"Skulls & Graveyard", guide:1, blurb:"Skulls & graveyard — a raven standing on a skull, wings folded."},
+  {id:"graveyard-tree", title:"The Graveyard Tree", file:"48-graveyard-tree.jpg", img:"48-graveyard-tree.jpg", cat:"Skulls & Graveyard", guide:1, blurb:"Skulls & graveyard — an iron-fence graveyard under a twisted tree."},
+  {id:"gargoyle-wings", title:"The Gargoyle's Wings", file:"49-gargoyle-wings.jpg", img:"49-gargoyle-wings.jpg", cat:"Skulls & Graveyard", guide:1, blurb:"Skulls & graveyard — a gargoyle with its wings spread wide, filling the frame."},
+  {id:"snake-skull", title:"The Snake and the Skull", file:"50-snake-skull.jpg", img:"50-snake-skull.jpg", cat:"Skulls & Graveyard", guide:1, blurb:"Skulls & graveyard — a snake winding through an old skull."},
+  {id:"lantern-path", title:"The Lantern Path", file:"51-lantern-path.jpg", img:"51-lantern-path.jpg", cat:"Skulls & Graveyard", guide:1, blurb:"Skulls & graveyard — a lantern-lit path winding through the graves."}
 ];
-var CATS = ["All", "Forest & Deer", "White Relief", "Botanical", "Mystical", "Tattoo"];
+var CATS = ["All", "Forest & Deer", "White Relief", "Botanical", "Mystical", "Tattoo", "Skulls & Graveyard"];
+/* Pages 1-39 live in coloring/images/; pages 40-51 were uploaded to the coloring/ root,
+   so they carry an explicit img path. pageImg() resolves either location. */
+function pageImg(p){ return p.img || ("images/" + p.file); }
 var PALETTE = ["#2bff6a","#1d7a3a","#7CFC00","#FFD700","#FF8C00","#E25822","#D6336C","#9B30FF","#3B82F6","#00BFFF","#8B4513","#FFFFFF","#222222"];
 var KEY = function(id){ return "thanatosColoringV01:" + id; };
 function storeGet(id){ try { var raw = localStorage.getItem(KEY(id)); return raw ? JSON.parse(raw) : null; } catch(e){ return null; } }
@@ -251,7 +266,7 @@ function renderGrid(){
   PAGES.filter(function(p){ return curFilter === "All" || p.cat === curFilter; }).forEach(function(p){
     var n = savedCount(p.id);
     var card = document.createElement("div"); card.className = "card";
-    var img = document.createElement("img"); img.src = "images/" + p.file; img.alt = p.title; img.loading = "lazy";
+    var img = document.createElement("img"); img.src = pageImg(p); img.alt = p.title; img.loading = "lazy";
     var h = document.createElement("h3"); h.textContent = p.title;
     var bl = document.createElement("p"); bl.textContent = p.blurb;
     var pills = document.createElement("div");
@@ -800,7 +815,7 @@ function openPainter(id){
       : "";
     setSaveState(strokes.length ? "Loaded your saved work" : "Not saved yet — your first stroke saves it");
   };
-  baseImg.src = "images/" + cur.file;
+  baseImg.src = pageImg(cur);
   try { history.replaceState(null, "", "?page=" + cur.id); } catch(e){}
   window.scrollTo(0, 0);
   resetZoom();
@@ -1332,7 +1347,7 @@ function doPrint(src, cap){
   pi.src = src;
   if (pi.complete) setTimeout(function(){ window.print(); }, 60);
 }
-function printBlankFor(p){ doPrint("images/" + p.file, p.title + " — Thanatos Entertainment Universe Coloring Studio (blank, print me)"); }
+function printBlankFor(p){ doPrint(pageImg(p), p.title + " — Thanatos Entertainment Universe Coloring Studio (blank, print me)"); }
 document.getElementById("printBlankBtn").onclick = function(){ if (cur) printBlankFor(cur); };
 document.getElementById("printColoredBtn").onclick = function(){
   if (!cur) return;
