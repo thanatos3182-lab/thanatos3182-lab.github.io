@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Recovery Life: No Script, No Guarantees</title>
+<style>
+  :root { font-family: "Trebuchet MS", system-ui, sans-serif; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: #06110a; color: #e8f5e9; height: 100%; overflow: hidden; touch-action: none; }
+  #wrap { display: flex; flex-direction: column; height: 100%; max-width: 960px; margin: 0 auto; }
+  #hud { display: flex; gap: 6px; align-items: center; padding: 6px 8px; background: #0d2114; font-size: 13px; flex-wrap: wrap; border-bottom: 1px solid #1e3d26; }
+  #hud h1 { font-size: 14px; margin: 0; color: #7bd98a; text-shadow: 0 0 10px #3fae5a66; letter-spacing: .5px; }
+  .chip { padding: 2px 8px; border-radius: 10px; background: #1d3826; color: #a8d8ae; font-size: 12px; white-space: nowrap; }
+  .chip.warn { background: #4a3410; color: #ffd54f; }
+  .chip.hot { background: #4a1616; color: #ff9e9e; }
+  #stage { position: relative; flex: 1; display: flex; min-height: 0; }
+  canvas { display: block; width: 100%; height: 100%; background: #0a1a0f; }
+  #prompt { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(10,26,15,.92);
+    border: 1px solid #3fae5a; color: #c9f2cf; padding: 6px 14px; border-radius: 999px; font-size: 14px; display: none; pointer-events: none; white-space: nowrap; }
+  #controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px; background: #0d2114; border-top: 1px solid #1e3d26; }
+  #dpad { display: grid; grid-template-columns: 44px 44px 44px; grid-template-rows: 44px 44px; gap: 4px; }
+  .dbtn { background: #1d3826; border: 1px solid #2e5c3a; border-radius: 10px; color: #c9f2cf; font-size: 18px;
+    display: flex; align-items: center; justify-content: center; user-select: none; cursor: pointer; }
+  .dbtn:active { background: #3fae5a; color: #fff; }
+  #dUp { grid-column: 2; } #dLeft { grid-column: 1; grid-row: 2; } #dDown { grid-column: 2; grid-row: 2; } #dRight { grid-column: 3; grid-row: 2; }
+  #sidebtns { display: flex; flex-direction: column; gap: 6px; }
+  .sbtn { padding: 12px 18px; background: #1d3826; border: 1px solid #3fae5a; border-radius: 12px; color: #e8f5e9;
+    font-size: 15px; font-weight: bold; cursor: pointer; user-select: none; text-align: center; }
+  .sbtn:active { background: #3fae5a; }
+  .sbtn.small { padding: 8px 14px; font-size: 13px; font-weight: normal; }
+  #overlay { position: absolute; inset: 0; background: rgba(4,12,7,.94); display: none; overflow-y: auto; padding: 16px; z-index: 5; }
+  #overlay.show { display: block; }
+  #panel { max-width: 580px; margin: 0 auto; background: #112a19; border: 2px solid #3fae5a; border-radius: 14px; padding: 18px; box-shadow: 0 0 40px #3fae5a44; }
+  #panel h2 { margin: 0 0 8px; color: #7bd98a; font-size: 20px; }
+  #panel .body { font-size: 15px; line-height: 1.45; margin-bottom: 12px; white-space: pre-wrap; }
+  .report { background: #0b2012; border: 1px solid #2e5c3a; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 14px; line-height: 1.5; }
+  .report b { color: #ffd54f; font-weight: 600; }
+  .ach { background: #2a2408; border: 1px solid #ffd54f; color: #ffe9a8; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 15px; }
+  .opt { display: block; width: 100%; margin: 8px 0; padding: 12px; background: #1d3826; color: #e8f5e9;
+    border: 1px solid #3fae5a; border-radius: 10px; font-size: 15px; cursor: pointer; text-align: left; }
+  .opt:active { background: #3fae5a; }
+  .opt small { display: block; color: #9fc7a5; font-size: 12.5px; margin-top: 2px; }
+  .opt.locked { opacity: .45; border-style: dashed; cursor: default; }
+  .opt.locked small { color: #ffd54f; }
+  .jentry { border-bottom: 1px solid #2e5c3a; padding: 10px 0; font-size: 14px; line-height: 1.5; }
+  .jentry .jt { color: #7bd98a; font-weight: bold; }
+  .jentry .jd { color: #9fc7a5; font-size: 12px; }
+  #footer { padding: 4px 10px; font-size: 11.5px; color: #8fb896; background: #08170d; text-align: center; }
+  #footer b { color: #ffd54f; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud">
+    <h1>RECOVERY LIFE</h1>
+    <span class="chip" id="hDay">Day 1</span>
+    <span class="chip" id="hMoney">$60</span>
+    <span class="chip" id="hEnergy">Energy 100</span>
+    <span class="chip" id="hSupport">Support 35</span>
+    <span class="chip" id="hHeat" style="display:none">Heat 0</span>
+    <span class="chip warn" id="hRent" style="display:none"></span>
+  </div>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="prompt"></div>
+    <div id="overlay"><div id="panel">
+      <h2 id="pTitle"></h2>
+      <div class="body" id="pBody"></div>
+      <div id="pExtra"></div>
+      <div id="pOpts"></div>
+    </div></div>
+  </div>
+  <div id="controls">
+    <div id="dpad">
+      <div class="dbtn" id="dUp">&#9650;</div>
+      <div class="dbtn" id="dLeft">&#9664;</div>
+      <div class="dbtn" id="dDown">&#9660;</div>
+      <div class="dbtn" id="dRight">&#9654;</div>
+    </div>
+    <div id="sidebtns">
+      <div class="sbtn" id="bAct">Look around</div>
+      <div class="sbtn small" id="bJournal">Journal</div>
+      <div class="sbtn small" id="bStats">Stats &amp; people</div>
+    </div>
+  </div>
+  <div id="footer">Self-help, not medical care. In crisis in the US, call or text <b>988</b> any time. &middot; No script. No guarantees. Just choices.</div>
+</div>
+<script>
+"use strict";
+/* ============================================================
+   RECOVERY LIFE: No Script, No Guarantees — v0.1
+   Freedom of choice + realistic consequences + chances to rebuild.
+   No morality police: every big outcome is reported as
+   what happened / why / what it cost or gained / options left /
+   how damage can be repaired. Logic lives in window.RL so the
+   headless harness (run-tests.js) can drive it without a browser.
+   ============================================================ */
+var SAVE_KEY = "recoveryLifeV01";
+var RENT = 120, WAGE = 60, STORE_WAGE = 55;
+
+var NPCS = {
+  boss:     { name: "Big Sal",       role: "your boss at Sal's Builders", x: 1300, y: 400, color: "#ffb74d", ctx: "boss" },
+  dee:      { name: "Dee",           role: "friend from the meeting",     x: 800,  y: 360, color: "#4fc3f7", ctx: "dee" },
+  landlord: { name: "Mrs. Marlowe",  role: "your landlord",               x: 270,  y: 400, color: "#ba68c8", ctx: "landlord" },
+  skeeter:  { name: "Skeeter",       role: "questionable acquaintance",   x: 900,  y: 820, color: "#e57373", ctx: "skeeter" },
+  rosa:     { name: "Rosa",          role: "neighbour, soup enthusiast",  x: 470,  y: 470, color: "#f48fb1", ctx: "rosa" },
+  hank:     { name: "Hank",          role: "neighbour, fence philosopher",x: 380,  y: 760, color: "#a1887f", ctx: "hank" }
+};
+var PLACES = [
+  { id: "apartment", name: "Your Apartment",      x: 270,  y: 350, ctx: "apartment" },
+  { id: "job",       name: "Sal's Builders (job)",x: 1320, y: 360, ctx: "job" },
+  { id: "meeting",   name: "Meeting Hall",        x: 800,  y: 320, ctx: "meeting" },
+  { id: "store",     name: "Corner Store",        x: 1310, y: 880, ctx: "store" },
+  { id: "park",      name: "Pigeon Park",         x: 330,  y: 700, ctx: "park" },
+  { id: "dumpster",  name: "THE DUMPSTER",        x: 820,  y: 920, ctx: "dumpster" }
+];
+var ACH = {
+  alleyway:   { title: "THE ALLEYWAY PHILOSOPHER", desc: "Spent an entire night hiding in a dumpster instead of dealing with your problems. The raccoons respect it. The problems waited patiently." },
+  firstPay:   { title: "FIRST PAYCHECK", desc: "Honest money, earned standing up. Frame the stub." },
+  firstMeet:  { title: "FIRST MEETING", desc: "Walked in. Sat down. Stayed. That's the whole trick and it works." },
+  amends:     { title: "MADE AMENDS", desc: "Said the hard words and then showed up anyway. That's the repair." },
+  askedHelp:  { title: "ASKED FOR HELP", desc: "Turns out people can't help with problems they don't know about." },
+  rentDay:    { title: "SURVIVED RENT DAY", desc: "Rent paid, roof kept, dignity intact. Mrs. Marlowe almost smiled." },
+  canDo:      { title: "CAN-DO ATTITUDE", desc: "Returned enough cans to matter. The store clerk salutes you now." },
+  tenured:    { title: "DUMPSTER, TENURED", desc: "Three nights in the green cathedral. You have a parking spot there now, spiritually." },
+  comeback:   { title: "THE COMEBACK", desc: "Lost the job, got a job. The story isn't over just because a chapter was rough." }
+};
+
+function freshState() {
+  return {
+    v: 1, day: 1, hour: 7, money: 60, energy: 100, snacks: 1,
+    support: 35, heat: 0,
+    trust: { boss: 50, dee: 55, landlord: 50, skeeter: 30, rosa: 45, hank: 40 },
+    skills: { breathe: 0, pause: 0, call: 0, write: 0, move: 0 },
+    employed: true, jobName: "Sal's Builders", wage: WAGE, warnings: 0, shifts: 0, firedDay: 0, bossApologised: false,
+    rentDueDay: 7, rentOwed: 0, rentOverdueDays: 0, extensionUntil: 0, evicted: false, rentPaidCount: 0,
+    meetings: 0, oddJobs: 0, cansReturned: 0, dumpsterNights: 0,
+    workedToday: false, calledInToday: false, socialToday: false, cookiesDay: 0, donutsDay: 0, soupDay: 0,
+    oddJobsToday: 0, deeAskedDay: 0, skeeterDealDay: -9, loanDay: -99, loanOwed: 0,
+    deeNotAnswering: false, deeApologyPending: false, liePendingDiscovery: false,
+    landlordLiePending: false, pendingFine: 0, hardMoment: null,
+    isolatedDays: 0, achievements: {}, log: [], lastReport: null, morningNews: [],
+    px: 270, py: 430, seed: 1234567
+  };
+}
+var S = freshState();
+
+function rng() { // deterministic, stored in state so saves/tests reproduce
+  S.seed = (S.seed * 1103515245 + 12345) % 2147483648;
+  return S.seed / 2147483648;
+}
+function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
+function fmtHour(h) {
+  var hh = Math.floor(h) % 24, mm = Math.round((h - Math.floor(h)) * 60);
+  if (mm === 60) { hh = (hh + 1) % 24; mm = 0; }
+  var ap = hh >= 12 ? "pm" : "am", h12 = hh % 12; if (h12 === 0) h12 = 12;
+  return h12 + ":" + (mm < 10 ? "0" : "") + mm + ap;
+}
+function trustWord(t) { return t >= 75 ? "solid" : t >= 55 ? "warm" : t >= 40 ? "okay" : t >= 25 ? "strained" : "rough"; }
+
+function report(title, what, why, cost, options, repair) {
+  var r = { day: S.day, title: title, what: what, why: why, cost: cost, options: options, repair: repair };
+  S.log.push(r); if (S.log.length > 200) S.log.splice(0, S.log.length - 200);
+  S.lastReport = r; return r;
+}
+function note(title, what) { // small journal entry, same shape
+  return report(title, what, "", "", "", "");
+}
+function unlock(id) {
+  if (S.achievements[id]) return null;
+  S.achievements[id] = S.day;
+  note("Achievement: " + ACH[id].title, ACH[id].desc);
+  return ACH[id];
+}
+function social() { S.socialToday = true; }
+function bumpTrust(who, d) { S.trust[who] = clamp(S.trust[who] + d, 0, 100); }
+function bumpSupport(d) { S.support = clamp(S.support + d, 0, 100); }
+function bumpHeat(d) { S.heat = clamp(S.heat + d, 0, 100); }
+
+function save() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
+}
+function load() {
+  try {
+    var raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    var d = JSON.parse(raw);
+    if (!d || d.v !== 1) return false;
+    S = d; return true;
+  } catch (e) { return false; }
+}
+function hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } }
+function newGame() {
+  S = freshState();
+  note("Day 1", "New town block, small apartment, a job at Sal's Builders, a meeting hall down the road, and a dumpster of unusual grandeur in the alley. No script. No guarantees.");
+  save(); return S;
+}
+/* ---------- time, sleep, and the day rolling over ---------- */
+function advance(hours, energyCost) {
+  S.hour += hours;
+  S.energy = clamp(S.energy - (energyCost || 0), 0, 100);
+}
+function endOfDayChecks() { // returns list of morning-news reports
+  var news = [];
+  // Missed shift -> warning chain. This is the spiral's first domino.
+  if (S.employed && !S.workedToday && !S.calledInToday) {
+    S.warnings++; bumpTrust("boss", -12);
+    if (S.warnings >= 3) {
+      S.employed = false; S.firedDay = S.day; S.bossApologised = false;
+      news.push(report("You got fired",
+        "Big Sal left a voicemail: three no-shows is the line, and you crossed it. The job at " + S.jobName + " is gone.",
+        "Shifts were missed without a call, so Sal had to cover your spot each time.",
+        "Income stopped. Rent did not get the memo.",
+        "Odd jobs around the block, return cans at the store, ask Dee or the meeting about work, or apologise to Sal and ask about a second chance.",
+        "Fully repairable. An apology plus showing up on time rebuilds trust with Sal; a job lead from people who know you is the other door."));
+    } else {
+      news.push(report("Warning from Big Sal (" + S.warnings + " of 3)",
+        "Sal: \"You didn't show, you didn't call. That's warning " + S.warnings + ". Three and we're done, kid.\"",
+        "The shift went uncovered.",
+        "Sal's trust in you dropped. One more warning after the next and the job is at risk.",
+        "Show up tomorrow, or at least call in — a call costs a little trust, a no-show costs a lot.",
+        "Work a clean shift and Sal mostly forgets. He's gruff, not vindictive."));
+    }
+  }
+  // The lie to Dee gets found out. It always does; that's just physics.
+  if (S.liePendingDiscovery) {
+    S.liePendingDiscovery = false; S.deeNotAnswering = true;
+    bumpTrust("dee", -25); bumpSupport(-12);
+    news.push(report("Dee found out",
+      "Dee heard the real story from someone else, which is the worst way to hear it. She's not answering your calls right now.",
+      "The lie was about something small, but finding out secondhand made it about trust.",
+      "Dee's trust dropped hard, and your support network got thinner — one of your main people is on pause.",
+      "You can still go to meetings, talk to Rosa and Hank, and work. The phone just won't be answered by Dee for now.",
+      "Repairable: apologise to Dee in person (no excuses, just own it), then show up at a meeting. Words plus showing up is the combination that works."));
+  }
+  if (S.landlordLiePending) {
+    S.landlordLiePending = false; bumpTrust("landlord", -20);
+    news.push(report("Mrs. Marlowe checked",
+      "The story you told Mrs. Marlowe about the rent didn't hold up. She knows. She has a clipboard and she is not afraid to use it.",
+      "Landlords verify things. It's basically their whole job.",
+      "Her trust dropped, so extensions will be harder to get for a while.",
+      "Pay what you can, when you can, and tell her the truth next time — she respects straight talk more than good stories.",
+      "Repairable over time: honest updates plus actual payments rebuild her trust."));
+  }
+  // Isolation quietly thins the net.
+  if (!S.socialToday) {
+    S.isolatedDays++;
+    if (S.isolatedDays >= 3) {
+      bumpSupport(-8);
+      news.push(report("The quiet is getting loud",
+        "Day " + S.isolatedDays + " of not really talking to anyone. Nobody's mad. The net just gets thinner when nobody's holding it.",
+        "Support is a thing you maintain, like a fence. Skip the maintenance and it sags.",
+        "Support dropped. Fewer people to call in a hard moment, and help options narrow.",
+        "A meeting, coffee with Dee, Rosa's soup, even Hank's fence opinions — any of it counts.",
+        "One real conversation starts the repair. It doesn't have to be a big one."));
+    }
+  } else S.isolatedDays = 0;
+  bumpHeat(-5);
+  return news;
+}
+function wakeUp(news) {
+  S.day++; S.hour = 7;
+  S.workedToday = false; S.calledInToday = false; S.socialToday = false; S.oddJobsToday = 0;
+  // Rent lands every 7 days whether life cooperates or not.
+  if (S.day >= S.rentDueDay) {
+    S.rentOwed += RENT; S.rentDueDay += 7;
+    news.push(report("Rent is due",
+      "$" + RENT + " rent is now owed to Mrs. Marlowe. Total owed: $" + S.rentOwed + ".",
+      "Seven days passed. The calendar is undefeated.",
+      S.money >= S.rentOwed ? "You have enough to cover it. Paying it keeps the roof boring, which is the best kind of roof."
+                              : "You're short. That doesn't end the story — it starts a conversation.",
+      "Pay at the apartment or to Mrs. Marlowe, earn with shifts/odd jobs/cans, or talk to her honestly before she comes to you.",
+      "If it goes unpaid for days she'll push toward eviction — but paying up, even late, stops that. People rebuild from worse than a late rent."));
+  }
+  if (S.rentOwed > 0) {
+    S.rentOverdueDays++;
+    if (!S.evicted && S.rentOverdueDays >= 4 && S.day > S.extensionUntil) {
+      S.evicted = true; bumpTrust("landlord", -10);
+      news.push(report("Evicted, for now",
+        "Mrs. Marlowe changed the lock. Your stuff is in two bags by her door, which is somehow both kind and devastating.",
+        "Rent went unpaid for days with no workable plan in place.",
+        "No bed, no kitchen, no door that locks from your side. The dumpster and the park bench are suddenly relevant real estate.",
+        "You can still earn (odd jobs, cans, a job lead), eat (meeting cookies, Rosa's soup, day-old donuts), and sleep (bench, or the green cathedral). Nothing is a dead end.",
+        "Pay the $" + S.rentOwed + " owed plus a $30 re-key fee to Mrs. Marlowe and she'll hand the key back. She'd rather have a tenant than a vacancy."));
+    }
+  } else S.rentOverdueDays = 0;
+  if (S.heat >= 60 && S.pendingFine === 0) {
+    S.pendingFine = 50;
+    news.push(report("A word with Officer Dana",
+      "Officer Dana stopped by. Word travels on this block, and some of it has your name on it. There's a $50 fine, or community service if you'd rather work it off.",
+      "Legal heat built up past the point where it stays invisible.",
+      "Either $50 or a few hours of sweeping the park in a vest that says VOLUNTEER in letters visible from space.",
+      "Pay the fine, do the service, and let the heat cool — it drops every quiet day.",
+      "Heat is weather, not climate. Quiet days bring it down."));
+  }
+  S.morningNews = news;
+  return news;
+}
+function sleep(where) { // 'bed' | 'dumpster' | 'bench' | 'passout'
+  var news = endOfDayChecks();
+  var ach = null;
+  if (where === "dumpster") {
+    S.dumpsterNights++;
+    ach = unlock("alleyway");
+    if (S.dumpsterNights >= 3) ach = unlock("tenured") || ach;
+    report("A night in THE DUMPSTER",
+      "You climbed into the green cathedral behind the store, pulled the lid to a tasteful angle, and slept among the cardboard like a raccoon with a philosophy degree. It was, against all odds, quiet.",
+      "Whatever you were avoiding is still out there — but so are you, rested-ish and unbitten.",
+      "Energy restored to 70. Dignity: negotiable. Smell: noticeable. Cost: $0.",
+      "Tomorrow the problems will still take meetings. So will Dee, Rosa, the meeting hall, and Mrs. Marlowe.",
+      "Nothing to repair. A dumpster night is a chapter, not the book.");
+  } else if (where === "bench") {
+    note("Slept on the park bench", "Pigeon Park's finest bench. A pigeon named Gerald supervised. Energy restored to 60.");
+  } else if (where === "passout") {
+    report("You ran out of day",
+      "Energy hit zero and your body filed for an immediate recess. You slept where you stood, more or less.",
+      "Days are finite. Bodies enforce this.",
+      "Energy restored to 45 — less than a real bed would give. Tomorrow starts a bit behind.",
+      "Food, rest, and an earlier bedtime all stretch a day further.",
+      "Nothing broken. Eat something, sleep properly tonight.");
+  } else {
+    note("Slept in your own bed", "Door locked, pillow yours. Energy restored to 100. Boring, in the best way.");
+  }
+  wakeUp(news);
+  S.energy = where === "bed" ? 100 : where === "dumpster" ? 70 : where === "bench" ? 60 : 45;
+  save();
+  return { ok: true, slept: where, news: news, achievement: ach };
+}
+function maybePassOut() {
+  if (S.energy <= 0 || S.hour >= 24) return sleep("passout");
+  return null;
+}
+/* ---------- choices: what each place/person offers right now ---------- */
+function opt(id, label, desc, locked, lockReason) {
+  return { id: id, label: label, desc: desc || "", locked: !!locked, lockReason: lockReason || "" };
+}
+function hardOptions() {
+  var deeReachable = !S.deeNotAnswering && S.support >= 25;
+  return [
+    opt("hardWhiteKnuckle", "White-knuckle it alone", "Grit your teeth and ride it out solo. Possible. Expensive in energy."),
+    opt("hardBreathe", "Pause and breathe", "The skill you practised: slow breath, name what's happening, let the wave pass.",
+        S.skills.breathe < 1 && S.skills.pause < 1, "Locked — practise breathing/pausing in Pigeon Park or at a meeting to unlock this."),
+    opt("hardCall", "Call Dee", "Hear a friendly voice. This is what the support network is for.",
+        !deeReachable, S.deeNotAnswering ? "Locked — Dee isn't answering right now. An apology plus showing up could change that."
+                                         : "Locked — your support network is too thin right now. Meetings and people rebuild it."),
+    opt("hardMeeting", "Head to a meeting", "Chairs, coffee, people who get it. The room does half the work.",
+        S.meetings < 2, "Locked — attend a couple of meetings first so the room feels like yours."),
+    opt("hardGiveIn", "Give in to the old habit", "The old door is still there. It costs money, energy, and tomorrow morning."),
+    opt("hardFight", "Pick a fight about it", "Swing first, think later. Heat and bruises follow.")
+  ];
+}
+function optionsFor(ctx) {
+  var o = [];
+  if (ctx === "apartment") {
+    o.push(opt("sleepBed", "Sleep in your bed", "End the day. Energy back to 100.", S.evicted, "Locked — the lock was changed. Pay Mrs. Marlowe what's owed to get the key back."));
+    o.push(opt("rest", "Rest a while", "2 hours, +15 energy. Couch, ceiling, quiet."));
+    o.push(opt("payRent", "Pay rent" + (S.rentOwed > 0 ? " ($" + S.rentOwed + (S.evicted ? " + $30 re-key fee" : "") + " owed)" : ""),
+      S.rentOwed > 0 ? "Settle with Mrs. Marlowe." : "Nothing owed right now. Next rent lands day " + S.rentDueDay + ".",
+      S.rentOwed <= 0, "Nothing owed yet."));
+    o.push(opt("eatSnack", "Eat a snack (" + S.snacks + " in the cupboard)", "+20 energy.", S.snacks <= 0, "Cupboard's bare — the Corner Store sells snacks."));
+    o.push(opt("mirror", "Look in the mirror", "Free. Honest. Occasionally encouraging."));
+  } else if (ctx === "job") {
+    o.push(opt("work", "Work your shift", "6 hours, +$" + S.wage + ", -35 energy. Honest money.",
+      !S.employed, "You don't work here anymore. A job lead or Sal's forgiveness could change that."));
+    o.push(opt("callIn", "Call in", "Tell Sal you can't make it. Small trust cost, no warning.",
+      !S.employed || S.workedToday || S.calledInToday, S.employed ? "Already handled today." : "No job to call in to."));
+    o.push(opt("skipShift", "Skip the shift, no call", "The day is yours. Sal will notice. Warnings are real.",
+      !S.employed || S.workedToday, S.employed ? "You already worked today." : "No job to skip."));
+    if (!S.employed) {
+      o.push(opt("apologiseBoss", "Apologise to Big Sal", "Own the no-shows. No excuses, just the truth.", S.bossApologised, "Already said. Now it's about showing up."));
+      o.push(opt("askRehire", "Ask Sal for another chance", "He respects people who come back and face it.",
+        !S.bossApologised || S.trust.boss < 30, !S.bossApologised ? "Locked — apologise first. That's the order of operations." : "Locked — Sal's trust is too low. Odd jobs and time help."));
+    }
+    o.push(opt("talkBoss", "Talk to Big Sal", "Gruff wisdom, free of charge."));
+  } else if (ctx === "meeting") {
+    o.push(opt("attend", "Attend a meeting", "1.5 hours. Support +, skills +, cookies. People who get it."));
+    o.push(opt("cookies", "Coffee and cookies", "Free, +10 energy, once a day. The coffee could strip paint. The cookies are perfect.",
+      S.cookiesDay === S.day, "Already had today's. The cookie tin has rules."));
+    o.push(opt("askHelpMeeting", "Ask the room about work", "Someone always knows someone who's hiring.",
+      S.employed, "You've got a job. The room's leads are for folks who don't, right now."));
+    o.push(opt("talkDee", "Talk to Dee", "Your friend from the meeting."));
+  } else if (ctx === "store") {
+    o.push(opt("buyMeal", "Buy a hot meal ($8)", "+35 energy, eaten on the spot. The burrito is a local legend.", S.money < 8, "Not enough money. Cans return for cash, odd jobs pay, cookies are free."));
+    o.push(opt("buySnack", "Buy a snack for later ($4)", "Goes in the cupboard. +20 energy when eaten.", S.money < 4, "Not enough money right now."));
+    o.push(opt("returnCans", "Return cans (1 hour, +$5)", "Always available. The clerk, Priya, does not judge. Priya has seen things."));
+    o.push(opt("donuts", "Day-old donuts out back (free)", "+15 energy, once a day. Technically a food group.", S.donutsDay === S.day, "Already claimed today's. The raccoons have a schedule too."));
+    o.push(opt("oddJob", "Odd job: stock the shelves", "3 hours, +$35. Priya pays fair and feeds you a banana.",
+      S.oddJobsToday >= 2, "No more odd jobs today — even generosity has a roster."));
+  } else if (ctx === "park") {
+    o.push(opt("practiceSkill", "Practise a coping skill", "1 hour under the trees. Breathing, pausing, writing, moving — reps build options for hard moments."));
+    o.push(opt("peopleWatch", "People-watch", "Pigeons, chess hustlers, life. Sometimes life shoves back."));
+    o.push(opt("explore", "Explore the park", "See what's around. The park keeps small surprises."));
+    o.push(opt("oddJob", "Odd job: help Hank with his fence", "3 hours, +$35, plus fence philosophy.",
+      S.oddJobsToday >= 2, "No more odd jobs today."));
+    o.push(opt("benchSleep", "Sleep on the bench", "End the day. Energy to 60. Gerald the pigeon stands guard."));
+    o.push(opt("talkHank", "Talk to Hank", "Neighbour. Opinions included."));
+    o.push(opt("talkRosa", "Talk to Rosa", "Neighbour. Soup likely."));
+  } else if (ctx === "dumpster") {
+    o.push(opt("admire", "Admire THE DUMPSTER", "Behold it. Green. Vast. Lid like a cathedral door. The raccoons hold services here."));
+    o.push(opt("hide", "Hide in it a while", "2 hours off the grid. Nobody looks for you in a dumpster. That's the appeal and the problem."));
+    o.push(opt("dumpsterSleep", "Sleep in THE DUMPSTER", "End the day in the green cathedral. Energy to 70. Free, quiet, faintly legendary."));
+    o.push(opt("talkSkeeter", "Talk to Skeeter", "He's usually around the alley. He always has a scheme."));
+  } else if (ctx === "dee") {
+    if (S.deeNotAnswering && !S.deeApologyPending)
+      o.push(opt("apologiseDee", "Apologise to Dee", "In person. Own it, no excuses. Then show up at a meeting to finish the repair."));
+    if (S.deeApologyPending)
+      o.push(opt("attend", "Show up at a meeting with Dee", "The second half of the apology: being there."));
+    o.push(opt("honestDee", "Tell Dee how it's really going", "The unedited version. She can handle it; that's the friendship.",
+      S.deeAskedDay === S.day, "Already had today's real talk."));
+    o.push(opt("lieDee", "Tell Dee everything's fine (lie)", "Smooth, easy, and it will be found out. Lies have a half-life.",
+      S.deeAskedDay === S.day, "Already talked today."));
+    o.push(opt("hangOutDee", "Hang out with Dee", "Coffee, a walk, normal life. Support grows in normal life.",
+      S.deeNotAnswering, "She's not answering right now. Apology first."));
+    o.push(opt("askHelpDee", "Ask Dee for help", S.loanOwed > 0 ? "You still owe her $" + S.loanOwed + "." : "A small loan, a ride, a lead — asking is a skill too.",
+      S.deeNotAnswering || S.loanOwed > 0 || S.day - S.loanDay < 7,
+      S.deeNotAnswering ? "She's not answering. Repair that first." : S.loanOwed > 0 ? "Repay the last loan first — that's how trust compounds." : "She helped recently. Give it a week."));
+    if (S.loanOwed > 0) o.push(opt("repayDee", "Repay Dee ($" + S.loanOwed + ")", "Close the loop.", S.money < S.loanOwed, "Not enough money yet."));
+  } else if (ctx === "landlord") {
+    o.push(opt("payRent", "Pay what's owed" + (S.rentOwed > 0 ? " ($" + S.rentOwed + (S.evicted ? " + $30 re-key fee" : "") + ")" : ""),
+      S.rentOwed > 0 ? "Settle up." + (S.evicted ? " Key comes back with payment." : "") : "Nothing owed. Next rent day " + S.rentDueDay + ".",
+      S.rentOwed <= 0, "Nothing owed yet."));
+    o.push(opt("honestRent", "Be straight with Mrs. Marlowe", "Tell her where things stand and what the plan is. She respects straight talk."));
+    o.push(opt("lieRent", "Spin her a story (lie)", "A cousin, a cheque, a delay at the bank. She verifies. She always verifies."));
+    o.push(opt("avoidRent", "Avoid her", "Duck around the corner. The rent does not duck with you."));
+    o.push(opt("chatLandlord", "Chat with Mrs. Marlowe", "She has stories. Forty years of tenants' worth."));
+  } else if (ctx === "skeeter") {
+    o.push(opt("deal", "Hear Skeeter's deal", "Quick money, he says. There's always a 'but' and it's never small.",
+      S.day - S.skeeterDealDay < 3, "Skeeter's lying low for a couple of days. Even schemes need rest."));
+    o.push(opt("declineDeal", "Pass on the scheme", "\"Not today, Skeeter.\" He respects a clean no more than you'd think."));
+    o.push(opt("chatSkeeter", "Talk to Skeeter", "He's not all schemes. Mostly schemes. But not all."));
+    o.push(opt("fightSkeeter", "Pick a fight with Skeeter", "He's wiry and the alley has witnesses. Heat follows."));
+  } else if (ctx === "rosa") {
+    o.push(opt("soup", "Accept Rosa's soup", "Free, +25 energy, once a day. It fixes things soup shouldn't be able to fix.",
+      S.soupDay === S.day, "Already had today's bowl. She'll insist again tomorrow."));
+    o.push(opt("chatRosa", "Talk to Rosa", "Warmth, gossip, life advice disguised as recipes."));
+    o.push(opt("askHelpRosa", "Ask Rosa for help", "She knows everyone on the block. Everyone.",
+      S.employed && S.rentOwed <= 0, "Things are covered right now. Save the ask for when it counts — she'll be there."));
+    o.push(opt("oddJob", "Odd job: Rosa's garden", "3 hours, +$35, tomatoes included.",
+      S.oddJobsToday >= 2, "No more odd jobs today."));
+  } else if (ctx === "hank") {
+    o.push(opt("chatHank", "Talk to Hank", "Fence philosophy and pigeon commentary."));
+    o.push(opt("oddJob", "Odd job: Hank's fence", "3 hours, +$35. The fence will outlive us all.",
+      S.oddJobsToday >= 2, "No more odd jobs today."));
+    o.push(opt("apologiseHank", "Apologise to Hank", "For whatever it was. He'll pretend not to remember, kindly."));
+    o.push(opt("fightHank", "Pick a fight with Hank", "He's 68 and built like a fence post. This is a bad plan with witnesses."));
+  } else if (ctx === "hard") {
+    o = hardOptions();
+  }
+  // Always-available lifelines, whatever the situation:
+  if (S.pendingFine > 0 && ctx !== "hard") {
+    o.push(opt("payFine", "Pay Officer Dana's fine ($" + S.pendingFine + ")", "Settle it and let the heat cool.", S.money < S.pendingFine, "Not enough money — community service is the other door."));
+    o.push(opt("communityService", "Community service instead", "3 hours sweeping Pigeon Park in the VOLUNTEER vest. Heat drops faster."));
+  }
+  return o;
+}
+function findOption(id) {
+  var ctxs = ["apartment","job","meeting","store","park","dumpster","dee","landlord","skeeter","rosa","hank","hard"];
+  for (var i = 0; i < ctxs.length; i++) {
+    var list = optionsFor(ctxs[i]);
+    for (var j = 0; j < list.length; j++) if (list[j].id === id) return list[j];
+  }
+  return null;
+}
+/* ---------- actions: every choice lands somewhere real ---------- */
+function done(title, body, ach, extra) {
+  var r = { ok: true, title: title, body: body, achievement: ach || null, report: S.lastReport };
+  if (extra) for (var k in extra) r[k] = extra[k];
+  var p = maybePassOut();
+  if (p && !r.slept) { r.passedOut = true; r.body += "\n\n...and that's the day. You ran out of energy and slept where you stood."; }
+  save(); return r;
+}
+function act(id, arg) {
+  arg = arg || {};
+  var known = findOption(id);
+  if (!known) return { ok: false, title: "Hmm", body: "That option isn't on the table right now." };
+  if (known.locked) return { ok: false, locked: true, title: "Not available", body: known.lockReason };
+  var ach = null, r;
+  switch (id) {
+    case "sleepBed": r = sleep("bed"); return done("Morning", morningText(r), r.achievement, { slept: "bed", news: r.news });
+    case "dumpsterSleep": r = sleep("dumpster"); return done("Morning, alley edition", morningText(r), r.achievement, { slept: "dumpster", news: r.news });
+    case "benchSleep": r = sleep("bench"); return done("Morning, park edition", morningText(r), r.achievement, { slept: "bench", news: r.news });
+    case "rest": advance(2, 0); S.energy = clamp(S.energy + 15, 0, 100);
+      return done("Rested", "Two hours of ceiling-staring and quiet. Energy +15. The ceiling had no notes.");
+    case "mirror": advance(0.25, 0);
+      return done("The mirror", pick(["\"Still here,\" you tell the mirror. The mirror, to its credit, agrees.",
+        "You look like someone mid-story. Not the end of one. Mid.",
+        "Same face. Slightly more evidence behind the eyes than last month."]));
+    case "eatSnack": S.snacks--; S.energy = clamp(S.energy + 20, 0, 100); advance(0.25, 0);
+      return done("Snack", "Cupboard snack demolished. Energy +20. Fine dining is a state of mind.");
+    case "payRent": {
+      var due = S.rentOwed + (S.evicted ? 30 : 0);
+      if (S.money < due) return { ok: false, title: "Not enough yet",
+        body: "You need $" + due + " and have $" + S.money + ". Options that always work: a shift, odd jobs (up to 2 a day), returning cans, or asking someone for help. Mrs. Marlowe would rather hear the plan than silence." };
+      S.money -= due; var wasEvicted = S.evicted;
+      S.rentOwed = 0; S.rentOverdueDays = 0; S.evicted = false; S.rentPaidCount++;
+      bumpTrust("landlord", 8); ach = unlock("rentDay");
+      report(wasEvicted ? "Key back in hand" : "Rent paid",
+        "Paid $" + due + " to Mrs. Marlowe." + (wasEvicted ? " She handed the key back with a nod that contained multitudes." : " She wrote the receipt in handwriting from another century."),
+        "Money earned got pointed at the roof before anything else.",
+        "$" + due + " out. Roof: kept. " + (wasEvicted ? "Apartment: yours again." : ""),
+        "Next rent lands day " + S.rentDueDay + ". Work, odd jobs and cans all feed that number.",
+        "Nothing to repair. This is what rebuilding looks like — unglamorous and real.");
+      advance(0.5, 0);
+      return done("Rent paid", "Mrs. Marlowe: \"Good. I prefer boring tenants.\" From her, that's a love letter.", ach);
+    }
+    case "work": {
+      advance(6, 35); S.money += S.wage; S.shifts++; S.workedToday = true;
+      bumpTrust("boss", 3);
+      if (S.warnings > 0 && S.shifts % 3 === 0) S.warnings--; // clean shifts earn warnings back down
+      ach = unlock("firstPay");
+      note("Worked a shift", "Six hours at " + S.jobName + ". +$" + S.wage + ". Sal grunted approvingly, which is his love language.");
+      return done("Shift done", "Six hours, +$" + S.wage + ". Sal: \"See? Was that so hard?\" It was medium-hard. You did it anyway.", ach);
+    }
+    case "callIn": S.calledInToday = true; bumpTrust("boss", -4); advance(0.25, 0);
+      note("Called in", "You called Sal before the shift. He sighed like a deflating parade float, but a call beats a no-show every time.");
+      return done("Called in", "Sal: \"Fine. Thanks for calling, at least.\" Small trust cost, no warning. The day is yours to spend well or weirdly.");
+    case "skipShift": advance(2, 0);
+      return done("Skipped the shift", "No call, no show. The hours feel free right up until they send the invoice — warnings land at day's end. Sal covers your spot and remembers.");
+    case "talkBoss": social(); advance(0.5, 0);
+      return done("Big Sal", pick(["Sal: \"Show up, do the work, go home. That's the whole religion.\"",
+        "Sal: \"I don't need perfect. I need present. Present I can work with.\"",
+        "Sal tells you about the winter of '09 for the fourth time. It improves with each telling."]));
+    case "apologiseBoss": social(); S.bossApologised = true; bumpTrust("boss", 18); advance(0.5, 0);
+      report("Apologised to Sal", "You told Sal the truth about the no-shows. No excuses. He listened with his arms crossed, which for Sal is basically a hug.",
+        "Owning it is the only version he respects.", "Pride, mostly. It was load-bearing pride, too.",
+        "Asking for another chance is now on the table.", "Showing up on time, repeatedly, is the rest of the repair.");
+      return done("Said it plain", "Sal: \"Huh. Most people just disappear.\" Trust up. The door is cracked open.");
+    case "askRehire": social(); S.employed = true; S.warnings = 1; S.jobName = "Sal's Builders"; S.wage = WAGE; advance(0.5, 0);
+      ach = unlock("comeback");
+      report("Second chance", "Sal rehired you, on probation: one warning already on the books, so the margin is thin.",
+        "You apologised and faced it instead of vanishing.", "The margin for no-shows is now very small.",
+        "Show up, or call in. Those are the two moves that keep this.",
+        "Clean shifts slowly clear the warning. Rebuilding, one shift at a time.");
+      return done("Rehired", "Sal: \"Don't make me regret it.\" You won't. Probably. One day at a time.", ach);
+    case "attend": {
+      advance(1.5, 5); S.meetings++; social(); bumpSupport(6);
+      if (S.meetings % 2 === 0) S.skills.pause++;
+      ach = unlock("firstMeet");
+      var extra = "";
+      if (S.deeApologyPending) {
+        S.deeApologyPending = false; S.deeNotAnswering = false; bumpTrust("dee", 12); bumpSupport(8);
+        ach = unlock("amends") || ach;
+        report("Dee answered", "Dee saw you walk into the meeting and, after, actually talked to you. \"Okay,\" she said. \"We're okay. Don't do the lying thing again — I'm too old to fact-check friends.\"",
+          "The apology said it; showing up proved it.", "Some pride. Worth every cent.",
+          "Dee's back in your corner — calls, help, hard moments all reopen.",
+          "Repaired. Keep it that way with the unedited version of events.");
+        extra = "\n\nDee talked to you after. You're okay again — apology plus showing up did it.";
+      }
+      note("Went to a meeting", "Chairs, coffee, people telling the truth in a room built for it. Support +6.");
+      return done("Meeting", "An hour and a half of people being honest on purpose. It rubs off." + extra, ach);
+    }
+    case "cookies": S.cookiesDay = S.day; S.energy = clamp(S.energy + 10, 0, 100); social(); advance(0.5, 0);
+      return done("Coffee and cookies", "The coffee could strip paint. The cookies could end wars. Energy +10, free.");
+    case "askHelpMeeting": social(); advance(1, 0); ach = unlock("askedHelp");
+      S.employed = true; S.warnings = 0; S.jobName = "Corner Store stockroom"; S.wage = STORE_WAGE;
+      report("The room came through", "You asked about work and three people had ideas before the coffee cooled. Priya at the Corner Store needs a stockroom hand: $" + STORE_WAGE + " a shift, starting tomorrow.",
+        "You asked, out loud, in a room full of people who've needed the same thing.",
+        "Nothing but the asking, which felt expensive and wasn't.",
+        "Shifts at the store, plus odd jobs and cans on the side.",
+        "Nothing to repair. This is the network doing what it's for.");
+      return done("New job", "Stockroom at the Corner Store, $" + STORE_WAGE + " a shift. Asking worked. It keeps doing that.", ach);
+    case "buyMeal": S.money -= 8; S.energy = clamp(S.energy + 35, 0, 100); advance(0.5, 0);
+      return done("Hot meal", "The legendary burrito. Energy +35. Priya: \"Eat. You look like a before picture.\"");
+    case "buySnack": S.money -= 4; S.snacks++; advance(0.25, 0);
+      return done("Snack bought", "Into the cupboard it goes. Future you says thanks.");
+    case "returnCans": advance(1, 5); S.money += 5; S.cansReturned++;
+      if (S.cansReturned >= 5) ach = unlock("canDo");
+      return done("Cans returned", "A bag of cans becomes $5. Priya salutes with a price gun. This door never locks.", ach);
+    case "donuts": S.donutsDay = S.day; S.energy = clamp(S.energy + 15, 0, 100); advance(0.25, 0);
+      return done("Day-old donuts", "Behind the store, the donut box of destiny. Energy +15. A raccoon nodded at you like a colleague.");
+    case "oddJob": advance(3, 20); S.money += 35; S.oddJobs++; S.oddJobsToday++; social();
+      note("Odd job done", "Three hours of honest work for $35. The block always has something that needs doing.");
+      return done("Odd job", "+$35. Somebody's fence/garden/shelves are better than they were, and so is your wallet.");
+    case "practiceSkill": {
+      var skill = arg.skill || lowestSkill();
+      advance(1, 5); S.skills[skill]++;
+      var lines = { breathe: "Slow breaths under the trees. In for four, out for six. The pigeons are unimpressed, which is calming.",
+        pause: "You practised the pause: notice, name it, wait ten seconds before reacting. Ten seconds is a door.",
+        call: "You rehearsed actually calling someone before it gets bad, not after. Revolutionary.",
+        write: "You wrote it down instead of carrying it around. Paper holds things so your head doesn't have to.",
+        move: "You walked the park loop fast enough to change the channel in your head. Movement is a mood tool." };
+      note("Practised: " + skill, lines[skill] + " (Level " + S.skills[skill] + " — more options in hard moments.)");
+      return done("Skill practised: " + skill, lines[skill] + "\n\nLevel " + S.skills[skill] + ". Hard moments now have one more door in them.");
+    }
+    case "peopleWatch": advance(1, 0);
+      if (rng() < 0.45) { S.hardMoment = "shove"; save();
+        return done("A shove out of nowhere", "A stranger shoulders past you hard, looking for a reaction. \"Watch it.\" Your blood does the thing blood does. This is a hard moment — how do you answer it?",
+          null, { hardMoment: "shove" });
+      }
+      return done("People-watching", pick(["Two chess hustlers, one pigeon with a french fry bigger than its ambitions, and an old couple sharing one earbud each. The block is alright.",
+        "Gerald the pigeon has a nemesis now. It's another pigeon. The drama sustains you."]));
+    case "explore": advance(1, 5);
+      if (rng() < 0.4) { S.money += 3; return done("Explore", "Under a bench: $3 in change and a button that says WORLD'S OKAYEST. You keep both."); }
+      return done("Explore", "You found the good tree, the quiet corner, and a mural of a raccoon in a tiny hat. Art is everywhere if you walk slow.");
+    case "admire": advance(0.25, 0);
+      return done("THE DUMPSTER", "Behold: eight feet of forest-green steel, lid ajar like a cathedral door, smelling faintly of rain and old cardboard. Generations of raccoons have held services here. Skeeter calls it 'the green cathedral'. He is not wrong.");
+    case "hide": advance(2, 0); S.energy = clamp(S.energy + 10, 0, 100);
+      return done("Hidden", "Two hours in the green cathedral. Nobody found you. Nobody was looking, which is its own information. Energy +10, problems unchanged but postponed.");
+    case "honestDee": social(); S.deeAskedDay = S.day; bumpTrust("dee", 4); bumpSupport(3); advance(0.5, 0);
+      return done("The unedited version", "You told Dee how it actually is. She nodded like someone who's heard her own version. \"Okay. Now we know what we're working with.\" Trust up.");
+    case "lieDee": social(); S.deeAskedDay = S.day; S.liePendingDiscovery = true; advance(0.5, 0);
+      note("Told Dee everything's fine", "It came out smooth and easy. Somewhere, a fact is travelling toward Dee by another road.");
+      return done("Everything's fine (allegedly)", "Dee smiled, relieved. The lie sits in your pocket like a phone about to buzz.");
+    case "apologiseDee": social(); S.deeApologyPending = true; bumpTrust("dee", 8); advance(0.5, 0);
+      report("Apologised to Dee", "You found Dee and owned the lie without decorating it. She listened. \"Okay,\" she said. \"Show me at the meeting. Words are the deposit; showing up is the payment.\"",
+        "You chose the hard conversation over the comfortable silence.",
+        "Pride, and an afternoon of dread beforehand.",
+        "Attend a meeting and the repair completes — she'll answer again.",
+        "Halfway repaired. The showing-up half is yours to do.");
+      return done("Apology delivered", "Dee: \"Show me at the meeting.\" Half the repair is words. The other half has chairs and coffee.");
+    case "hangOutDee": social(); bumpTrust("dee", 3); bumpSupport(5); advance(2, 5);
+      return done("Normal life with Dee", "Coffee, a walk, complaining about the price of eggs like civilians. Support +5. This is the stuff the net is made of.");
+    case "askHelpDee": social(); S.loanOwed = 40; S.loanDay = S.day; S.money += 40; bumpSupport(4); advance(0.5, 0);
+      ach = unlock("askedHelp");
+      report("Asked Dee for help", "Dee lent you $40 without a lecture, which is her whole style. \"Pay me back when it's real, not when it's convenient to promise.\"",
+        "You asked before it became an emergency. That's the skill.",
+        "You owe $40 and a thank-you. Both are payable.",
+        "Work, odd jobs, cans — then repay her and the trust compounds.",
+        "Nothing broken. Asking is maintenance, not damage.");
+      return done("Dee helped", "+$40, owed back to Dee. She made it easy, which somehow makes you want to repay it faster.", ach);
+    case "repayDee": social(); S.money -= S.loanOwed; S.loanOwed = 0; bumpTrust("dee", 8); advance(0.25, 0);
+      return done("Repaid Dee", "Loop closed. Dee: \"See? That's why I said yes.\" Trust up.");
+    case "honestRent": social(); bumpTrust("landlord", 8); advance(0.5, 0);
+      if (S.rentOwed > 0) { S.extensionUntil = S.day + 3; S.rentOverdueDays = Math.min(S.rentOverdueDays, 1);
+        report("Straight talk with Mrs. Marlowe", "You told her exactly where things stand and the plan to fix it. She studied you over her glasses. \"Three extra days. And updates, not silence. Silence is what gets people evicted.\"",
+          "Honesty plus a plan is the combination she respects.", "Pride. Again. It's always pride.",
+          "Earn toward the $" + S.rentOwed + " — shifts, odd jobs, cans, or ask for help.",
+          "Trust actually went UP. Straight talk does that with her.");
+        return done("Extension granted", "Three extra days, and her trust went up, not down. Straight talk works on Mrs. Marlowe.");
+      }
+      return done("Straight talk", "Mrs. Marlowe appreciates being kept in the loop. Trust up. She offered tea that could wake the dead.");
+    case "lieRent": social(); S.landlordLiePending = true; advance(0.5, 0);
+      return done("A story for Mrs. Marlowe", "A cousin, a cheque, a bank delay — she nodded slowly, writing something down. She verifies. She always verifies.");
+    case "avoidRent": advance(1, 5); bumpTrust("landlord", -5);
+      return done("Avoided her", "You took the long way around. The rent took the short way and waited for you at home. Her trust slipped a little — silence reads as a message.");
+    case "chatLandlord": social(); bumpTrust("landlord", 2); advance(0.5, 0);
+      return done("Mrs. Marlowe", pick(["\"Forty years I've rented that unit. You're not the worst. Don't let it go to your head.\"",
+        "She tells you about the tenant who kept a goat. \"A quiet goat. I almost allowed it.\""]));
+    case "deal": advance(1, 5); S.money += 80; bumpHeat(25); bumpTrust("skeeter", 5); S.skeeterDealDay = S.day;
+      report("Skeeter's deal", "An hour of moving unlabelled boxes from a van to a garage. $80 cash, no questions — which is exactly the problem. Someone saw the van. Word travels.",
+        "Quick money was on offer and the rent clock was ticking in your head.",
+        "+$80. Legal heat +25. If heat passes 60, Officer Dana gets involved.",
+        "Quiet days cool the heat down. Honest money spends the same and sleeps better.",
+        "Heat decays every day you keep things boring. Boring is a strategy.");
+      return done("Deal done", "+$80, heat +25. Skeeter vanished like a rumour. The money is real; so is the attention.");
+    case "declineDeal": social(); bumpTrust("skeeter", 4); advance(0.25, 0);
+      return done("Passed", "\"Not today, Skeeter.\" He shrugged, almost respectful. \"Your loss. Also possibly your gain. I contain multitudes.\"");
+    case "chatSkeeter": social(); advance(0.5, 0);
+      return done("Skeeter", pick(["Skeeter: \"I had a legit job once. Sold shoes. Feet are a lot, man.\"",
+        "Skeeter knows every shortcut on the block, including three that are longer."]));
+    case "fightSkeeter": return fight("skeeter", "Skeeter");
+    case "fightHank": return fight("hank", "Hank");
+    case "soup": S.soupDay = S.day; S.energy = clamp(S.energy + 25, 0, 100); social(); bumpTrust("rosa", 3); advance(0.5, 0);
+      return done("Rosa's soup", "It fixes things soup shouldn't be able to fix. Energy +25. Rosa: \"Eat. Then tell me everything, but the short version.\"");
+    case "chatRosa": social(); bumpTrust("rosa", 3); bumpSupport(3); advance(0.5, 0);
+      return done("Rosa", pick(["Rosa: \"You are not a problem to solve, mijo. You are a person having a season.\"",
+        "Rosa's gossip is 90% concern wearing a hat. Support +3."]));
+    case "askHelpRosa": social(); advance(1, 0); ach = unlock("askedHelp");
+      if (!S.employed) { S.employed = true; S.warnings = 0; S.jobName = "Corner Store stockroom"; S.wage = STORE_WAGE;
+        report("Rosa made a call", "Rosa phoned Priya at the Corner Store and vouched for you in the tone of a woman not to be argued with. Stockroom job, $" + STORE_WAGE + " a shift.",
+          "You asked, and Rosa's word carries weight on this block.", "A debt of gratitude, payable in garden help and honesty.",
+          "Shifts, odd jobs, cans — the usual honest machinery.", "Nothing to repair. This is the net working.");
+        return done("Rosa came through", "A job at the Corner Store stockroom. Asking worked. Again. Suspicious pattern.", ach);
+      }
+      S.money += 30; bumpTrust("rosa", 2);
+      return done("Rosa helped", "Rosa pressed $30 into your hand. \"For the rent. You will help in the garden and we are even.\" Asking worked.", ach);
+    case "chatHank": social(); bumpTrust("hank", 3); bumpSupport(2); advance(0.5, 0);
+      return done("Hank", pick(["Hank: \"A fence is just a wall that admits it's mostly air. People could learn.\"",
+        "Hank rates the pigeons. Gerald is winning. Gerald is always winning."]));
+    case "apologiseHank": social(); bumpTrust("hank", 8); bumpHeat(-5); advance(0.5, 0);
+      return done("Apologised to Hank", "Hank waved it off like smoke. \"We're square. Hold this fence post.\" Trust up, heat down a touch.");
+    case "payFine": S.money -= S.pendingFine; S.pendingFine = 0; bumpHeat(-20); advance(0.5, 0);
+      return done("Fine paid", "Officer Dana: \"Appreciate it. Keep it boring out there.\" Heat down.");
+    case "communityService": advance(3, 20); S.pendingFine = 0; bumpHeat(-30); social();
+      return done("Community service", "Three hours sweeping Pigeon Park in the VOLUNTEER vest. Gerald supervised. Heat down a lot, park noticeably cleaner.");
+    case "hardWhiteKnuckle": advance(1, 25); S.hardMoment = null;
+      report("Rode it out solo", "You gritted through the hard moment alone. It passed — they do — but it took a chunk of you.",
+        "No skills or people were in reach, or you didn't reach for them.",
+        "Energy -25. No money lost, no heat gained.",
+        "Practising a skill in the park or building support adds doors for next time.",
+        "Nothing to repair. Surviving counts. It just costs more solo.");
+      return done("Rode it out", "It passed. It cost 25 energy and most of your afternoon's good mood, but it passed.");
+    case "hardBreathe": advance(0.5, 5); S.hardMoment = null; S.skills.breathe++;
+      report("Paused and breathed", "Slow breath, name it, let the wave crest and fall. The moment shrank back to its actual size.",
+        "You'd practised this in the park, so it was there when you needed it. Reps become reflexes.",
+        "Energy -5. That's it. That's the whole bill.",
+        "Keep practising and this door stays oiled.",
+        "Nothing to repair. This is the skill working as designed.");
+      return done("Breathed through it", "The wave passed over instead of through. Energy -5. Practise paid rent today.");
+    case "hardCall": advance(0.5, 0); S.hardMoment = null; social(); bumpSupport(4); bumpTrust("dee", 2);
+      report("Called Dee", "Dee picked up on the second ring. Ten minutes of her voice and the moment was just a moment again.",
+        "The support network was maintained, so it was there when you leaned on it.",
+        "Nothing. It cost nothing. That's the scandal of asking for help — it's mostly free.",
+        "Keep the net maintained: meetings, hangouts, honesty.",
+        "Nothing to repair.");
+      return done("Called Dee", "\"There you are,\" Dee said, like she'd been expecting the call. The moment passed.");
+    case "hardMeeting": advance(1.5, 5); S.hardMoment = null; S.meetings++; social(); bumpSupport(6);
+      return done("Went to a meeting", "Chairs, coffee, truth. The room did half the work, like it does. Support +6.");
+    case "hardGiveIn": advance(2, 30); S.money = Math.max(0, S.money - 25); S.hardMoment = null; bumpSupport(-4);
+      report("The old door", "You gave in to the old habit for an evening. It felt like relief for about twenty minutes and like a bill after that.",
+        "The moment was loud and the old door is always unlocked. That's not a character verdict; it's how habits work.",
+        "$25 and 30 energy gone, support a little thinner, tomorrow morning heavier.",
+        "Tomorrow still has a meeting, a shift, Dee, Rosa, the park. One evening doesn't confiscate any of that.",
+        "Repairable starting tomorrow morning: eat, sleep, show up somewhere honest. The story continues either way — you get a say in how.");
+      return done("The old door", "Twenty minutes of relief, then the bill. Tomorrow is still yours to spend differently — the meeting, the shift and Dee will all still be there.");
+    case "hardFight": S.hardMoment = null; return fight(null, "the stranger");
+    case "talkDee": return done("Dee", S.deeNotAnswering ? "Dee's around, but distant. The apology is the bridge; showing up at a meeting is walking across it."
+      : pick(["Dee: \"One day at a time is not a slogan, it's a scheduling system.\"",
+              "Dee: \"Call before it's a crisis. That's the whole trick. Before.\""]));
+    case "talkHank": return act("chatHank");
+    case "talkRosa": return act("chatRosa");
+    case "talkSkeeter": return act("chatSkeeter");
+  }
+  return { ok: false, title: "Hmm", body: "Nothing happened." };
+}
+function fight(who, name) {
+  advance(0.5, 15); bumpHeat(20);
+  if (who) bumpTrust(who, -20);
+  report("A fight with " + name,
+    "Words, then shoving, then a crowd of neighbours pretending not to watch. Nobody won anything worth framing.",
+    "The moment got loud and swinging felt faster than thinking.",
+    "Energy -15, legal heat +20" + (who ? ", " + name + "'s trust dropped" : "") + ". Heat past 60 brings Officer Dana and a fine.",
+    "Quiet days cool heat. An apology repairs trust faster than time does.",
+    "Repairable: apologise, keep days boring, let the heat fall.");
+  return done("Fight", "It was ugly and brief. Heat +20. The block saw. The block always sees.");
+}
+function lowestSkill() {
+  var best = "breathe";
+  for (var k in S.skills) if (S.skills[k] < S.skills[best]) best = k;
+  return best;
+}
+function pick(arr) { return arr[Math.floor(rng() * arr.length) % arr.length]; }
+function morningText(r) {
+  var t = "Day " + S.day + ". Energy " + S.energy + ", money $" + S.money + ".";
+  if (S.rentOwed > 0) t += " Rent owed: $" + S.rentOwed + ".";
+  if (r.news && r.news.length) t += "\n\n" + r.news.map(function (n) { return n.title + " — " + n.what; }).join("\n\n");
+  else t += " A quiet morning. The block is yours.";
+  return t;
+}
+function statsText() {
+  var lines = [
+    "Day " + S.day + ", " + fmtHour(S.hour) + "  ·  Money $" + S.money + "  ·  Energy " + S.energy + "/100  ·  Snacks " + S.snacks,
+    "Job: " + (S.employed ? S.jobName + " ($" + S.wage + "/shift, warnings " + S.warnings + "/3)" : "none right now — odd jobs, cans and job leads all still work"),
+    "Rent: " + (S.evicted ? "EVICTED — pay $" + S.rentOwed + " + $30 re-key to Mrs. Marlowe to get the key back"
+              : S.rentOwed > 0 ? "$" + S.rentOwed + " owed" : "paid up, next due day " + S.rentDueDay),
+    "Support network: " + S.support + "/100" + (S.isolatedDays >= 2 ? " (isolated " + S.isolatedDays + " days — it's thinning)" : ""),
+    "Legal heat: " + S.heat + "/100" + (S.pendingFine ? "  ·  fine pending: $" + S.pendingFine : ""),
+    "Skills: breathe " + S.skills.breathe + " · pause " + S.skills.pause + " · call " + S.skills.call + " · write " + S.skills.write + " · move " + S.skills.move,
+    "Meetings attended: " + S.meetings + "  ·  Shifts worked: " + S.shifts + "  ·  Odd jobs: " + S.oddJobs + "  ·  Dumpster nights: " + S.dumpsterNights,
+    "",
+    "People (trust):"
+  ];
+  for (var k in NPCS) lines.push("  " + NPCS[k].name + " — " + NPCS[k].role + ": " + S.trust[k] + " (" + trustWord(S.trust[k]) + ")" +
+    (k === "dee" && S.deeNotAnswering ? " — not answering right now" : ""));
+  var achs = Object.keys(S.achievements);
+  lines.push("", "Achievements: " + (achs.length ? achs.map(function (a) { return ACH[a].title; }).join(" · ") : "none yet. The dumpster beckons, allegedly."));
+  return lines.join("\n");
+}
+/* ---------- the town: canvas, movement, panels ---------- */
+var WORLD = { w: 1600, h: 1150 };
+var BUILDINGS = [
+  { x: 120, y: 110, w: 300, h: 230, roof: "#2e5c3a", wall: "#17351f", sign: "APARTMENTS", sub: "your place (mostly)" },
+  { x: 650, y: 90,  w: 300, h: 210, roof: "#3a6b4f", wall: "#1b3d28", sign: "MEETING HALL", sub: "coffee & truth" },
+  { x: 1150, y: 100, w: 340, h: 250, roof: "#8a5a2b", wall: "#3d2c17", sign: "SAL'S BUILDERS", sub: "hard hats & harder stares" },
+  { x: 1150, y: 650, w: 320, h: 220, roof: "#7a3b4f", wall: "#33191f", sign: "CORNER STORE", sub: "Priya's. burritos." },
+  { x: 660, y: 640, w: 300, h: 330, roof: "#222", wall: "#141414", sign: "THE ALLEY", sub: "home of THE DUMPSTER" }
+];
+var TREES = [[180,700],[300,660],[460,720],[560,660],[150,880],[520,900],[420,980],[240,1000],[1050,520],[560,470],[90,520],[1020,980]];
+var keys = {}, target = null, panelOpen = false, started = false;
+var cv = null, ctx2 = null;
+
+function $(id) { return document.getElementById(id); }
+function nearestTarget() {
+  var best = null, bd = 95;
+  PLACES.forEach(function (p) {
+    var d = Math.hypot(S.px - p.x, S.py - p.y);
+    if (d < bd) { bd = d; best = { name: p.name, ctx: p.ctx }; }
+  });
+  for (var k in NPCS) {
+    var n = NPCS[k], d2 = Math.hypot(S.px - n.x, S.py - n.y);
+    if (d2 < 70 && d2 < bd + 20) { best = { name: n.name, ctx: n.ctx }; bd = d2; }
+  }
+  return best;
+}
+function collides(x, y) {
+  if (x < 24 || y < 24 || x > WORLD.w - 24 || y > WORLD.h - 24) return true;
+  for (var i = 0; i < BUILDINGS.length; i++) {
+    var b = BUILDINGS[i];
+    if (b.sign === "THE ALLEY") continue; // the alley is walkable, obviously
+    if (x > b.x - 12 && x < b.x + b.w + 12 && y > b.y - 12 && y < b.y + b.h + 12) return true;
+  }
+  return false;
+}
+function stepPlayer(dt) {
+  if (panelOpen || !started) return;
+  var vx = 0, vy = 0, sp = 230;
+  if (keys.left) vx -= 1; if (keys.right) vx += 1;
+  if (keys.up) vy -= 1; if (keys.down) vy += 1;
+  if (vx || vy) target = null;
+  else if (target) {
+    var dx = target.x - S.px, dy = target.y - S.py, d = Math.hypot(dx, dy);
+    if (d < 8) target = null; else { vx = dx / d; vy = dy / d; }
+  }
+  if (!vx && !vy) return;
+  var m = Math.hypot(vx, vy); vx /= m; vy /= m;
+  var nx = S.px + vx * sp * dt, ny = S.py + vy * sp * dt;
+  if (!collides(nx, S.py)) S.px = nx;
+  if (!collides(S.px, ny)) S.py = ny;
+}
+function draw() {
+  if (!ctx2) return;
+  var W = cv.width, H = cv.height;
+  var camX = clamp(S.px - W / 2, 0, Math.max(0, WORLD.w - W));
+  var camY = clamp(S.py - H / 2, 0, Math.max(0, WORLD.h - H));
+  if (WORLD.w < W) camX = (WORLD.w - W) / 2;
+  if (WORLD.h < H) camY = (WORLD.h - H) / 2;
+  ctx2.fillStyle = "#0d2413"; ctx2.fillRect(0, 0, W, H); // grass, Thanatos-dark
+  ctx2.save(); ctx2.translate(-camX, -camY);
+  // park
+  ctx2.fillStyle = "#14401f"; ctx2.fillRect(80, 620, 520, 430);
+  ctx2.fillStyle = "#1d5c2e"; ctx2.fillRect(80, 620, 520, 26);
+  ctx2.fillStyle = "#c9f2cf"; ctx2.font = "bold 20px Trebuchet MS"; ctx2.fillText("PIGEON PARK", 100, 660);
+  ctx2.fillStyle = "#8fb896"; ctx2.font = "13px Trebuchet MS"; ctx2.fillText("Gerald the pigeon presides", 100, 680);
+  // roads
+  ctx2.fillStyle = "#1a1a22"; ctx2.fillRect(0, 430, WORLD.w, 90); ctx2.fillRect(990, 0, 90, WORLD.h);
+  ctx2.fillStyle = "#ffd54f";
+  for (var i = 0; i < WORLD.w; i += 70) ctx2.fillRect(i, 472, 34, 5);
+  for (var j = 0; j < WORLD.h; j += 70) ctx2.fillRect(1032, j, 5, 34);
+  // buildings
+  BUILDINGS.forEach(function (b) {
+    ctx2.fillStyle = b.wall; ctx2.fillRect(b.x, b.y, b.w, b.h);
+    ctx2.fillStyle = b.roof; ctx2.fillRect(b.x - 6, b.y - 6, b.w + 12, 44);
+    ctx2.strokeStyle = "#3fae5a"; ctx2.lineWidth = 2; ctx2.strokeRect(b.x, b.y, b.w, b.h);
+    ctx2.fillStyle = "#e8f5e9"; ctx2.font = "bold 19px Trebuchet MS"; ctx2.fillText(b.sign, b.x + 14, b.y + 26);
+    ctx2.fillStyle = "#9fc7a5"; ctx2.font = "13px Trebuchet MS"; ctx2.fillText(b.sub, b.x + 14, b.y + 62);
+    ctx2.fillStyle = "#ffd54f"; // lit windows
+    for (var wx = b.x + 24; wx < b.x + b.w - 30; wx += 56)
+      for (var wy = b.y + 90; wy < b.y + b.h - 40; wy += 56)
+        if ((wx + wy) % 3 !== 0) ctx2.fillRect(wx, wy, 26, 32);
+  });
+  // THE DUMPSTER, with undeserved grandeur
+  ctx2.fillStyle = "#14532d"; ctx2.fillRect(760, 880, 130, 74);
+  ctx2.fillStyle = "#1d7a43"; ctx2.fillRect(752, 862, 146, 24);
+  ctx2.strokeStyle = "#ffd54f"; ctx2.lineWidth = 3; ctx2.strokeRect(760, 880, 130, 74);
+  ctx2.fillStyle = "#ffd54f"; ctx2.font = "bold 15px Trebuchet MS"; ctx2.fillText("THE DUMPSTER", 762, 924);
+  ctx2.font = "11px Trebuchet MS"; ctx2.fillText("est. forever · raccoons welcome", 752, 972);
+  // bench + trees
+  ctx2.fillStyle = "#8a5a2b"; ctx2.fillRect(300, 820, 90, 16); ctx2.fillRect(300, 846, 90, 8);
+  TREES.forEach(function (t) {
+    ctx2.fillStyle = "#5d4037"; ctx2.fillRect(t[0] - 5, t[1], 10, 26);
+    ctx2.fillStyle = "#1d7a43"; ctx2.beginPath(); ctx2.arc(t[0], t[1] - 18, 30, 0, 7); ctx2.fill();
+    ctx2.fillStyle = "#2e9e57"; ctx2.beginPath(); ctx2.arc(t[0] - 12, t[1] - 30, 19, 0, 7); ctx2.fill();
+  });
+  // place markers
+  PLACES.forEach(function (p) {
+    ctx2.fillStyle = "rgba(255,213,79,.9)"; ctx2.beginPath(); ctx2.arc(p.x, p.y, 6, 0, 7); ctx2.fill();
+  });
+  // NPCs
+  var tNow = (typeof performance !== "undefined" && performance.now) ? performance.now() / 600 : 0;
+  for (var k in NPCS) {
+    var n = NPCS[k], bob = Math.sin(tNow + n.x) * 3;
+    ctx2.fillStyle = n.color; ctx2.beginPath(); ctx2.arc(n.x, n.y + bob, 15, 0, 7); ctx2.fill();
+    ctx2.fillStyle = "#f5deb3"; ctx2.beginPath(); ctx2.arc(n.x, n.y - 16 + bob, 9, 0, 7); ctx2.fill();
+    ctx2.fillStyle = "#e8f5e9"; ctx2.font = "bold 13px Trebuchet MS";
+    ctx2.fillText(n.name, n.x - ctx2.measureText(n.name).width / 2, n.y + 34 + bob);
+  }
+  // player: green hood, obviously
+  ctx2.fillStyle = "#3fae5a"; ctx2.beginPath(); ctx2.arc(S.px, S.py, 16, 0, 7); ctx2.fill();
+  ctx2.fillStyle = "#0d2413"; ctx2.beginPath(); ctx2.arc(S.px, S.py - 4, 10, 0, 7); ctx2.fill();
+  ctx2.fillStyle = "#7bd98a"; ctx2.beginPath();
+  ctx2.arc(S.px - 4, S.py - 5, 2.4, 0, 7); ctx2.arc(S.px + 4, S.py - 5, 2.4, 0, 7); ctx2.fill();
+  ctx2.fillStyle = "#e8f5e9"; ctx2.font = "bold 13px Trebuchet MS"; ctx2.fillText("YOU", S.px - 14, S.py + 34);
+  if (target) { ctx2.strokeStyle = "#ffd54f"; ctx2.beginPath(); ctx2.arc(target.x, target.y, 10, 0, 7); ctx2.stroke(); }
+  ctx2.restore();
+  // vignette of night at the edges
+  ctx2.fillStyle = "rgba(0,0,0,.18)"; ctx2.fillRect(0, 0, W, 10); ctx2.fillRect(0, H - 10, W, 10);
+}
+function refreshHUD() {
+  $("hDay").textContent = "Day " + S.day + " · " + fmtHour(S.hour);
+  $("hMoney").textContent = "$" + S.money;
+  $("hEnergy").textContent = "Energy " + Math.round(S.energy);
+  $("hEnergy").className = "chip" + (S.energy < 25 ? " warn" : "");
+  $("hSupport").textContent = "Support " + S.support;
+  var heat = $("hHeat");
+  heat.style.display = S.heat > 0 ? "" : "none";
+  heat.textContent = "Heat " + S.heat; heat.className = "chip" + (S.heat >= 60 ? " hot" : " warn");
+  var rent = $("hRent");
+  if (S.evicted) { rent.style.display = ""; rent.textContent = "Evicted — $" + S.rentOwed + "+ owed"; rent.className = "chip hot"; }
+  else if (S.rentOwed > 0) { rent.style.display = ""; rent.textContent = "Rent owed $" + S.rentOwed; rent.className = "chip warn"; }
+  else { rent.style.display = ""; rent.textContent = "Rent day " + S.rentDueDay; rent.className = "chip"; }
+  var near = started ? nearestTarget() : null;
+  var pr = $("prompt");
+  if (near && !panelOpen) { pr.style.display = "block"; pr.textContent = near.name + " — tap ACT"; }
+  else pr.style.display = "none";
+  $("bAct").textContent = near ? "Go: " + near.name : "Look around";
+}
+function reportHTML(r) {
+  if (!r || !r.what) return "";
+  var h = '<div class="report">';
+  h += "<b>What happened:</b> " + esc(r.what);
+  if (r.why) h += "<br><b>Why:</b> " + esc(r.why);
+  if (r.cost) h += "<br><b>Cost / gain:</b> " + esc(r.cost);
+  if (r.options) h += "<br><b>Options left:</b> " + esc(r.options);
+  if (r.repair) h += "<br><b>Repair:</b> " + esc(r.repair);
+  return h + "</div>";
+}
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function showPanel(title, body, extraHTML, options) {
+  panelOpen = true;
+  $("pTitle").textContent = title;
+  $("pBody").textContent = body || "";
+  $("pExtra").innerHTML = extraHTML || "";
+  var box = $("pOpts"); box.innerHTML = "";
+  (options || []).forEach(function (o) {
+    var b = document.createElement("button");
+    b.className = "opt" + (o.locked ? " locked" : "");
+    b.innerHTML = esc(o.label) + (o.locked ? "<small>" + esc(o.lockReason) + "</small>"
+                                           : (o.desc ? "<small>" + esc(o.desc) + "</small>" : ""));
+    if (!o.locked) b.onclick = function () { o.onPick(); };
+    box.appendChild(b);
+  });
+  $("overlay").classList.add("show");
+  refreshHUD();
+}
+function closePanel() { panelOpen = false; $("overlay").classList.remove("show"); refreshHUD(); save(); }
+function openContext(ctx) {
+  var titles = { apartment: "Your Apartment", job: "Sal's Builders", meeting: "Meeting Hall", store: "Corner Store",
+    park: "Pigeon Park", dumpster: "The Alley", dee: "Dee", landlord: "Mrs. Marlowe", skeeter: "Skeeter",
+    rosa: "Rosa", hank: "Hank", hard: "A Hard Moment" };
+  var bodies = {
+    apartment: S.evicted ? "Your door, someone else's lock. Two bags by Mrs. Marlowe's step. This is a chapter, not the book."
+      : "Small, yours, door that locks from your side. Rent next lands day " + S.rentDueDay + ".",
+    job: S.employed ? "Scaffolding, sawdust, Big Sal's stare. Warnings: " + S.warnings + "/3." : "The site goes on without you. Sal's around, though. So are second chances.",
+    meeting: "Folding chairs, strong coffee, people telling the truth on purpose.",
+    store: "Priya's Corner Store. Burritos, cans, day-old donuts out back. A full economy in one room.",
+    park: "Pigeon Park. Gerald presides. Skills get practised here; so does doing nothing, on purpose.",
+    dumpster: "The alley. THE DUMPSTER gleams greenly. Skeeter lurks with schemes.",
+    dee: S.deeNotAnswering ? "Dee's not answering. The apology is the bridge." : "Your friend from the meeting. The unedited version is always welcome here.",
+    landlord: "Mrs. Marlowe, clipboard in hand, forty years of tenants behind her eyes.",
+    skeeter: "Skeeter. Schemes, shortcuts, and the occasional accidental wisdom.",
+    rosa: "Rosa, neighbour, soup enthusiast, unofficial mayor of the block.",
+    hank: "Hank, fence philosopher, pigeon commentator.",
+    hard: "This is a hard moment. How you answer it is up to you — and what you've built decides what answers exist."
+  };
+  var opts = optionsFor(ctx).map(function (o) {
+    return { label: o.label, desc: o.desc, locked: o.locked, lockReason: o.lockReason,
+             onPick: function () { doAct(o.id, ctx); } };
+  });
+  opts.push({ label: "Walk away", desc: "No script says you have to decide right now.", onPick: closePanel });
+  showPanel(titles[ctx] || ctx, bodies[ctx] || "", "", opts);
+}
+function doAct(id, backCtx) {
+  var before = S.log.length;
+  var r = act(id);
+  var extra = "";
+  if (r.achievement) extra += '<div class="ach">🏆 <b>' + esc(r.achievement.title) + "</b><br>" + esc(r.achievement.desc) + "</div>";
+  var newReports = S.log.slice(before).filter(function (e) { return e.why; });
+  if (r.news) newReports = newReports.concat(r.news.filter(function (e) { return e.why; }));
+  newReports.slice(-2).forEach(function (e) { extra += reportHTML(e); });
+  var opts = [{ label: "Keep going", desc: "", onPick: function () {
+    if (r.hardMoment) openContext("hard"); else closePanel();
+  } }];
+  if (backCtx && !r.slept && !r.hardMoment) opts.push({ label: "Back to choices", desc: "", onPick: function () { openContext(backCtx); } });
+  showPanel(r.title, r.body, extra, opts);
+  refreshHUD();
+}
+function showJournal() {
+  var html = S.log.slice().reverse().map(function (e) {
+    return '<div class="jentry"><span class="jd">Day ' + e.day + '</span> <span class="jt">' + esc(e.title) + "</span><br>" +
+      esc(e.what) + (e.why ? "<br><b>Why:</b> " + esc(e.why) : "") + (e.cost ? "<br><b>Cost / gain:</b> " + esc(e.cost) : "") +
+      (e.options ? "<br><b>Options:</b> " + esc(e.options) : "") + (e.repair ? "<br><b>Repair:</b> " + esc(e.repair) : "") + "</div>";
+  }).join("") || "Nothing yet. Go make some choices.";
+  showPanel("Journal", "What happened, why, what it cost, what remains, how it can be repaired. No verdicts — just the record.",
+    html, [{ label: "Close", onPick: closePanel }]);
+}
+function showStats() {
+  showPanel("Stats & people", statsText(), "", [
+    { label: "Eat a snack (" + S.snacks + ")", desc: "+20 energy", locked: S.snacks <= 0, lockReason: "No snacks. The store sells them.", onPick: function () { doAct("eatSnack"); } },
+    { label: "New game (erase this life)", desc: "Fresh Day 1. The journal goes too.", onPick: function () {
+        newGame(); started = true; closePanel(); refreshHUD(); } },
+    { label: "Close", onPick: closePanel }
+  ]);
+}
+function showStart() {
+  var opts = [];
+  if (hasSave()) opts.push({ label: "Continue — Day " + S.day, desc: "Pick up this life where you left it.",
+    onPick: function () { started = true; closePanel(); } });
+  opts.push({ label: hasSave() ? "New game (erase saved life)" : "Start Day 1",
+    desc: "Small apartment, a job, a meeting hall, a dumpster of unusual grandeur.",
+    onPick: function () { newGame(); started = true; closePanel(); } });
+  showPanel("Recovery Life", "No Script, No Guarantees.\n\nOne small town block. A job, rent every 7 days, people who remember how you treat them, and choices that actually land. Nobody here is keeping a moral score — consequences are just consequences, and most damage can be repaired. Skills and people open doors that isolation closes.\n\nWalk with the d-pad, WASD/arrows, or tap where to go. Tap ACT near a place or person.",
+    "", opts);
+}
+function resize() {
+  if (!cv) return;
+  var stage = $("stage");
+  cv.width = (stage && stage.clientWidth) || 800;
+  cv.height = (stage && stage.clientHeight) || 520;
+}
+function init() {
+  cv = $("cv"); ctx2 = cv.getContext("2d");
+  load(); // continue an existing life if there is one; start panel offers New Game
+  resize();
+  if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("resize", resize);
+  var keymap = { ArrowLeft: "left", a: "left", A: "left", ArrowRight: "right", d: "right", D: "right",
+                 ArrowUp: "up", w: "up", W: "up", ArrowDown: "down", s: "down", S: "down" };
+  document.addEventListener("keydown", function (e) {
+    if (keymap[e.key]) { keys[keymap[e.key]] = true; if (e.preventDefault) e.preventDefault(); }
+    if ((e.key === "e" || e.key === "E" || e.key === "Enter") && started && !panelOpen) {
+      var n = nearestTarget(); if (n) openContext(n.ctx);
+    }
+  });
+  document.addEventListener("keyup", function (e) { if (keymap[e.key]) keys[keymap[e.key]] = false; });
+  [["dUp","up"],["dDown","down"],["dLeft","left"],["dRight","right"]].forEach(function (pair) {
+    var el = $(pair[0]);
+    el.addEventListener("pointerdown", function (e) { keys[pair[1]] = true; if (e.preventDefault) e.preventDefault(); });
+    el.addEventListener("pointerup", function () { keys[pair[1]] = false; });
+    el.addEventListener("pointerleave", function () { keys[pair[1]] = false; });
+    el.addEventListener("pointercancel", function () { keys[pair[1]] = false; });
+  });
+  cv.addEventListener("pointerdown", function (e) {
+    if (!started || panelOpen) return;
+    var rect = cv.getBoundingClientRect ? cv.getBoundingClientRect() : { left: 0, top: 0 };
+    var camX = clamp(S.px - cv.width / 2, 0, Math.max(0, WORLD.w - cv.width));
+    var camY = clamp(S.py - cv.height / 2, 0, Math.max(0, WORLD.h - cv.height));
+    if (WORLD.w < cv.width) camX = (WORLD.w - cv.width) / 2;
+    if (WORLD.h < cv.height) camY = (WORLD.h - cv.height) / 2;
+    target = { x: (e.clientX - rect.left) + camX, y: (e.clientY - rect.top) + camY };
+  });
+  $("bAct").addEventListener("click", function () {
+    if (!started) return;
+    var n = nearestTarget();
+    if (n) openContext(n.ctx);
+    else showPanel("The block", "Apartment, meeting hall, Sal's Builders, the Corner Store, Pigeon Park, and one legendary dumpster. Walk up to a place or a person and tap ACT.", "",
+      [{ label: "Keep walking", onPick: closePanel }]);
+  });
+  $("bJournal").addEventListener("click", showJournal);
+  $("bStats").addEventListener("click", showStats);
+  var last = 0;
+  function frame(ts) {
+    var dt = Math.min(0.05, last ? (ts - last) / 1000 : 0.016); last = ts;
+    stepPlayer(dt); draw(); refreshHUD();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  showStart();
+  refreshHUD();
+}
+/* Public API for the headless harness (and curious consoles). */
+var RL = {
+  get state() { return S; },
+  newGame: newGame, act: act, optionsFor: optionsFor, hardOptions: hardOptions,
+  save: save, load: load, hasSave: hasSave, statsText: statsText,
+  NPCS: NPCS, PLACES: PLACES, ACH: ACH, SAVE_KEY: SAVE_KEY, RENT: RENT
+};
+if (typeof window !== "undefined") window.RL = RL;
+init();
+</script>
+</body>
+</html>
