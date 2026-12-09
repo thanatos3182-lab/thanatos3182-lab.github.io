@@ -60,6 +60,7 @@
     <span class="chip" id="hSupport">Support 35</span>
     <span class="chip" id="hHeat" style="display:none">Heat 0</span>
     <span class="chip warn" id="hRent" style="display:none"></span>
+    <span class="chip hot" id="hWanted" style="display:none"></span>
   </div>
   <div id="stage">
     <canvas id="cv"></canvas>
@@ -89,7 +90,9 @@
 <script>
 "use strict";
 /* ============================================================
-   RECOVERY LIFE: No Script, No Guarantees — v0.2 (1999 top-down pixel town)
+   RECOVERY LIFE: No Script, No Guarantees — v0.3 (top-down open-world life sim)
+   The objective is not to become the richest, toughest, or most powerful
+   character. It is to build a life worth staying present for.
    Freedom of choice + realistic consequences + chances to rebuild.
    No morality police: every big outcome is reported as
    what happened / why / what it cost or gained / options left /
@@ -105,7 +108,9 @@ var NPCS = {
   landlord: { name: "Mrs. Marlowe",  role: "your landlord",               x: 270,  y: 400, color: "#ba68c8", ctx: "landlord" },
   skeeter:  { name: "Skeeter",       role: "questionable acquaintance",   x: 900,  y: 820, color: "#e57373", ctx: "skeeter" },
   rosa:     { name: "Rosa",          role: "neighbour, soup enthusiast",  x: 470,  y: 470, color: "#f48fb1", ctx: "rosa" },
-  hank:     { name: "Hank",          role: "neighbour, fence philosopher",x: 380,  y: 760, color: "#a1887f", ctx: "hank" }
+  hank:     { name: "Hank",          role: "neighbour, fence philosopher",x: 380,  y: 760, color: "#a1887f", ctx: "hank" },
+  flo:      { name: "Flo",           role: "diner owner, East Side",      x: 1984, y: 304, color: "#ffb74d", ctx: "flo" },
+  gus:      { name: "Gus",           role: "pawn broker, East Side",      x: 2528, y: 272, color: "#90a4ae", ctx: "gus" }
 };
 var PLACES = [ // tile-centre coords in the v0.2 town (TILE = 32)
   { id: "apartment", name: "Your Apartment",      x: 240,  y: 304, ctx: "apartment" },
@@ -113,7 +118,12 @@ var PLACES = [ // tile-centre coords in the v0.2 town (TILE = 32)
   { id: "meeting",   name: "Meeting Hall",        x: 1136, y: 304, ctx: "meeting" },
   { id: "store",     name: "Corner Store",        x: 1456, y: 944, ctx: "store" },
   { id: "park",      name: "Pigeon Park",         x: 368,  y: 912, ctx: "park" },
-  { id: "dumpster",  name: "THE DUMPSTER",        x: 1104, y: 1040, ctx: "dumpster" }
+  { id: "dumpster",  name: "THE DUMPSTER",        x: 1104, y: 1040, ctx: "dumpster" },
+  { id: "diner",     name: "Flo's Diner",         x: 1984, y: 304, ctx: "diner" },
+  { id: "pawn",      name: "Gus's Pawn Shop",     x: 2528, y: 272, ctx: "pawn" },
+  { id: "laundromat",name: "East Side Laundromat",x: 2528, y: 944, ctx: "laundromat" },
+  { id: "lesser",    name: "the lesser dumpster", x: 1936, y: 1040, ctx: "lesser" },
+  { id: "bus",       name: "Bus stop",            x: 736,  y: 592, ctx: "bus" }
 ];
 var ACH = {
   alleyway:   { title: "THE ALLEYWAY PHILOSOPHER", desc: "Spent an entire night hiding in a dumpster instead of dealing with your problems. The raccoons respect it. The problems waited patiently." },
@@ -124,14 +134,19 @@ var ACH = {
   rentDay:    { title: "SURVIVED RENT DAY", desc: "Rent paid, roof kept, dignity intact. Mrs. Marlowe almost smiled." },
   canDo:      { title: "CAN-DO ATTITUDE", desc: "Returned enough cans to matter. The store clerk salutes you now." },
   tenured:    { title: "DUMPSTER, TENURED", desc: "Three nights in the green cathedral. You have a parking spot there now, spiritually." },
-  comeback:   { title: "THE COMEBACK", desc: "Lost the job, got a job. The story isn't over just because a chapter was rough." }
+  comeback:   { title: "THE COMEBACK", desc: "Lost the job, got a job. The story isn't over just because a chapter was rough." },
+  badTuesday: { title: "BAD DECISION TUESDAY", desc: "A spectacularly questionable choice, made on a Tuesday, as is tradition. The journal has the details; the week has six other days." },
+  nuisance:   { title: "PUBLIC NUISANCE", desc: "Three scenes the whole block witnessed. Officer Dana knows your name now — for your actions, not your worth." },
+  longWalk:   { title: "THE LONG WALK HOME", desc: "Crossed town on foot after dark and made it home under your own power. Some walks are the whole point." },
+  dynasty:    { title: "DUMPSTER DYNASTY", desc: "Seven nights in the green cathedral. A dynasty, founded in cardboard, ruled with dignity (negotiable)." }
 };
 
 function freshState() {
   return {
-    v: 2, day: 1, hour: 7, money: 60, energy: 100, snacks: 1,
-    support: 35, heat: 0,
-    trust: { boss: 50, dee: 55, landlord: 50, skeeter: 30, rosa: 45, hank: 40 },
+    v: 3, day: 1, hour: 7, money: 60, energy: 100, snacks: 1,
+    support: 35, heat: 0, wanted: 0, evidence: 0, offenceToday: false, lastOffence: "",
+    hiddenWhere: "", hideCount: 0, nuisanceCount: 0, badDecisions: 0,
+    trust: { boss: 50, dee: 55, landlord: 50, skeeter: 30, rosa: 45, hank: 40, flo: 45, gus: 40 },
     skills: { breathe: 0, pause: 0, call: 0, write: 0, move: 0 },
     employed: true, jobName: "Sal's Builders", wage: WAGE, warnings: 0, shifts: 0, firedDay: 0, bossApologised: false,
     rentDueDay: 7, rentOwed: 0, rentOverdueDays: 0, extensionUntil: 0, evicted: false, rentPaidCount: 0,
@@ -141,6 +156,15 @@ function freshState() {
     deeNotAnswering: false, deeApologyPending: false, liePendingDiscovery: false,
     landlordLiePending: false, pendingFine: 0, hardMoment: null,
     isolatedDays: 0, achievements: {}, log: [], lastReport: null, morningNews: [],
+    hasBike: false, riding: false, bikeMap: "town", bikeTx: 77, bikeTy: 9,
+    driving: false, carState: "parked", carDebt: 0, carPitchDay: -9,
+    sideJobs: 0, sideJobsToday: 0, delivery: null, deliveryCount: 0,
+    cleanupDay: 0, couchDay: -99, longWalkPending: false, eastVisited: false,
+    conflicts: {
+      hankSkeeter: { stage: 1, progress: 0, lastDay: 1 },
+      rosaMarlowe: { stage: 1, progress: 0, lastDay: 1 },
+      salFlo:      { stage: 1, progress: 0, lastDay: 1 }
+    },
     px: 240, py: 336, map: "town", dir: "down", seed: 1234567
   };
 }
@@ -177,6 +201,33 @@ function social() { S.socialToday = true; }
 function bumpTrust(who, d) { S.trust[who] = clamp(S.trust[who] + d, 0, 100); }
 function bumpSupport(d) { S.support = clamp(S.support + d, 0, 100); }
 function bumpHeat(d) { S.heat = clamp(S.heat + d, 0, 100); }
+var WEEKDAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+function weekday(day) { return WEEKDAYS[((day || S.day) - 1) % 7]; }
+function wantedStars() { return S.wanted || 0; }
+/* An offence is a record of an action and its evidence — never a label
+   on the person. Stars rise with the act and who saw it; they fall with
+   quiet time, hiding, surrender, fines and service. Always a way back. */
+function commitOffence(kind, label, stars, evidenceGain, heatGain, what, why, cost, options, repair) {
+  S.offenceToday = true; S.lastOffence = label; S.badDecisions++;
+  S.evidence = clamp(S.evidence + evidenceGain, 0, 100);
+  bumpHeat(heatGain);
+  if (stars > 0) S.wanted = clamp(Math.max(S.wanted, stars), 0, 3);
+  var ach = null;
+  if (weekday() === "Tuesday") ach = unlock("badTuesday");
+  report(label, what, why, cost, options, repair);
+  if (S.wanted > 0 && typeof spawnPolice === "function") spawnPolice();
+  return ach;
+}
+function nuisanceAct(label, what) {
+  S.nuisanceCount++;
+  var ach = commitOffence("nuisance", label, 1, 25, 15, what,
+    "A loud moment in a public place, with witnesses. The block saw; the block always sees.",
+    "Wanted: 1 star. Officer Dana will come looking. Evidence on record: the act, the time, the witnesses — nothing about who you are.",
+    "Run and hide (the dumpster has never once judged), go indoors until it cools, or stop and face Dana: a fine or community service settles it.",
+    "Fully repairable: settle it, keep days boring, apologise to anyone who caught the splash. Stars fade; so does this.");
+  if (S.nuisanceCount >= 3) ach = unlock("nuisance") || ach;
+  return ach;
+}
 
 function save() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
@@ -186,18 +237,24 @@ function load() {
     var raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return false;
     var d = JSON.parse(raw);
-    if (!d || (d.v !== 1 && d.v !== 2)) return false;
+    if (!d || (d.v !== 1 && d.v !== 2 && d.v !== 3)) return false;
     S = d;
     if (!S.map) { // v0.1 save: same life, new town — wake up outside your door
-      S.map = "town"; S.px = 240; S.py = 336; S.dir = "down"; S.v = 2;
+      S.map = "town"; S.px = 240; S.py = 336; S.dir = "down";
     }
+    // v0.1/v0.2 -> v0.3: fill every new field, keep the whole life.
+    var fresh = freshState();
+    for (var k in fresh) if (S[k] === undefined) S[k] = fresh[k];
+    for (var t in fresh.trust) if (S.trust[t] === undefined) S.trust[t] = fresh.trust[t];
+    if (!S.conflicts) S.conflicts = fresh.conflicts;
+    S.v = 3;
     return true;
   } catch (e) { return false; }
 }
 function hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } }
 function newGame() {
   S = freshState();
-  note("Day 1", "New town block, small apartment, a job at Sal's Builders, a meeting hall down the road, and a dumpster of unusual grandeur in the alley. No script. No guarantees.");
+  note("Day 1", "New town, two neighbourhoods, a small apartment, a job at Sal's Builders, a meeting hall down the road, the East Side across the tracks, and a dumpster of unusual grandeur in the alley. No script. No guarantees. Build a life worth staying present for.");
   save(); return S;
 }
 /* ---------- time, sleep, and the day rolling over ---------- */
@@ -260,12 +317,53 @@ function endOfDayChecks() { // returns list of morning-news reports
         "One real conversation starts the repair. It doesn't have to be a big one."));
     }
   } else S.isolatedDays = 0;
+  // Evidence fades and stars fall on quiet days. A record of actions,
+  // cooling with time — never a permanent label.
+  if (!S.offenceToday) {
+    S.evidence = clamp(S.evidence - 25, 0, 100);
+    if (S.wanted > 0 && S.evidence < 40) {
+      S.wanted--;
+      news.push(report("The heat cooled a notch",
+        "A quiet day. Whatever Officer Dana had on paper got thinner, and your wanted level dropped to " + S.wanted + " star" + (S.wanted === 1 ? "" : "s") + ".",
+        "No new offences, no new witnesses. Evidence ages; so does attention.",
+        "Nothing. Boring days are free and they work.",
+        S.wanted > 0 ? "Keep it quiet, or settle what's left with Dana directly — fine or community service." : "Nothing hanging over you. The record that remains is of actions, and it's fading.",
+        "Already repairing itself. Quiet is a strategy."));
+    }
+  }
   bumpHeat(-5);
+  // NPC conflicts simmer, flare if ignored, and stay repairable.
+  var confNames = { hankSkeeter: ["Hank and Skeeter", "hank", "skeeter"],
+                    rosaMarlowe: ["Rosa and Mrs. Marlowe", "rosa", "landlord"],
+                    salFlo: ["Big Sal and Flo", "boss", "flo"] };
+  for (var ck in S.conflicts) {
+    var cf = S.conflicts[ck];
+    if (cf.stage >= 1 && cf.stage < 3 && S.day - cf.lastDay >= 3) {
+      cf.stage = 2; cf.lastDay = S.day; // flares cost the block peace, not your trust — you didn't cause it
+      news.push(report("It flared up: " + confNames[ck][0],
+        "The thing between " + confNames[ck][0] + " boiled over in public today. Raised voices, an audience, the whole block taking notes.",
+        "It was left to simmer. Simmering things eventually boil — that's just physics, same as the lie to Dee.",
+        "Both of them are a bit raw, and the block is a bit tired of it.",
+        "You can still mediate, take a side, or stay out of it. Mediation works better with a clear head and people who trust you.",
+        "Repairable. A calm conversation, or an honest apology from the right person, still lands."));
+    }
+  }
+  // An undelivered diner package goes cold.
+  if (S.delivery) { // undelivered by day's end = cold, deadline was today
+    S.delivery = null; bumpTrust("flo", -8);
+    news.push(report("The delivery went cold",
+      "Flo's package never arrived. She had to apologise to a customer and comp a meal.",
+      "The run was taken on and then life happened louder.",
+      "Flo's trust dropped. The delivery pay is gone.",
+      "Apologise to Flo, wash some dishes, take the next run and finish it. She forgives follow-through.",
+      "Repairable — Flo respects people who come back and face it, same as Sal."));
+  }
   return news;
 }
 function wakeUp(news) {
   S.day++; S.hour = 7;
   S.workedToday = false; S.calledInToday = false; S.socialToday = false; S.oddJobsToday = 0;
+  S.sideJobsToday = 0; S.offenceToday = false; S.hiddenWhere = "";
   // Rent lands every 7 days whether life cooperates or not.
   if (S.day >= S.rentDueDay) {
     S.rentOwed += RENT; S.rentDueDay += 7;
@@ -308,12 +406,15 @@ function sleep(where) { // 'bed' | 'dumpster' | 'bench' | 'passout'
     S.dumpsterNights++;
     ach = unlock("alleyway");
     if (S.dumpsterNights >= 3) ach = unlock("tenured") || ach;
+    if (S.dumpsterNights >= 7) ach = unlock("dynasty") || ach;
     report("A night in THE DUMPSTER",
       "You climbed into the green cathedral behind the store, pulled the lid to a tasteful angle, and slept among the cardboard like a raccoon with a philosophy degree. It was, against all odds, quiet.",
       "Whatever you were avoiding is still out there — but so are you, rested-ish and unbitten.",
       "Energy restored to 70. Dignity: negotiable. Smell: noticeable. Cost: $0.",
       "Tomorrow the problems will still take meetings. So will Dee, Rosa, the meeting hall, and Mrs. Marlowe.",
       "Nothing to repair. A dumpster night is a chapter, not the book.");
+  } else if (where === "lesser") {
+    note("A night in the lesser dumpster", "East Side's understudy. Smaller, plainer, no gold trim, raccoons of lesser rank. It did the job. Energy restored to 60. THE DUMPSTER across the tracks remains the cathedral; this is a chapel.");
   } else if (where === "bench") {
     note("Slept on the park bench", "Pigeon Park's finest bench. A pigeon named Gerald supervised. Energy restored to 60.");
   } else if (where === "passout") {
@@ -327,7 +428,8 @@ function sleep(where) { // 'bed' | 'dumpster' | 'bench' | 'passout'
     note("Slept in your own bed", "Door locked, pillow yours. Energy restored to 100. Boring, in the best way.");
   }
   wakeUp(news);
-  S.energy = where === "bed" ? 100 : where === "dumpster" ? 70 : where === "bench" ? 60 : 45;
+  S.energy = where === "bed" ? 100 : where === "dumpster" ? 70 : (where === "bench" || where === "lesser") ? 60 : 45;
+  S.riding = false; S.driving = false;
   save();
   return { ok: true, slept: where, news: news, achievement: ach };
 }
@@ -391,6 +493,7 @@ function optionsFor(ctx) {
     o.push(opt("donuts", "Day-old donuts out back (free)", "+15 energy, once a day. Technically a food group.", S.donutsDay === S.day, "Already claimed today's. The raccoons have a schedule too."));
     o.push(opt("oddJob", "Odd job: stock the shelves", "3 hours, +$35. Priya pays fair and feeds you a banana.",
       S.oddJobsToday >= 2, "No more odd jobs today — even generosity has a roster."));
+    o.push(opt("shoplift", "Shoplift a snack", "Pocket it and walk. Priya has cameras, a memory, and a phone. Witnesses decide what this becomes."));
   } else if (ctx === "park") {
     o.push(opt("practiceSkill", "Practise a coping skill", "1 hour under the trees. Breathing, pausing, writing, moving — reps build options for hard moments."));
     o.push(opt("peopleWatch", "People-watch", "Pigeons, chess hustlers, life. Sometimes life shoves back."));
@@ -400,11 +503,17 @@ function optionsFor(ctx) {
     o.push(opt("benchSleep", "Sleep on the bench", "End the day. Energy to 60. Gerald the pigeon stands guard."));
     o.push(opt("talkHank", "Talk to Hank", "Neighbour. Opinions included."));
     o.push(opt("talkRosa", "Talk to Rosa", "Neighbour. Soup likely."));
+    o.push(opt("parkCleanup", "Side job: park cleanup", "2 hours, +$30, heat cools. Gerald supervises. Honest money, always there.",
+      S.cleanupDay === S.day || S.sideJobsToday >= 3, S.cleanupDay === S.day ? "Already cleaned today. The park gleams." : "Enough side jobs today — rest is also a job."));
+    o.push(opt("hideBushes", "Hide in the bushes a while", "Off the path, out of sight. Heat cools while nobody can see you.",
+      S.wanted <= 0, "Nobody's looking for you right now. The bushes keep."));
+    o.push(opt("makeScene", "Make a scene", "Yell at the sky, the pigeons, the general arrangement of things. The block will witness it."));
   } else if (ctx === "dumpster") {
     o.push(opt("admire", "Admire THE DUMPSTER", "Behold it. Green. Vast. Lid like a cathedral door. The raccoons hold services here."));
     o.push(opt("hide", "Hide in it a while", "2 hours off the grid. Nobody looks for you in a dumpster. That's the appeal and the problem."));
     o.push(opt("dumpsterSleep", "Sleep in THE DUMPSTER", "End the day in the green cathedral. Energy to 70. Free, quiet, faintly legendary."));
     o.push(opt("talkSkeeter", "Talk to Skeeter", "He's usually around the alley. He always has a scheme."));
+    o.push(opt("knockCans", "Knock over the trash cans", "Loud, pointless, witnessed. A classic. Consequences included at no extra charge."));
   } else if (ctx === "dee") {
     if (S.deeNotAnswering && !S.deeApologyPending)
       o.push(opt("apologiseDee", "Apologise to Dee", "In person. Own it, no excuses. Then show up at a meeting to finish the repair."));
@@ -434,6 +543,9 @@ function optionsFor(ctx) {
     o.push(opt("declineDeal", "Pass on the scheme", "\"Not today, Skeeter.\" He respects a clean no more than you'd think."));
     o.push(opt("chatSkeeter", "Talk to Skeeter", "He's not all schemes. Mostly schemes. But not all."));
     o.push(opt("fightSkeeter", "Pick a fight with Skeeter", "He's wiry and the alley has witnesses. Heat follows."));
+    o.push(opt("borrowCar", "Hear Skeeter's car idea", "\"We just borrow it, man. Keys are IN it. Who leaves keys in a car? Someone who wants it borrowed.\" — Skeeter logic, airtight as a screen door.",
+      S.carState !== "parked" || S.day - S.carPitchDay < 2,
+      S.carState !== "parked" ? "The car situation is already in motion. Return it, pay damages, or face Dana." : "Skeeter's lying low about cars for a bit."));
   } else if (ctx === "rosa") {
     o.push(opt("soup", "Accept Rosa's soup", "Free, +25 energy, once a day. It fixes things soup shouldn't be able to fix.",
       S.soupDay === S.day, "Already had today's bowl. She'll insist again tomorrow."));
@@ -442,16 +554,99 @@ function optionsFor(ctx) {
       S.employed && S.rentOwed <= 0, "Things are covered right now. Save the ask for when it counts — she'll be there."));
     o.push(opt("oddJob", "Odd job: Rosa's garden", "3 hours, +$35, tomatoes included.",
       S.oddJobsToday >= 2, "No more odd jobs today."));
+    o.push(opt("couchJob", "Side job: help Rosa move the couch", "2 hours, +$40. The couch is heavier than some of your decisions and twice as honest.",
+      S.day - S.couchDay < 7 || S.sideJobsToday >= 3, S.day - S.couchDay < 7 ? "Couch's moved. It stays moved for a week, by law of couches." : "Enough side jobs today."));
   } else if (ctx === "hank") {
     o.push(opt("chatHank", "Talk to Hank", "Fence philosophy and pigeon commentary."));
     o.push(opt("oddJob", "Odd job: Hank's fence", "3 hours, +$35. The fence will outlive us all.",
       S.oddJobsToday >= 2, "No more odd jobs today."));
     o.push(opt("apologiseHank", "Apologise to Hank", "For whatever it was. He'll pretend not to remember, kindly."));
     o.push(opt("fightHank", "Pick a fight with Hank", "He's 68 and built like a fence post. This is a bad plan with witnesses."));
+  } else if (ctx === "diner" || ctx === "flo") {
+    o.push(opt("dinerMeal", "Eat at Flo's ($10)", "+45 energy. Pie is a food group here. Flo insists.", S.money < 10, "Not enough money. Dishes wash for pay, though."));
+    o.push(opt("deliveryRun", "Side job: delivery run", "Take Flo's package across town, timed. $45 on delivery, more if you're fast. A bicycle helps.",
+      !!S.delivery || S.sideJobsToday >= 3, S.delivery ? "Already carrying a package for " + S.delivery.destName + ". Finish that one." : "Enough side jobs today."));
+    o.push(opt("washDishes", "Side job: wash dishes", "2 hours, +$30. Steam, soap, Flo's running commentary.",
+      S.sideJobsToday >= 3, "Enough side jobs today."));
+    o.push(opt("chatFlo", "Talk to Flo", "East Side royalty. Coffee refills and straight talk."));
+    if (S.delivery) o.push(opt("returnPackage", "Bring the package back to Flo", "Own it before it goes cold. She respects the walk back."));
+  } else if (ctx === "pawn" || ctx === "gus") {
+    o.push(opt("buyBike", "Buy the bicycle ($75)", "Second-hand, first-rate freedom. Ride it, park it, ring the bell at pigeons.",
+      S.hasBike || S.money < 75, S.hasBike ? "You already own it. Gus is not selling you a second one. Yet." : "Not enough money yet — side jobs, shifts and cans all feed this number."));
+    o.push(opt("sellSnack", "Sell Gus a snack ($2)", "He buys anything. Anything. Even this.", S.snacks <= 0, "No snacks to sell."));
+    o.push(opt("pawnSweep", "Side job: sweep the pawn shop", "2 hours, +$28. Gus pays fair and tells stories about every object.",
+      S.sideJobsToday >= 3, "Enough side jobs today."));
+    o.push(opt("chatGus", "Talk to Gus", "Every object here has a story. Gus knows all of them and invents the rest."));
+  } else if (ctx === "laundromat") {
+    o.push(opt("washClothes", "Wash your clothes ($5)", "1 hour. Clean shirt, clear head. Small dignities compound.", S.money < 5, "Not enough money. Cans return for cash."));
+    o.push(opt("foldJob", "Side job: fold laundry", "2 hours, +$28. Warm towels, quiet room, honest money.",
+      S.sideJobsToday >= 3, "Enough side jobs today."));
+    o.push(opt("hideLaundromat", "Sit quiet in the laundromat", "Warm, humming, nobody looks twice. Heat cools in here.",
+      S.wanted <= 0, "Nobody's looking for you right now."));
+  } else if (ctx === "lesser") {
+    o.push(opt("admireLesser", "Regard the lesser dumpster", "East Side's understudy. It tries. THE DUMPSTER across the tracks remains the cathedral."));
+    o.push(opt("hideLesser", "Hide in it a while", "Smaller, plainer, still nobody looks. Heat cools in the dark.",
+      S.wanted <= 0, "Nobody's looking for you right now. It keeps."));
+    o.push(opt("lesserSleep", "Sleep in the lesser dumpster", "End the day. Energy to 60. A chapel, not the cathedral."));
+  } else if (ctx === "bus") {
+    var east = S.px > 56 * 32;
+    o.push(opt("rideBus", east ? "Bus to the old block ($3)" : "Bus to the East Side ($3)",
+      "Half an hour, warm seat, watch the town go by. Legitimate transportation, imagine that.",
+      S.money < 3, "Not enough for the fare. Walking is free and the long way home has its own achievement."));
+    o.push(opt("jobBoard", "Read the timetable & job cards", "Buses both ways, honest work pinned up beside the schedule."));
+    o.push(opt("waitBus", "Sit and watch the town", "Bench time. The town performs; you spectate. Restorative."));
+  } else if (ctx === "bike") {
+    if (!S.riding) o.push(opt("mountBike", "Get on your bicycle", "Faster than feet, bell included. Dismount to go indoors."));
+    else o.push(opt("dismountBike", "Park the bicycle", "Lean it up here. It'll wait. Bicycles are patient."));
+    o.push(opt("ringBell", "Ring the bell", "Ding. Pigeons scatter. Morale improves measurably."));
+    o.push(opt("admireBike", "Check the tyres & chain", "Maintenance, like the support network: regularly, before it's urgent."));
+  } else if (ctx === "car") {
+    o.push(opt("admireCar", "Look at the car", "Keys in it, Skeeter would say. Skeeter says a lot of things."));
+    o.push(opt("borrowCar", "Borrow it (Skeeter's idea)", "Drive off in a car that isn't yours. Wanted ★★, witnesses, Dana. Repair exists: return it, pay damages, settle.",
+      S.carState !== "parked", "Already borrowed. Return it, park it, or settle with Dana."));
+    o.push(opt("leaveCar", "Leave it be", "Walk away from the shortcut. Boring, free, and nobody's chasing you."));
+    if (S.driving) o.push(opt("parkCar", "Park the borrowed car", "Stop driving it. Where you leave it matters for what comes next."));
+    if (S.carState === "borrowed" && !S.driving) {
+      o.push(opt("driveCar", "Get back in and drive", "Still borrowed. Still not yours. The stars remember."));
+      o.push(opt("returnCar", "Return the car where it was", "Put it back, walk away, let the evidence cool. Repair starts with returning things."));
+    }
+    if (S.carDebt > 0) o.push(opt("payDamages", "Pay the car damages ($" + S.carDebt + ")", "Settle the dent, the mirror, the story. Then it's just a story.",
+      S.money < S.carDebt, "Not enough money yet — honest work pays this down, or community service if Dana's involved."));
+  } else if (ctx === "police") {
+    o.push(opt("surrender", "Stop and face it", "Hands visible, voice calm. Fine or community service — actions and evidence, settled like an adult. No label gets stamped on you."));
+    o.push(opt("talkDana", "Talk to Officer Dana", "\"I'm not here about who you are,\" Dana says. \"I'm here about what happened. There's a difference and it matters.\""));
+    o.push(opt("bolt", "Bolt!", "Run. Maybe you lose her. Maybe the stars go up. The dumpster is thataway."));
+  } else if (ctx === "jobs") {
+    o.push(opt("jobBoard", "Read the job board", "Deliveries at Flo's, park cleanup, Rosa's couch, dishes, folding, sweeping. Honest money, always available — the rebuild path."));
+    o.push(opt("parkCleanup", "Side job: park cleanup", "2 hours, +$30.", S.cleanupDay === S.day || S.sideJobsToday >= 3, "Not today — already done, or enough side jobs."));
+    o.push(opt("returnCans", "Return cans (1 hour, +$5)", "Always available. This door never locks."));
   } else if (ctx === "hard") {
     o = hardOptions();
   }
+  // A package to deliver shows up where its person is.
+  if (S.delivery && ctx === S.delivery.destCtx)
+    o.push(opt("deliverPackage", "Deliver Flo's package to " + S.delivery.destName,
+      "Still warm, hopefully. " + (S.hour <= S.delivery.deadline ? "On time — full pay plus a tip." : "Late — reduced pay, honest apology included.")));
+  // Block tensions: mediate, take a side, or walk away (walking away is
+  // always there — it's the button under every panel).
+  var confByCtx = { hank: "hankSkeeter", skeeter: "hankSkeeter", rosa: "rosaMarlowe",
+                    landlord: "rosaMarlowe", boss: "salFlo", job: "salFlo", flo: "salFlo", diner: "salFlo" };
+  var confLabels2 = { hankSkeeter: "Hank vs Skeeter (the missing tools)",
+                      rosaMarlowe: "Rosa vs Mrs. Marlowe (the fence)",
+                      salFlo: "Sal vs Flo (money owed)" };
+  if (confByCtx[ctx] && S.conflicts[confByCtx[ctx]].stage < 3) {
+    var ck3 = confByCtx[ctx];
+    o.push(opt("mediate", "Mediate: " + confLabels2[ck3],
+      "Get both sides talking. Works better with a clear head, practised pause, and people who trust you.",
+      false, ""));
+    o.push(opt("takeSide", "Take a side: " + confLabels2[ck3],
+      "Back the person in front of you. Their trust rises; the other side hears about it."));
+  }
   // Always-available lifelines, whatever the situation:
+  if (S.wanted > 0 && ctx !== "hard" && ctx !== "police") {
+    o.push(opt("surrender", "Stop running: face Officer Dana (" + "★".repeat(S.wanted) + ")",
+      "Settle it — fine or community service. Actions and evidence, then it's done. No permanent label."));
+  }
   if (S.pendingFine > 0 && ctx !== "hard") {
     o.push(opt("payFine", "Pay Officer Dana's fine ($" + S.pendingFine + ")", "Settle it and let the heat cool.", S.money < S.pendingFine, "Not enough money — community service is the other door."));
     o.push(opt("communityService", "Community service instead", "3 hours sweeping Pigeon Park in the VOLUNTEER vest. Heat drops faster."));
@@ -459,7 +654,8 @@ function optionsFor(ctx) {
   return o;
 }
 function findOption(id) {
-  var ctxs = ["apartment","job","meeting","store","park","dumpster","dee","landlord","skeeter","rosa","hank","hard"];
+  var ctxs = ["apartment","job","meeting","store","park","dumpster","dee","landlord","skeeter","rosa","hank","hard",
+              "diner","flo","pawn","gus","laundromat","lesser","bus","bike","car","police","jobs"];
   for (var i = 0; i < ctxs.length; i++) {
     var list = optionsFor(ctxs[i]);
     for (var j = 0; j < list.length; j++) if (list[j].id === id) return list[j];
@@ -473,6 +669,57 @@ function done(title, body, ach, extra) {
   var p = maybePassOut();
   if (p && !r.slept) { r.passedOut = true; r.body += "\n\n...and that's the day. You ran out of energy and slept where you stood."; }
   save(); return r;
+}
+function hideSomewhere(where, hours, flavour) {
+  advance(hours, 0); S.hiddenWhere = where; S.hideCount++;
+  var starsBefore = S.wanted;
+  S.wanted = Math.max(0, S.wanted - 1);
+  S.evidence = clamp(S.evidence - 35, 0, 100); bumpHeat(-15);
+  S.energy = clamp(S.energy + 5, 0, 100);
+  if (S.wanted === 0 && typeof clearPolice === "function") clearPolice();
+  report("Hidden: " + where, flavour + " Sitting in the dark, thinking about your choices, while the search moves on without you.",
+    "Out of sight is out of the evidence chain. Time does the rest.",
+    "Wanted " + starsBefore + "★ -> " + S.wanted + "★. Evidence and heat cooled. Cost: " + hours + " hours and some pride.",
+    S.wanted > 0 ? "Hide again, go indoors, keep days quiet — or stop and settle with Dana." : "Nobody's looking now. What's left is yours to settle or let fade.",
+    "Nothing about you got recorded — only an act, and even that record is cooling.");
+  return done("Hidden", flavour + "\n\nWanted now " + S.wanted + "★. The dark is quiet and, honestly, clarifying.");
+}
+function settleWithDana(how) {
+  var fine = 25 * S.wanted + S.carDebt;
+  var stars = S.wanted;
+  S.wanted = 0; S.evidence = clamp(S.evidence - 50, 0, 100); bumpHeat(-25);
+  if (S.carState === "borrowed") { S.carState = "parked"; S.driving = false; syncCarTile(); }
+  if (typeof clearPolice === "function") clearPolice();
+  advance(0.5, 0);
+  if (fine > 0 && S.money >= fine) {
+    S.money -= fine; S.carDebt = 0;
+    report("Settled with Officer Dana",
+      "You stopped. Dana wrote it up plainly: the act, the evidence, the fine of $" + fine + " for " + stars + " star" + (stars === 1 ? "" : "s") + (how === "bolt" ? ", and the running, which she noted without heat" : "") + ". Paid. Done.",
+      "Actions have prices; people are not prices. Dana said it herself: \"I'm here about what happened, not who you are.\"",
+      "$" + fine + " paid. Wanted cleared. Evidence cooling.",
+      "Everything's open again — work, meetings, the East Side, the dumpster (for recreation now).",
+      "Repaired in the only way the law asks: settled. The rest is just living.");
+    return done("Settled", "Dana: \"Appreciate you stopping. Keep it boring out there.\" Wanted cleared, $" + fine + " paid. No label. Just a settled account.");
+  }
+  if (fine > 0) {
+    S.pendingFine = fine; S.carDebt = 0;
+    report("Settled with Officer Dana (on paper)",
+      "You stopped. The fine is $" + fine + " and you don't have it, so Dana wrote the other door on the form: pay it when you can, or work it off in community service.",
+      "Stopping turned a chase into a conversation. Conversations have options.",
+      "Wanted cleared. $" + fine + " owed as a fine — payable in cash or hours.",
+      "Odd jobs, deliveries, cans, shifts — or sweep Pigeon Park in the VOLUNTEER vest.",
+      "Repairable by paying or serving. Either closes it completely.");
+    return done("Settled, mostly", "Dana: \"Fine or service, your pick, no rush that isn't real.\" Wanted cleared; $" + fine + " to settle by cash or community service.");
+  }
+  return done("A word with Dana", "Dana looked at the paper, looked at you, and closed the notebook. \"Nothing to settle. Keep it that way.\"");
+}
+var CONFLICT_PEOPLE = { hankSkeeter: ["hank", "skeeter"], rosaMarlowe: ["rosa", "landlord"], salFlo: ["boss", "flo"] };
+var CONFLICT_TITLES = { hankSkeeter: "Hank vs Skeeter", rosaMarlowe: "Rosa vs Mrs. Marlowe", salFlo: "Sal vs Flo" };
+function conflictKeyFor(arg) {
+  if (arg && arg.conflict && S.conflicts[arg.conflict]) return arg.conflict;
+  var byCtx = { hank: "hankSkeeter", skeeter: "hankSkeeter", rosa: "rosaMarlowe",
+                landlord: "rosaMarlowe", boss: "salFlo", job: "salFlo", flo: "salFlo", diner: "salFlo" };
+  return byCtx[S.lastCtx] || "hankSkeeter";
 }
 function act(id, arg) {
   arg = arg || {};
@@ -599,7 +846,10 @@ function act(id, arg) {
       return done("Explore", "You found the good tree, the quiet corner, and a mural of a raccoon in a tiny hat. Art is everywhere if you walk slow.");
     case "admire": advance(0.25, 0);
       return done("THE DUMPSTER", "Behold: eight feet of forest-green steel, lid ajar like a cathedral door, smelling faintly of rain and old cardboard. Generations of raccoons have held services here. Skeeter calls it 'the green cathedral'. He is not wrong.");
-    case "hide": advance(2, 0); S.energy = clamp(S.energy + 10, 0, 100);
+    case "hide":
+      if (S.wanted > 0) return hideSomewhere("THE DUMPSTER", 2,
+        "Lid pulled to a tasteful angle, cardboard arranged, breathing slowed. Officer Dana's footsteps passed the alley mouth twice. The raccoons said nothing. Raccoons are professionals.");
+      advance(2, 0); S.energy = clamp(S.energy + 10, 0, 100);
       return done("Hidden", "Two hours in the green cathedral. Nobody found you. Nobody was looking, which is its own information. Energy +10, problems unchanged but postponed.");
     case "honestDee": social(); S.deeAskedDay = S.day; bumpTrust("dee", 4); bumpSupport(3); advance(0.5, 0);
       return done("The unedited version", "You told Dee how it actually is. She nodded like someone who's heard her own version. \"Okay. Now we know what we're working with.\" Trust up.");
@@ -641,13 +891,19 @@ function act(id, arg) {
     case "chatLandlord": social(); bumpTrust("landlord", 2); advance(0.5, 0);
       return done("Mrs. Marlowe", pick(["\"Forty years I've rented that unit. You're not the worst. Don't let it go to your head.\"",
         "She tells you about the tenant who kept a goat. \"A quiet goat. I almost allowed it.\""]));
-    case "deal": advance(1, 5); S.money += 80; bumpHeat(25); bumpTrust("skeeter", 5); S.skeeterDealDay = S.day;
+    case "deal": advance(1, 5); S.money += 80; bumpTrust("skeeter", 5); S.skeeterDealDay = S.day;
+      ach = commitOffence("deal", "Skeeter's deal (witnessed)", 1, 30, 25,
+        "Someone saw the van, and someone told Officer Dana a story with your description in it.",
+        "Quick money leaves a paper trail made of people.",
+        "Wanted: 1 star, on top of the heat. The $80 spends; the attention lingers.",
+        "Hide, go indoors, keep quiet days — or settle with Dana and close it.",
+        "Stars fade with quiet. Settling closes it today. Either way, it's an act on record, not a verdict on you.");
       report("Skeeter's deal", "An hour of moving unlabelled boxes from a van to a garage. $80 cash, no questions — which is exactly the problem. Someone saw the van. Word travels.",
         "Quick money was on offer and the rent clock was ticking in your head.",
         "+$80. Legal heat +25. If heat passes 60, Officer Dana gets involved.",
         "Quiet days cool the heat down. Honest money spends the same and sleeps better.",
         "Heat decays every day you keep things boring. Boring is a strategy.");
-      return done("Deal done", "+$80, heat +25. Skeeter vanished like a rumour. The money is real; so is the attention.");
+      return done("Deal done", "+$80, heat +25, wanted ★. Skeeter vanished like a rumour. The money is real; so is the attention.", ach);
     case "declineDeal": social(); bumpTrust("skeeter", 4); advance(0.25, 0);
       return done("Passed", "\"Not today, Skeeter.\" He shrugged, almost respectful. \"Your loss. Also possibly your gain. I contain multitudes.\"");
     case "chatSkeeter": social(); advance(0.5, 0);
@@ -675,8 +931,10 @@ function act(id, arg) {
     case "apologiseHank": social(); bumpTrust("hank", 8); bumpHeat(-5); advance(0.5, 0);
       return done("Apologised to Hank", "Hank waved it off like smoke. \"We're square. Hold this fence post.\" Trust up, heat down a touch.");
     case "payFine": S.money -= S.pendingFine; S.pendingFine = 0; bumpHeat(-20); advance(0.5, 0);
+      S.wanted = 0; S.evidence = clamp(S.evidence - 40, 0, 100); if (typeof clearPolice === "function") clearPolice();
       return done("Fine paid", "Officer Dana: \"Appreciate it. Keep it boring out there.\" Heat down.");
     case "communityService": advance(3, 20); S.pendingFine = 0; bumpHeat(-30); social();
+      S.wanted = 0; S.evidence = clamp(S.evidence - 50, 0, 100); if (typeof clearPolice === "function") clearPolice();
       return done("Community service", "Three hours sweeping Pigeon Park in the VOLUNTEER vest. Gerald supervised. Heat down a lot, park noticeably cleaner.");
     case "hardWhiteKnuckle": advance(1, 25); S.hardMoment = null;
       report("Rode it out solo", "You gritted through the hard moment alone. It passed — they do — but it took a chunk of you.",
@@ -702,13 +960,204 @@ function act(id, arg) {
     case "hardMeeting": advance(1.5, 5); S.hardMoment = null; S.meetings++; social(); bumpSupport(6);
       return done("Went to a meeting", "Chairs, coffee, truth. The room did half the work, like it does. Support +6.");
     case "hardGiveIn": advance(2, 30); S.money = Math.max(0, S.money - 25); S.hardMoment = null; bumpSupport(-4);
+      S.badDecisions++; if (weekday() === "Tuesday") ach = unlock("badTuesday");
       report("The old door", "You gave in to the old habit for an evening. It felt like relief for about twenty minutes and like a bill after that.",
         "The moment was loud and the old door is always unlocked. That's not a character verdict; it's how habits work.",
         "$25 and 30 energy gone, support a little thinner, tomorrow morning heavier.",
         "Tomorrow still has a meeting, a shift, Dee, Rosa, the park. One evening doesn't confiscate any of that.",
         "Repairable starting tomorrow morning: eat, sleep, show up somewhere honest. The story continues either way — you get a say in how.");
-      return done("The old door", "Twenty minutes of relief, then the bill. Tomorrow is still yours to spend differently — the meeting, the shift and Dee will all still be there.");
+      return done("The old door", "Twenty minutes of relief, then the bill. Tomorrow is still yours to spend differently — the meeting, the shift and Dee will all still be there.", ach);
     case "hardFight": S.hardMoment = null; return fight(null, "the stranger");
+    case "shoplift": {
+      advance(0.25, 0); S.snacks++;
+      if (rng() < 0.65) {
+        ach = commitOffence("shoplift", "Shoplifted from the Corner Store", 1, 35, 15,
+          "Priya saw it on the camera and, to her credit, called it in instead of making a scene. Officer Dana has a description and a timestamp.",
+          "A snack felt free. Cameras make free things expensive.",
+          "+1 snack. Wanted: 1 star. Priya's trust took a hit she'll remember.",
+          "Hide, go indoors, quiet days — or settle with Dana and apologise to Priya.",
+          "Repairable: settle the fine or serve, apologise to Priya, buy the next snack like a citizen. She forgives follow-through.");
+        bumpTrust("rosa", 0);
+        return done("Pocketed it", "The snack is yours. So is a wanted star — Priya's camera saw, and Dana's coming. Hide, go indoors, or face her.", ach);
+      }
+      S.evidence = clamp(S.evidence + 15, 0, 100); bumpHeat(8); S.badDecisions++;
+      if (weekday() === "Tuesday") ach = unlock("badTuesday");
+      note("Shoplifted, unseen (probably)", "Nobody stopped you. The camera footage exists somewhere, ageing. Evidence is a thing that waits.");
+      return done("Got away with it", "Free snack. The footage exists, though — evidence ages, it doesn't vanish. Priya deserves better and some part of you knows it.", ach);
+    }
+    case "makeScene": advance(0.5, 10); social();
+      ach = nuisanceAct("Made a scene in public", "You yelled at the sky, the pigeons, and the general arrangement of things. Gerald filed a complaint in his heart. Three neighbours called it in.");
+      return done("Scene made", "The sky did not apologise. Wanted ★ — Dana's coming. Hide, go indoors, or face her.", ach);
+    case "knockCans": advance(0.25, 5);
+      ach = nuisanceAct("Knocked over the trash cans", "A symphony of aluminium at full volume. Windows lit up. Someone filmed it. The raccoons applauded, which did not help your case.");
+      return done("Cans down", "Loud, pointless, witnessed. Wanted ★. The dumpster is RIGHT THERE, if hiding is the plan.", ach);
+    case "parkCleanup": advance(2, 15); S.money += 30; S.sideJobs++; S.sideJobsToday++; S.cleanupDay = S.day; bumpHeat(-5); social();
+      note("Park cleanup", "Two hours, $30, one suspiciously clean park. Gerald inspected and approved.");
+      return done("Park cleanup", "+$30. The park gleams, heat cools a touch, and honest money spends exactly like the other kind.");
+    case "couchJob": advance(2, 25); S.money += 40; S.sideJobs++; S.sideJobsToday++; S.couchDay = S.day; social(); bumpTrust("rosa", 6);
+      note("Moved Rosa's couch", "Two hours, $40, one couch relocated and a friendship load-tested.");
+      return done("Couch moved", "+$40. Rosa: \"You see? Strong arms, good heart. The couch knows.\" Trust up.");
+    case "hideBushes": return hideSomewhere("the park bushes", 1,
+      "Leaves in your hair, Gerald pretending not to know you. Footsteps passed on the path.");
+    case "hideLaundromat": return hideSomewhere("the laundromat", 1,
+      "Warm machines, humming fluorescent, a chair by the dryers. Nobody looks twice at anyone in a laundromat.");
+    case "hideLesser": return hideSomewhere("the lesser dumpster", 2,
+      "Smaller, plainer, still nobody looks. East Side raccoons kept the secret.");
+    case "admireLesser": advance(0.25, 0);
+      return done("The lesser dumpster", "It tries. Grey-green, honest lid, no gold trim, no legend. Across the tracks THE DUMPSTER gleams like a cathedral; this is a chapel that shows up every Sunday anyway.");
+    case "lesserSleep": r = sleep("lesser"); return done("Morning, East Side edition", morningText(r), r.achievement, { slept: "lesser", news: r.news });
+    case "dinerMeal": S.money -= 10; S.energy = clamp(S.energy + 45, 0, 100); social(); bumpTrust("flo", 2); advance(0.5, 0);
+      return done("Flo's Diner", "Meatloaf, pie, coffee that respects you back. Energy +45. Flo: \"Eat. You look like a before picture.\" Priya and Flo share notes, apparently.");
+    case "chatFlo": social(); bumpTrust("flo", 3); bumpSupport(2); advance(0.5, 0);
+      return done("Flo", pick(["Flo: \"I've fed this whole town through divorces, layoffs and one small fire. Sit. Eat. Talk if you want.\"",
+        "Flo: \"Sal owes me money and an apology, in that order. Tell him the pie misses him.\""]));
+    case "washDishes": advance(2, 15); S.money += 30; S.sideJobs++; S.sideJobsToday++; social(); bumpTrust("flo", 4);
+      return done("Dishes washed", "+$30 and Flo's respect, which is legal tender on the East Side.");
+    case "deliveryRun": {
+      var dests = [{ ctx: "rosa", name: "Rosa" }, { ctx: "hank", name: "Hank" }, { ctx: "dee", name: "Dee" },
+                   { ctx: "boss", name: "Big Sal" }, { ctx: "landlord", name: "Mrs. Marlowe" }];
+      var dest = dests[S.deliveryCount % dests.length];
+      S.delivery = { destCtx: dest.ctx, destName: dest.name, day: S.day, deadline: Math.min(23, S.hour + 3) };
+      advance(0.25, 0); social();
+      note("Delivery run taken", "Flo handed you a warm package for " + dest.name + ", due by " + fmtHour(S.delivery.deadline) + ". Cross town, timed. A bicycle would help. So would not getting distracted by Skeeter.");
+      return done("Package in hand", "Deliver to " + dest.name + " by " + fmtHour(S.delivery.deadline) + " for $45 plus tip. Find them where their day puts them — Look Around knows.");
+    }
+    case "deliverPackage": {
+      var onTime = S.hour <= S.delivery.deadline && S.day === S.delivery.day;
+      var pay = onTime ? 60 : 35;
+      S.money += pay; S.sideJobs++; S.sideJobsToday++; S.deliveryCount++;
+      bumpTrust("flo", onTime ? 6 : 2); social();
+      var dName = S.delivery.destName; S.delivery = null; advance(0.25, 5);
+      note("Delivered to " + dName, (onTime ? "On time, still warm. " : "Late, with an honest apology. ") + "+$" + pay + ". Flo hears about both kinds.");
+      return done("Delivered", (onTime ? "Still warm. " : "Late, but you showed up and said so. ") + "+$" + pay + ". Honest money, cross-town edition.");
+    }
+    case "returnPackage": S.delivery = null; advance(0.5, 0); social(); bumpTrust("flo", 2);
+      return done("Package returned", "Flo took it back without a lecture. \"You came back and faced it. That's the part I remember.\"");
+    case "buyBike": S.money -= 75; S.hasBike = true; S.bikeMap = "town"; S.bikeTx = 78; S.bikeTy = 9; advance(0.5, 0); social(); bumpTrust("gus", 4);
+      report("Bought a bicycle", "Gus wheeled out a second-hand bicycle with a bell that could wake the East Side. $75. It is, immediately, the best vehicle in town.",
+        "Side jobs and shifts turned into wheels. That's the economy working as intended.",
+        "$75 out. Speed, range, and bell-based morale in.",
+        "Ride it anywhere outdoors; park it and it waits. Bus stops still exist for rainy days.",
+        "Nothing to repair. Maintain it like the support network: regularly, before it's urgent.");
+      return done("Your bicycle", "Gus: \"She's got character. The bell's the character.\" It's parked outside the pawn shop — walk up and get on.");
+    case "sellSnack": S.snacks--; S.money += 2; advance(0.25, 0);
+      return done("Sold to Gus", "Gus inspected the snack like a jeweller. \"$2. Final offer.\" It was always going to be $2.");
+    case "pawnSweep": advance(2, 12); S.money += 28; S.sideJobs++; S.sideJobsToday++; social(); bumpTrust("gus", 4);
+      return done("Pawn shop swept", "+$28. Gus told you the story of a trumpet, a wedding ring, and a canoe. All three are still here.");
+    case "chatGus": social(); bumpTrust("gus", 3); advance(0.5, 0);
+      return done("Gus", pick(["Gus: \"Everything here was somebody's plan B. I just keep them warm until plan A comes back.\"",
+        "Gus: \"That bicycle? Previous owner rode it to a new life. No pressure.\""]));
+    case "washClothes": S.money -= 5; advance(1, 0); S.energy = clamp(S.energy + 8, 0, 100); social();
+      return done("Laundry done", "Clean shirt, warm socks, clear head. Small dignities compound. Energy +8.");
+    case "foldJob": advance(2, 10); S.money += 28; S.sideJobs++; S.sideJobsToday++; social();
+      return done("Laundry folded", "+$28. Warm towels are a legitimate workplace benefit.");
+    case "rideBus": {
+      S.money -= 3; advance(0.5, 0);
+      var toEast = S.px <= 56 * 32;
+      if (toEast) { placePlayer("town", 68, 19, "down"); S.eastVisited = true; }
+      else placePlayer("town", 23, 19, "down");
+      note("Rode the bus", "Half an hour, $3, window seat. The town looks different when you're not walking it — smaller, kinder, mostly roofs.");
+      return done("Bus ride", toEast ? "East Side. Diner, pawn shop, laundromat, and a lesser dumpster with big dreams." : "Back on the old block. Home turf, legendary dumpster and all.");
+    }
+    case "mountBike": S.riding = true; advance(0.1, 0);
+      return done("On the bicycle", "Bell tested. Pigeons notified. Faster than feet — dismount to go indoors.");
+    case "dismountBike": S.riding = false; S.bikeMap = S.map;
+      S.bikeTx = Math.floor(S.px / TILE); S.bikeTy = Math.floor(S.py / TILE);
+      return done("Parked", "Leaned up, waiting patiently. Bicycles understand.");
+    case "admireBike": advance(0.25, 0);
+      return done("Tyres & chain", "Tyres firm, chain oiled, bell eager. Gus sold you a good one. Previous owner rode it to a new life; it's holding up its end.");
+    case "ringBell": advance(0.1, 0);
+      return done("Ding!", "The bell rings clear across the street. Somewhere, a pigeon reconsiders its choices. Morale +everything.");
+    case "waitBus": advance(0.5, 0); S.energy = clamp(S.energy + 5, 0, 100);
+      return done("Bench time", "Half an hour of town-watching. Energy +5. The bus will come; so will better ideas.");
+    case "leaveCar": advance(0.25, 0); bumpSupport(1);
+      return done("Left it be", "You walked away from the keys, the shortcut, and the stars. Skeeter will be devastated. Dana will never know your name from this. That's the win.");
+    case "admireCar": advance(0.25, 0);
+      return done("The parked car", "Decent sedan, keys in it, owner nowhere obvious. Skeeter's voice echoes: \"Who leaves keys in a car?\" The answer is: someone who'll report it missing.");
+    case "borrowCar": {
+      S.carPitchDay = S.day; S.carState = "borrowed"; S.driving = true; syncCarTile();
+      S.carDebt = rng() < 0.5 ? 60 : 0;
+      advance(0.5, 5);
+      ach = commitOffence("car", "Borrowed a car that wasn't yours", 2, 55, 35,
+        "Skeeter's logic won the argument your better self was having. The car started. The street noticed. A neighbour with a phone noticed faster, and Officer Dana has the plate, the time, and a description.",
+        "Keys in a car are not consent; they're just keys. The shortcut was loud and witnessed.",
+        "Wanted: 2 stars." + (S.carDebt ? " A mirror met a mailbox: $" + S.carDebt + " in damages." : " No dents yet — keep it that way.") + " Driving it keeps the evidence fresh.",
+        "Return the car where it was, pay any damages, hide until it cools, or stop and settle with Dana. All four doors are real.",
+        "Repairable: return it, pay for the damage, settle the fine or serve the hours. The record is of an act; acts can be answered for.");
+      return done("You're driving it", "It drives beautifully, which is not the point. Wanted ★★ — Dana and a second officer will come looking. Return it, hide, or face her. Park it to stop driving.", ach);
+    }
+    case "driveCar": S.driving = true; S.offenceToday = true; advance(0.1, 0);
+      if (typeof spawnPolice === "function") spawnPolice();
+      return done("Driving again", "Still borrowed. Still not yours. The stars remember even if the street is quiet.");
+    case "parkCar": S.driving = false; advance(0.1, 0);
+      return done("Parked the borrowed car", "Engine off. It's still not where it belongs — returning it, paying damages, hiding, or settling with Dana are the doors from here.");
+    case "returnCar": {
+      S.carState = "parked"; S.driving = false; syncCarTile(); advance(0.5, 5);
+      S.wanted = Math.max(0, S.wanted - 1); S.evidence = clamp(S.evidence - 30, 0, 100); bumpHeat(-15);
+      if (S.wanted === 0 && typeof clearPolice === "function") clearPolice();
+      report("Returned the car",
+        "You put it back where it was, keys and all, and walked away like a person returning a library book very late.",
+        "Returning things is the first sentence of every repair story.",
+        "Wanted down to " + S.wanted + "★, evidence cooling." + (S.carDebt ? " Damages of $" + S.carDebt + " still owed." : " No damages to pay."),
+        S.carDebt ? "Pay the damages at the car, or settle everything with Dana at once." : "Quiet days finish the cooling. Settling with Dana closes it today.",
+        "Mostly repaired. The owner has their car; you have a story with a decent ending.");
+      return done("Car returned", "Back where it belongs. Wanted " + S.wanted + "★ and cooling." + (S.carDebt ? " $" + S.carDebt + " damages still to settle." : ""));
+    }
+    case "payDamages": S.money -= S.carDebt; var dmg = S.carDebt; S.carDebt = 0; advance(0.5, 0);
+      S.evidence = clamp(S.evidence - 20, 0, 100);
+      return done("Damages paid", "$" + dmg + " settled — mirror, mailbox, story. The owner got a note and the money. Repair, itemised.");
+    case "surrender": return settleWithDana("stop");
+    case "talkDana": social(); advance(0.25, 0);
+      return done("Officer Dana", S.wanted > 0
+        ? "Dana: \"I'm not here about who you are. I'm here about what happened — " + (S.lastOffence || "the recent excitement") + ". Stop and we settle it: fine or service. Run and the stars do the talking. Your call, genuinely.\""
+        : "Dana: \"Quiet day. Keep it that way and we'll only meet over coffee.\" She means it. The notebook stays closed.");
+    case "bolt": {
+      advance(0.5, 18);
+      if (rng() < 0.5) {
+        S.evidence = clamp(S.evidence - 10, 0, 100);
+        note("Bolted, and got away", "You ran like the rent was due. Dana lost you at the tracks. The stars remain; so does the option to settle like an adult.");
+        return done("You got away", "Heart hammering, lungs filing complaints, but away. Wanted " + S.wanted + "★ still — hide, go indoors, quiet days, or settle. Running is a tactic, not a life.");
+      }
+      S.wanted = clamp(S.wanted + 1, 0, 3);
+      return settleWithDana("bolt");
+    }
+    case "jobBoard": advance(0.25, 0);
+      return done("The job board", "Pinned cards, honest work:\n• Flo's Diner — delivery runs ($45+tip, timed) and dishes ($30)\n• Pigeon Park — cleanup ($30, daily)\n• Rosa — move the couch ($40, weekly)\n• Gus's Pawn — sweeping ($28)\n• Laundromat — folding ($28)\n• Corner Store — cans, always ($5)\n\nSide jobs cap at 3 a day. The rebuild path is always open, even broke, fired, evicted and wanted.");
+    case "mediate": {
+      var mk = conflictKeyFor(arg), cf2 = S.conflicts[mk], pair = CONFLICT_PEOPLE[mk];
+      advance(1, 8); social(); cf2.lastDay = S.day;
+      var power = (S.support >= 35 ? 1 : 0) + (S.skills.pause >= 1 ? 1 : 0) +
+                  (S.trust[pair[0]] >= 45 && S.trust[pair[1]] >= 45 ? 1 : 0);
+      if (power >= 2 || cf2.progress >= 1) {
+        cf2.stage = 3; bumpTrust(pair[0], 8); bumpTrust(pair[1], 8); bumpSupport(6);
+        report("Settled: " + CONFLICT_TITLES[mk],
+          "You got " + NPCS[pair[0]].name + " and " + NPCS[pair[1]].name + " in the same conversation and kept it human. It took an hour and most of your patience. It held.",
+          "Somebody neutral showed up and stayed calm. That's usually the whole recipe.",
+          "An hour and some pride — theirs, mostly.",
+          "The block is quieter. Both of them owe you a coffee and know it.",
+          "Repaired. People remember who helped them stop fighting.");
+        return done("Mediated", CONFLICT_TITLES[mk] + ": settled. Both trust you more; the block breathes easier. Support +6.");
+      }
+      cf2.progress++;
+      bumpTrust(pair[0], 3); bumpTrust(pair[1], 3);
+      return done("Mediation, round one", "Not settled yet — voices stayed raised, but both of them talked to you, which is movement. Practise the pause, build support, earn their trust, and try again. Repair is rarely one conversation.");
+    }
+    case "takeSide": {
+      var tk = conflictKeyFor(arg), cf3 = S.conflicts[tk], pair2 = CONFLICT_PEOPLE[tk];
+      var sideKey = (arg && arg.side && pair2.indexOf(arg.side) >= 0) ? arg.side
+        : (S.lastCtx === pair2[1] || (tk === "salFlo" && (S.lastCtx === "flo" || S.lastCtx === "diner")) ||
+           (tk === "rosaMarlowe" && S.lastCtx === "landlord") ? pair2[1] : pair2[0]);
+      var otherKey = sideKey === pair2[0] ? pair2[1] : pair2[0];
+      advance(0.5, 5); social(); cf3.stage = 2; cf3.lastDay = S.day; cf3.progress = 0;
+      bumpTrust(sideKey, 10); bumpTrust(otherKey, -10);
+      report("Took a side: " + CONFLICT_TITLES[tk],
+        "You backed " + NPCS[sideKey].name + ", out loud, where it counted. " + NPCS[otherKey].name + " heard about it within the hour. The block has a wire service.",
+        "Loyalty is a real thing. So is the other side of it.",
+        NPCS[sideKey].name + "'s trust up; " + NPCS[otherKey].name + "'s down. The feud got hotter, not settled.",
+        "Mediation is still possible — harder now, and worth more. Apologies travel well on this block.",
+        "Repairable: mediate when heads cool, or apologise to " + NPCS[otherKey].name + " for the way it landed.");
+      return done("Side taken", NPCS[sideKey].name + " is grateful. " + NPCS[otherKey].name + " is not. The feud flares — mediation can still settle it later.");
+    }
     case "talkDee": return done("Dee", S.deeNotAnswering ? "Dee's around, but distant. The apology is the bridge; showing up at a meeting is walking across it."
       : pick(["Dee: \"One day at a time is not a slogan, it's a scheduling system.\"",
               "Dee: \"Call before it's a crisis. That's the whole trick. Before.\""]));
@@ -720,14 +1169,18 @@ function act(id, arg) {
 }
 function fight(who, name) {
   advance(0.5, 15); bumpHeat(20);
+  S.offenceToday = true; S.badDecisions++; S.evidence = clamp(S.evidence + 25, 0, 100);
+  S.wanted = clamp(Math.max(S.wanted, 1), 0, 3);
+  var fach = weekday() === "Tuesday" ? unlock("badTuesday") : null;
+  if (typeof spawnPolice === "function") spawnPolice();
   if (who) bumpTrust(who, -20);
   report("A fight with " + name,
     "Words, then shoving, then a crowd of neighbours pretending not to watch. Nobody won anything worth framing.",
     "The moment got loud and swinging felt faster than thinking.",
     "Energy -15, legal heat +20" + (who ? ", " + name + "'s trust dropped" : "") + ". Heat past 60 brings Officer Dana and a fine.",
     "Quiet days cool heat. An apology repairs trust faster than time does.",
-    "Repairable: apologise, keep days boring, let the heat fall.");
-  return done("Fight", "It was ugly and brief. Heat +20. The block saw. The block always sees.");
+    "Repairable: apologise, keep days boring, let the heat fall. Settle with Dana or hide until the star cools.");
+  return done("Fight", "It was ugly and brief. Heat +20, wanted ★. The block saw. The block always sees. Dana will come looking — hide, go indoors, or face her.", fach);
 }
 function lowestSkill() {
   var best = "breathe";
@@ -744,12 +1197,15 @@ function morningText(r) {
 }
 function statsText() {
   var lines = [
-    "Day " + S.day + ", " + fmtHour(S.hour) + "  ·  Money $" + S.money + "  ·  Energy " + S.energy + "/100  ·  Snacks " + S.snacks,
+    weekday() + ", Day " + S.day + ", " + fmtHour(S.hour) + "  ·  Money $" + S.money + "  ·  Energy " + S.energy + "/100  ·  Snacks " + S.snacks,
     "Job: " + (S.employed ? S.jobName + " ($" + S.wage + "/shift, warnings " + S.warnings + "/3)" : "none right now — odd jobs, cans and job leads all still work"),
     "Rent: " + (S.evicted ? "EVICTED — pay $" + S.rentOwed + " + $30 re-key to Mrs. Marlowe to get the key back"
               : S.rentOwed > 0 ? "$" + S.rentOwed + " owed" : "paid up, next due day " + S.rentDueDay),
     "Support network: " + S.support + "/100" + (S.isolatedDays >= 2 ? " (isolated " + S.isolatedDays + " days — it's thinning)" : ""),
-    "Legal heat: " + S.heat + "/100" + (S.pendingFine ? "  ·  fine pending: $" + S.pendingFine : ""),
+    "Legal heat: " + S.heat + "/100" + (S.pendingFine ? "  ·  fine pending: $" + S.pendingFine : "") +
+      (S.wanted > 0 ? "  ·  WANTED " + "★".repeat(S.wanted) + " (evidence " + S.evidence + "/100 — actions on record, fading with quiet days)" : ""),
+    "Getting around: " + (S.driving ? "driving a borrowed car (Skeeter's idea — return it, pay damages, or face Dana)"
+      : S.hasBike ? "your bicycle" + (S.riding ? " (riding now)" : " (parked)") : "on foot — Gus at the pawn shop has a bicycle; bus stops cross town for $3"),
     "Skills: breathe " + S.skills.breathe + " · pause " + S.skills.pause + " · call " + S.skills.call + " · write " + S.skills.write + " · move " + S.skills.move,
     "Meetings attended: " + S.meetings + "  ·  Shifts worked: " + S.shifts + "  ·  Odd jobs: " + S.oddJobs + "  ·  Dumpster nights: " + S.dumpsterNights,
     "",
@@ -757,12 +1213,17 @@ function statsText() {
   ];
   for (var k in NPCS) lines.push("  " + NPCS[k].name + " — " + NPCS[k].role + ": " + S.trust[k] + " (" + trustWord(S.trust[k]) + ")" +
     (k === "dee" && S.deeNotAnswering ? " — not answering right now" : ""));
+  var confLine = [];
+  var confLabels = { hankSkeeter: "Hank vs Skeeter", rosaMarlowe: "Rosa vs Mrs. Marlowe", salFlo: "Sal vs Flo" };
+  for (var ck2 in S.conflicts) confLine.push(confLabels[ck2] + ": " +
+    (S.conflicts[ck2].stage >= 3 ? "settled" : S.conflicts[ck2].stage === 2 ? "flaring — mediation welcome" : "simmering"));
+  lines.push("", "Block tensions: " + confLine.join(" · "));
   var achs = Object.keys(S.achievements);
   lines.push("", "Achievements: " + (achs.length ? achs.map(function (a) { return ACH[a].title; }).join(" · ") : "none yet. The dumpster beckons, allegedly."));
   return lines.join("\n");
 }
 /* ============================================================
-   v0.2 — the 1999 top-down pixel town.
+   v0.2/v0.3 — the 1999 top-down pixel town, now with an East Side.
    Same simulation above; below is the world it lives in:
    tile maps, enterable buildings, pixel people with routines,
    pigeons, streetlights, and one very important dumpster.
@@ -777,12 +1238,14 @@ function put(g, x, y, ch) { if (g[y]) g[y][x] = ch; }
 /* Tile legend (town): . grass  = sidewalk  # road  s dirt path  P park grass
    p park path  a alley asphalt  u puddle  * flowers  g gravel yard
    H hedge  F fence  T tree  W pond  L streetlight  b bench  c crate
-   R roof  B building wall  D door (enter)  d deco door  X THE DUMPSTER */
+   R roof  B building wall  D door (enter)  d deco door  X THE DUMPSTER
+   k rail track (solid)  K level crossing  v parked car  x lesser dumpster
+   N bus stop sign  J job board  j bush (hiding spot) */
 function buildTown() {
-  var g = grid(52, 38, ".");
+  var g = grid(86, 38, ".");
   // roads + sidewalks
-  rect(g, 0, 15, 51, 17, "#"); rect(g, 25, 0, 27, 37, "#");
-  hline(g, 0, 51, 14, "="); hline(g, 0, 51, 18, "=");
+  rect(g, 0, 15, 85, 17, "#"); rect(g, 25, 0, 27, 37, "#");
+  hline(g, 0, 85, 14, "="); hline(g, 0, 85, 18, "=");
   vline(g, 24, 0, 37, "="); vline(g, 28, 0, 37, "=");
   rect(g, 25, 15, 27, 17, "#");
   // your apartments (NW)
@@ -820,12 +1283,51 @@ function buildTown() {
   rect(g, 40, 21, 50, 22, "R"); rect(g, 40, 23, 50, 28, "B"); put(g, 45, 28, "D");
   vline(g, 45, 29, 33, "s"); hline(g, 36, 45, 29, "a"); hline(g, 39, 44, 29, "s");
   put(g, 45, 20, "c"); // day-old donut crate out back
+  // ===== EAST SIDE, across the tracks =====
+  rect(g, 70, 0, 72, 37, "#"); vline(g, 69, 0, 37, "="); vline(g, 73, 0, 37, "=");
+  rect(g, 70, 15, 72, 17, "#");
+  // Flo's Diner (NE East)
+  rect(g, 58, 2, 66, 3, "R"); rect(g, 58, 4, 66, 8, "B"); put(g, 62, 8, "D");
+  vline(g, 62, 9, 13, "s");
+  // Gus's Pawn Shop (NE far East)
+  rect(g, 75, 2, 83, 3, "R"); rect(g, 75, 4, 83, 7, "B"); put(g, 79, 7, "D");
+  vline(g, 79, 8, 13, "s"); rect(g, 76, 9, 78, 10, "g"); put(g, 77, 9, "c");
+  // East Side garden (SW East)
+  rect(g, 58, 20, 67, 26, "P");
+  hline(g, 58, 67, 20, "F"); hline(g, 58, 67, 26, "F"); vline(g, 58, 20, 26, "F"); vline(g, 67, 20, 26, "F");
+  put(g, 62, 20, "p"); put(g, 62, 26, "p"); vline(g, 62, 21, 25, "p"); hline(g, 59, 66, 23, "p");
+  put(g, 60, 22, "b"); put(g, 64, 24, "b");
+  [[59,21],[66,21],[59,25],[66,25]].forEach(function (t) { put(g, t[0], t[1], "T"); });
+  [[60,24],[65,22],[61,25]].forEach(function (t) { put(g, t[0], t[1], "*"); });
+  put(g, 65, 25, "j"); put(g, 59, 22, "j");
+  // East alley + the lesser dumpster (S East)
+  rect(g, 57, 28, 67, 35, "a");
+  hline(g, 57, 67, 36, "F"); vline(g, 57, 29, 35, "F");
+  rect(g, 60, 32, 61, 33, "x");
+  put(g, 58, 30, "c"); put(g, 66, 31, "c"); put(g, 64, 34, "u"); put(g, 58, 34, "u");
+  // Laundromat (SE East)
+  rect(g, 75, 21, 83, 22, "R"); rect(g, 75, 23, 83, 28, "B"); put(g, 79, 28, "D");
+  vline(g, 79, 29, 33, "s");
+  // the rail line: solid, with a road crossing and a foot crossing
+  rect(g, 54, 0, 55, 37, "k");
+  rect(g, 54, 14, 55, 18, "#"); hline(g, 54, 55, 14, "="); hline(g, 54, 55, 18, "=");
+  rect(g, 54, 28, 55, 28, "K"); hline(g, 51, 53, 28, "s"); hline(g, 56, 57, 28, "a");
+  // bus stops, job board, bushes, parked cars
+  put(g, 23, 18, "N"); put(g, 68, 18, "N");
+  put(g, 33, 10, "J");
+  put(g, 20, 24, "j"); put(g, 21, 32, "j"); put(g, 4, 27, "j");
+  [[5,15],[18,17],[33,15],[60,17],[78,15],[84,17]].forEach(function (t) { put(g, t[0], t[1], "v"); });
+  put(g, 39, 17, "v"); // the borrowable car. Skeeter has opinions about it.
   // streetlights + trees + hedge border
-  [[23,14],[29,14],[23,18],[29,18],[7,14],[35,14],[45,18],[12,19],[39,19],[45,34]].forEach(function (t) { put(g, t[0], t[1], "L"); });
-  [[1,10],[12,11],[22,10],[30,11],[40,10],[51,12],[1,25],[51,32],[20,36],[39,36]].forEach(function (t) { put(g, t[0], t[1], "T"); });
-  hline(g, 0, 51, 0, "H"); hline(g, 0, 51, 37, "H"); vline(g, 0, 0, 37, "H"); vline(g, 51, 0, 37, "H");
+  [[23,14],[29,14],[23,18],[29,18],[7,14],[35,14],[45,18],[12,19],[39,19],[45,34],
+   [62,14],[68,14],[74,18],[79,14],[62,19],[68,30],[74,30],[84,34]].forEach(function (t) { put(g, t[0], t[1], "L"); });
+  [[1,10],[12,11],[22,10],[30,11],[40,10],[51,12],[1,25],[51,32],[20,36],[39,36],
+   [57,10],[67,11],[84,10],[57,19],[84,30],[67,36],[76,35]].forEach(function (t) { put(g, t[0], t[1], "T"); });
+  hline(g, 0, 85, 0, "H"); hline(g, 0, 85, 37, "H"); vline(g, 0, 0, 37, "H"); vline(g, 85, 0, 37, "H");
   rect(g, 25, 0, 27, 0, "#"); rect(g, 25, 37, 27, 37, "#");
-  hline(g, 0, 0, 15, "#"); hline(g, 51, 51, 16, "#");
+  rect(g, 70, 0, 72, 0, "#"); rect(g, 70, 37, 72, 37, "#");
+  rect(g, 54, 0, 55, 0, "k"); rect(g, 54, 37, 55, 37, "k");
+  hline(g, 0, 0, 15, "#"); hline(g, 85, 85, 16, "#");
   return g.map(function (r) { return r.join(""); });
 }
 /* Interior legend: # wall  . floor  D exit door  R rug
@@ -871,6 +1373,45 @@ var INTERIORS = {
     "#...............#",
     "########D########"
   ],
+  diner: [
+    "#################",
+    "#...............#",
+    "#..KKKKKKKK.....#",
+    "#...............#",
+    "#.TT..TT..TT....#",
+    "#.CC..CC..CC....#",
+    "#...............#",
+    "#.TT..TT..TT....#",
+    "#.CC..CC..CC....#",
+    "#...............#",
+    "########D########"
+  ],
+  pawn: [
+    "#################",
+    "#...............#",
+    "#.SSS.SSS.SSS...#",
+    "#...............#",
+    "#.SSS...c.......#",
+    "#...............#",
+    "#....KKKKKK.....#",
+    "#...............#",
+    "#...............#",
+    "#...............#",
+    "########D########"
+  ],
+  laundromat: [
+    "#################",
+    "#...............#",
+    "#.GGG.GGG.GGG...#",
+    "#...............#",
+    "#.GGG.GGG.GGG...#",
+    "#...............#",
+    "#...CCCCCC......#",
+    "#...............#",
+    "#...............#",
+    "#...............#",
+    "########D########"
+  ],
   saloffice: [
     "###############",
     "#.............#",
@@ -887,22 +1428,31 @@ var INTERIORS = {
 };
 var MAPS = { town: buildTown() };
 for (var _im in INTERIORS) MAPS[_im] = INTERIORS[_im];
-var MAP_NAMES = { town: "the block", apartment: "your apartment", store: "the Corner Store",
-  meeting: "the Meeting Hall", saloffice: "Sal's office" };
+var MAP_NAMES = { town: "the town (old block + East Side)", apartment: "your apartment", store: "the Corner Store",
+  meeting: "the Meeting Hall", saloffice: "Sal's office", diner: "Flo's Diner",
+  pawn: "Gus's Pawn Shop", laundromat: "the East Side Laundromat" };
 /* Doors: town door tile -> interior spawn; interior exit -> town front. */
 var DOORS = [
   { tx: 7,  ty: 8,  map: "apartment", sx: 7, sy: 9,  name: "Your Apartment", frontX: 7,  frontY: 9 },
   { tx: 35, ty: 8,  map: "meeting",   sx: 8, sy: 9,  name: "Meeting Hall",   frontX: 35, frontY: 9 },
   { tx: 46, ty: 7,  map: "saloffice", sx: 7, sy: 9,  name: "Sal's Builders", frontX: 46, frontY: 8 },
-  { tx: 45, ty: 28, map: "store",     sx: 8, sy: 9,  name: "Corner Store",   frontX: 45, frontY: 29 }
+  { tx: 45, ty: 28, map: "store",     sx: 8, sy: 9,  name: "Corner Store",   frontX: 45, frontY: 29 },
+  { tx: 62, ty: 8,  map: "diner",     sx: 8, sy: 9,  name: "Flo's Diner",    frontX: 62, frontY: 9 },
+  { tx: 79, ty: 7,  map: "pawn",      sx: 8, sy: 9,  name: "Gus's Pawn Shop",frontX: 79, frontY: 8 },
+  { tx: 79, ty: 28, map: "laundromat",sx: 8, sy: 9,  name: "Laundromat",     frontX: 79, frontY: 29 }
 ];
+function setTownTile(tx, ty, ch) {
+  var row = MAPS.town[ty];
+  MAPS.town[ty] = row.substring(0, tx) + ch + row.substring(tx + 1);
+}
+function syncCarTile() { setTownTile(39, 17, S.carState === "borrowed" ? "#" : "v"); }
 function doorAt(tx, ty) { for (var i = 0; i < DOORS.length; i++) if (DOORS[i].tx === tx && DOORS[i].ty === ty) return DOORS[i]; return null; }
 function exitDoor(map) { for (var i = 0; i < DOORS.length; i++) if (DOORS[i].map === map) return DOORS[i]; return null; }
 function tileAt(map, tx, ty) {
   var m = MAPS[map]; if (!m || ty < 0 || ty >= m.length || tx < 0 || tx >= m[0].length) return "H";
   return m[ty].charAt(tx);
 }
-var SOLID = { H:1, F:1, T:1, W:1, L:1, b:1, c:1, R:1, B:1, d:1, X:1 }; // town solids only;
+var SOLID = { H:1, F:1, T:1, W:1, L:1, b:1, c:1, R:1, B:1, d:1, X:1, k:1, v:1, x:1, N:1, J:1 }; // town solids only;
               // interiors use their own rule in solidTile (chars are reused there)
 function solidTile(map, tx, ty) {
   var t = tileAt(map, tx, ty);
@@ -958,7 +1508,19 @@ var OBJECTS = [
   { map: "meeting", tx: 8, ty: 5, name: "Circle of chairs", ctx: "meeting", ids: ["attend", "talkDee"], r: 68 },
   { map: "meeting", tx: 11, ty: 2, name: "Coffee urn & cookies", ctx: "meeting", ids: ["cookies", "attend"], r: 56 },
   { map: "meeting", tx: 3, ty: 2, name: "Podium", ctx: "meeting", ids: ["askHelpMeeting", "attend"], r: 56 },
-  { map: "saloffice", tx: 6, ty: 4, name: "Sal's desk", ctx: "job", ids: null, r: 64 }
+  { map: "saloffice", tx: 6, ty: 4, name: "Sal's desk", ctx: "job", ids: null, r: 64 },
+  { map: "town", tx: 60.5, ty: 32.5, name: "the lesser dumpster", ctx: "lesser", ids: null, r: 72 },
+  { map: "town", tx: 23, ty: 18, name: "Bus stop (East Side)", ctx: "bus", ids: null, r: 60 },
+  { map: "town", tx: 68, ty: 18, name: "Bus stop (old block)", ctx: "bus", ids: null, r: 60 },
+  { map: "town", tx: 33, ty: 10, name: "Job board", ctx: "jobs", ids: null, r: 60 },
+  { map: "town", tx: 39, ty: 17, name: "Parked car (keys in it)", ctx: "car", ids: null, r: 66 },
+  { map: "town", tx: 20, ty: 24, name: "Park bushes", ctx: "park", ids: ["hideBushes", "practiceSkill"], r: 54 },
+  { map: "diner", tx: 6, ty: 2, name: "Flo's counter", ctx: "diner", ids: null, r: 68 },
+  { map: "diner", tx: 2, ty: 4, name: "Diner table", ctx: "diner", ids: ["dinerMeal", "chatFlo"], r: 56 },
+  { map: "pawn", tx: 7, ty: 6, name: "Gus's counter", ctx: "pawn", ids: null, r: 68 },
+  { map: "pawn", tx: 3, ty: 2, name: "Pawn shelves (bicycle!)", ctx: "pawn", ids: ["buyBike", "chatGus"], r: 60 },
+  { map: "laundromat", tx: 3, ty: 2, name: "Washing machines", ctx: "laundromat", ids: null, r: 64 },
+  { map: "laundromat", tx: 6, ty: 6, name: "Laundromat chairs", ctx: "laundromat", ids: ["hideLaundromat", "washClothes"], r: 60 }
 ];
 function objectCenter(o) { return { x: o.tx * TILE + 16, y: o.ty * TILE + 16 }; }
 
@@ -977,7 +1539,11 @@ var SCHEDULES = {
              [14,"town",9,27,"in Pigeon Park"],[18,"town",9,10,"near your apartment steps"],
              [21,"town",18,9,"on the neighbours' porch"]],
   hank:     [[7,"town",5,22,"by the park fence"],[12,"town",47,30,"outside the Corner Store"],
-             [15,"town",12,25,"on a Pigeon Park bench"],[20,"town",15,9,"on the neighbours' porch"]]
+             [15,"town",12,25,"on a Pigeon Park bench"],[20,"town",15,9,"on the neighbours' porch"]],
+  flo:      [[7,"diner",6,3,"behind the counter at Flo's Diner"],[15,"town",62,23,"in the East Side garden"],
+             [17,"diner",6,3,"behind the counter at Flo's Diner"],[21,"town",68,19,"at the East Side bus stop"]],
+  gus:      [[7,"pawn",7,5,"behind the counter at the pawn shop"],[13,"laundromat",6,7,"at the laundromat"],
+             [16,"pawn",7,5,"behind the counter at the pawn shop"],[20,"town",63,30,"in the East alley"]]
 };
 var LANDLORD_ROUNDS = [[7,"town",7,10,"at your door (rent rounds)"],[12,"town",44,30,"outside the Corner Store (rent rounds)"],
                        [18,"town",7,10,"at your door (rent rounds)"]];
@@ -1088,7 +1654,11 @@ var SPRITES = {
   skeeter:  { hat: "cap",  pal: { H:"#c62828", S:"#e0ac82", E:"#201408", C:"#616161", A:"#212121", D:"#8a5a34", P:"#37474f", B:"#212121" } },
   rosa:     { hat: "bun",  pal: { H:"#4e342e", S:"#c68642", E:"#201408", C:"#ec407a", A:"#fff3e0", D:"#9c5a2e", P:"#ad1457", B:"#6a1b4d" } },
   hank:     { hat: "flat", pal: { H:"#795548", S:"#e8b88a", E:"#201408", C:"#8d6e63", A:"#d7ccc8", D:"#cfd8dc", P:"#4e342e", B:"#263238" } },
-  priya:    { hat: "hair", pal: { H:"#1a1a1a", S:"#8d5524", E:"#140b06", C:"#00897b", A:"#fff8e1", D:"#6d3f16", P:"#004d40", B:"#263238" } }
+  priya:    { hat: "hair", pal: { H:"#1a1a1a", S:"#8d5524", E:"#140b06", C:"#00897b", A:"#fff8e1", D:"#6d3f16", P:"#004d40", B:"#263238" } },
+  flo:      { hat: "bun",  pal: { H:"#e65100", S:"#f0c8a0", E:"#263238", C:"#f9a825", A:"#ffffff", D:"#37474f", P:"#6a1b4d", B:"#263238" } },
+  gus:      { hat: "flat", pal: { H:"#546e7a", S:"#d99a63", E:"#201408", C:"#455a64", A:"#ffd54f", D:"#cfd8dc", P:"#37474f", B:"#1c262b" } },
+  dana:     { hat: "cap",  pal: { H:"#1a237e", S:"#a0663a", E:"#140b06", C:"#283593", A:"#ffd54f", D:"#7c4a26", P:"#1a237e", B:"#10142e" } },
+  reyes:    { hat: "cap",  pal: { H:"#1a237e", S:"#e0ac82", E:"#201408", C:"#3949ab", A:"#c0ca33", D:"#8a5a34", P:"#1a237e", B:"#10142e" } }
 };
 var SPR_DOWN = [
   "....HHHHHH....","..HHHHHHHHHH..","..HHSSSSSSHH..","..HSSSSSSSSH..",
@@ -1158,7 +1728,10 @@ var BUILDINGS_VIS = [
   { x: 14, y: 3,  w: 8,  h: 5, roof: "#5d4037", wall: "#8d7b63", sign: "NEIGHBOURS", sub: "Rosa · Hank · Mrs. M" },
   { x: 31, y: 2,  w: 9,  h: 7, roof: "#3a6b4f", wall: "#6d7f6a", sign: "MEETING HALL", sub: "coffee & truth" },
   { x: 42, y: 2,  w: 9,  h: 6, roof: "#8a5a2b", wall: "#7a6a55", sign: "SAL'S BUILDERS", sub: "hard hats, harder stares" },
-  { x: 40, y: 21, w: 11, h: 8, roof: "#7a3b4f", wall: "#8a6a72", sign: "CORNER STORE", sub: "Priya's. burritos." }
+  { x: 40, y: 21, w: 11, h: 8, roof: "#7a3b4f", wall: "#8a6a72", sign: "CORNER STORE", sub: "Priya's. burritos." },
+  { x: 58, y: 2, w: 9, h: 7, roof: "#b71c1c", wall: "#a1887f", sign: "FLO'S DINER", sub: "pie is a food group" },
+  { x: 75, y: 2, w: 9, h: 6, roof: "#37474f", wall: "#78909c", sign: "PAWN SHOP", sub: "Gus buys anything" },
+  { x: 75, y: 21, w: 9, h: 8, roof: "#1565c0", wall: "#90caf9", sign: "LAUNDROMAT", sub: "warm. humming. quiet." }
 ];
 function hash2(x, y) { var n = (x * 374761393 + y * 668265263) % 1000; return ((n < 0 ? -n : n) % 100) / 100; }
 function tintFor(hour) {
@@ -1209,7 +1782,27 @@ function drawTownTile(g, t, tx, ty) {
     case "c": px(g, x, y, 32, 32, "#8a7f6d"); px(g, x + 3, y + 5, 26, 24, "#a67c44");
       px(g, x + 3, y + 5, 26, 4, "#c49a5c"); px(g, x + 3, y + 16, 26, 3, "#8a6535");
       px(g, x + 14, y + 5, 4, 24, "#8a6535"); break;
-    case "R": case "B": case "D": case "d": case "X": break; // drawn by building/dumpster pass
+    case "k": px(g, x, y, 32, 32, "#5d5348");
+      px(g, x + 4 + h * 20, y + 8, 4, 4, "#4a4238"); px(g, x + 18, y + 22 - h * 8, 4, 4, "#6d6154");
+      px(g, x, y + 6, 32, 5, "#6d4c41"); px(g, x, y + 21, 32, 5, "#6d4c41");
+      px(g, x + 7, y, 4, 32, "#b0bec5"); px(g, x + 21, y, 4, 32, "#b0bec5"); break;
+    case "K": px(g, x, y, 32, 32, "#8a6a4a");
+      px(g, x, y + 6, 32, 5, "#6d4c41"); px(g, x, y + 21, 32, 5, "#6d4c41");
+      px(g, x + 7, y, 4, 32, "#cfd8dc"); px(g, x + 21, y, 4, 32, "#cfd8dc");
+      px(g, x + 2, y + 13, 28, 3, "#a67c44"); break;
+    case "v": px(g, x, y, 32, 32, "#3a3f4a"); drawCarShape(g, x + 16, y + 16, "right",
+      ["#c62828","#1565c0","#6a1b4d","#ef6c00","#2e7d32","#546e7a"][Math.floor(h * 6) % 6]); break;
+    case "N": px(g, x, y, 32, 32, "#9aa0a3"); px(g, x + 14, y + 10, 4, 22, "#37474f");
+      px(g, x + 4, y - 6, 24, 18, "#1565c0"); px(g, x + 7, y - 3, 18, 5, "#ffffff");
+      g.fillStyle = "#fff"; g.font = "bold 9px Trebuchet MS"; g.textAlign = "center";
+      g.fillText("BUS", x + 16, y + 9); g.textAlign = "left"; break;
+    case "J": px(g, x, y, 32, 32, "#2c6e38"); px(g, x + 4, y + 4, 24, 22, "#6d4c41");
+      px(g, x + 7, y + 7, 18, 16, "#fff8e1");
+      [0,1,2].forEach(function (i) { px(g, x + 9, y + 10 + i * 5, 14, 2, "#90a4ae"); });
+      px(g, x + 13, y + 26, 6, 6, "#4e342e"); break;
+    case "j": px(g, x, y, 32, 32, "#2f8a41"); px(g, x + 2, y + 8, 28, 20, "#1d6b34");
+      px(g, x + 6, y + 4, 20, 14, "#278544"); px(g, x + 9 + h * 8, y + 10, 6, 5, "#35a355"); break;
+    case "R": case "B": case "D": case "d": case "X": case "x": break; // drawn by building/dumpster pass
     default: px(g, x, y, 32, 32, "#2c6e38");
   }
 }
@@ -1266,6 +1859,41 @@ function drawDumpster(g) {
   g.textAlign = "left";
   px(g, x + 12, y + h - 2, 12, 8, "#263238"); px(g, x + w - 24, y + h - 2, 12, 8, "#263238");
 }
+function drawCarShape(g, cx, cy, dir, col) {
+  var horiz = dir === "left" || dir === "right";
+  px(g, cx - 26, cy + 8, 52, 6, "rgba(0,0,0,.35)");
+  if (horiz) {
+    px(g, cx - 28, cy - 9, 56, 20, col); px(g, cx - 16, cy - 16, 32, 10, col);
+    px(g, cx - 13, cy - 14, 11, 8, "#b3e5fc"); px(g, cx + 2, cy - 14, 11, 8, "#b3e5fc");
+    px(g, cx - 22, cy + 8, 12, 8, "#14181c"); px(g, cx + 12, cy + 8, 12, 8, "#14181c");
+    px(g, cx + (dir === "right" ? 24 : -28), cy - 4, 4, 5, "#ffe082");
+  } else {
+    px(g, cx - 11, cy - 26, 22, 52, col); px(g, cx - 9, cy - 12, 18, 22, "#b3e5fc");
+    px(g, cx - 14, cy - 20, 6, 12, "#14181c"); px(g, cx + 8, cy - 20, 6, 12, "#14181c");
+    px(g, cx - 14, cy + 10, 6, 12, "#14181c"); px(g, cx + 8, cy + 10, 6, 12, "#14181c");
+  }
+}
+function drawLesserDumpster(g) {
+  var x = 60 * TILE - 4, y = 32 * TILE - 8, w = 2 * TILE + 8, h = 2 * TILE + 6;
+  px(g, x - 3, y + h - 3, w + 6, 7, "rgba(0,0,0,.4)");
+  px(g, x, y + 14, w, h - 14, "#3d5a45");
+  px(g, x - 3, y + 4, w + 6, 12, "#4a6b52");
+  g.fillStyle = "#cfd8dc"; g.font = "bold 10px Trebuchet MS"; g.textAlign = "center";
+  g.fillText("dumpster", x + w / 2, y + 40);
+  g.font = "8px Trebuchet MS"; g.fillText("(lesser)", x + w / 2, y + 51);
+  g.textAlign = "left";
+}
+function drawBikeShape(g, cx, cy, dir) {
+  var dx = dir === "left" ? -1 : 1;
+  g.strokeStyle = "#263238"; g.lineWidth = 3;
+  g.beginPath(); g.arc(cx - 16 * dx, cy + 12, 9, 0, 7); g.stroke();
+  g.beginPath(); g.arc(cx + 16 * dx, cy + 12, 9, 0, 7); g.stroke();
+  g.strokeStyle = "#c62828"; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(cx - 16 * dx, cy + 12); g.lineTo(cx, cy - 2);
+  g.lineTo(cx + 16 * dx, cy + 12); g.lineTo(cx + 4 * dx, cy - 6); g.stroke();
+  px(g, cx - 6, cy - 10, 12, 4, "#4e342e");
+  px(g, cx + 13 * dx, cy - 12, 5, 5, "#ffd54f"); // the bell
+}
 function drawParkSign(g) {
   var x = 11 * TILE, y = 21 * TILE;
   px(g, x + 13, y + 16, 6, 18, "#5d4037");
@@ -1280,11 +1908,15 @@ function drawParkSign(g) {
 function drawInteriorTile(g, map, t, tx, ty) {
   var x = tx * TILE, y = ty * TILE, h = hash2(tx * 3, ty * 7);
   var floor = map === "store" ? ((tx + ty) % 2 ? "#cfd8dc" : "#90a4ae")
+            : map === "diner" ? ((tx + ty) % 2 ? "#efebe9" : "#b71c1c")
+            : map === "laundromat" ? ((tx + ty) % 2 ? "#e3f2fd" : "#bbdefb")
+            : map === "pawn" ? "#4a4238"
             : map === "meeting" ? "#5d4a36" : "#8a6a4a";
   px(g, x, y, 32, 32, floor);
   if (map !== "store") { px(g, x, y + 15, 32, 2, "rgba(0,0,0,.18)"); if (h > .6) px(g, x + 10, y, 2, 32, "rgba(0,0,0,.12)"); }
   switch (t) {
-    case "#": px(g, x, y, 32, 32, map === "meeting" ? "#4a5d4a" : map === "store" ? "#546e7a" : "#6d5a7a");
+    case "#": px(g, x, y, 32, 32, map === "meeting" ? "#4a5d4a" : map === "store" ? "#546e7a"
+      : map === "diner" ? "#7a2e2e" : map === "laundromat" ? "#5b7a9e" : map === "pawn" ? "#37474f" : "#6d5a7a");
       px(g, x, y + 24, 32, 8, "rgba(0,0,0,.25)"); break;
     case "R": px(g, x, y, 32, 32, "#7a2e3f"); px(g, x + 4, y + 4, 24, 24, "#93354a"); break;
     case "D": px(g, x + 4, y - 26, 24, 30, "#4e342e"); px(g, x + 7, y - 23, 18, 24, "#6d4c41");
@@ -1315,7 +1947,75 @@ function drawInteriorTile(g, map, t, tx, ty) {
     case "P": px(g, x + 6, y + 2, 20, 28, "#6d4c41"); px(g, x + 4, y, 24, 6, "#8a6535"); break;
     case "c": px(g, x + 3, y + 5, 26, 24, "#a67c44"); px(g, x + 3, y + 5, 26, 4, "#c49a5c");
       px(g, x + 14, y + 5, 4, 24, "#8a6535"); break;
+    case "G": px(g, x + 2, y - 4, 28, 36, "#eceff1"); px(g, x + 6, y + 4, 20, 20, "#90caf9");
+      px(g, x + 9, y + 7, 14, 14, "#5b9bd5"); px(g, x + 5, y - 1, 6, 4, "#37474f");
+      px(g, x + 22, y - 1, 5, 4, "#66bb6a"); break;
   }
+}
+
+/* ---------- police: actions, evidence, options — never labels ---------- */
+var policeRT = [], loseT = 0;
+function spawnPolice() {
+  if (!S.wanted) return;
+  var want = S.wanted >= 2 ? ["dana", "reyes"] : ["dana"];
+  want.forEach(function (key, i) {
+    if (policeRT.some(function (o) { return o.key === key; })) return;
+    var sx, sy;
+    if (S.map !== "town") { var d = exitDoor(S.map); sx = d.frontX; sy = d.frontY + 2; }
+    else {
+      sx = clamp(Math.floor(S.px / TILE) + (i ? -9 : 9), 1, 84);
+      sy = clamp(Math.floor(S.py / TILE) + (i ? 6 : -6), 1, 36);
+      var guard = 0;
+      while (solidTile("town", sx, sy) && guard++ < 200) { sx = clamp(sx + (i ? 1 : -1), 1, 84); if (guard % 20 === 0) sy = clamp(sy + 1, 1, 36); }
+    }
+    policeRT.push({ key: key, map: "town", x: sx * TILE + 16, y: sy * TILE + 16,
+                    dir: "down", frame: 0, animT: 0, path: null, repathT: 0,
+                    speed: key === "dana" ? 160 : 168 });
+  });
+}
+function clearPolice() { policeRT = []; loseT = 0; }
+function stepPolice(dt) {
+  if (!S.wanted) { if (policeRT.length) clearPolice(); return null; }
+  spawnPolice();
+  var hidden = S.map !== "town" || !!S.hiddenWhere;
+  var seen = false;
+  for (var i = 0; i < policeRT.length; i++) {
+    var o = policeRT[i];
+    var dist = Math.hypot(S.px - o.x, S.py - o.y);
+    if (!hidden && dist < 460) seen = true;
+    if (!hidden && dist < 30) return "caught";
+    o.repathT -= dt;
+    if (o.repathT <= 0) {
+      o.repathT = 0.4;
+      var tx, ty;
+      if (S.map !== "town") { var d = exitDoor(S.map); tx = d.frontX; ty = d.frontY + 1; }
+      else { tx = Math.floor(S.px / TILE); ty = Math.floor((S.py + 8) / TILE); }
+      o.path = findPath("town", Math.floor(o.x / TILE), Math.floor(o.y / TILE), tx, ty);
+    }
+    if (o.path && o.path.length) {
+      var wp = o.path[0], wx = wp[0] * TILE + 16, wy = wp[1] * TILE + 16;
+      var dx = wx - o.x, dy = wy - o.y, dd = Math.hypot(dx, dy), sp = o.speed * dt;
+      if (dd <= sp) { o.x = wx; o.y = wy; o.path.shift(); }
+      else {
+        o.x += dx / dd * sp; o.y += dy / dd * sp;
+        o.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+      }
+      o.animT += dt; o.frame = Math.floor(o.animT * 7) % 2;
+    }
+    if (!hidden && Math.hypot(S.px - o.x, S.py - o.y) < 30) return "caught";
+  }
+  if (seen) loseT = 0;
+  else {
+    loseT += dt;
+    if (loseT >= 15) { // out of sight long enough: a star cools
+      loseT = 0; S.wanted = Math.max(0, S.wanted - 1);
+      S.evidence = clamp(S.evidence - 20, 0, 100);
+      note("Lost them", "Out of sight long enough that the search moved on. Wanted now " + S.wanted + "★. Evidence cooling. Sitting in the dark thinking about your choices: effective, if not glamorous.");
+      if (!S.wanted) clearPolice();
+      save();
+    }
+  }
+  return null;
 }
 
 /* ---------- player, camera, interaction ---------- */
@@ -1331,6 +2031,18 @@ function placePlayer(map, tx, ty, dir) {
 function resetWorld() { resetNPCs(); resetPigeons(); pPath = null; pDir = S.dir || "down"; }
 function nearestTarget() {
   var best = null, bd = 1e9;
+  if (S.driving) return { name: "Borrowed car (driving)", ctx: "car", kind: "object" };
+  if (S.riding) return { name: "Your bicycle", ctx: "bike", kind: "object" };
+  if (S.hasBike && S.map === "town") {
+    var bd0 = Math.hypot(S.px - (S.bikeTx * TILE + 16), S.py - (S.bikeTy * TILE + 16));
+    if (bd0 < 62) { bd = bd0; best = { name: "Your bicycle", ctx: "bike", kind: "object" }; }
+  }
+  for (var pi = 0; pi < policeRT.length; pi++) {
+    var po = policeRT[pi];
+    if (po.map !== S.map) continue;
+    var pd = Math.hypot(S.px - po.x, S.py - po.y);
+    if (pd < 64 && pd < bd) { bd = pd; best = { name: po.key === "dana" ? "Officer Dana" : "Officer Reyes", ctx: "police", kind: "npc" }; }
+  }
   for (var k in NPCS) {
     var rt = npcRT[k]; if (!rt || rt.map !== S.map) continue;
     var d = Math.hypot(S.px - rt.x, S.py - rt.y);
@@ -1359,6 +2071,10 @@ function useDoor(t) {
 }
 function checkDoorTile() {
   if (doorCD > 0) return;
+  if ((S.riding || S.driving) && tileAt(S.map, Math.floor(S.px / TILE), Math.floor((S.py + 8) / TILE)) === "D") {
+    if (S.riding) { S.riding = false; S.bikeTx = Math.floor(S.px / TILE); S.bikeTy = Math.floor(S.py / TILE) + 1; }
+    if (S.driving) S.driving = false;
+  }
   var tx = Math.floor(S.px / TILE), ty = Math.floor((S.py + 8) / TILE);
   if (tileAt(S.map, tx, ty) !== "D") return;
   if (S.map === "town") { var d = doorAt(tx, ty); if (d) useDoor({ kind: "door", door: d }); }
@@ -1368,7 +2084,7 @@ function stepPlayer(dt) {
   if (doorCD > 0) doorCD -= dt;
   if (fadeT > 0) fadeT -= dt;
   if (panelOpen || !started) return;
-  var vx = 0, vy = 0, sp = 175;
+  var vx = 0, vy = 0, sp = S.driving ? 380 : S.riding ? 290 : 175;
   if (keys.left) vx -= 1; if (keys.right) vx += 1;
   if (keys.up) vy -= 1; if (keys.down) vy += 1;
   if (vx || vy) pPath = null;
@@ -1379,13 +2095,21 @@ function stepPlayer(dt) {
     else { vx = dx / d; vy = dy / d; }
   }
   if (!vx && !vy) { pFrame = 1; return; }
+  if (S.hiddenWhere) S.hiddenWhere = ""; // moving means visible again
   var m = Math.hypot(vx, vy); vx /= m; vy /= m;
   pDir = Math.abs(vx) > Math.abs(vy) ? (vx > 0 ? "right" : "left") : (vy > 0 ? "down" : "up");
   S.dir = pDir;
   var nx = S.px + vx * sp * dt, ny = S.py + vy * sp * dt;
   if (!collidesAt(S.map, nx, S.py)) S.px = nx;
   if (!collidesAt(S.map, S.px, ny)) S.py = ny;
-  pAnimT += dt; pFrame = Math.floor(pAnimT * 7) % 2;
+  pAnimT += dt; pFrame = Math.floor(pAnimT * (S.riding || S.driving ? 10 : 7)) % 2;
+  if (S.map === "town" && S.px > 56 * TILE) {
+    S.eastVisited = true;
+    if (S.hour >= 19 && !S.riding && !S.driving) S.longWalkPending = true;
+  }
+  if (S.longWalkPending && S.map === "town" && S.px < 12 * TILE && S.py < 14 * TILE) {
+    S.longWalkPending = false; unlock("longWalk"); save();
+  }
   checkDoorTile();
 }
 function tapMove(wx, wy) {
@@ -1422,7 +2146,8 @@ function draw() {
   }
   if (map === "town") {
     BUILDINGS_VIS.forEach(function (b) { drawBuilding(ctx2, b); });
-    drawDumpster(ctx2); drawParkSign(ctx2);
+    drawDumpster(ctx2); drawLesserDumpster(ctx2); drawParkSign(ctx2);
+    if (S.hasBike && !S.riding) drawBikeShape(ctx2, S.bikeTx * TILE + 16, S.bikeTy * TILE + 16, "right");
     pigeons.forEach(function (p) { if (!p.flying) drawPigeon(p); });
   }
   if (map === "store") drawSprite(ctx2, "priya", 8 * TILE + 16, 6 * TILE + 18, "down", 1);
@@ -1432,8 +2157,14 @@ function draw() {
     var rt = npcRT[k];
     if (rt && rt.map === map) actors.push({ key: k, x: rt.x, y: rt.y, dir: rt.dir, frame: rt.frame, label: NPCS[k].name });
   }
+  policeRT.forEach(function (o) {
+    if (o.map === map) actors.push({ key: o.key, x: o.x, y: o.y, dir: o.dir, frame: o.frame,
+      label: (o.key === "dana" ? "Officer Dana" : "Officer Reyes") + (S.wanted ? " " + "★".repeat(S.wanted) : "") });
+  });
   actors.sort(function (a, b) { return a.y - b.y; });
   actors.forEach(function (a) {
+    if (a.key === "player" && S.driving) drawCarShape(ctx2, a.x, a.y, a.dir, "#546e7a");
+    if (a.key === "player" && S.riding) drawBikeShape(ctx2, a.x, a.y, a.dir);
     drawSprite(ctx2, a.key, a.x, a.y, a.dir, a.frame);
     if (a.label) {
       ctx2.font = "bold 11px Trebuchet MS"; ctx2.textAlign = "center";
@@ -1476,7 +2207,7 @@ function drawPigeon(p) {
 
 /* ---------- panels ---------- */
 function refreshHUD() {
-  $("hDay").textContent = "Day " + S.day + " · " + fmtHour(S.hour);
+  $("hDay").textContent = weekday().slice(0, 3) + " Day " + S.day + " · " + fmtHour(S.hour);
   $("hMoney").textContent = "$" + S.money;
   $("hEnergy").textContent = "Energy " + Math.round(S.energy);
   $("hEnergy").className = "chip" + (S.energy < 25 ? " warn" : "");
@@ -1484,6 +2215,9 @@ function refreshHUD() {
   var heat = $("hHeat");
   heat.style.display = S.heat > 0 ? "" : "none";
   heat.textContent = "Heat " + S.heat; heat.className = "chip" + (S.heat >= 60 ? " hot" : " warn");
+  var wn = $("hWanted");
+  wn.style.display = S.wanted > 0 ? "" : "none";
+  wn.textContent = "WANTED " + "★".repeat(S.wanted);
   var rent = $("hRent");
   if (S.evicted) { rent.style.display = ""; rent.textContent = "Evicted — $" + S.rentOwed + "+ owed"; rent.className = "chip hot"; }
   else if (S.rentOwed > 0) { rent.style.display = ""; rent.textContent = "Rent owed $" + S.rentOwed; rent.className = "chip warn"; }
@@ -1529,9 +2263,12 @@ function whereaboutsText() {
   return lines.join("\n");
 }
 function openContext(ctx, ids, titleOverride) {
+  S.lastCtx = ctx;
   var titles = { apartment: "Your Apartment", job: "Sal's Builders", meeting: "Meeting Hall", store: "Corner Store",
     park: "Pigeon Park", dumpster: "The Alley", dee: "Dee", landlord: "Mrs. Marlowe", skeeter: "Skeeter",
-    rosa: "Rosa", hank: "Hank", hard: "A Hard Moment" };
+    rosa: "Rosa", hank: "Hank", hard: "A Hard Moment", diner: "Flo's Diner", flo: "Flo",
+    pawn: "Gus's Pawn Shop", gus: "Gus", laundromat: "East Side Laundromat", lesser: "The East Alley",
+    bus: "Bus Stop", bike: "Your Bicycle", car: "The Car", police: "Officer Dana", jobs: "Job Board" };
   var bodies = {
     apartment: S.evicted ? "Your door, someone else's lock. Two bags by Mrs. Marlowe's step. This is a chapter, not the book."
       : "Small, yours, door that locks from your side. Rent next lands day " + S.rentDueDay + ".",
@@ -1546,7 +2283,19 @@ function openContext(ctx, ids, titleOverride) {
     skeeter: "Skeeter. Schemes, shortcuts, and the occasional accidental wisdom.",
     rosa: "Rosa, neighbour, soup enthusiast, unofficial mayor of the block.",
     hank: "Hank, fence philosopher, pigeon commentator.",
-    hard: "This is a hard moment. How you answer it is up to you — and what you've built decides what answers exist."
+    hard: "This is a hard moment. How you answer it is up to you — and what you've built decides what answers exist.",
+    diner: "Flo's Diner, East Side. Pie is a food group. Delivery runs go out from here, timed.\n" + npcWhere("flo"),
+    flo: "Flo, diner owner, East Side royalty. Sal owes her money and an apology, in that order.",
+    pawn: "Gus's Pawn Shop. Everything here was somebody's plan B. There's a bicycle with your name on it, allegedly.\n" + npcWhere("gus"),
+    gus: "Gus, pawn broker. Buys anything, tells every object's story, invents the rest.",
+    laundromat: "Warm, humming, quiet. Clean clothes, folded laundry jobs, and a chair nobody looks twice at.",
+    lesser: "The East alley. The lesser dumpster does its best. Across the tracks, THE DUMPSTER remains the cathedral.",
+    bus: "Bus stop. $3 across town, half an hour, window seat. Legitimate transportation.",
+    bike: "Your bicycle. Bell included. Faster than feet, slower than trouble.",
+    car: S.carState === "borrowed" ? "The borrowed car. Still not yours. Return it, pay damages, hide, or settle with Dana."
+      : "A parked car with the keys in it. Skeeter has opinions. The owner has a phone.",
+    police: "Officer Dana. \"I'm here about what happened, not who you are. There's a difference and it matters.\" Wanted: " + "★".repeat(S.wanted) + " — actions and evidence, settled by fine or service.",
+    jobs: "Honest money, always available. The rebuild path, pinned to a board."
   };
   var list = optionsFor(ctx);
   if (ids) list = list.filter(function (o) { return ids.indexOf(o.id) >= 0; });
@@ -1563,6 +2312,8 @@ function doAct(id, backCtx, backIds, backTitle) {
   if (r.slept === "bed") placePlayer("apartment", 4, 3, "down");
   else if (r.slept === "dumpster") placePlayer("town", 34, 30, "down");
   else if (r.slept === "bench") placePlayer("town", 11, 26, "down");
+  else if (r.slept === "lesser") placePlayer("town", 60, 31, "down");
+  syncCarTile();
   var extra = "";
   if (r.achievement) extra += '<div class="ach">🏆 <b>' + esc(r.achievement.title) + "</b><br>" + esc(r.achievement.desc) + "</div>";
   var newReports = S.log.slice(before).filter(function (e) { return e.why; });
@@ -1596,17 +2347,17 @@ function showStats() {
 function showLookAround() {
   showPanel("The block", "You're in " + MAP_NAMES[S.map] + ". Buildings have doors — walk through them. People keep routines; here's where they likely are at " + fmtHour(S.hour) + ":\n\n" +
     whereaboutsText() +
-    "\n\nYour apartment, the Meeting Hall, Sal's Builders, the Corner Store, Pigeon Park, and one legendary dumpster. Walk up to a place, a person, or a thing and tap ACT.",
+    "\n\nOld block: your apartment, the Meeting Hall, Sal's Builders, the Corner Store, Pigeon Park, and one legendary dumpster. Across the tracks, the East Side: Flo's Diner, Gus's Pawn Shop, the laundromat, a garden, and a lesser dumpster doing its best. Bus stops cross town for $3; Gus has a bicycle. Walk up to a place, a person, or a thing and tap ACT.",
     "", [{ label: "Keep walking", onPick: closePanel }]);
 }
 function showStart() {
   var opts = [];
-  if (hasSave()) opts.push({ label: "Continue — Day " + S.day, desc: "Pick up this life where you left it. Same life, new pixel town.",
+  if (hasSave()) opts.push({ label: "Continue — Day " + S.day, desc: "Pick up this life where you left it. Same life, bigger town.",
     onPick: function () { started = true; closePanel(); } });
   opts.push({ label: hasSave() ? "New game (erase saved life)" : "Start Day 1",
     desc: "Small apartment, a job, a meeting hall, a dumpster of unusual grandeur.",
     onPick: function () { newGame(); resetWorld(); started = true; closePanel(); } });
-  showPanel("Recovery Life", "No Script, No Guarantees. v0.2 — the little pixel town.\n\nOne small town block. A job, rent every 7 days, people who remember how you treat them and keep their own routines, buildings you can walk into, and choices that actually land. Nobody here is keeping a moral score — consequences are just consequences, and most damage can be repaired. Skills and people open doors that isolation closes.\n\nWalk with the d-pad, WASD/arrows, or tap where to go. Walk through doors to go inside. Tap ACT near a person or a thing. Somewhere in this town there's a dumpster more important than town hall.",
+  showPanel("Recovery Life", "No Script, No Guarantees. v0.3 — the town got bigger.\n\nTwo neighbourhoods now: your old block, and the East Side across the tracks with Flo's Diner, Gus's Pawn Shop and the laundromat. Bicycles, buses, side jobs, neighbours feuding, and — if your decisions get loud — Officer Dana and wanted stars. Even then: actions, evidence, consequences, options. No permanent labels, no moral score, and most damage can be repaired.\n\nThe objective isn't to become the richest, toughest, or most powerful character. It's to build a life worth staying present for.\n\nWalk with the d-pad, WASD/arrows, or tap where to go. Walk through doors to go inside. Tap ACT near a person or a thing. Somewhere in this town there's a dumpster more important than town hall — and yes, you can hide in it.",
     "", opts);
 }
 function resize() {
@@ -1618,7 +2369,8 @@ function resize() {
 function init() {
   cv = $("cv"); ctx2 = cv.getContext("2d");
   if (ctx2) ctx2.imageSmoothingEnabled = false;
-  load(); // v0.1 saves migrate: same life, wake outside your door
+  load(); // v0.1/v0.2 saves migrate: same life, bigger town
+  syncCarTile(); if (S.wanted > 0) spawnPolice();
   if (!MAPS[S.map]) { S.map = "town"; S.px = 240; S.py = 336; }
   resetWorld();
   resize();
@@ -1659,7 +2411,10 @@ function init() {
   function frame(ts) {
     var dt = Math.min(0.05, last ? (ts - last) / 1000 : 0.016); last = ts;
     stepPlayer(dt);
-    if (started && !panelOpen) { stepNPCs(dt); stepPigeons(dt, S.px, S.py, S.map); }
+    if (started && !panelOpen) {
+      stepNPCs(dt); stepPigeons(dt, S.px, S.py, S.map);
+      if (stepPolice(dt) === "caught") openContext("police");
+    }
     draw(); refreshHUD();
     requestAnimationFrame(frame);
   }
@@ -1673,7 +2428,10 @@ var RL = {
   newGame: newGame, act: act, optionsFor: optionsFor, hardOptions: hardOptions,
   save: save, load: load, hasSave: hasSave, statsText: statsText,
   NPCS: NPCS, PLACES: PLACES, ACH: ACH, SAVE_KEY: SAVE_KEY, RENT: RENT,
-  version: "0.2", TILE: TILE, MAPS: MAPS, DOORS: DOORS, OBJECTS: OBJECTS,
+  version: "0.3", TILE: TILE, MAPS: MAPS, DOORS: DOORS, OBJECTS: OBJECTS,
+  weekday: weekday, wantedStars: wantedStars, commitOffence: commitOffence,
+  policeRT: function () { return policeRT; }, stepPolice: stepPolice,
+  spawnPolice: spawnPolice, clearPolice: clearPolice, syncCarTile: syncCarTile,
   spritePixels: spritePixels, SPRITES: SPRITES,
   npcSpotAt: npcSpotAt, npcWhere: npcWhere, whereaboutsText: whereaboutsText,
   npcRT: function () { return npcRT; }, resetNPCs: resetNPCs, stepNPCs: stepNPCs,
