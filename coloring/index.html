@@ -52,6 +52,16 @@
   .stage img { width:100%; display:block; }
   .stage canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; }
   #zoomLabel { min-width:64px; text-align:center; font-weight:700; color:var(--green); }
+  #textureOverlay { pointer-events:none; }
+  #precisionLoupe { position:absolute; top:8px; left:8px; z-index:15; width:min(180px,38vw); aspect-ratio:1; display:none; pointer-events:none; border:2px solid var(--green); border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 4px 18px rgba(0,0,0,.55); }
+  #precisionLoupe.on { display:block; }
+  #precisionLoupe canvas { position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; cursor:default; }
+  #loupeMarker { position:absolute; left:50%; top:50%; width:18px; height:18px; transform:translate(-50%,-50%); pointer-events:none; }
+  #loupeMarker::before, #loupeMarker::after { content:""; position:absolute; background:rgba(255,0,80,.9); }
+  #loupeMarker::before { left:8px; top:0; width:2px; height:18px; }
+  #loupeMarker::after { left:0; top:8px; width:18px; height:2px; }
+  #precisionRow { display:none; }
+  #precisionRow.on { display:flex; }
   #mixPreview { flex:0 0 auto; }
   #colorWheel { width:220px; height:220px; max-width:100%; border-radius:50%; border:2px solid var(--line); cursor:pointer; touch-action:manipulation; background:#fff; }
   #currentColor { flex:0 0 auto; }
@@ -105,6 +115,14 @@
         <label>Light and feathery to heavy and dark, for the grain, hatch, cross-hatch, stipple and chalk pencils.</label>
       </div>
       <div class="row">
+        <button class="tog" id="precisionBtn">🎯 Precision Mode: Off</button>
+        <label>Fine brush sizes, stroke stabilization and a permanent magnified window in the top corner.</label>
+      </div>
+      <div class="row" id="precisionRow">
+        <label>Stabilization <input type="range" id="stabRange" min="0" max="100" value="40"> <span id="stabVal">40%</span></label>
+        <label>0 is off. Higher smooths shaky lines more.</label>
+      </div>
+      <div class="row">
         <label>Zoom</label>
         <button class="tog" id="zoomOutBtn" aria-label="Zoom out">−</button>
         <span id="zoomLabel">1×</span>
@@ -117,8 +135,8 @@
         <button class="ghost" id="zoomResetBtn">Reset view</button>
       </div>
       <div class="row">
-        <button class="tog on" id="textureBtn">🎨 Show texture: On</button>
-        <label>Paint blends with the page's lines &amp; shading instead of covering them.</label>
+        <label>Picture texture <input type="range" id="pageTextureRange" min="0" max="100" value="75"> <span id="pageTextureVal">75%</span></label>
+        <label>The picture's own shading shows through your colour with every tool — brush, pencils and blender — so the page helps shade for you. 0 is flat colour.</label>
       </div>
       <div class="row">
         <label>Your colour:</label>
@@ -159,9 +177,11 @@
       <div id="zoomWrap">
         <img id="baseImg" alt="Coloring page">
         <canvas id="paint"></canvas>
+        <canvas id="textureOverlay"></canvas>
       </div>
+      <div id="precisionLoupe"><canvas id="loupeCanvas" width="192" height="192"></canvas><div id="loupeMarker"></div></div>
     </div>
-    <p class="note">Tip: paint with a big soft brush first for large areas, then a small brush for the details. Lower the opacity to let the raised paper show through like watercolour. Pinch to zoom in as close as you like — there's no zoom limit now, so you can get right into the tiny details. Use ✋ Move picture to drag the page precisely with one finger without drawing; painting tools draw with one finger, and a second finger cancels a just-started stroke so pinch and pan don't leave stray lines. Painter v0.8 — move tool, stray-line guard, and cross-hatch, stipple and chalk pencil textures, plus 39 pages including ten tattoo-flash pages, grain and hatch pencils with a texture-strength slider, an eyedropper, one-tap darker/lighter shade steps and a tappable colour wheel, plus unlimited zoom, fullscreen, tools drawer &amp; texture blend, pencil, blender &amp; shade mixer.</p>
+    <p class="note">Tip: paint with a big soft brush first for large areas, then a small brush for the details. Lower the opacity to let the raised paper show through like watercolour. Pinch to zoom in as close as you like — there's no zoom limit now, so you can get right into the tiny details. Use ✋ Move picture to drag the page precisely with one finger without drawing; painting tools draw with one finger, and a second finger cancels a just-started stroke so pinch and pan don't leave stray lines. Painter v0.9 — Precision Mode with fine brush sizes, stroke stabilization and a permanent corner magnifier, plus a picture-texture strength slider that presses the page's shading through every tool, and 39 pages including ten tattoo-flash pages, move tool, stray-line guard, grain, hatch, cross-hatch, stipple and chalk pencils, an eyedropper, one-tap darker/lighter shade steps and a tappable colour wheel, plus unlimited zoom, fullscreen, tools drawer, pencil, blender &amp; shade mixer. Turn on 🎯 Precision Mode for detail work; the magnified window stays in the top corner and shows exactly where your tip will land.</p>
   </div>
   <div id="printArea"><img id="printImg" alt=""><p id="printCap"></p></div>
 </main>
@@ -255,7 +275,12 @@ var tool = "brush", color = "#2bff6a", brushSize = 18, opacity = 0.85;
 var textureStrength = 0.65; /* textured-pencil strength, 0..1 */
 var prevTool = "brush"; /* tool to return to after the eyedropper */
 var strokeSeedCounter = 0;
-var textureOn = true; /* current page's texture setting; synced on every openPainter */
+var textureOn = true; /* derived: pageTextureStrength > 0 */
+var pageTextureStrength = 0.75; /* current page's picture-texture strength 0..1 */
+var precisionOn = false;
+var stabilization = 0.4; /* only applies while Precision Mode is on; 0 = off */
+var tipPos = null; /* image coords of the current/last tip, for the corner magnifier */
+var guideData = null; /* cached guide pixels {data,width,height} for texture + loupe */
 var saveTimer = null;
 var canvas = document.getElementById("paint"), ctx = canvas.getContext("2d");
 var baseImg = document.getElementById("baseImg");
@@ -466,7 +491,12 @@ function drawStroke(s){
   }
   for (var i = 1; i < s.points.length; i++) drawSegment(s, s.points[i-1], s.points[i], i-1);
 }
-function redraw(){ ctx.clearRect(0, 0, canvas.width, canvas.height); strokes.forEach(drawStroke); }
+function redraw(){
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  strokes.forEach(drawStroke);
+  updateTextureOverlay();
+  drawLoupe();
+}
 function pos(e){
   var r = canvas.getBoundingClientRect();
   return [ (e.clientX - r.left) * canvas.width / r.width, (e.clientY - r.top) * canvas.height / r.height ];
@@ -489,6 +519,7 @@ function applyZoom(){
   if (w) w.style.transform = "translate(" + zoom.tx + "px," + zoom.ty + "px) scale(" + zoom.z + ")";
   var lab = document.getElementById("zoomLabel");
   if (lab) lab.textContent = fmtZoom(zoom.z);
+  drawLoupe();
 }
 function clampZoom(){
   var stage = document.getElementById("stage");
@@ -632,6 +663,7 @@ canvas.addEventListener("pointerdown", function(e){
   if (!cur) return;
   e.preventDefault();
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  tipPos = pos(e); drawLoupe();
   if (pointers.size === 2) {
     movePan = null;
     guardSecondTouch(e);
@@ -662,10 +694,13 @@ canvas.addEventListener("pointerdown", function(e){
   curStroke = { kind: tool === "pencil" ? "pencil" : (tool === "blender" ? "blend" : (tool === "grain" ? "grain" : (tool === "hatch" ? "hatch" : (tool === "crosshatch" ? "crosshatch" : (tool === "stipple" ? "stipple" : (tool === "chalk" ? "chalk" : "brush")))))), color: color, size: brushSize, opacity: opacity, erase: tool === "eraser", tex: textureStrength, seed: ((Date.now() ^ Math.imul(strokeSeedCounter, 0x9E3779B9)) >>> 0) || 1, points: [pos(e)] };
   strokes.push(curStroke);
   drawStroke(curStroke);
+  updateTextureOverlayAround(curStroke.points[0], curStroke.points[0], curStroke.size);
+  drawLoupe();
 });
 canvas.addEventListener("pointermove", function(e){
   if (!pointers.has(e.pointerId)) return;
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  tipPos = pos(e);
   if (pinch && pointers.size >= 2) {
     e.preventDefault();
     var pts = Array.from(pointers.values());
@@ -674,6 +709,7 @@ canvas.addEventListener("pointermove", function(e){
     zoom.tx = pinch.tx0 + (m.x - pinch.mx);
     zoom.ty = pinch.ty0 + (m.y - pinch.my);
     zoomAt(m.x, m.y, pinch.z0 * (d / pinch.d0));
+    tipPos = pos({ clientX: m.x, clientY: m.y }); drawLoupe();
     return;
   }
   if (movePan && pointers.size === 1 && e.pointerId === movePan.id) {
@@ -681,6 +717,7 @@ canvas.addEventListener("pointermove", function(e){
     zoom.tx = movePan.tx + (e.clientX - movePan.x);
     zoom.ty = movePan.ty + (e.clientY - movePan.y);
     clampZoom(); applyZoom();
+    tipPos = pos(e); drawLoupe();
     return;
   }
   if (!drawing || !curStroke) return;
@@ -689,12 +726,22 @@ canvas.addEventListener("pointermove", function(e){
     var travel = dist({ x: strokeStart.x, y: strokeStart.y }, { x: e.clientX, y: e.clientY });
     if (travel > strokeStart.maxTravel) strokeStart.maxTravel = travel;
   }
-  var p = pos(e), pts2 = curStroke.points;
-  if (dist(p, pts2[pts2.length-1]) < 1.5) return;
-  var prev = pts2[pts2.length-1];
+  var raw = pos(e), pts2 = curStroke.points;
+  var prev0 = pts2[pts2.length-1];
+  var p = raw;
+  if (precisionOn && stabilization > 0) {
+    /* Exponential smoothing toward the finger. The SMOOTHED point is what
+       gets stored, so autosave/replay/undo reproduce it exactly. */
+    var k = 1 - stabilization * 0.85;
+    p = [prev0[0] + (raw[0] - prev0[0]) * k, prev0[1] + (raw[1] - prev0[1]) * k];
+  }
+  if (dist(p, prev0) < 1.5) { drawLoupe(); return; }
+  var prev = prev0;
   var segIdx = pts2.length - 1;
   pts2.push(p);
   drawSegment(curStroke, prev, p, segIdx);
+  updateTextureOverlayAround(prev, p, curStroke.size);
+  drawLoupe();
 });
 function endStroke(){
   if (!drawing) return;
@@ -707,6 +754,15 @@ function endStroke(){
   renderGridSoon(); saveSoon();
 }
 function endPointer(e){
+  if (drawing && curStroke && precisionOn && stabilization > 0 && e && typeof e.clientX === "number") {
+    var fin = pos(e), pts3 = curStroke.points;
+    if (dist(fin, pts3[pts3.length-1]) >= 1.5) {
+      var prevF = pts3[pts3.length-1];
+      pts3.push(fin);
+      drawSegment(curStroke, prevF, fin, pts3.length - 2);
+      updateTextureOverlayAround(prevF, fin, curStroke.size);
+    }
+  }
   pointers.delete(e.pointerId);
   if (pinch && pointers.size < 2) pinch = null;
   if (movePan && e.pointerId === movePan.id) {
@@ -729,10 +785,13 @@ function openPainter(id){
   document.getElementById("paintTitle").textContent = cur.title;
   document.getElementById("paintBlurb").textContent = cur.blurb + " (" + cur.cat + ")";
   baseImg.style.opacity = cur.guide;
-  textureOn = textureGet(cur.id, cur);
+  pageTextureStrength = textureGet(cur.id, cur);
+  textureOn = pageTextureStrength > 0;
   applyTexture();
   baseImg.onload = function(){
     canvas.width = baseImg.naturalWidth; canvas.height = baseImg.naturalHeight;
+    captureGuide();
+    tipPos = [baseImg.naturalWidth / 2, baseImg.naturalHeight / 2];
     var saved = storeGet(cur.id);
     strokes = saved && saved.strokes ? saved.strokes : [];
     redraw();
@@ -773,7 +832,7 @@ document.getElementById("blenderBtn").onclick = function(){ tool = "blender"; sy
 function selectTextureTool(name){
   tool = name;
   if (brushSize > 36) { brushSize = 24; sizeRange.value = 24; document.getElementById("sizeVal").textContent = 24; }
-  if (brushSize < 8) { brushSize = 12; sizeRange.value = 12; document.getElementById("sizeVal").textContent = 12; }
+  if (!precisionOn && brushSize < 8) { brushSize = 12; sizeRange.value = 12; document.getElementById("sizeVal").textContent = 12; }
   syncTools();
 }
 document.getElementById("grainBtn").onclick = function(){ selectTextureTool("grain"); };
@@ -804,10 +863,75 @@ function syncTools(){
   document.getElementById("dropperBtn").className = "tog" + (tool === "dropper" ? " on" : "");
 }
 var sizeRange = document.getElementById("sizeRange"), opRange = document.getElementById("opRange");
-sizeRange.oninput = function(){ brushSize = +sizeRange.value; document.getElementById("sizeVal").textContent = brushSize; };
+function fmtSize(v){ return (Math.round(v * 10) / 10).toString().replace(/\.0$/, ""); }
+function setBrushSize(v){
+  brushSize = v;
+  sizeRange.value = v;
+  document.getElementById("sizeVal").textContent = fmtSize(v);
+}
+sizeRange.oninput = function(){ brushSize = +sizeRange.value; document.getElementById("sizeVal").textContent = fmtSize(brushSize); };
 opRange.oninput = function(){ opacity = +opRange.value / 100; document.getElementById("opVal").textContent = opRange.value + "%"; };
 var textureRange = document.getElementById("textureRange");
 textureRange.oninput = function(){ textureStrength = +textureRange.value / 100; document.getElementById("textureVal").textContent = textureRange.value + "%"; };
+
+/* ---------- Precision Mode (view/input only — stored points stay exact) ---------- */
+function syncPrecision(){
+  var b = document.getElementById("precisionBtn");
+  if (b) {
+    b.className = "tog" + (precisionOn ? " on" : "");
+    b.textContent = precisionOn ? "🎯 Precision Mode: On" : "🎯 Precision Mode: Off";
+  }
+  var row = document.getElementById("precisionRow");
+  if (row && row.classList) {
+    if (precisionOn) row.classList.add("on"); else row.classList.remove("on");
+  }
+  var loupe = document.getElementById("precisionLoupe");
+  if (loupe && loupe.classList) {
+    if (precisionOn) loupe.classList.add("on"); else loupe.classList.remove("on");
+  }
+  if (sizeRange) {
+    sizeRange.min = precisionOn ? "1" : "4";
+    sizeRange.step = precisionOn ? "0.5" : "1";
+    if (!precisionOn && brushSize < 4) setBrushSize(4);
+  }
+  drawLoupe();
+}
+function setPrecision(on){
+  precisionOn = !!on;
+  syncPrecision();
+}
+document.getElementById("precisionBtn").onclick = function(){ setPrecision(!precisionOn); };
+var stabRange = document.getElementById("stabRange");
+stabRange.oninput = function(){
+  stabilization = +stabRange.value / 100;
+  document.getElementById("stabVal").textContent = stabRange.value + "%";
+};
+/* Corner magnifier: permanent in the top corner while Precision Mode is
+   on, centred on the tip, touches pass straight through it. */
+function drawLoupe(){
+  if (!precisionOn || !cur) return;
+  var loupe = document.getElementById("loupeCanvas");
+  if (!loupe || !loupe.getContext) return;
+  var W = loupe.width || 192, H = loupe.height || 192;
+  var lctx = loupe.getContext("2d");
+  if (!lctx) return;
+  lctx.globalCompositeOperation = "source-over";
+  lctx.globalAlpha = 1;
+  lctx.fillStyle = "#ffffff";
+  if (lctx.fillRect) lctx.fillRect(0, 0, W, H);
+  if (!baseImg.naturalWidth || !baseImg.naturalHeight) return;
+  var c = tipPos || [baseImg.naturalWidth / 2, baseImg.naturalHeight / 2];
+  var view = Math.max(36, Math.min(320, 230 / Math.max(1, zoom.z)));
+  var sx = c[0] - view / 2, sy = c[1] - view / 2;
+  try { lctx.drawImage(baseImg, sx, sy, view, view, 0, 0, W, H); } catch(e){}
+  try { lctx.drawImage(canvas, sx, sy, view, view, 0, 0, W, H); } catch(e){}
+  var ov = document.getElementById("textureOverlay");
+  if (ov && pageTextureStrength > 0) {
+    lctx.globalCompositeOperation = isDarkPage() ? "screen" : "multiply";
+    try { lctx.drawImage(ov, sx, sy, view, view, 0, 0, W, H); } catch(e){}
+    lctx.globalCompositeOperation = "source-over";
+  }
+}
 (function buildPalette(){
   var pal = document.getElementById("palette");
   PALETTE.forEach(function(c){
@@ -1008,42 +1132,138 @@ document.getElementById("mixSaveBtn").onclick = function(){
   renderMyPalette();
 };
 
-/* ---------- texture: paint blends with the page underneath ---------- */
-/* Per-page setting, persisted in localStorage as one JSON map. Defaults ON, */
-/* except the two black-background pages where multiply would hide the paint. */
+/* ---------- picture texture: the page's shading through every tool ---------- */
+/* Strength slider, per page, persisted as one JSON map of numbers 0..1.
+   Old saved booleans migrate: true -> 0.75 (the new moderate default),
+   false -> 0. Defaults: 0.75 on light pages so the guide helps beginners
+   shade; 0 on the two black-background pages.
+   How it works: a texture overlay canvas sits over the paint, masked by
+   the paint's own alpha, multiply-blended (screen on dark pages). Because
+   the mask is the finished paint — however it got there — brush, pencils
+   and blender smears all get the picture's texture pressed through them.
+   composite() applies the identical maths for download/print/eyedropper. */
 var TEX_KEY = "thanatosColoringV01:texture";
 var TEX_DARK = ["02-neon-botanical.jpg", "19-shadow-deer.jpg"];
-function textureDefaultFor(p){ return TEX_DARK.indexOf(p.file) < 0; }
+var TEX_DEFAULT = 0.75;
+function isDarkPage(){ return !!(cur && TEX_DARK.indexOf(cur.file) >= 0); }
+function textureDefaultFor(p){ return TEX_DARK.indexOf(p.file) < 0 ? TEX_DEFAULT : 0; }
 function textureMapGet(){
   try { var raw = localStorage.getItem(TEX_KEY); var m = raw ? JSON.parse(raw) : {}; return (m && typeof m === "object") ? m : {}; }
   catch(e){ return {}; }
 }
 function textureGet(id, p){
   var m = textureMapGet();
-  if (m && typeof m[id] === "boolean") return m[id];
+  var v = m ? m[id] : undefined;
+  if (typeof v === "number" && isFinite(v)) return Math.max(0, Math.min(1, v));
+  if (v === true) return TEX_DEFAULT;
+  if (v === false) return 0;
   return textureDefaultFor(p);
 }
-function textureSet(id, on){
-  var m = textureMapGet(); m[id] = !!on;
+function textureSet(id, strength){
+  var m = textureMapGet(); m[id] = Math.max(0, Math.min(1, strength));
   try { localStorage.setItem(TEX_KEY, JSON.stringify(m)); } catch(e){}
 }
-function syncTextureBtn(){
-  var b = document.getElementById("textureBtn");
-  if (b) {
-    b.className = "tog" + (textureOn ? " on" : "");
-    b.textContent = textureOn ? "🎨 Show texture: On" : "🎨 Show texture: Off";
+function captureGuide(){
+  guideData = null;
+  if (!baseImg.naturalWidth || !baseImg.naturalHeight) return;
+  try {
+    var off = document.createElement("canvas");
+    off.width = baseImg.naturalWidth; off.height = baseImg.naturalHeight;
+    var octx = off.getContext("2d");
+    octx.drawImage(baseImg, 0, 0);
+    var img = octx.getImageData(0, 0, off.width, off.height);
+    guideData = { data: img.data, width: off.width, height: off.height };
+  } catch(e){ guideData = null; }
+}
+function textureFactor(lum255){
+  /* Light pages: factor pressed into paint. Strength 0 -> 1 (flat);
+     strength 1 -> (lum/255)^1.6, stronger than plain multiply so pale
+     guide shading still reads through heavy paint and blender smears. */
+  var g = Math.max(0, Math.min(1, lum255 / 255));
+  return 1 - pageTextureStrength * (1 - Math.pow(g, 1.6));
+}
+function updateTextureOverlayRect(x0, y0, x1, y1){
+  var ov = document.getElementById("textureOverlay");
+  if (!ov || !ov.getContext) return;
+  if (ov.width !== canvas.width) ov.width = canvas.width;
+  if (ov.height !== canvas.height) ov.height = canvas.height;
+  var octx = ov.getContext("2d");
+  if (!octx) return;
+  x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0));
+  x1 = Math.min(canvas.width, Math.ceil(x1)); y1 = Math.min(canvas.height, Math.ceil(y1));
+  var w = x1 - x0, h = y1 - y0;
+  if (w <= 0 || h <= 0) return;
+  if (pageTextureStrength <= 0 || !guideData || guideData.width !== canvas.width || guideData.height !== canvas.height) {
+    if (octx.clearRect) octx.clearRect(x0, y0, w, h);
+    return;
   }
+  var paint;
+  try { paint = ctx.getImageData(x0, y0, w, h).data; } catch(e){ return; }
+  var out = octx.createImageData(w, h);
+  var od = out.data, gd = guideData.data, gw = guideData.width;
+  var dark = isDarkPage();
+  /* Precompute the light-page factor per luminance level. */
+  var lut = null;
+  if (!dark) {
+    lut = new Float32Array(256);
+    for (var li = 0; li < 256; li++) lut[li] = textureFactor(li);
+  }
+  for (var y = 0; y < h; y++) {
+    var grow = (y0 + y) * gw + x0;
+    var orow = y * w;
+    for (var x = 0; x < w; x++) {
+      var gi = (grow + x) * 4;
+      var oi = (orow + x) * 4;
+      var a = paint[oi + 3];
+      if (!a) { od[oi + 3] = 0; continue; }
+      if (dark) {
+        od[oi] = gd[gi]; od[oi + 1] = gd[gi + 1]; od[oi + 2] = gd[gi + 2];
+        od[oi + 3] = Math.round(a * pageTextureStrength);
+      } else {
+        var lum = Math.round(0.299 * gd[gi] + 0.587 * gd[gi + 1] + 0.114 * gd[gi + 2]);
+        var v = Math.round(255 * lut[lum]);
+        od[oi] = v; od[oi + 1] = v; od[oi + 2] = v;
+        od[oi + 3] = a;
+      }
+    }
+  }
+  octx.putImageData(out, x0, y0);
+}
+function updateTextureOverlay(){
+  updateTextureOverlayRect(0, 0, canvas.width, canvas.height);
+}
+function updateTextureOverlayAround(a, b, size){
+  var pad = (size || 18) * 1.6 + 4;
+  updateTextureOverlayRect(
+    Math.min(a[0], b[0]) - pad, Math.min(a[1], b[1]) - pad,
+    Math.max(a[0], b[0]) + pad, Math.max(a[1], b[1]) + pad);
+}
+var texApplyTimer = null;
+function syncTextureUI(){
+  var r = document.getElementById("pageTextureRange");
+  if (r) r.value = Math.round(pageTextureStrength * 100);
+  var v = document.getElementById("pageTextureVal");
+  if (v) v.textContent = Math.round(pageTextureStrength * 100) + "%";
 }
 function applyTexture(){
-  if (canvas && canvas.style) canvas.style.mixBlendMode = textureOn ? "multiply" : "";
-  syncTextureBtn();
+  textureOn = pageTextureStrength > 0;
+  var ov = document.getElementById("textureOverlay");
+  if (ov && ov.style) ov.style.mixBlendMode = textureOn ? (isDarkPage() ? "screen" : "multiply") : "";
+  if (canvas && canvas.style) canvas.style.mixBlendMode = "";
+  syncTextureUI();
+  updateTextureOverlay();
+  drawLoupe();
 }
-function toggleTexture(){
-  textureOn = !textureOn;
-  if (cur) textureSet(cur.id, textureOn);
-  applyTexture();
-}
-document.getElementById("textureBtn").onclick = toggleTexture;
+var pageTextureRange = document.getElementById("pageTextureRange");
+pageTextureRange.oninput = function(){
+  pageTextureStrength = Math.max(0, Math.min(1, +pageTextureRange.value / 100));
+  textureOn = pageTextureStrength > 0;
+  if (cur) textureSet(cur.id, pageTextureStrength);
+  syncTextureUI();
+  /* Debounce the full overlay rebuild while the slider is dragged. */
+  clearTimeout(texApplyTimer);
+  texApplyTimer = setTimeout(applyTexture, 60);
+};
 
 function paintLayer(){
   var off = document.createElement("canvas");
@@ -1059,9 +1279,40 @@ function composite(){
   off.width = baseImg.naturalWidth; off.height = baseImg.naturalHeight;
   var octx = off.getContext("2d");
   octx.drawImage(baseImg, 0, 0);
-  if (textureOn) octx.globalCompositeOperation = "multiply";
-  octx.drawImage(paintLayer(), 0, 0);
-  octx.globalCompositeOperation = "source-over";
+  var paint = paintLayer();
+  octx.drawImage(paint, 0, 0);
+  if (pageTextureStrength > 0 && guideData && guideData.width === off.width && guideData.height === off.height) {
+    /* Identical maths to the on-screen overlay: press the guide's
+       shading through wherever paint sits, however it was laid down. */
+    try {
+      var pdata = paint.getContext("2d").getImageData(0, 0, off.width, off.height).data;
+      var img = octx.getImageData(0, 0, off.width, off.height);
+      var d = img.data, gd = guideData.data;
+      var dark = isDarkPage();
+      var lut = null;
+      if (!dark) {
+        lut = new Float32Array(256);
+        for (var li = 0; li < 256; li++) lut[li] = textureFactor(li);
+      }
+      for (var i = 0; i < d.length; i += 4) {
+        var a = pdata[i + 3] / 255;
+        if (!a) continue;
+        if (dark) {
+          var t = pageTextureStrength * a;
+          d[i]     = Math.round(d[i]     + (255 - (255 - d[i])     * (255 - gd[i])     / 255 - d[i])     * t);
+          d[i + 1] = Math.round(d[i + 1] + (255 - (255 - d[i + 1]) * (255 - gd[i + 1]) / 255 - d[i + 1]) * t);
+          d[i + 2] = Math.round(d[i + 2] + (255 - (255 - d[i + 2]) * (255 - gd[i + 2]) / 255 - d[i + 2]) * t);
+        } else {
+          var lum = Math.round(0.299 * gd[i] + 0.587 * gd[i + 1] + 0.114 * gd[i + 2]);
+          var f = 1 - a + a * lut[lum];
+          d[i] = Math.round(d[i] * f);
+          d[i + 1] = Math.round(d[i + 1] * f);
+          d[i + 2] = Math.round(d[i + 2] * f);
+        }
+      }
+      octx.putImageData(img, 0, 0);
+    } catch(e){}
+  }
   return off;
 }
 document.getElementById("dlBtn").onclick = function(){
@@ -1096,6 +1347,8 @@ renderMyPalette();
 mixPreviewOnly();
 drawColorWheel();
 syncColorUI();
+syncPrecision();
+syncTextureUI();
 (function(){
   var m = location.search.match(/[?&]page=([a-z0-9-]+)/);
   if (m) openPainter(m[1]);
