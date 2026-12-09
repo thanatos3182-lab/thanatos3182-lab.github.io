@@ -15,7 +15,7 @@
   .chip.warn { background: #4a3410; color: #ffd54f; }
   .chip.hot { background: #4a1616; color: #ff9e9e; }
   #stage { position: relative; flex: 1; display: flex; min-height: 0; }
-  canvas { display: block; width: 100%; height: 100%; background: #0a1a0f; }
+  canvas { display: block; width: 100%; height: 100%; background: #0a1a0f; image-rendering: pixelated; image-rendering: crisp-edges; }
   #prompt { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(10,26,15,.92);
     border: 1px solid #3fae5a; color: #c9f2cf; padding: 6px 14px; border-radius: 999px; font-size: 14px; display: none; pointer-events: none; white-space: nowrap; }
   #controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px; background: #0d2114; border-top: 1px solid #1e3d26; }
@@ -89,7 +89,7 @@
 <script>
 "use strict";
 /* ============================================================
-   RECOVERY LIFE: No Script, No Guarantees — v0.1
+   RECOVERY LIFE: No Script, No Guarantees — v0.2 (1999 top-down pixel town)
    Freedom of choice + realistic consequences + chances to rebuild.
    No morality police: every big outcome is reported as
    what happened / why / what it cost or gained / options left /
@@ -100,20 +100,20 @@ var SAVE_KEY = "recoveryLifeV01";
 var RENT = 120, WAGE = 60, STORE_WAGE = 55;
 
 var NPCS = {
-  boss:     { name: "Big Sal",       role: "your boss at Sal's Builders", x: 1300, y: 400, color: "#ffb74d", ctx: "boss" },
+  boss:     { name: "Big Sal",       role: "your boss at Sal's Builders", x: 1300, y: 400, color: "#ffb74d", ctx: "job" },
   dee:      { name: "Dee",           role: "friend from the meeting",     x: 800,  y: 360, color: "#4fc3f7", ctx: "dee" },
   landlord: { name: "Mrs. Marlowe",  role: "your landlord",               x: 270,  y: 400, color: "#ba68c8", ctx: "landlord" },
   skeeter:  { name: "Skeeter",       role: "questionable acquaintance",   x: 900,  y: 820, color: "#e57373", ctx: "skeeter" },
   rosa:     { name: "Rosa",          role: "neighbour, soup enthusiast",  x: 470,  y: 470, color: "#f48fb1", ctx: "rosa" },
   hank:     { name: "Hank",          role: "neighbour, fence philosopher",x: 380,  y: 760, color: "#a1887f", ctx: "hank" }
 };
-var PLACES = [
-  { id: "apartment", name: "Your Apartment",      x: 270,  y: 350, ctx: "apartment" },
-  { id: "job",       name: "Sal's Builders (job)",x: 1320, y: 360, ctx: "job" },
-  { id: "meeting",   name: "Meeting Hall",        x: 800,  y: 320, ctx: "meeting" },
-  { id: "store",     name: "Corner Store",        x: 1310, y: 880, ctx: "store" },
-  { id: "park",      name: "Pigeon Park",         x: 330,  y: 700, ctx: "park" },
-  { id: "dumpster",  name: "THE DUMPSTER",        x: 820,  y: 920, ctx: "dumpster" }
+var PLACES = [ // tile-centre coords in the v0.2 town (TILE = 32)
+  { id: "apartment", name: "Your Apartment",      x: 240,  y: 304, ctx: "apartment" },
+  { id: "job",       name: "Sal's Builders (job)",x: 1488, y: 272, ctx: "job" },
+  { id: "meeting",   name: "Meeting Hall",        x: 1136, y: 304, ctx: "meeting" },
+  { id: "store",     name: "Corner Store",        x: 1456, y: 944, ctx: "store" },
+  { id: "park",      name: "Pigeon Park",         x: 368,  y: 912, ctx: "park" },
+  { id: "dumpster",  name: "THE DUMPSTER",        x: 1104, y: 1040, ctx: "dumpster" }
 ];
 var ACH = {
   alleyway:   { title: "THE ALLEYWAY PHILOSOPHER", desc: "Spent an entire night hiding in a dumpster instead of dealing with your problems. The raccoons respect it. The problems waited patiently." },
@@ -129,7 +129,7 @@ var ACH = {
 
 function freshState() {
   return {
-    v: 1, day: 1, hour: 7, money: 60, energy: 100, snacks: 1,
+    v: 2, day: 1, hour: 7, money: 60, energy: 100, snacks: 1,
     support: 35, heat: 0,
     trust: { boss: 50, dee: 55, landlord: 50, skeeter: 30, rosa: 45, hank: 40 },
     skills: { breathe: 0, pause: 0, call: 0, write: 0, move: 0 },
@@ -141,7 +141,7 @@ function freshState() {
     deeNotAnswering: false, deeApologyPending: false, liePendingDiscovery: false,
     landlordLiePending: false, pendingFine: 0, hardMoment: null,
     isolatedDays: 0, achievements: {}, log: [], lastReport: null, morningNews: [],
-    px: 270, py: 430, seed: 1234567
+    px: 240, py: 336, map: "town", dir: "down", seed: 1234567
   };
 }
 var S = freshState();
@@ -186,8 +186,12 @@ function load() {
     var raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return false;
     var d = JSON.parse(raw);
-    if (!d || d.v !== 1) return false;
-    S = d; return true;
+    if (!d || (d.v !== 1 && d.v !== 2)) return false;
+    S = d;
+    if (!S.map) { // v0.1 save: same life, new town — wake up outside your door
+      S.map = "town"; S.px = 240; S.py = 336; S.dir = "down"; S.v = 2;
+    }
+    return true;
   } catch (e) { return false; }
 }
 function hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } }
@@ -757,125 +761,720 @@ function statsText() {
   lines.push("", "Achievements: " + (achs.length ? achs.map(function (a) { return ACH[a].title; }).join(" · ") : "none yet. The dumpster beckons, allegedly."));
   return lines.join("\n");
 }
-/* ---------- the town: canvas, movement, panels ---------- */
-var WORLD = { w: 1600, h: 1150 };
-var BUILDINGS = [
-  { x: 120, y: 110, w: 300, h: 230, roof: "#2e5c3a", wall: "#17351f", sign: "APARTMENTS", sub: "your place (mostly)" },
-  { x: 650, y: 90,  w: 300, h: 210, roof: "#3a6b4f", wall: "#1b3d28", sign: "MEETING HALL", sub: "coffee & truth" },
-  { x: 1150, y: 100, w: 340, h: 250, roof: "#8a5a2b", wall: "#3d2c17", sign: "SAL'S BUILDERS", sub: "hard hats & harder stares" },
-  { x: 1150, y: 650, w: 320, h: 220, roof: "#7a3b4f", wall: "#33191f", sign: "CORNER STORE", sub: "Priya's. burritos." },
-  { x: 660, y: 640, w: 300, h: 330, roof: "#222", wall: "#141414", sign: "THE ALLEY", sub: "home of THE DUMPSTER" }
-];
-var TREES = [[180,700],[300,660],[460,720],[560,660],[150,880],[520,900],[420,980],[240,1000],[1050,520],[560,470],[90,520],[1020,980]];
-var keys = {}, target = null, panelOpen = false, started = false;
-var cv = null, ctx2 = null;
+/* ============================================================
+   v0.2 — the 1999 top-down pixel town.
+   Same simulation above; below is the world it lives in:
+   tile maps, enterable buildings, pixel people with routines,
+   pigeons, streetlights, and one very important dumpster.
+   ============================================================ */
+var TILE = 32;
+function grid(w, h, ch) { var g = []; for (var y = 0; y < h; y++) { g.push([]); for (var x = 0; x < w; x++) g[y].push(ch); } return g; }
+function rect(g, x0, y0, x1, y1, ch) { for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) if (g[y] && g[y][x] !== undefined) g[y][x] = ch; }
+function hline(g, x0, x1, y, ch) { rect(g, x0, y, x1, y, ch); }
+function vline(g, x, y0, y1, ch) { rect(g, x, y0, x, y1, ch); }
+function put(g, x, y, ch) { if (g[y]) g[y][x] = ch; }
 
-function $(id) { return document.getElementById(id); }
-function nearestTarget() {
-  var best = null, bd = 95;
-  PLACES.forEach(function (p) {
-    var d = Math.hypot(S.px - p.x, S.py - p.y);
-    if (d < bd) { bd = d; best = { name: p.name, ctx: p.ctx }; }
-  });
+/* Tile legend (town): . grass  = sidewalk  # road  s dirt path  P park grass
+   p park path  a alley asphalt  u puddle  * flowers  g gravel yard
+   H hedge  F fence  T tree  W pond  L streetlight  b bench  c crate
+   R roof  B building wall  D door (enter)  d deco door  X THE DUMPSTER */
+function buildTown() {
+  var g = grid(52, 38, ".");
+  // roads + sidewalks
+  rect(g, 0, 15, 51, 17, "#"); rect(g, 25, 0, 27, 37, "#");
+  hline(g, 0, 51, 14, "="); hline(g, 0, 51, 18, "=");
+  vline(g, 24, 0, 37, "="); vline(g, 28, 0, 37, "=");
+  rect(g, 25, 15, 27, 17, "#");
+  // your apartments (NW)
+  rect(g, 3, 2, 11, 3, "R"); rect(g, 3, 4, 11, 8, "B"); put(g, 7, 8, "D");
+  vline(g, 7, 9, 13, "s");
+  // neighbours' house (Rosa, Hank, Mrs. Marlowe's porch)
+  rect(g, 14, 3, 21, 4, "R"); rect(g, 14, 5, 21, 7, "B"); put(g, 17, 7, "d");
+  vline(g, 17, 8, 13, "s"); hline(g, 15, 19, 9, "s");
+  // meeting hall (NE)
+  rect(g, 31, 2, 39, 3, "R"); rect(g, 31, 4, 39, 8, "B"); put(g, 35, 8, "D");
+  vline(g, 35, 9, 13, "s");
+  // Sal's Builders office + yard (NE)
+  rect(g, 42, 2, 50, 3, "R"); rect(g, 42, 4, 50, 7, "B"); put(g, 46, 7, "D");
+  rect(g, 42, 8, 50, 12, "g");
+  hline(g, 42, 50, 12, "F"); vline(g, 42, 8, 12, "F"); vline(g, 50, 8, 12, "F"); put(g, 46, 12, "g");
+  put(g, 43, 9, "c"); put(g, 44, 9, "c"); put(g, 49, 10, "c"); put(g, 43, 11, "c");
+  vline(g, 46, 13, 13, "s");
+  // Pigeon Park (SW)
+  rect(g, 2, 20, 22, 35, "P");
+  hline(g, 2, 22, 20, "F"); hline(g, 2, 22, 35, "F"); vline(g, 2, 20, 35, "F"); vline(g, 22, 20, 35, "F");
+  put(g, 11, 20, "p"); put(g, 22, 28, "p"); put(g, 11, 35, "p");
+  hline(g, 3, 21, 27, "p"); vline(g, 11, 21, 34, "p");
+  rect(g, 4, 30, 8, 33, "W"); rect(g, 5, 29, 7, 29, "W");
+  put(g, 10, 26, "b"); put(g, 12, 26, "b"); put(g, 16, 31, "b");
+  [[4,22],[7,24],[15,22],[19,24],[6,34],[18,33],[20,29],[14,32]].forEach(function (t) { put(g, t[0], t[1], "T"); });
+  [[5,26],[17,26],[9,31],[13,23],[19,34]].forEach(function (t) { put(g, t[0], t[1], "*"); });
+  vline(g, 11, 19, 19, "s");
+  // the alley (SE, west of the store) — home of THE DUMPSTER
+  rect(g, 30, 19, 38, 35, "a");
+  vline(g, 29, 20, 35, "F"); hline(g, 29, 38, 36, "F");
+  rect(g, 33, 31, 35, 32, "X");
+  put(g, 31, 24, "c"); put(g, 37, 27, "c"); put(g, 31, 33, "c");
+  put(g, 34, 24, "u"); put(g, 36, 33, "u"); put(g, 32, 28, "u");
+  // corner store (SE)
+  rect(g, 40, 21, 50, 22, "R"); rect(g, 40, 23, 50, 28, "B"); put(g, 45, 28, "D");
+  vline(g, 45, 29, 33, "s"); hline(g, 36, 45, 29, "a"); hline(g, 39, 44, 29, "s");
+  put(g, 45, 20, "c"); // day-old donut crate out back
+  // streetlights + trees + hedge border
+  [[23,14],[29,14],[23,18],[29,18],[7,14],[35,14],[45,18],[12,19],[39,19],[45,34]].forEach(function (t) { put(g, t[0], t[1], "L"); });
+  [[1,10],[12,11],[22,10],[30,11],[40,10],[51,12],[1,25],[51,32],[20,36],[39,36]].forEach(function (t) { put(g, t[0], t[1], "T"); });
+  hline(g, 0, 51, 0, "H"); hline(g, 0, 51, 37, "H"); vline(g, 0, 0, 37, "H"); vline(g, 51, 0, 37, "H");
+  rect(g, 25, 0, 27, 0, "#"); rect(g, 25, 37, 27, 37, "#");
+  hline(g, 0, 0, 15, "#"); hline(g, 51, 51, 16, "#");
+  return g.map(function (r) { return r.join(""); });
+}
+/* Interior legend: # wall  . floor  D exit door  R rug
+   B bed  F fridge  M mirror  T table  C chair  S shelf  K counter/desk
+   h meeting chair  U coffee urn  P podium  c crate */
+var INTERIORS = {
+  apartment: [
+    "###############",
+    "#.............#",
+    "#.BB....F...M.#",
+    "#.BB..........#",
+    "#......TT...C.#",
+    "#......TT.....#",
+    "#.............#",
+    "#....RRR......#",
+    "#....RRR......#",
+    "#.............#",
+    "#######D#######"
+  ],
+  store: [
+    "#################",
+    "#...............#",
+    "#.SSS.SSS.SSS...#",
+    "#.SSS.SSS.SSS...#",
+    "#...............#",
+    "#.SSS.SSS.SSS...#",
+    "#...............#",
+    "#....KKKKKKK....#",
+    "#...............#",
+    "#...............#",
+    "########D########"
+  ],
+  meeting: [
+    "#################",
+    "#...............#",
+    "#..P......U.....#",
+    "#...............#",
+    "#....hh.hh......#",
+    "#...h.....h.....#",
+    "#...h.....h.....#",
+    "#....hh.hh......#",
+    "#...............#",
+    "#...............#",
+    "########D########"
+  ],
+  saloffice: [
+    "###############",
+    "#.............#",
+    "#..SSSS...c...#",
+    "#.............#",
+    "#....KKKK.....#",
+    "#....KKKK.....#",
+    "#.............#",
+    "#..C..........#",
+    "#.............#",
+    "#.............#",
+    "#######D#######"
+  ]
+};
+var MAPS = { town: buildTown() };
+for (var _im in INTERIORS) MAPS[_im] = INTERIORS[_im];
+var MAP_NAMES = { town: "the block", apartment: "your apartment", store: "the Corner Store",
+  meeting: "the Meeting Hall", saloffice: "Sal's office" };
+/* Doors: town door tile -> interior spawn; interior exit -> town front. */
+var DOORS = [
+  { tx: 7,  ty: 8,  map: "apartment", sx: 7, sy: 9,  name: "Your Apartment", frontX: 7,  frontY: 9 },
+  { tx: 35, ty: 8,  map: "meeting",   sx: 8, sy: 9,  name: "Meeting Hall",   frontX: 35, frontY: 9 },
+  { tx: 46, ty: 7,  map: "saloffice", sx: 7, sy: 9,  name: "Sal's Builders", frontX: 46, frontY: 8 },
+  { tx: 45, ty: 28, map: "store",     sx: 8, sy: 9,  name: "Corner Store",   frontX: 45, frontY: 29 }
+];
+function doorAt(tx, ty) { for (var i = 0; i < DOORS.length; i++) if (DOORS[i].tx === tx && DOORS[i].ty === ty) return DOORS[i]; return null; }
+function exitDoor(map) { for (var i = 0; i < DOORS.length; i++) if (DOORS[i].map === map) return DOORS[i]; return null; }
+function tileAt(map, tx, ty) {
+  var m = MAPS[map]; if (!m || ty < 0 || ty >= m.length || tx < 0 || tx >= m[0].length) return "H";
+  return m[ty].charAt(tx);
+}
+var SOLID = { H:1, F:1, T:1, W:1, L:1, b:1, c:1, R:1, B:1, d:1, X:1 }; // town solids only;
+              // interiors use their own rule in solidTile (chars are reused there)
+function solidTile(map, tx, ty) {
+  var t = tileAt(map, tx, ty);
+  if (map !== "town") return t !== "." && t !== "D" && t !== "R";
+  return !!SOLID[t];
+}
+function collidesAt(map, x, y) { // feet box around (x,y)
+  var pts = [[x - 9, y - 4], [x + 9, y - 4], [x - 9, y + 10], [x + 9, y + 10]];
+  for (var i = 0; i < pts.length; i++)
+    if (solidTile(map, Math.floor(pts[i][0] / TILE), Math.floor(pts[i][1] / TILE))) return true;
+  return false;
+}
+function findPath(map, sx, sy, tx, ty) { // BFS on tiles; returns list of [x,y] incl. target, or null
+  if (sx === tx && sy === ty) return [];
+  var m = MAPS[map], W = m[0].length, H = m.length;
+  var seen = {}, prev = {}, q = [[sx, sy]];
+  seen[sx + "," + sy] = 1;
+  while (q.length) {
+    var cur = q.shift(), cx = cur[0], cy = cur[1];
+    var dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    for (var i = 0; i < 4; i++) {
+      var nx = cx + dirs[i][0], ny = cy + dirs[i][1], key = nx + "," + ny;
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H || seen[key]) continue;
+      var isTarget = (nx === tx && ny === ty);
+      if (!isTarget && solidTile(map, nx, ny)) continue;
+      seen[key] = 1; prev[key] = cx + "," + cy;
+      if (isTarget) {
+        var path = [], k = key;
+        while (k !== sx + "," + sy) { var p = k.split(","); path.unshift([+p[0], +p[1]]); k = prev[k]; }
+        return path;
+      }
+      q.push([nx, ny]);
+    }
+  }
+  return null;
+}
+
+/* Interactable objects: walk up, tap ACT. ids = subset of the context's
+   options this object offers (null = all of them). */
+var OBJECTS = [
+  { map: "town", tx: 34, ty: 31, name: "THE DUMPSTER", ctx: "dumpster", ids: null, r: 78 },
+  { map: "town", tx: 11, ty: 26, name: "Pigeon Park bench", ctx: "park", ids: null, r: 60 },
+  { map: "town", tx: 11, ty: 21, name: "Pigeon Park", ctx: "park", ids: null, r: 52 },
+  { map: "town", tx: 45, ty: 20, name: "Donut crate (out back)", ctx: "store", ids: ["donuts", "returnCans"], r: 52 },
+  { map: "town", tx: 44, ty: 9,  name: "Builders' yard", ctx: "job", ids: null, r: 64 },
+  { map: "apartment", tx: 2.5, ty: 2.5, name: "Your bed", ctx: "apartment", ids: ["sleepBed", "rest"], r: 64 },
+  { map: "apartment", tx: 8, ty: 2, name: "Fridge & cupboard", ctx: "apartment", ids: ["eatSnack"], r: 52 },
+  { map: "apartment", tx: 12, ty: 2, name: "Mirror", ctx: "apartment", ids: ["mirror"], r: 52 },
+  { map: "apartment", tx: 7, ty: 4, name: "Kitchen table", ctx: "apartment", ids: ["payRent", "rest"], r: 56 },
+  { map: "apartment", tx: 12, ty: 4, name: "The one chair", ctx: "apartment", ids: ["rest", "mirror"], r: 52 },
+  { map: "store", tx: 8, ty: 7, name: "Priya's counter", ctx: "store", ids: null, r: 64 },
+  { map: "store", tx: 3, ty: 2, name: "Store shelves", ctx: "store", ids: ["buySnack", "buyMeal"], r: 56 },
+  { map: "meeting", tx: 8, ty: 5, name: "Circle of chairs", ctx: "meeting", ids: ["attend", "talkDee"], r: 68 },
+  { map: "meeting", tx: 11, ty: 2, name: "Coffee urn & cookies", ctx: "meeting", ids: ["cookies", "attend"], r: 56 },
+  { map: "meeting", tx: 3, ty: 2, name: "Podium", ctx: "meeting", ids: ["askHelpMeeting", "attend"], r: 56 },
+  { map: "saloffice", tx: 6, ty: 4, name: "Sal's desk", ctx: "job", ids: null, r: 64 }
+];
+function objectCenter(o) { return { x: o.tx * TILE + 16, y: o.ty * TILE + 16 }; }
+
+/* ---------- NPC routines: people are where their lives put them ---------- */
+/* spot: [fromHour, map, tx, ty, whereLabel] — last entry with fromHour <= hour wins */
+var SCHEDULES = {
+  boss:     [[7,"saloffice",9,4,"in his office at Sal's Builders"],[9,"town",45,10,"in the builders' yard"],
+             [17,"store",12,8,"at the Corner Store"],[19,"town",17,9,"on the neighbours' porch"]],
+  dee:      [[7,"town",11,25,"in Pigeon Park"],[12,"store",5,8,"at the Corner Store"],
+             [17,"meeting",8,6,"at the Meeting Hall"],[21,"town",8,10,"near your apartment steps"]],
+  landlord: [[7,"town",6,10,"outside your apartment"],[10,"town",16,9,"on her porch"],
+             [16,"town",13,27,"in Pigeon Park"],[19,"town",16,9,"on her porch"]],
+  skeeter:  [[7,"town",20,33,"in the far corner of Pigeon Park"],[12,"town",43,30,"outside the Corner Store"],
+             [18,"town",32,30,"in the alley, by THE DUMPSTER"]],
+  rosa:     [[7,"town",6,23,"in the park garden"],[10,"store",7,8,"at the Corner Store"],
+             [14,"town",9,27,"in Pigeon Park"],[18,"town",9,10,"near your apartment steps"],
+             [21,"town",18,9,"on the neighbours' porch"]],
+  hank:     [[7,"town",5,22,"by the park fence"],[12,"town",47,30,"outside the Corner Store"],
+             [15,"town",12,25,"on a Pigeon Park bench"],[20,"town",15,9,"on the neighbours' porch"]]
+};
+var LANDLORD_ROUNDS = [[7,"town",7,10,"at your door (rent rounds)"],[12,"town",44,30,"outside the Corner Store (rent rounds)"],
+                       [18,"town",7,10,"at your door (rent rounds)"]];
+function npcSpotAt(key, hour, state) {
+  var st = state || S;
+  var sched = (key === "landlord" && st.rentOwed > 0) ? LANDLORD_ROUNDS : SCHEDULES[key];
+  var pick = sched[0];
+  for (var i = 0; i < sched.length; i++) if (hour >= sched[i][0]) pick = sched[i];
+  return { map: pick[1], tx: pick[2], ty: pick[3], where: pick[4],
+           x: pick[2] * TILE + 16, y: pick[3] * TILE + 16 };
+}
+function npcWhere(key) { return NPCS[key].name + " is likely " + npcSpotAt(key, S.hour).where + "."; }
+/* runtime positions (not saved; routines re-derive them from the clock) */
+var npcRT = {};
+function resetNPCs() {
+  npcRT = {};
   for (var k in NPCS) {
-    var n = NPCS[k], d2 = Math.hypot(S.px - n.x, S.py - n.y);
-    if (d2 < 70 && d2 < bd + 20) { best = { name: n.name, ctx: n.ctx }; bd = d2; }
+    var sp = npcSpotAt(k, S.hour);
+    npcRT[k] = { map: sp.map, x: sp.x, y: sp.y, dir: "down", frame: 0, animT: 0,
+                 path: null, leg: null, spotKey: sp.map + ":" + sp.tx + "," + sp.ty };
+  }
+}
+function npcRoute(rt, spot) {
+  // returns {path:[tiles], thenMap, thenSpawn} for the next leg toward spot
+  if (rt.map === spot.map) {
+    return { path: findPath(rt.map, Math.floor(rt.x / TILE), Math.floor(rt.y / TILE), spot.tx, spot.ty), thenMap: null };
+  }
+  if (rt.map !== "town") { // leave the interior first
+    var ex = exitDoor(rt.map), m = MAPS[rt.map];
+    var dx = Math.floor(m[0].length / 2), dy = m.length - 1;
+    return { path: findPath(rt.map, Math.floor(rt.x / TILE), Math.floor(rt.y / TILE), dx, dy),
+             thenMap: "town", thenX: ex.frontX * TILE + 16, thenY: ex.frontY * TILE + 16 };
+  }
+  var d = exitDoor(spot.map); // town -> interior: walk to its door
+  return { path: findPath("town", Math.floor(rt.x / TILE), Math.floor(rt.y / TILE), d.tx, d.ty),
+           thenMap: spot.map, thenX: d.sx * TILE + 16, thenY: d.sy * TILE + 16 };
+}
+function stepNPCs(dt) {
+  for (var k in NPCS) {
+    var rt = npcRT[k]; if (!rt) continue;
+    var spot = npcSpotAt(k, S.hour);
+    var key = spot.map + ":" + spot.tx + "," + spot.ty;
+    if (key !== rt.spotKey) { rt.spotKey = key; rt.path = null; rt.leg = null; }
+    var atSpot = rt.map === spot.map && Math.hypot(rt.x - spot.x, rt.y - spot.y) < 6;
+    if (atSpot) { rt.frame = 0; continue; }
+    if (!rt.path || !rt.path.length) {
+      var route = npcRoute(rt, spot);
+      if (!route.path) { // no route (shouldn't happen) — settle at the spot
+        rt.map = spot.map; rt.x = spot.x; rt.y = spot.y; rt.path = null; continue;
+      }
+      rt.path = route.path; rt.leg = route;
+      if (!rt.path.length) { // already at the door tile: change maps now
+        if (route.thenMap) { rt.map = route.thenMap; rt.x = route.thenX; rt.y = route.thenY; }
+        rt.path = null; continue;
+      }
+    }
+    var wp = rt.path[0], wx = wp[0] * TILE + 16, wy = wp[1] * TILE + 16;
+    var dx = wx - rt.x, dy = wy - rt.y, dist = Math.hypot(dx, dy), sp = 68 * dt;
+    if (dist <= sp) {
+      rt.x = wx; rt.y = wy; rt.path.shift();
+      if (!rt.path.length && rt.leg && rt.leg.thenMap) {
+        rt.map = rt.leg.thenMap; rt.x = rt.leg.thenX; rt.y = rt.leg.thenY; rt.leg = null;
+      }
+    } else {
+      rt.x += dx / dist * sp; rt.y += dy / dist * sp;
+      rt.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+    }
+    rt.animT += dt; rt.frame = Math.floor(rt.animT * 6) % 2;
+  }
+}
+
+/* ---------- pigeons: Gerald's parliament ---------- */
+var pigeons = [];
+function resetPigeons() {
+  pigeons = [];
+  var spots = [[9,24],[13,25],[10,28],[15,28],[8,26],[17,24],[12,30],[6,27],[18,30],[14,23]];
+  for (var i = 0; i < spots.length; i++)
+    pigeons.push({ x: spots[i][0] * TILE + 16, y: spots[i][1] * TILE + 16,
+                   tx: 0, ty: 0, flying: false, h: 0, t: i * 0.7, dir: i % 2 ? 1 : -1 });
+}
+function stepPigeons(dt, px, py, playerMap) {
+  for (var i = 0; i < pigeons.length; i++) {
+    var p = pigeons[i]; p.t += dt;
+    if (!p.flying && playerMap === "town" && Math.hypot(p.x - px, p.y - py) < 48) {
+      p.flying = true;
+      p.tx = clamp(p.x + (Math.random() * 2 - 1) * 220, 3.5 * TILE, 21.5 * TILE);
+      p.ty = clamp(p.y + (Math.random() * 2 - 1) * 200, 21 * TILE, 34.5 * TILE);
+      p.dir = p.tx >= p.x ? 1 : -1;
+    }
+    if (p.flying) {
+      var dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), sp = 300 * dt;
+      p.h = Math.min(46, p.h + dt * 160);
+      if (d <= sp) { p.x = p.tx; p.y = p.ty; p.flying = false; }
+      else { p.x += dx / d * sp; p.y += dy / d * sp; }
+    } else {
+      p.h = Math.max(0, p.h - dt * 200);
+      if (Math.sin(p.t * 0.9 + i) > 0.92) { p.x += p.dir * 14 * dt; } // occasional strut
+    }
+  }
+}
+
+/* ---------- pixel people: 14x18 sprites drawn in code, 4 directions ---------- */
+var SPRITES = {
+  player:   { hat: "hood", pal: { H:"#2e9e57", S:"#e8b88a", E:"#10231a", C:"#3fae5a", A:"#ffd54f", D:"#b07a4f", P:"#37474f", B:"#1c262b" } },
+  boss:     { hat: "hard", pal: { H:"#ffd54f", S:"#d99a63", E:"#201408", C:"#ef6c00", A:"#ffe0b2", D:"#6d4c41", P:"#455a64", B:"#263238" } },
+  dee:      { hat: "hair", pal: { H:"#263238", S:"#a0663a", E:"#140b06", C:"#1e88e5", A:"#e3f2fd", D:"#7c4a26", P:"#283593", B:"#eceff1" } },
+  landlord: { hat: "bun",  pal: { H:"#b0bec5", S:"#f0c8a0", E:"#263238", C:"#8e24aa", A:"#e1bee7", D:"#37474f", P:"#7b1fa2", B:"#4a148c" } },
+  skeeter:  { hat: "cap",  pal: { H:"#c62828", S:"#e0ac82", E:"#201408", C:"#616161", A:"#212121", D:"#8a5a34", P:"#37474f", B:"#212121" } },
+  rosa:     { hat: "bun",  pal: { H:"#4e342e", S:"#c68642", E:"#201408", C:"#ec407a", A:"#fff3e0", D:"#9c5a2e", P:"#ad1457", B:"#6a1b4d" } },
+  hank:     { hat: "flat", pal: { H:"#795548", S:"#e8b88a", E:"#201408", C:"#8d6e63", A:"#d7ccc8", D:"#cfd8dc", P:"#4e342e", B:"#263238" } },
+  priya:    { hat: "hair", pal: { H:"#1a1a1a", S:"#8d5524", E:"#140b06", C:"#00897b", A:"#fff8e1", D:"#6d3f16", P:"#004d40", B:"#263238" } }
+};
+var SPR_DOWN = [
+  "....HHHHHH....","..HHHHHHHHHH..","..HHSSSSSSHH..","..HSSSSSSSSH..",
+  "...SESSSSES...","...SSSDDDSSS..","....SSSSSS....","..CCAAAAAACC..",
+  ".SCCAAAAAACCS.",".SCCAAAAAACCS.","..CCCCCCCCCC..","..CCCCCCCCCC..",
+  "...PPPPPPPP..."
+];
+var SPR_UP = [
+  "....HHHHHH....","..HHHHHHHHHH..","..HHHHHHHHHH..","..HHHHHHHHHH..",
+  "...HHHHHHHH...","...HHHHHHHH...","....HHHHHH....","..CCCCCCCCCC..",
+  ".SCCCCCCCCCCS.",".SCCCCCCCCCCS.","..CCCCCCCCCC..","..CCCCCCCCCC..",
+  "...PPPPPPPP..."
+];
+var SPR_SIDE = [
+  "....HHHHHH....","..HHHHHHHHH...","..HHSSSSSSS...","..HSSSSSSSS...",
+  "..HSSSSSES....","..HSSSSDDS....","...SSSSSS.....","...CCCCCC.....",
+  "...CCCCCC.....","...CCCCCC.....","...CCCCCC.....","...CCCCCC.....",
+  "....PPPPP....."
+];
+var SPR_LEGS = { // rows 13-17, frame 0 = stride, frame 1 = passing
+  front: [["...PPP..PPP...","...PP....PP...","..PP......PP..","..BBB....BBB..",".BBBB....BBBB."],
+          ["....PPPPPP....","....PP..PP....",".....PPPP.....","....BBB.BBB...","...BBB..BBB..."]],
+  side:  [["....PP..PP....","...PP....PP...","..PP......PP..","..BBB.....BBB.",".BBBB.....BBBB"],
+          [".....PPPP.....",".....PPPP.....","....PP..PP....","...BBB..BBB...","...BBB..BBB..."]]
+};
+function spritePixels(key, dir, frame) {
+  var def = SPRITES[key] || SPRITES.player;
+  var base = dir === "up" ? SPR_UP : (dir === "left" || dir === "right") ? SPR_SIDE : SPR_DOWN;
+  var legs = (dir === "left" || dir === "right") ? SPR_LEGS.side[frame ? 1 : 0] : SPR_LEGS.front[frame ? 1 : 0];
+  var rows = base.concat(legs).map(function (r) { return r.split(""); });
+  // arm swing: hands trade places between frames
+  if (frame === 0 && dir !== "left" && dir !== "right") { rows[8][1] = "C"; rows[9][12] = "C"; }
+  if ((dir === "left" || dir === "right")) { // swinging arm in profile
+    rows[8][frame ? 4 : 7] = "S"; rows[9][frame ? 5 : 8] = "S";
+  }
+  // hats & hairdos
+  if (def.hat === "hard") { for (var i = 1; i < 13; i++) rows[2][i] = "H"; rows[1][3] = "A"; rows[1][10] = "A"; }
+  if (def.hat === "cap" && dir === "down") { for (var j = 3; j < 11; j++) rows[2][j] = "H"; }
+  if (def.hat === "cap" && (dir === "left" || dir === "right")) { rows[2][10] = "H"; rows[2][11] = "H"; rows[2][12] = "H"; }
+  if (def.hat === "bun") { rows[0][10] = "H"; rows[0][11] = "H"; rows[1][11] = "H"; }
+  if (def.hat === "flat") { for (var k2 = 2; k2 < 12; k2++) rows[1][k2] = "H"; }
+  if (def.hat === "hood" && dir === "up") { rows[0][6] = "H"; rows[0][7] = "H"; }
+  if (key === "landlord" && dir === "down") { rows[4][3] = "D"; rows[4][5] = "D"; rows[4][8] = "D"; rows[4][10] = "D"; } // glasses
+  var out = rows.map(function (r) { return r.join(""); });
+  if (dir === "left") out = out.map(function (r) { return r.split("").reverse().join(""); });
+  return { rows: out, pal: def.pal };
+}
+function drawSprite(g, key, x, y, dir, frame) {
+  var sp = spritePixels(key, dir, frame), sc = 2;
+  g.fillStyle = "rgba(0,0,0,.35)";
+  g.beginPath(); g.ellipse(x, y + 13, 13, 4.5, 0, 0, 7); g.fill();
+  var ox = Math.round(x - 7 * sc), oy = Math.round(y - 12 * sc);
+  for (var r = 0; r < sp.rows.length; r++) {
+    var row = sp.rows[r];
+    for (var c = 0; c < row.length; c++) {
+      var col = sp.pal[row.charAt(c)];
+      if (!col) continue;
+      g.fillStyle = col;
+      g.fillRect(ox + c * sc, oy + r * sc, sc, sc);
+    }
+  }
+}
+
+/* ---------- drawing the town ---------- */
+var BUILDINGS_VIS = [
+  { x: 3,  y: 2,  w: 9,  h: 7, roof: "#2e5c3a", wall: "#7d6248", sign: "APARTMENTS", sub: "your place (mostly)" },
+  { x: 14, y: 3,  w: 8,  h: 5, roof: "#5d4037", wall: "#8d7b63", sign: "NEIGHBOURS", sub: "Rosa · Hank · Mrs. M" },
+  { x: 31, y: 2,  w: 9,  h: 7, roof: "#3a6b4f", wall: "#6d7f6a", sign: "MEETING HALL", sub: "coffee & truth" },
+  { x: 42, y: 2,  w: 9,  h: 6, roof: "#8a5a2b", wall: "#7a6a55", sign: "SAL'S BUILDERS", sub: "hard hats, harder stares" },
+  { x: 40, y: 21, w: 11, h: 8, roof: "#7a3b4f", wall: "#8a6a72", sign: "CORNER STORE", sub: "Priya's. burritos." }
+];
+function hash2(x, y) { var n = (x * 374761393 + y * 668265263) % 1000; return ((n < 0 ? -n : n) % 100) / 100; }
+function tintFor(hour) {
+  if (hour >= 7 && hour < 17) return { name: "day", color: "rgba(0,0,0,0)", alpha: 0 };
+  if (hour >= 17 && hour < 19.5) return { name: "dusk", color: "rgba(255,120,40,", alpha: 0.20 };
+  if (hour >= 6 && hour < 7) return { name: "dawn", color: "rgba(255,170,90,", alpha: 0.14 };
+  return { name: "night", color: "rgba(8,12,48,", alpha: 0.44 };
+}
+function isNight() { return tintFor(S.hour).name === "night" || tintFor(S.hour).name === "dusk"; }
+function px(g, x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
+function drawTownTile(g, t, tx, ty) {
+  var x = tx * TILE, y = ty * TILE, h = hash2(tx, ty);
+  switch (t) {
+    case ".": px(g, x, y, 32, 32, h > .5 ? "#2c6e38" : "#2a6834");
+      px(g, x + 4 + h * 20, y + 8 + h * 14, 2, 5, "#3a8a48"); px(g, x + 20 - h * 12, y + 22, 2, 4, "#3a8a48"); break;
+    case "P": px(g, x, y, 32, 32, h > .5 ? "#329146" : "#2f8a41");
+      px(g, x + 6 + h * 16, y + 10, 2, 5, "#45ad5c"); px(g, x + 18, y + 24 - h * 8, 2, 4, "#45ad5c"); break;
+    case "*": px(g, x, y, 32, 32, "#329146");
+      ["#ffd54f","#f48fb1","#ffffff","#ba68c8"].forEach(function (c, i) {
+        px(g, x + 5 + ((h * 97 + i * 7) % 22), y + 5 + ((h * 57 + i * 11) % 22), 3, 3, c); }); break;
+    case "=": px(g, x, y, 32, 32, "#9aa0a3"); px(g, x, y, 32, 2, "#7e858a"); px(g, x, y, 2, 32, "#868d92");
+      if (h > .7) px(g, x + 8, y + 18, 12, 2, "#7e858a"); break;
+    case "#": px(g, x, y, 32, 32, "#3a3f4a");
+      if (ty === 16 && tx % 2 === 0) px(g, x + 4, y + 14, 20, 4, "#ffd54f");
+      if (tx === 26 && ty % 2 === 0 && !(ty >= 15 && ty <= 17)) px(g, x + 14, y + 4, 4, 20, "#ffd54f");
+      if (h > .8) px(g, x + 10, y + 10, 8, 2, "#2e333d"); break;
+    case "s": px(g, x, y, 32, 32, "#b09a72"); px(g, x + 6 + h * 18, y + 12, 3, 3, "#97835e"); break;
+    case "p": px(g, x, y, 32, 32, "#c2ab7d"); px(g, x, y, 32, 2, "#a8905f"); px(g, x + 14, y + 16, 4, 3, "#a8905f"); break;
+    case "a": px(g, x, y, 32, 32, h > .5 ? "#4a4a52" : "#46464e");
+      if (h > .75) px(g, x + 8, y + 20, 14, 2, "#3a3a42"); break;
+    case "u": px(g, x, y, 32, 32, "#46464e"); px(g, x + 4, y + 10, 24, 13, "#5b7a9e");
+      px(g, x + 8, y + 13, 10, 3, "#8fb4d8"); break;
+    case "g": px(g, x, y, 32, 32, "#8a7f6d"); px(g, x + 5 + h * 20, y + 9, 3, 3, "#6f6455");
+      px(g, x + 18, y + 22 - h * 10, 3, 3, "#9c9078"); break;
+    case "W": px(g, x, y, 32, 32, "#2e6da8"); px(g, x + 4 + h * 16, y + 9, 12, 3, "#5b9bd5");
+      px(g, x + 8, y + 22 - h * 8, 9, 2, "#7db8e8"); break;
+    case "H": px(g, x, y, 32, 32, "#1d4d28"); px(g, x + 3, y + 3, 26, 24, "#256b36");
+      px(g, x + 7 + h * 14, y + 7, 6, 5, "#2f8a48"); px(g, x + 16, y + 16, 7, 5, "#2f8a48"); break;
+    case "F": px(g, x, y, 32, 32, "#329146"); px(g, x, y + 12, 32, 4, "#8a5a2b"); px(g, x, y + 22, 32, 4, "#7a4e24");
+      px(g, x + 3, y + 6, 5, 24, "#9c6a36"); px(g, x + 24, y + 6, 5, 24, "#9c6a36"); break;
+    case "T": px(g, x, y, 32, 32, "#2c6e38"); px(g, x + 13, y + 20, 6, 12, "#5d4037");
+      px(g, x + 2, y - 6, 28, 24, "#1d6b34"); px(g, x + 6, y - 12, 20, 14, "#278544");
+      px(g, x + 8 + h * 10, y - 4, 7, 6, "#35a355"); px(g, x + 16, y + 6, 6, 5, "#35a355"); break;
+    case "L": px(g, x, y, 32, 32, "#9aa0a3"); px(g, x + 14, y + 8, 4, 24, "#37474f");
+      px(g, x + 10, y + 2, 12, 8, "#263238"); px(g, x + 12, y + 4, 8, 5, isNight() ? "#ffe082" : "#cfd8dc"); break;
+    case "b": px(g, x, y, 32, 32, "#329146"); px(g, x + 2, y + 10, 28, 5, "#8a5a2b");
+      px(g, x + 2, y + 18, 28, 5, "#9c6a36"); px(g, x + 4, y + 23, 4, 7, "#5d4037"); px(g, x + 24, y + 23, 4, 7, "#5d4037"); break;
+    case "c": px(g, x, y, 32, 32, "#8a7f6d"); px(g, x + 3, y + 5, 26, 24, "#a67c44");
+      px(g, x + 3, y + 5, 26, 4, "#c49a5c"); px(g, x + 3, y + 16, 26, 3, "#8a6535");
+      px(g, x + 14, y + 5, 4, 24, "#8a6535"); break;
+    case "R": case "B": case "D": case "d": case "X": break; // drawn by building/dumpster pass
+    default: px(g, x, y, 32, 32, "#2c6e38");
+  }
+}
+function drawBuilding(g, b) {
+  var x = b.x * TILE, y = b.y * TILE, w = b.w * TILE, h = b.h * TILE;
+  px(g, x - 4, y + h - 6, w + 8, 8, "rgba(0,0,0,.30)"); // ground shadow
+  px(g, x, y + 2 * TILE, w, h - 2 * TILE, b.wall);
+  for (var wy = y + 2 * TILE + 10; wy < y + h - 8; wy += 16) px(g, x, wy, w, 2, "rgba(0,0,0,.14)");
+  // windows (lit after dark)
+  for (var tx = b.x; tx < b.x + b.w; tx++) for (var ty = b.y + 2; ty < b.y + b.h; ty++) {
+    if (tileAt("town", tx, ty) === "D" || tileAt("town", tx, ty) === "d") continue;
+    if ((tx + ty) % 2 !== 0) continue;
+    var wx = tx * TILE + 7, wyy = ty * TILE + 6;
+    px(g, wx - 2, wyy - 2, 22, 24, "#37474f");
+    px(g, wx, wyy, 18, 20, isNight() && hash2(tx, ty) > .35 ? "#ffd54f" : "#90caf9");
+    px(g, wx + 8, wyy, 2, 20, "#37474f"); px(g, wx, wyy + 9, 18, 2, "#37474f");
+  }
+  // roof
+  px(g, x - 6, y - 6, w + 12, 2 * TILE + 8, b.roof);
+  for (var ry = y; ry < y + 2 * TILE; ry += 10) px(g, x - 6, ry, w + 12, 3, "rgba(0,0,0,.22)");
+  px(g, x - 6, y + 2 * TILE, w + 12, 6, "rgba(0,0,0,.35)");
+  // sign board
+  var sw = Math.min(w - 16, 30 + b.sign.length * 11);
+  px(g, x + (w - sw) / 2, y + 2 * TILE + 4, sw, 30, "#10231a");
+  g.strokeStyle = "#ffd54f"; g.lineWidth = 2; g.strokeRect(x + (w - sw) / 2, y + 2 * TILE + 4, sw, 30);
+  g.fillStyle = "#e8f5e9"; g.font = "bold 15px Trebuchet MS"; g.textAlign = "center";
+  g.fillText(b.sign, x + w / 2, y + 2 * TILE + 20);
+  g.fillStyle = "#9fc7a5"; g.font = "10px Trebuchet MS";
+  g.fillText(b.sub, x + w / 2, y + 2 * TILE + 31);
+  g.textAlign = "left";
+  // door
+  for (var dx2 = b.x; dx2 < b.x + b.w; dx2++) for (var dy2 = b.y; dy2 < b.y + b.h; dy2++) {
+    var t = tileAt("town", dx2, dy2);
+    if (t !== "D" && t !== "d") continue;
+    var ddx = dx2 * TILE, ddy = dy2 * TILE;
+    px(g, ddx + 4, ddy - 8, 24, 40, "#4e342e");
+    px(g, ddx + 7, ddy - 5, 18, 34, t === "D" ? "#6d4c41" : "#5d4037");
+    px(g, ddx + 10, ddy - 2, 12, 12, isNight() ? "#ffd54f" : "#90caf9");
+    px(g, ddx + 21, ddy + 14, 3, 3, "#ffd54f");
+    if (t === "D") px(g, ddx + 2, ddy + 30, 28, 4, "#c62828");
+  }
+}
+function drawDumpster(g) {
+  var x = 33 * TILE - 6, y = 31 * TILE - 14, w = 3 * TILE + 12, h = 2 * TILE + 12;
+  px(g, x - 4, y + h - 4, w + 8, 8, "rgba(0,0,0,.4)");
+  px(g, x, y + 18, w, h - 18, "#14532d");
+  for (var i = 1; i < 4; i++) px(g, x + i * (w / 4), y + 22, 3, h - 26, "#0d3b1f");
+  px(g, x - 4, y + 6, w + 8, 16, "#1d7a43");           // the lid, ajar like a cathedral door
+  px(g, x - 4, y + 2, w + 8, 6, "#2e9e57");
+  g.strokeStyle = "#ffd54f"; g.lineWidth = 3; g.strokeRect(x, y + 18, w, h - 18);
+  g.fillStyle = "#ffd54f"; g.font = "bold 15px Trebuchet MS"; g.textAlign = "center";
+  g.fillText("THE DUMPSTER", x + w / 2, y + 52);
+  g.font = "10px Trebuchet MS"; g.fillText("est. forever · raccoons welcome", x + w / 2, y + 66);
+  g.textAlign = "left";
+  px(g, x + 12, y + h - 2, 12, 8, "#263238"); px(g, x + w - 24, y + h - 2, 12, 8, "#263238");
+}
+function drawParkSign(g) {
+  var x = 11 * TILE, y = 21 * TILE;
+  px(g, x + 13, y + 16, 6, 18, "#5d4037");
+  px(g, x - 34, y - 14, 100, 32, "#10231a");
+  g.strokeStyle = "#3fae5a"; g.lineWidth = 2; g.strokeRect(x - 34, y - 14, 100, 32);
+  g.fillStyle = "#c9f2cf"; g.font = "bold 13px Trebuchet MS"; g.textAlign = "center";
+  g.fillText("PIGEON PARK", x + 16, y);
+  g.fillStyle = "#8fb896"; g.font = "9px Trebuchet MS";
+  g.fillText("Gerald presides", x + 16, y + 12);
+  g.textAlign = "left";
+}
+function drawInteriorTile(g, map, t, tx, ty) {
+  var x = tx * TILE, y = ty * TILE, h = hash2(tx * 3, ty * 7);
+  var floor = map === "store" ? ((tx + ty) % 2 ? "#cfd8dc" : "#90a4ae")
+            : map === "meeting" ? "#5d4a36" : "#8a6a4a";
+  px(g, x, y, 32, 32, floor);
+  if (map !== "store") { px(g, x, y + 15, 32, 2, "rgba(0,0,0,.18)"); if (h > .6) px(g, x + 10, y, 2, 32, "rgba(0,0,0,.12)"); }
+  switch (t) {
+    case "#": px(g, x, y, 32, 32, map === "meeting" ? "#4a5d4a" : map === "store" ? "#546e7a" : "#6d5a7a");
+      px(g, x, y + 24, 32, 8, "rgba(0,0,0,.25)"); break;
+    case "R": px(g, x, y, 32, 32, "#7a2e3f"); px(g, x + 4, y + 4, 24, 24, "#93354a"); break;
+    case "D": px(g, x + 4, y - 26, 24, 30, "#4e342e"); px(g, x + 7, y - 23, 18, 24, "#6d4c41");
+      px(g, x + 2, y + 4, 28, 10, "#c62828");
+      g.fillStyle = "#fff"; g.font = "bold 8px Trebuchet MS"; g.textAlign = "center";
+      g.fillText("EXIT", x + 16, y - 14); g.textAlign = "left"; break;
+    case "B": px(g, x, y, 32, 32, "#5d4037"); px(g, x + 2, y + 2, 28, 28, "#3fae5a");
+      if (ty === 2) { px(g, x + 4, y + 3, 24, 10, "#ffffff"); }
+      px(g, x + 2, y + 16, 28, 4, "#2b7a42"); break;
+    case "F": px(g, x + 3, y - 8, 26, 40, "#eceff1"); px(g, x + 3, y + 6, 26, 3, "#b0bec5");
+      px(g, x + 24, y - 2, 3, 8, "#78909c"); px(g, x + 7, y - 4, 6, 6, "#ffd54f"); break;
+    case "M": px(g, x + 6, y - 6, 20, 34, "#8a5a2b"); px(g, x + 9, y - 3, 14, 28, "#b3e5fc");
+      px(g, x + 11, y + 2, 4, 14, "#e1f5fe"); break;
+    case "T": px(g, x, y + 4, 32, 24, "#a67c44"); px(g, x, y + 4, 32, 5, "#c49a5c"); break;
+    case "C": px(g, x + 7, y + 6, 18, 18, "#8a5a2b"); px(g, x + 7, y + 2, 18, 6, "#6d4520"); break;
+    case "S": px(g, x, y - 4, 32, 36, "#6d4c41");
+      ["#ef5350","#ffd54f","#66bb6a","#42a5f5","#ab47bc"].forEach(function (c, i) {
+        px(g, x + 3 + i * 6, y + 2 + (i % 2) * 12, 5, 9, c); });
+      px(g, x, y + 13, 32, 3, "#4e342e"); px(g, x, y + 25, 32, 3, "#4e342e"); break;
+    case "K": px(g, x, y + 2, 32, 28, map === "saloffice" ? "#6d4c41" : "#546e7a");
+      px(g, x, y + 2, 32, 6, map === "saloffice" ? "#8a6535" : "#78909c");
+      if (map === "store" && tx === 8) { px(g, x + 9, y - 4, 14, 10, "#263238"); px(g, x + 11, y - 2, 10, 5, "#7bd98a"); }
+      if (map === "saloffice" && tx === 6) { px(g, x + 6, y + 10, 16, 11, "#fff8e1"); px(g, x + 8, y + 13, 12, 2, "#90a4ae"); }
+      break;
+    case "h": px(g, x + 8, y + 8, 16, 16, "#78909c"); px(g, x + 8, y + 4, 16, 6, "#546e7a"); break;
+    case "U": px(g, x + 6, y - 2, 20, 30, "#b0bec5"); px(g, x + 10, y - 8, 12, 8, "#78909c");
+      px(g, x + 13, y + 12, 6, 8, "#4e342e"); px(g, x + 2, y + 24, 28, 6, "#8a5a2b"); break;
+    case "P": px(g, x + 6, y + 2, 20, 28, "#6d4c41"); px(g, x + 4, y, 24, 6, "#8a6535"); break;
+    case "c": px(g, x + 3, y + 5, 26, 24, "#a67c44"); px(g, x + 3, y + 5, 26, 4, "#c49a5c");
+      px(g, x + 14, y + 5, 4, 24, "#8a6535"); break;
+  }
+}
+
+/* ---------- player, camera, interaction ---------- */
+var keys = {}, panelOpen = false, started = false;
+var cv = null, ctx2 = null;
+var pDir = "down", pFrame = 0, pAnimT = 0, pPath = null, doorCD = 0, fadeT = 0;
+function $(id) { return document.getElementById(id); }
+function placePlayer(map, tx, ty, dir) {
+  S.map = map; S.px = tx * TILE + 16; S.py = ty * TILE + 16;
+  if (dir) { pDir = dir; S.dir = dir; }
+  pPath = null; doorCD = 0.7; fadeT = 0.35;
+}
+function resetWorld() { resetNPCs(); resetPigeons(); pPath = null; pDir = S.dir || "down"; }
+function nearestTarget() {
+  var best = null, bd = 1e9;
+  for (var k in NPCS) {
+    var rt = npcRT[k]; if (!rt || rt.map !== S.map) continue;
+    var d = Math.hypot(S.px - rt.x, S.py - rt.y);
+    if (d < 60 && d < bd) { bd = d; best = { name: NPCS[k].name, ctx: NPCS[k].ctx, kind: "npc", key: k }; }
+  }
+  OBJECTS.forEach(function (o) {
+    if (o.map !== S.map) return;
+    var c = objectCenter(o), d = Math.hypot(S.px - c.x, S.py - c.y);
+    if (d < o.r && d < bd + 14) { bd = d; best = { name: o.name, ctx: o.ctx, ids: o.ids, kind: "object", obj: o }; }
+  });
+  if (S.map === "town") DOORS.forEach(function (dr) {
+    var d = Math.hypot(S.px - (dr.tx * TILE + 16), S.py - (dr.ty * TILE + 16));
+    if (d < 56 && d < bd) { bd = d; best = { name: dr.name + " (walk in)", kind: "door", door: dr }; }
+  });
+  else {
+    var m = MAPS[S.map], ex = exitDoor(S.map);
+    var d2 = Math.hypot(S.px - (Math.floor(m[0].length / 2) * TILE + 16), S.py - ((m.length - 1) * TILE + 16));
+    if (d2 < 56 && d2 < bd) best = { name: "Door to the street", kind: "exit", door: ex };
   }
   return best;
 }
-function collides(x, y) {
-  if (x < 24 || y < 24 || x > WORLD.w - 24 || y > WORLD.h - 24) return true;
-  for (var i = 0; i < BUILDINGS.length; i++) {
-    var b = BUILDINGS[i];
-    if (b.sign === "THE ALLEY") continue; // the alley is walkable, obviously
-    if (x > b.x - 12 && x < b.x + b.w + 12 && y > b.y - 12 && y < b.y + b.h + 12) return true;
+function useDoor(t) {
+  if (t.kind === "door") placePlayer(t.door.map, t.door.sx, t.door.sy, "up");
+  else if (t.kind === "exit") placePlayer("town", t.door.frontX, t.door.frontY, "down");
+  save(); refreshHUD();
+}
+function checkDoorTile() {
+  if (doorCD > 0) return;
+  var tx = Math.floor(S.px / TILE), ty = Math.floor((S.py + 8) / TILE);
+  if (tileAt(S.map, tx, ty) !== "D") return;
+  if (S.map === "town") { var d = doorAt(tx, ty); if (d) useDoor({ kind: "door", door: d }); }
+  else useDoor({ kind: "exit", door: exitDoor(S.map) });
+}
+function stepPlayer(dt) {
+  if (doorCD > 0) doorCD -= dt;
+  if (fadeT > 0) fadeT -= dt;
+  if (panelOpen || !started) return;
+  var vx = 0, vy = 0, sp = 175;
+  if (keys.left) vx -= 1; if (keys.right) vx += 1;
+  if (keys.up) vy -= 1; if (keys.down) vy += 1;
+  if (vx || vy) pPath = null;
+  else if (pPath && pPath.length) {
+    var wp = pPath[0], wx = wp[0] * TILE + 16, wy = wp[1] * TILE + 16;
+    var dx = wx - S.px, dy = wy - S.py, d = Math.hypot(dx, dy);
+    if (d < 5) { pPath.shift(); }
+    else { vx = dx / d; vy = dy / d; }
+  }
+  if (!vx && !vy) { pFrame = 1; return; }
+  var m = Math.hypot(vx, vy); vx /= m; vy /= m;
+  pDir = Math.abs(vx) > Math.abs(vy) ? (vx > 0 ? "right" : "left") : (vy > 0 ? "down" : "up");
+  S.dir = pDir;
+  var nx = S.px + vx * sp * dt, ny = S.py + vy * sp * dt;
+  if (!collidesAt(S.map, nx, S.py)) S.px = nx;
+  if (!collidesAt(S.map, S.px, ny)) S.py = ny;
+  pAnimT += dt; pFrame = Math.floor(pAnimT * 7) % 2;
+  checkDoorTile();
+}
+function tapMove(wx, wy) {
+  var tx = Math.floor(wx / TILE), ty = Math.floor(wy / TILE);
+  var sx = Math.floor(S.px / TILE), sy = Math.floor((S.py + 8) / TILE);
+  var cands = [[tx, ty], [tx, ty + 1], [tx, ty - 1], [tx + 1, ty], [tx - 1, ty],
+               [tx + 1, ty + 1], [tx - 1, ty + 1], [tx + 1, ty - 1], [tx - 1, ty - 1]];
+  for (var i = 0; i < cands.length; i++) {
+    var c = cands[i];
+    if (solidTile(S.map, c[0], c[1]) && tileAt(S.map, c[0], c[1]) !== "D") continue;
+    var path = findPath(S.map, sx, sy, c[0], c[1]);
+    if (path) { pPath = path; return true; }
   }
   return false;
 }
-function stepPlayer(dt) {
-  if (panelOpen || !started) return;
-  var vx = 0, vy = 0, sp = 230;
-  if (keys.left) vx -= 1; if (keys.right) vx += 1;
-  if (keys.up) vy -= 1; if (keys.down) vy += 1;
-  if (vx || vy) target = null;
-  else if (target) {
-    var dx = target.x - S.px, dy = target.y - S.py, d = Math.hypot(dx, dy);
-    if (d < 8) target = null; else { vx = dx / d; vy = dy / d; }
-  }
-  if (!vx && !vy) return;
-  var m = Math.hypot(vx, vy); vx /= m; vy /= m;
-  var nx = S.px + vx * sp * dt, ny = S.py + vy * sp * dt;
-  if (!collides(nx, S.py)) S.px = nx;
-  if (!collides(S.px, ny)) S.py = ny;
+function camera() {
+  var m = MAPS[S.map], mw = m[0].length * TILE, mh = m.length * TILE;
+  var camX = clamp(S.px - cv.width / 2, 0, Math.max(0, mw - cv.width));
+  var camY = clamp(S.py - cv.height / 2, 0, Math.max(0, mh - cv.height));
+  if (mw < cv.width) camX = (mw - cv.width) / 2;
+  if (mh < cv.height) camY = (mh - cv.height) / 2;
+  return { x: camX, y: camY };
 }
 function draw() {
   if (!ctx2) return;
-  var W = cv.width, H = cv.height;
-  var camX = clamp(S.px - W / 2, 0, Math.max(0, WORLD.w - W));
-  var camY = clamp(S.py - H / 2, 0, Math.max(0, WORLD.h - H));
-  if (WORLD.w < W) camX = (WORLD.w - W) / 2;
-  if (WORLD.h < H) camY = (WORLD.h - H) / 2;
-  ctx2.fillStyle = "#0d2413"; ctx2.fillRect(0, 0, W, H); // grass, Thanatos-dark
-  ctx2.save(); ctx2.translate(-camX, -camY);
-  // park
-  ctx2.fillStyle = "#14401f"; ctx2.fillRect(80, 620, 520, 430);
-  ctx2.fillStyle = "#1d5c2e"; ctx2.fillRect(80, 620, 520, 26);
-  ctx2.fillStyle = "#c9f2cf"; ctx2.font = "bold 20px Trebuchet MS"; ctx2.fillText("PIGEON PARK", 100, 660);
-  ctx2.fillStyle = "#8fb896"; ctx2.font = "13px Trebuchet MS"; ctx2.fillText("Gerald the pigeon presides", 100, 680);
-  // roads
-  ctx2.fillStyle = "#1a1a22"; ctx2.fillRect(0, 430, WORLD.w, 90); ctx2.fillRect(990, 0, 90, WORLD.h);
-  ctx2.fillStyle = "#ffd54f";
-  for (var i = 0; i < WORLD.w; i += 70) ctx2.fillRect(i, 472, 34, 5);
-  for (var j = 0; j < WORLD.h; j += 70) ctx2.fillRect(1032, j, 5, 34);
-  // buildings
-  BUILDINGS.forEach(function (b) {
-    ctx2.fillStyle = b.wall; ctx2.fillRect(b.x, b.y, b.w, b.h);
-    ctx2.fillStyle = b.roof; ctx2.fillRect(b.x - 6, b.y - 6, b.w + 12, 44);
-    ctx2.strokeStyle = "#3fae5a"; ctx2.lineWidth = 2; ctx2.strokeRect(b.x, b.y, b.w, b.h);
-    ctx2.fillStyle = "#e8f5e9"; ctx2.font = "bold 19px Trebuchet MS"; ctx2.fillText(b.sign, b.x + 14, b.y + 26);
-    ctx2.fillStyle = "#9fc7a5"; ctx2.font = "13px Trebuchet MS"; ctx2.fillText(b.sub, b.x + 14, b.y + 62);
-    ctx2.fillStyle = "#ffd54f"; // lit windows
-    for (var wx = b.x + 24; wx < b.x + b.w - 30; wx += 56)
-      for (var wy = b.y + 90; wy < b.y + b.h - 40; wy += 56)
-        if ((wx + wy) % 3 !== 0) ctx2.fillRect(wx, wy, 26, 32);
-  });
-  // THE DUMPSTER, with undeserved grandeur
-  ctx2.fillStyle = "#14532d"; ctx2.fillRect(760, 880, 130, 74);
-  ctx2.fillStyle = "#1d7a43"; ctx2.fillRect(752, 862, 146, 24);
-  ctx2.strokeStyle = "#ffd54f"; ctx2.lineWidth = 3; ctx2.strokeRect(760, 880, 130, 74);
-  ctx2.fillStyle = "#ffd54f"; ctx2.font = "bold 15px Trebuchet MS"; ctx2.fillText("THE DUMPSTER", 762, 924);
-  ctx2.font = "11px Trebuchet MS"; ctx2.fillText("est. forever · raccoons welcome", 752, 972);
-  // bench + trees
-  ctx2.fillStyle = "#8a5a2b"; ctx2.fillRect(300, 820, 90, 16); ctx2.fillRect(300, 846, 90, 8);
-  TREES.forEach(function (t) {
-    ctx2.fillStyle = "#5d4037"; ctx2.fillRect(t[0] - 5, t[1], 10, 26);
-    ctx2.fillStyle = "#1d7a43"; ctx2.beginPath(); ctx2.arc(t[0], t[1] - 18, 30, 0, 7); ctx2.fill();
-    ctx2.fillStyle = "#2e9e57"; ctx2.beginPath(); ctx2.arc(t[0] - 12, t[1] - 30, 19, 0, 7); ctx2.fill();
-  });
-  // place markers
-  PLACES.forEach(function (p) {
-    ctx2.fillStyle = "rgba(255,213,79,.9)"; ctx2.beginPath(); ctx2.arc(p.x, p.y, 6, 0, 7); ctx2.fill();
-  });
-  // NPCs
-  var tNow = (typeof performance !== "undefined" && performance.now) ? performance.now() / 600 : 0;
-  for (var k in NPCS) {
-    var n = NPCS[k], bob = Math.sin(tNow + n.x) * 3;
-    ctx2.fillStyle = n.color; ctx2.beginPath(); ctx2.arc(n.x, n.y + bob, 15, 0, 7); ctx2.fill();
-    ctx2.fillStyle = "#f5deb3"; ctx2.beginPath(); ctx2.arc(n.x, n.y - 16 + bob, 9, 0, 7); ctx2.fill();
-    ctx2.fillStyle = "#e8f5e9"; ctx2.font = "bold 13px Trebuchet MS";
-    ctx2.fillText(n.name, n.x - ctx2.measureText(n.name).width / 2, n.y + 34 + bob);
+  var W = cv.width, H = cv.height, cam = camera(), map = S.map, m = MAPS[map];
+  px(ctx2, 0, 0, W, H, map === "town" ? "#1d4d28" : "#241a30");
+  ctx2.save(); ctx2.translate(-Math.round(cam.x), -Math.round(cam.y));
+  var tx0 = Math.max(0, Math.floor(cam.x / TILE) - 1), tx1 = Math.min(m[0].length - 1, Math.ceil((cam.x + W) / TILE) + 1);
+  var ty0 = Math.max(0, Math.floor(cam.y / TILE) - 1), ty1 = Math.min(m.length - 1, Math.ceil((cam.y + H) / TILE) + 1);
+  for (var ty = ty0; ty <= ty1; ty++) for (var tx = tx0; tx <= tx1; tx++) {
+    if (map === "town") drawTownTile(ctx2, m[ty].charAt(tx), tx, ty);
+    else drawInteriorTile(ctx2, map, m[ty].charAt(tx), tx, ty);
   }
-  // player: green hood, obviously
-  ctx2.fillStyle = "#3fae5a"; ctx2.beginPath(); ctx2.arc(S.px, S.py, 16, 0, 7); ctx2.fill();
-  ctx2.fillStyle = "#0d2413"; ctx2.beginPath(); ctx2.arc(S.px, S.py - 4, 10, 0, 7); ctx2.fill();
-  ctx2.fillStyle = "#7bd98a"; ctx2.beginPath();
-  ctx2.arc(S.px - 4, S.py - 5, 2.4, 0, 7); ctx2.arc(S.px + 4, S.py - 5, 2.4, 0, 7); ctx2.fill();
-  ctx2.fillStyle = "#e8f5e9"; ctx2.font = "bold 13px Trebuchet MS"; ctx2.fillText("YOU", S.px - 14, S.py + 34);
-  if (target) { ctx2.strokeStyle = "#ffd54f"; ctx2.beginPath(); ctx2.arc(target.x, target.y, 10, 0, 7); ctx2.stroke(); }
+  if (map === "town") {
+    BUILDINGS_VIS.forEach(function (b) { drawBuilding(ctx2, b); });
+    drawDumpster(ctx2); drawParkSign(ctx2);
+    pigeons.forEach(function (p) { if (!p.flying) drawPigeon(p); });
+  }
+  if (map === "store") drawSprite(ctx2, "priya", 8 * TILE + 16, 6 * TILE + 18, "down", 1);
+  // actors sorted by y so nobody walks through anybody's head
+  var actors = [{ key: "player", x: S.px, y: S.py, dir: pDir, frame: pFrame, label: null }];
+  for (var k in NPCS) {
+    var rt = npcRT[k];
+    if (rt && rt.map === map) actors.push({ key: k, x: rt.x, y: rt.y, dir: rt.dir, frame: rt.frame, label: NPCS[k].name });
+  }
+  actors.sort(function (a, b) { return a.y - b.y; });
+  actors.forEach(function (a) {
+    drawSprite(ctx2, a.key, a.x, a.y, a.dir, a.frame);
+    if (a.label) {
+      ctx2.font = "bold 11px Trebuchet MS"; ctx2.textAlign = "center";
+      ctx2.fillStyle = "rgba(0,0,0,.65)"; ctx2.fillText(a.label, a.x + 1, a.y - 27);
+      ctx2.fillStyle = "#e8f5e9"; ctx2.fillText(a.label, a.x, a.y - 28);
+      ctx2.textAlign = "left";
+    }
+  });
+  if (map === "town") pigeons.forEach(function (p) { if (p.flying) drawPigeon(p); });
+  if (pPath && pPath.length) {
+    var last = pPath[pPath.length - 1];
+    ctx2.strokeStyle = "#ffd54f"; ctx2.lineWidth = 2;
+    ctx2.beginPath(); ctx2.arc(last[0] * TILE + 16, last[1] * TILE + 16, 9, 0, 7); ctx2.stroke();
+  }
   ctx2.restore();
-  // vignette of night at the edges
-  ctx2.fillStyle = "rgba(0,0,0,.18)"; ctx2.fillRect(0, 0, W, 10); ctx2.fillRect(0, H - 10, W, 10);
+  // time-of-day light
+  var tint = map === "town" ? tintFor(S.hour) : { color: "rgba(255,190,110,", alpha: 0.07 };
+  if (tint.alpha > 0) px(ctx2, 0, 0, W, H, tint.color + tint.alpha + ")");
+  if (map === "town" && isNight()) { // streetlight glow over the dark
+    for (var ly = ty0; ly <= ty1; ly++) for (var lx = tx0; lx <= tx1; lx++) {
+      if (m[ly].charAt(lx) !== "L") continue;
+      var gx = lx * TILE + 16 - cam.x, gy = ly * TILE + 6 - cam.y;
+      var grad = ctx2.createRadialGradient(gx, gy, 4, gx, gy, 95);
+      grad.addColorStop(0, "rgba(255,224,130,.55)"); grad.addColorStop(1, "rgba(255,224,130,0)");
+      ctx2.fillStyle = grad; ctx2.fillRect(gx - 95, gy - 95, 190, 190);
+    }
+  }
+  if (fadeT > 0) px(ctx2, 0, 0, W, H, "rgba(0,0,0," + Math.min(0.85, fadeT * 2.4) + ")");
 }
+function drawPigeon(p) {
+  var y = p.y - p.h, flap = p.flying ? Math.sin(p.t * 40) * 5 : 0;
+  ctx2.fillStyle = "rgba(0,0,0,.3)";
+  ctx2.beginPath(); ctx2.ellipse(p.x, p.y + 4, 7, 2.5, 0, 0, 7); ctx2.fill();
+  px(ctx2, p.x - 6, y - 3, 12, 6, "#90a4ae");                    // body
+  px(ctx2, p.x + (p.dir > 0 ? 5 : -9), y - 7, 5, 5, "#607d8b"); // head
+  px(ctx2, p.x + (p.dir > 0 ? 6 : -8), y - 5, 3, 3, "#26a69a"); // iridescent neck
+  px(ctx2, p.x - 5, y - 6 - flap, 9, 3, "#78909c");             // wing
+  if (!p.flying) { px(ctx2, p.x - 2, y + 3, 2, 3, "#ef5350"); px(ctx2, p.x + 2, y + 3, 2, 3, "#ef5350"); }
+}
+
+/* ---------- panels ---------- */
 function refreshHUD() {
   $("hDay").textContent = "Day " + S.day + " · " + fmtHour(S.hour);
   $("hMoney").textContent = "$" + S.money;
@@ -924,18 +1523,24 @@ function showPanel(title, body, extraHTML, options) {
   refreshHUD();
 }
 function closePanel() { panelOpen = false; $("overlay").classList.remove("show"); refreshHUD(); save(); }
-function openContext(ctx) {
+function whereaboutsText() {
+  var lines = [];
+  for (var k in NPCS) lines.push("• " + npcWhere(k));
+  return lines.join("\n");
+}
+function openContext(ctx, ids, titleOverride) {
   var titles = { apartment: "Your Apartment", job: "Sal's Builders", meeting: "Meeting Hall", store: "Corner Store",
     park: "Pigeon Park", dumpster: "The Alley", dee: "Dee", landlord: "Mrs. Marlowe", skeeter: "Skeeter",
     rosa: "Rosa", hank: "Hank", hard: "A Hard Moment" };
   var bodies = {
     apartment: S.evicted ? "Your door, someone else's lock. Two bags by Mrs. Marlowe's step. This is a chapter, not the book."
       : "Small, yours, door that locks from your side. Rent next lands day " + S.rentDueDay + ".",
-    job: S.employed ? "Scaffolding, sawdust, Big Sal's stare. Warnings: " + S.warnings + "/3." : "The site goes on without you. Sal's around, though. So are second chances.",
-    meeting: "Folding chairs, strong coffee, people telling the truth on purpose.",
+    job: (S.employed ? "Scaffolding, sawdust, Big Sal's stare. Warnings: " + S.warnings + "/3."
+      : "The site goes on without you. Sal's around, though. So are second chances.") + "\n" + npcWhere("boss"),
+    meeting: "Folding chairs, strong coffee, people telling the truth on purpose.\n" + npcWhere("dee"),
     store: "Priya's Corner Store. Burritos, cans, day-old donuts out back. A full economy in one room.",
-    park: "Pigeon Park. Gerald presides. Skills get practised here; so does doing nothing, on purpose.",
-    dumpster: "The alley. THE DUMPSTER gleams greenly. Skeeter lurks with schemes.",
+    park: "Pigeon Park. Gerald presides. Skills get practised here; so does doing nothing, on purpose.\n" + npcWhere("hank"),
+    dumpster: "The alley. THE DUMPSTER gleams greenly, more important than town hall.\n" + npcWhere("skeeter"),
     dee: S.deeNotAnswering ? "Dee's not answering. The apology is the bridge." : "Your friend from the meeting. The unedited version is always welcome here.",
     landlord: "Mrs. Marlowe, clipboard in hand, forty years of tenants behind her eyes.",
     skeeter: "Skeeter. Schemes, shortcuts, and the occasional accidental wisdom.",
@@ -943,16 +1548,21 @@ function openContext(ctx) {
     hank: "Hank, fence philosopher, pigeon commentator.",
     hard: "This is a hard moment. How you answer it is up to you — and what you've built decides what answers exist."
   };
-  var opts = optionsFor(ctx).map(function (o) {
+  var list = optionsFor(ctx);
+  if (ids) list = list.filter(function (o) { return ids.indexOf(o.id) >= 0; });
+  var opts = list.map(function (o) {
     return { label: o.label, desc: o.desc, locked: o.locked, lockReason: o.lockReason,
-             onPick: function () { doAct(o.id, ctx); } };
+             onPick: function () { doAct(o.id, ctx, ids, titleOverride); } };
   });
   opts.push({ label: "Walk away", desc: "No script says you have to decide right now.", onPick: closePanel });
-  showPanel(titles[ctx] || ctx, bodies[ctx] || "", "", opts);
+  showPanel(titleOverride || titles[ctx] || ctx, bodies[ctx] || "", "", opts);
 }
-function doAct(id, backCtx) {
+function doAct(id, backCtx, backIds, backTitle) {
   var before = S.log.length;
   var r = act(id);
+  if (r.slept === "bed") placePlayer("apartment", 4, 3, "down");
+  else if (r.slept === "dumpster") placePlayer("town", 34, 30, "down");
+  else if (r.slept === "bench") placePlayer("town", 11, 26, "down");
   var extra = "";
   if (r.achievement) extra += '<div class="ach">🏆 <b>' + esc(r.achievement.title) + "</b><br>" + esc(r.achievement.desc) + "</div>";
   var newReports = S.log.slice(before).filter(function (e) { return e.why; });
@@ -961,7 +1571,8 @@ function doAct(id, backCtx) {
   var opts = [{ label: "Keep going", desc: "", onPick: function () {
     if (r.hardMoment) openContext("hard"); else closePanel();
   } }];
-  if (backCtx && !r.slept && !r.hardMoment) opts.push({ label: "Back to choices", desc: "", onPick: function () { openContext(backCtx); } });
+  if (backCtx && !r.slept && !r.hardMoment) opts.push({ label: "Back to choices", desc: "",
+    onPick: function () { openContext(backCtx, backIds, backTitle); } });
   showPanel(r.title, r.body, extra, opts);
   refreshHUD();
 }
@@ -975,21 +1586,27 @@ function showJournal() {
     html, [{ label: "Close", onPick: closePanel }]);
 }
 function showStats() {
-  showPanel("Stats & people", statsText(), "", [
+  showPanel("Stats & people", statsText() + "\n\nWhere people likely are (" + fmtHour(S.hour) + "):\n" + whereaboutsText(), "", [
     { label: "Eat a snack (" + S.snacks + ")", desc: "+20 energy", locked: S.snacks <= 0, lockReason: "No snacks. The store sells them.", onPick: function () { doAct("eatSnack"); } },
     { label: "New game (erase this life)", desc: "Fresh Day 1. The journal goes too.", onPick: function () {
-        newGame(); started = true; closePanel(); refreshHUD(); } },
+        newGame(); resetWorld(); started = true; closePanel(); refreshHUD(); } },
     { label: "Close", onPick: closePanel }
   ]);
 }
+function showLookAround() {
+  showPanel("The block", "You're in " + MAP_NAMES[S.map] + ". Buildings have doors — walk through them. People keep routines; here's where they likely are at " + fmtHour(S.hour) + ":\n\n" +
+    whereaboutsText() +
+    "\n\nYour apartment, the Meeting Hall, Sal's Builders, the Corner Store, Pigeon Park, and one legendary dumpster. Walk up to a place, a person, or a thing and tap ACT.",
+    "", [{ label: "Keep walking", onPick: closePanel }]);
+}
 function showStart() {
   var opts = [];
-  if (hasSave()) opts.push({ label: "Continue — Day " + S.day, desc: "Pick up this life where you left it.",
+  if (hasSave()) opts.push({ label: "Continue — Day " + S.day, desc: "Pick up this life where you left it. Same life, new pixel town.",
     onPick: function () { started = true; closePanel(); } });
   opts.push({ label: hasSave() ? "New game (erase saved life)" : "Start Day 1",
     desc: "Small apartment, a job, a meeting hall, a dumpster of unusual grandeur.",
-    onPick: function () { newGame(); started = true; closePanel(); } });
-  showPanel("Recovery Life", "No Script, No Guarantees.\n\nOne small town block. A job, rent every 7 days, people who remember how you treat them, and choices that actually land. Nobody here is keeping a moral score — consequences are just consequences, and most damage can be repaired. Skills and people open doors that isolation closes.\n\nWalk with the d-pad, WASD/arrows, or tap where to go. Tap ACT near a place or person.",
+    onPick: function () { newGame(); resetWorld(); started = true; closePanel(); } });
+  showPanel("Recovery Life", "No Script, No Guarantees. v0.2 — the little pixel town.\n\nOne small town block. A job, rent every 7 days, people who remember how you treat them and keep their own routines, buildings you can walk into, and choices that actually land. Nobody here is keeping a moral score — consequences are just consequences, and most damage can be repaired. Skills and people open doors that isolation closes.\n\nWalk with the d-pad, WASD/arrows, or tap where to go. Walk through doors to go inside. Tap ACT near a person or a thing. Somewhere in this town there's a dumpster more important than town hall.",
     "", opts);
 }
 function resize() {
@@ -1000,7 +1617,10 @@ function resize() {
 }
 function init() {
   cv = $("cv"); ctx2 = cv.getContext("2d");
-  load(); // continue an existing life if there is one; start panel offers New Game
+  if (ctx2) ctx2.imageSmoothingEnabled = false;
+  load(); // v0.1 saves migrate: same life, wake outside your door
+  if (!MAPS[S.map]) { S.map = "town"; S.px = 240; S.py = 336; }
+  resetWorld();
   resize();
   if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("resize", resize);
   var keymap = { ArrowLeft: "left", a: "left", A: "left", ArrowRight: "right", d: "right", D: "right",
@@ -1008,7 +1628,8 @@ function init() {
   document.addEventListener("keydown", function (e) {
     if (keymap[e.key]) { keys[keymap[e.key]] = true; if (e.preventDefault) e.preventDefault(); }
     if ((e.key === "e" || e.key === "E" || e.key === "Enter") && started && !panelOpen) {
-      var n = nearestTarget(); if (n) openContext(n.ctx);
+      var n = nearestTarget();
+      if (n) { if (n.kind === "door" || n.kind === "exit") useDoor(n); else openContext(n.ctx, n.ids, n.kind === "object" ? n.name : null); }
     }
   });
   document.addEventListener("keyup", function (e) { if (keymap[e.key]) keys[keymap[e.key]] = false; });
@@ -1022,25 +1643,24 @@ function init() {
   cv.addEventListener("pointerdown", function (e) {
     if (!started || panelOpen) return;
     var rect = cv.getBoundingClientRect ? cv.getBoundingClientRect() : { left: 0, top: 0 };
-    var camX = clamp(S.px - cv.width / 2, 0, Math.max(0, WORLD.w - cv.width));
-    var camY = clamp(S.py - cv.height / 2, 0, Math.max(0, WORLD.h - cv.height));
-    if (WORLD.w < cv.width) camX = (WORLD.w - cv.width) / 2;
-    if (WORLD.h < cv.height) camY = (WORLD.h - cv.height) / 2;
-    target = { x: (e.clientX - rect.left) + camX, y: (e.clientY - rect.top) + camY };
+    var cam = camera();
+    tapMove((e.clientX - rect.left) + cam.x, (e.clientY - rect.top) + cam.y);
   });
   $("bAct").addEventListener("click", function () {
     if (!started) return;
     var n = nearestTarget();
-    if (n) openContext(n.ctx);
-    else showPanel("The block", "Apartment, meeting hall, Sal's Builders, the Corner Store, Pigeon Park, and one legendary dumpster. Walk up to a place or a person and tap ACT.", "",
-      [{ label: "Keep walking", onPick: closePanel }]);
+    if (!n) showLookAround();
+    else if (n.kind === "door" || n.kind === "exit") useDoor(n);
+    else openContext(n.ctx, n.ids, n.kind === "object" ? n.name : null);
   });
   $("bJournal").addEventListener("click", showJournal);
   $("bStats").addEventListener("click", showStats);
   var last = 0;
   function frame(ts) {
     var dt = Math.min(0.05, last ? (ts - last) / 1000 : 0.016); last = ts;
-    stepPlayer(dt); draw(); refreshHUD();
+    stepPlayer(dt);
+    if (started && !panelOpen) { stepNPCs(dt); stepPigeons(dt, S.px, S.py, S.map); }
+    draw(); refreshHUD();
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -1052,7 +1672,17 @@ var RL = {
   get state() { return S; },
   newGame: newGame, act: act, optionsFor: optionsFor, hardOptions: hardOptions,
   save: save, load: load, hasSave: hasSave, statsText: statsText,
-  NPCS: NPCS, PLACES: PLACES, ACH: ACH, SAVE_KEY: SAVE_KEY, RENT: RENT
+  NPCS: NPCS, PLACES: PLACES, ACH: ACH, SAVE_KEY: SAVE_KEY, RENT: RENT,
+  version: "0.2", TILE: TILE, MAPS: MAPS, DOORS: DOORS, OBJECTS: OBJECTS,
+  spritePixels: spritePixels, SPRITES: SPRITES,
+  npcSpotAt: npcSpotAt, npcWhere: npcWhere, whereaboutsText: whereaboutsText,
+  npcRT: function () { return npcRT; }, resetNPCs: resetNPCs, stepNPCs: stepNPCs,
+  pigeons: function () { return pigeons; }, resetPigeons: resetPigeons, stepPigeons: stepPigeons,
+  solidTile: solidTile, collidesAt: collidesAt, findPath: findPath, tileAt: tileAt,
+  tintFor: tintFor, placePlayer: placePlayer, nearestTarget: nearestTarget,
+  tapMove: tapMove, stepPlayer: stepPlayer, draw: draw, resetWorld: resetWorld,
+  setStarted: function (v) { started = v; }, setPanelOpen: function (v) { panelOpen = v; },
+  keys: keys
 };
 if (typeof window !== "undefined") window.RL = RL;
 init();
