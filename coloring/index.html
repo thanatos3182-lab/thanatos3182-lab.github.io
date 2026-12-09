@@ -92,13 +92,17 @@
         <button class="tog" id="pencilBtn">✏️ Pencil</button>
         <button class="tog" id="grainBtn">✏️ Grain pencil</button>
         <button class="tog" id="hatchBtn">✏️ Hatch pencil</button>
+        <button class="tog" id="crosshatchBtn">✏️ Cross-hatch</button>
+        <button class="tog" id="stippleBtn">✏️ Stipple</button>
+        <button class="tog" id="chalkBtn">✏️ Chalk</button>
+        <button class="tog" id="moveBtn">✋ Move picture</button>
         <button class="tog" id="blenderBtn">👍 Blender</button>
         <button class="tog" id="eraserBtn">🧽 Eraser</button>
         <button class="tog" id="dropperBtn">💧 Eyedropper</button>
       </div>
       <div class="row">
         <label>Pencil texture <input type="range" id="textureRange" min="0" max="100" value="65"> <span id="textureVal">65%</span></label>
-        <label>Light and feathery to heavy and dark, for the grain and hatch pencils.</label>
+        <label>Light and feathery to heavy and dark, for the grain, hatch, cross-hatch, stipple and chalk pencils.</label>
       </div>
       <div class="row">
         <label>Zoom</label>
@@ -157,7 +161,7 @@
         <canvas id="paint"></canvas>
       </div>
     </div>
-    <p class="note">Tip: paint with a big soft brush first for large areas, then a small brush for the details. Lower the opacity to let the raised paper show through like watercolour. Pinch to zoom in as close as you like — there's no zoom limit now, so you can get right into the tiny details. One finger always draws. Painter v0.7 — ten new tattoo-flash pages (skull & roses, koi, dragon, raven, snake & dagger, owl, wolf, moth & moon, sacred heart, sun & moon) with a Tattoo filter, plus grain and hatch pencil textures with a texture-strength slider, an eyedropper, one-tap darker/lighter shade steps and a tappable colour wheel, plus unlimited zoom, fullscreen, tools drawer &amp; texture blend, pencil, blender &amp; shade mixer.</p>
+    <p class="note">Tip: paint with a big soft brush first for large areas, then a small brush for the details. Lower the opacity to let the raised paper show through like watercolour. Pinch to zoom in as close as you like — there's no zoom limit now, so you can get right into the tiny details. Use ✋ Move picture to drag the page precisely with one finger without drawing; painting tools draw with one finger, and a second finger cancels a just-started stroke so pinch and pan don't leave stray lines. Painter v0.8 — move tool, stray-line guard, and cross-hatch, stipple and chalk pencil textures, plus 39 pages including ten tattoo-flash pages, grain and hatch pencils with a texture-strength slider, an eyedropper, one-tap darker/lighter shade steps and a tappable colour wheel, plus unlimited zoom, fullscreen, tools drawer &amp; texture blend, pencil, blender &amp; shade mixer.</p>
   </div>
   <div id="printArea"><img id="printImg" alt=""><p id="printCap"></p></div>
 </main>
@@ -248,7 +252,7 @@ function renderGrid(){
 /* ---------- painter ---------- */
 var cur = null, strokes = [], curStroke = null, drawing = false;
 var tool = "brush", color = "#2bff6a", brushSize = 18, opacity = 0.85;
-var textureStrength = 0.65; /* grain/hatch pencil texture, 0..1 */
+var textureStrength = 0.65; /* textured-pencil strength, 0..1 */
 var prevTool = "brush"; /* tool to return to after the eyedropper */
 var strokeSeedCounter = 0;
 var textureOn = true; /* current page's texture setting; synced on every openPainter */
@@ -264,7 +268,7 @@ function save(){
 }
 function saveSoon(){ setSaveState("Saving…"); clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); }
 function setupStroke(s){
-  if (s.kind === "blend" || s.kind === "grain" || s.kind === "hatch") return;
+  if (s.kind === "blend" || s.kind === "grain" || s.kind === "hatch" || s.kind === "crosshatch" || s.kind === "stipple" || s.kind === "chalk") return;
   ctx.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
   if (s.kind === "pencil") ctx.globalAlpha = s.opacity * 0.65;
   else ctx.globalAlpha = s.erase ? 1 : s.opacity;
@@ -304,7 +308,7 @@ function smudgeSegment(s, a, b){
   ctx.drawImage(blendTmp, Math.round(x0 + ux*off), Math.round(y0 + uy*off));
   ctx.restore();
 }
-/* Seeded RNG (mulberry32): grain/hatch strokes store a seed, and every
+/* Seeded RNG (mulberry32): textured strokes store a seed, and every
    segment derives its randomness from seed + segment index alone, so a
    stroke replays pixel-identical from autosave — the same replay-safe
    contract the blender already has. */
@@ -342,13 +346,10 @@ function grainSegment(s, a, b, segIdx){
   }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
 }
-function hatchSegment(s, a, b, segIdx){
-  var tex = (typeof s.tex === "number") ? Math.max(0, Math.min(1, s.tex)) : 0.65;
-  var rng = strokeRng(s.seed || 1, segIdx);
+function hatchPass(s, a, b, tex, rng, ang, alphaScale){
   var len = dist(a, b);
   var spacing = Math.max(3, s.size * (0.62 - tex * 0.38));
   var samples = Math.max(1, Math.ceil(len / spacing));
-  var ang = -0.65; /* fixed shading angle, like hand hatching */
   var ux = Math.cos(ang), uy = Math.sin(ang);
   var px = -uy, py = ux;
   ctx.globalCompositeOperation = "source-over";
@@ -361,11 +362,75 @@ function hatchSegment(s, a, b, segIdx){
     cx += px * jitter; cy += py * jitter;
     var half = (s.size * (0.42 + tex * 0.38)) * (0.8 + rng() * 0.4);
     ctx.lineWidth = Math.max(1, s.size * (0.05 + tex * 0.09));
-    ctx.globalAlpha = s.opacity * (0.3 + tex * 0.62) * (0.75 + rng() * 0.25);
+    ctx.globalAlpha = s.opacity * (0.3 + tex * 0.62) * (0.75 + rng() * 0.25) * alphaScale;
     ctx.beginPath();
     ctx.moveTo(cx - ux * half, cy - uy * half);
     ctx.lineTo(cx + ux * half, cy + uy * half);
     ctx.stroke();
+  }
+}
+function hatchSegment(s, a, b, segIdx){
+  var tex = (typeof s.tex === "number") ? Math.max(0, Math.min(1, s.tex)) : 0.65;
+  var rng = strokeRng(s.seed || 1, segIdx);
+  hatchPass(s, a, b, tex, rng, -0.65, 1); /* fixed shading angle, like hand hatching */
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+}
+function crosshatchSegment(s, a, b, segIdx){
+  var tex = (typeof s.tex === "number") ? Math.max(0, Math.min(1, s.tex)) : 0.65;
+  var rng = strokeRng(s.seed || 1, segIdx);
+  /* Two seeded passes at opposing fixed angles. The shared RNG stream is
+     derived only from the stored seed + segment index, so replay is exact. */
+  hatchPass(s, a, b, tex, rng, -0.65, 0.82);
+  hatchPass(s, a, b, tex, rng, 0.65, 0.82);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+}
+function stippleSegment(s, a, b, segIdx){
+  var tex = (typeof s.tex === "number") ? Math.max(0, Math.min(1, s.tex)) : 0.65;
+  var rng = strokeRng(s.seed || 1, segIdx);
+  var len = dist(a, b);
+  var step = Math.max(2, s.size * 0.3);
+  var samples = Math.max(1, Math.ceil(len / step));
+  var per = Math.max(1, Math.round((s.size / 5) * (0.25 + tex * 2.2)));
+  var r = s.size / 2;
+  ctx.globalCompositeOperation = "source-over";
+  ctx.fillStyle = s.color;
+  for (var i = 0; i <= samples; i++) {
+    var t = samples === 0 ? 0 : i / samples;
+    var cx = a[0] + (b[0] - a[0]) * t, cy = a[1] + (b[1] - a[1]) * t;
+    for (var k = 0; k < per; k++) {
+      var ang = rng() * Math.PI * 2;
+      var rad = Math.sqrt(rng()) * r;
+      var gx = cx + Math.cos(ang) * rad, gy = cy + Math.sin(ang) * rad;
+      var gr = 0.75 + rng() * Math.max(0.55, s.size * 0.045);
+      ctx.globalAlpha = s.opacity * (0.34 + tex * 0.58) * (0.65 + rng() * 0.35);
+      ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+}
+function chalkSegment(s, a, b, segIdx){
+  var tex = (typeof s.tex === "number") ? Math.max(0, Math.min(1, s.tex)) : 0.65;
+  var rng = strokeRng(s.seed || 1, segIdx);
+  var len = dist(a, b);
+  var step = Math.max(2, s.size * 0.22);
+  var samples = Math.max(1, Math.ceil(len / step));
+  var per = Math.max(3, Math.round(4 + tex * 11));
+  var r = s.size / 2;
+  ctx.globalCompositeOperation = "source-over";
+  ctx.fillStyle = s.color;
+  for (var i = 0; i <= samples; i++) {
+    var t = samples === 0 ? 0 : i / samples;
+    var cx = a[0] + (b[0] - a[0]) * t, cy = a[1] + (b[1] - a[1]) * t;
+    for (var k = 0; k < per; k++) {
+      var ang = rng() * Math.PI * 2;
+      /* Bias chalk dust toward the centre for a diffuse, soft edge. */
+      var rad = Math.pow(rng(), 1.45) * r;
+      var gx = cx + Math.cos(ang) * rad, gy = cy + Math.sin(ang) * rad;
+      var gr = s.size * (0.16 + rng() * 0.3);
+      var edgeFade = 1 - (rad / Math.max(1, r)) * 0.65;
+      ctx.globalAlpha = s.opacity * (0.025 + tex * 0.105) * edgeFade * (0.55 + rng() * 0.45);
+      ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.fill();
+    }
   }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
 }
@@ -373,6 +438,9 @@ function drawSegment(s, a, b, segIdx){
   if (s.kind === "blend") { smudgeSegment(s, a, b); return; }
   if (s.kind === "grain") { grainSegment(s, a, b, segIdx); return; }
   if (s.kind === "hatch") { hatchSegment(s, a, b, segIdx); return; }
+  if (s.kind === "crosshatch") { crosshatchSegment(s, a, b, segIdx); return; }
+  if (s.kind === "stipple") { stippleSegment(s, a, b, segIdx); return; }
+  if (s.kind === "chalk") { chalkSegment(s, a, b, segIdx); return; }
   setupStroke(s);
   ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
   if (s.kind === "pencil") {
@@ -533,9 +601,15 @@ document.getElementById("toolsCloseBtn").onclick = function(){ setToolsOpen(fals
 
 var pointers = new Map();
 var pinch = null;
+var movePan = null; /* one-finger Move-tool pan; view only, never a stroke */
+var strokeStart = null; /* {time,x,y,maxTravel} for the stray-line guard */
+var STRAY_GUARD_MS = 250;
+var STRAY_GUARD_TRAVEL = 18; /* screen px; a stationary first finger can wait longer */
+function eventTime(e){ return (e && typeof e.timeStamp === "number") ? e.timeStamp : Date.now(); }
 function cancelStroke(){
   if (!drawing) return;
   drawing = false;
+  strokeStart = null;
   if (curStroke) {
     var i = strokes.indexOf(curStroke);
     if (i >= 0) strokes.splice(i, 1);
@@ -543,12 +617,24 @@ function cancelStroke(){
   }
   redraw();
 }
+function guardSecondTouch(e){
+  if (!drawing || !curStroke) return;
+  var elapsed = strokeStart ? eventTime(e) - strokeStart.time : 0;
+  var travel = strokeStart ? strokeStart.maxTravel : 0;
+  /* A pinch/pan usually starts with the second finger landing almost
+     immediately, or while the first is still effectively stationary.
+     Cancel only that just-started stroke; a deliberate stroke that has
+     already travelled is finished and kept instead. */
+  if (elapsed <= STRAY_GUARD_MS || travel <= STRAY_GUARD_TRAVEL) cancelStroke();
+  else endStroke();
+}
 canvas.addEventListener("pointerdown", function(e){
   if (!cur) return;
   e.preventDefault();
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pointers.size === 2) {
-    cancelStroke();
+    movePan = null;
+    guardSecondTouch(e);
     var pts = Array.from(pointers.values());
     pinch = { d0: dist(pts[0], pts[1]), z0: zoom.z,
       mx: (pts[0].x+pts[1].x)/2, my: (pts[0].y+pts[1].y)/2,
@@ -558,6 +644,11 @@ canvas.addEventListener("pointerdown", function(e){
   }
   if (pointers.size > 2) return;
   try { canvas.setPointerCapture(e.pointerId); } catch(err){}
+  if (tool === "move") {
+    movePan = { id: e.pointerId, x: e.clientX, y: e.clientY, tx: zoom.tx, ty: zoom.ty };
+    if (canvas.style) canvas.style.cursor = "grabbing";
+    return;
+  }
   if (tool === "dropper") {
     var picked = pickColorAt(pos(e));
     if (picked) selectColor(picked);
@@ -566,8 +657,9 @@ canvas.addEventListener("pointerdown", function(e){
     return;
   }
   drawing = true;
+  strokeStart = { time: eventTime(e), x: e.clientX, y: e.clientY, maxTravel: 0 };
   strokeSeedCounter++;
-  curStroke = { kind: tool === "pencil" ? "pencil" : (tool === "blender" ? "blend" : (tool === "grain" ? "grain" : (tool === "hatch" ? "hatch" : "brush"))), color: color, size: brushSize, opacity: opacity, erase: tool === "eraser", tex: textureStrength, seed: ((Date.now() ^ Math.imul(strokeSeedCounter, 0x9E3779B9)) >>> 0) || 1, points: [pos(e)] };
+  curStroke = { kind: tool === "pencil" ? "pencil" : (tool === "blender" ? "blend" : (tool === "grain" ? "grain" : (tool === "hatch" ? "hatch" : (tool === "crosshatch" ? "crosshatch" : (tool === "stipple" ? "stipple" : (tool === "chalk" ? "chalk" : "brush")))))), color: color, size: brushSize, opacity: opacity, erase: tool === "eraser", tex: textureStrength, seed: ((Date.now() ^ Math.imul(strokeSeedCounter, 0x9E3779B9)) >>> 0) || 1, points: [pos(e)] };
   strokes.push(curStroke);
   drawStroke(curStroke);
 });
@@ -584,8 +676,19 @@ canvas.addEventListener("pointermove", function(e){
     zoomAt(m.x, m.y, pinch.z0 * (d / pinch.d0));
     return;
   }
+  if (movePan && pointers.size === 1 && e.pointerId === movePan.id) {
+    e.preventDefault();
+    zoom.tx = movePan.tx + (e.clientX - movePan.x);
+    zoom.ty = movePan.ty + (e.clientY - movePan.y);
+    clampZoom(); applyZoom();
+    return;
+  }
   if (!drawing || !curStroke) return;
   e.preventDefault();
+  if (strokeStart) {
+    var travel = dist({ x: strokeStart.x, y: strokeStart.y }, { x: e.clientX, y: e.clientY });
+    if (travel > strokeStart.maxTravel) strokeStart.maxTravel = travel;
+  }
   var p = pos(e), pts2 = curStroke.points;
   if (dist(p, pts2[pts2.length-1]) < 1.5) return;
   var prev = pts2[pts2.length-1];
@@ -596,22 +699,24 @@ canvas.addEventListener("pointermove", function(e){
 function endStroke(){
   if (!drawing) return;
   drawing = false;
-  /* Grain/hatch: redraw once so the finished canvas is exactly what a
+  strokeStart = null;
+  /* Textured pencils: redraw once so the finished canvas is exactly what a
      replay from autosave will produce (the initial tap dot is normalised). */
-  if (curStroke && (curStroke.kind === "grain" || curStroke.kind === "hatch")) redraw();
+  if (curStroke && (curStroke.kind === "grain" || curStroke.kind === "hatch" || curStroke.kind === "crosshatch" || curStroke.kind === "stipple" || curStroke.kind === "chalk")) redraw();
   curStroke = null;
   renderGridSoon(); saveSoon();
 }
-canvas.addEventListener("pointerup", function(e){
+function endPointer(e){
   pointers.delete(e.pointerId);
   if (pinch && pointers.size < 2) pinch = null;
+  if (movePan && e.pointerId === movePan.id) {
+    movePan = null;
+    if (canvas.style) canvas.style.cursor = tool === "move" ? "grab" : "crosshair";
+  }
   endStroke();
-});
-canvas.addEventListener("pointercancel", function(e){
-  pointers.delete(e.pointerId);
-  if (pinch && pointers.size < 2) pinch = null;
-  endStroke();
-});
+}
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", endPointer);
 var gridTimer = null;
 function renderGridSoon(){ clearTimeout(gridTimer); gridTimer = setTimeout(renderGrid, 600); }
 
@@ -665,17 +770,19 @@ document.getElementById("pencilBtn").onclick = function(){
   syncTools();
 };
 document.getElementById("blenderBtn").onclick = function(){ tool = "blender"; syncTools(); };
-document.getElementById("grainBtn").onclick = function(){
-  tool = "grain";
+function selectTextureTool(name){
+  tool = name;
   if (brushSize > 36) { brushSize = 24; sizeRange.value = 24; document.getElementById("sizeVal").textContent = 24; }
   if (brushSize < 8) { brushSize = 12; sizeRange.value = 12; document.getElementById("sizeVal").textContent = 12; }
   syncTools();
-};
-document.getElementById("hatchBtn").onclick = function(){
-  tool = "hatch";
-  if (brushSize > 36) { brushSize = 24; sizeRange.value = 24; document.getElementById("sizeVal").textContent = 24; }
-  if (brushSize < 8) { brushSize = 12; sizeRange.value = 12; document.getElementById("sizeVal").textContent = 12; }
-  syncTools();
+}
+document.getElementById("grainBtn").onclick = function(){ selectTextureTool("grain"); };
+document.getElementById("hatchBtn").onclick = function(){ selectTextureTool("hatch"); };
+document.getElementById("crosshatchBtn").onclick = function(){ selectTextureTool("crosshatch"); };
+document.getElementById("stippleBtn").onclick = function(){ selectTextureTool("stipple"); };
+document.getElementById("chalkBtn").onclick = function(){ selectTextureTool("chalk"); };
+document.getElementById("moveBtn").onclick = function(){
+  tool = "move"; syncTools(); setToolsOpen(false);
 };
 document.getElementById("dropperBtn").onclick = function(){
   if (tool !== "dropper") prevTool = tool;
@@ -687,6 +794,11 @@ function syncTools(){
   document.getElementById("pencilBtn").className = "tog" + (tool === "pencil" ? " on" : "");
   document.getElementById("grainBtn").className = "tog" + (tool === "grain" ? " on" : "");
   document.getElementById("hatchBtn").className = "tog" + (tool === "hatch" ? " on" : "");
+  document.getElementById("crosshatchBtn").className = "tog" + (tool === "crosshatch" ? " on" : "");
+  document.getElementById("stippleBtn").className = "tog" + (tool === "stipple" ? " on" : "");
+  document.getElementById("chalkBtn").className = "tog" + (tool === "chalk" ? " on" : "");
+  document.getElementById("moveBtn").className = "tog" + (tool === "move" ? " on" : "");
+  if (canvas && canvas.style && !movePan) canvas.style.cursor = tool === "move" ? "grab" : "crosshair";
   document.getElementById("blenderBtn").className = "tog" + (tool === "blender" ? " on" : "");
   document.getElementById("eraserBtn").className = "tog" + (tool === "eraser" ? " on" : "");
   document.getElementById("dropperBtn").className = "tog" + (tool === "dropper" ? " on" : "");
@@ -783,7 +895,7 @@ function selectColor(hex){
   if (my && my.querySelectorAll) my.querySelectorAll(".swatch").forEach(function(s){ s.classList.remove("sel"); });
   /* Picking a colour keeps a pencil-like tool in hand; anything else
      (eraser, blender, eyedropper) returns to the brush. */
-  if (tool !== "pencil" && tool !== "grain" && tool !== "hatch") tool = "brush";
+  if (tool !== "pencil" && tool !== "grain" && tool !== "hatch" && tool !== "crosshatch" && tool !== "stipple" && tool !== "chalk") tool = "brush";
   syncTools();
   syncColorUI();
 }
