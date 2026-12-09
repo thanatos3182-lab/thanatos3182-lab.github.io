@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#051620">
+<title>Deep End: a beginner CTF</title>
+<style>
+:root{
+  --ink:#051620; --panel:#0b2330; --panel2:#12313f; --line:#21495a;
+  --text:#e6f3f5; --dim:#8fb2bb;
+  --aqua:#2ee6d0; --coral:#ff7a68; --sand:#f2d38a; --kelp:#69d68a;
+  --good:#69d68a; --bad:#ff8f80;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--ink);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 80px}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--panel2);padding:1px 6px;border-radius:5px;font-size:.92em;color:var(--sand)}
+
+.bar{position:sticky;top:0;z-index:5;background:rgba(5,22,32,.96);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:8px 12px}
+.bar .grow{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700;color:var(--sand);white-space:nowrap}
+
+.btn{min-height:48px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-weight:600;cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--aqua);border-color:var(--aqua);color:#032a26}
+.btn.ghost{background:transparent}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.block{width:100%}
+
+.hero{padding-top:34px}
+.logo{font:900 clamp(52px,17vw,84px)/.92 "Arial Black",Impact,system-ui,sans-serif;letter-spacing:-2px;margin:14px 0 4px}
+.logo span{color:var(--aqua)}
+.wave{width:100%;height:20px;display:block;margin:0 0 16px}
+.tag{font-family:Georgia,"Times New Roman",serif;font-size:19px;line-height:1.55;color:#cfe6ea;margin:0 0 22px}
+.fine{color:var(--dim);font-size:14px;margin-top:22px}
+
+.bubbles{display:flex;gap:8px;margin:8px 0 4px}
+.bubbles i{width:22px;height:22px;border-radius:50%;border:2px solid var(--aqua);display:block}
+.bubbles i.on{background:var(--aqua);box-shadow:0 0 10px rgba(46,230,208,.6)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+.h2{font:800 26px/1.2 system-ui,sans-serif;margin:18px 0 10px}
+.h3{font:700 19px/1.3 system-ui,sans-serif;margin:24px 0 4px}
+.sub{color:var(--dim);margin:0 0 12px;font-size:15px}
+.story{font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.65}
+.story p{margin:0 0 12px}
+.story em{color:#ffd9d2}
+.cipher{background:#04101a;border:1px dashed var(--line);border-radius:8px;padding:12px;word-break:break-all;font-size:15px;line-height:1.55;user-select:text;-webkit-user-select:text}
+.msg{white-space:pre-wrap;margin:12px 0 0;padding:12px;background:#04101a;border-radius:8px;min-height:56px}
+.flagtxt{color:var(--sand);font-family:ui-monospace,monospace;word-break:break-all}
+.small{font-size:13px;color:var(--dim);margin:6px 0 0}
+.sim{border-left:4px solid var(--sand);background:#1e2a1e;padding:8px 12px;border-radius:6px;font-size:14px;margin:0 0 10px;color:#e9ecc9}
+
+.rows{margin-top:10px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--aqua);border-radius:10px;padding:12px 14px;margin:0 0 10px;min-height:64px;cursor:pointer}
+.row:nth-child(3n+2){border-left-color:var(--coral)}
+.row:nth-child(3n){border-left-color:var(--sand)}
+.row[disabled]{opacity:.45;cursor:default}
+.row .t{font-weight:700}
+.row .b{color:var(--dim);font-size:14px}
+.row .grow{flex:1}
+.row .st{font-weight:700;color:var(--good);white-space:nowrap}
+
+.field{width:100%;background:#04101a;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px}
+textarea.field{resize:vertical}
+.flagform{display:flex;gap:8px;margin:14px 0 6px}
+.flagform .field{flex:1;min-width:0}
+.fb{min-height:24px;margin:4px 0;font-weight:600}
+.fb.bad{color:var(--bad)}
+.hint{background:var(--panel);border-left:4px solid var(--coral);padding:10px 12px;border-radius:6px;margin:10px 0;font-size:15px}
+.result{border:2px solid var(--good);background:#0d2a1f;border-radius:12px;padding:14px;margin:16px 0}
+.result h3{margin:0 0 6px;color:var(--good)}
+.learn{color:#d6f5e5;margin:8px 0 14px}
+
+.guide{background:#0a2330;border:1px solid var(--line);border-left:6px solid var(--sand);border-radius:12px;padding:14px;margin:14px 0}
+.guide h4{margin:0 0 6px;font-size:17px}
+.guide p{margin:0 0 10px;font-size:15.5px}
+.guide .step{background:#04101a;border-left:4px solid var(--aqua);border-radius:6px;padding:10px 12px;margin:8px 0;font-size:15px;white-space:pre-wrap}
+.guide .step.last{border-left-color:var(--good)}
+.ex{font:13.5px/1.5 ui-monospace,Menlo,monospace;background:#030b12;border-radius:8px;padding:10px;margin:8px 0;white-space:pre;overflow-x:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;font:13px ui-monospace,monospace}
+.chip{min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;text-align:left}
+.chip[aria-pressed=true]{border-color:var(--sand);background:#3a3217}
+.chipnote{min-height:48px;background:#04101a;border-radius:8px;padding:10px 12px;font-size:15px}
+.then{color:var(--dim);font-size:14px;margin:12px 0 -6px}
+
+table.kv{border-collapse:collapse;width:100%;font:13.5px ui-monospace,Menlo,monospace}
+table.kv td,table.kv th{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word;text-align:left}
+table.kv th{color:var(--dim);font-weight:600}
+table.kv td:first-child{color:var(--sand);white-space:nowrap}
+.term{background:#030b12;border-radius:8px;padding:10px;height:260px;overflow:auto;font:13.5px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word;margin:8px 0}
+.term .p{color:var(--aqua)}
+.logbox{background:#030b12;border-radius:8px;padding:10px;max-height:300px;overflow:auto;font:12px/1.55 ui-monospace,Menlo,monospace;white-space:pre;margin-top:10px}
+.query{background:#030b12;border-radius:8px;padding:10px;font:13.5px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word;margin:10px 0}
+.query .inj{color:var(--coral);font-weight:700}
+.pk{width:100%;text-align:left;display:grid;grid-template-columns:28px 1fr;gap:2px 8px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 6px;cursor:pointer;font:12.5px/1.4 ui-monospace,Menlo,monospace}
+.pk[aria-pressed=true]{border-color:var(--sand)}
+.pk b{color:var(--aqua)}
+
+.overlay{position:fixed;inset:0;background:rgba(2,8,12,.76);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--panel);border-top:3px solid var(--aqua);border-radius:16px 16px 0 0;width:100%;max-width:640px;max-height:88vh;overflow:auto;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.tabs button{min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--aqua);color:#032a26;border-color:var(--aqua);font-weight:700}
+.out{background:#04101a;border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0;white-space:pre-wrap;word-break:break-word;min-height:48px;font:15px ui-monospace,monospace;user-select:text;-webkit-user-select:text}
+.out.err{color:var(--bad)}
+@media (prefers-reduced-motion:no-preference){.btn,.row,.chip{transition:background .12s}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+
+const el=(tag,attrs,...kids)=>{
+  const e=document.createElement(tag);
+  for(const k in (attrs||{})){
+    const v=attrs[k];
+    if(v==null||v===false)continue;
+    if(k==='class')e.className=v;
+    else if(k==='html')e.innerHTML=v;
+    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v);
+  }
+  for(const kid of kids.flat()){ if(kid==null)continue; e.append(kid.nodeType?kid:document.createTextNode(kid)); }
+  return e;
+};
+const app=document.getElementById('app');
+
+/* save state */
+const KEY='deepend_ctf_v1'; let memState=null;
+function load(){ try{const r=localStorage.getItem(KEY); if(r) return JSON.parse(r);}catch(e){} return memState||{solved:{},hints:{}}; }
+let S=load(); S.solved=S.solved||{}; S.hints=S.hints||{};
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){memState=S;} }
+
+/* ---------- reference data used by the toolkit ---------- */
+const PORTS={20:'FTP data (file transfer, unencrypted)',21:'FTP (file transfer, unencrypted)',22:'SSH (secure remote login, encrypted)',23:'Telnet (old remote login, NOT encrypted)',25:'SMTP (sending email)',53:'DNS (turns names into addresses)',80:'HTTP (web, not encrypted)',110:'POP3 (reading email)',123:'NTP (clock sync)',143:'IMAP (reading email)',443:'HTTPS (web, encrypted)',445:'SMB (Windows file sharing)',554:'RTSP (camera video streams)',3306:'MySQL (database)',3389:'RDP (Windows remote desktop)',8080:'HTTP alternate (web, not encrypted)'};
+const HTTPC={200:'OK: the request worked.',201:'Created: something new was made.',204:'No Content: worked, nothing to send back.',301:'Moved Permanently: the page lives somewhere else now.',302:'Found: temporary redirect.',304:'Not Modified: use your saved copy.',400:'Bad Request: the server could not understand it.',401:'Unauthorized: you need to log in first.',403:'Forbidden: the server knows who you are and says no.',404:'Not Found: nothing at that address.',405:'Method Not Allowed: wrong kind of request for this page.',418:'I am a teapot: a joke code from an April Fools RFC.',429:'Too Many Requests: slow down.',500:'Internal Server Error: the server broke. Not the visitor\'s fault.',502:'Bad Gateway: a server in the middle got a bad answer.',503:'Service Unavailable: the server is down or overloaded.'};
+
+/* ---------- decoders ---------- */
+function hexBytes(s){
+  const t=s.trim();
+  if(!t) throw new Error('Nothing to decode.');
+  const parts=t.split(/[\s,]+/).map(p=>p.replace(/^0x/i,''));
+  const bad=parts.find(p=>!/^[0-9a-f]+$/i.test(p));
+  if(bad!==undefined) throw new Error('Hex only uses 0-9 and a-f (spaces or commas between bytes are fine). Not valid hex: "'+bad.slice(0,12)+'"');
+  if(parts.some(p=>p.length%2)) throw new Error('Each group needs an even number of digits: one byte is two characters.');
+  const h=parts.join(''), out=[];
+  for(let i=0;i<h.length;i+=2) out.push(parseInt(h.substr(i,2),16));
+  return out;
+}
+const T={
+  toHex:b=>b.map(x=>x.toString(16).padStart(2,'0')).join(' '),
+  fromHex:s=>hexBytes(s).map(b=>String.fromCharCode(b)).join(''),
+  xor(s,key){
+    const k=String(key).trim(); let n;
+    if(/^0x[0-9a-f]{1,2}$/i.test(k)) n=parseInt(k,16); else if(/^\d{1,3}$/.test(k)) n=parseInt(k,10); else throw new Error('Key must be a number from 0 to 255 (or 0x00 to 0xFF).');
+    if(n>255) throw new Error('Key must be a number from 0 to 255.');
+    return hexBytes(s).map(b=>String.fromCharCode(b^n)).join('');
+  },
+  ports(s){
+    const q=s.trim().toLowerCase(); if(!q) throw new Error('Type a port number (like 443) or a name (like ssh).');
+    if(/^\d+$/.test(q)){ const n=Number(q); return PORTS[n]?('Port '+n+': '+PORTS[n]):('Port '+n+': not in this short list.'); }
+    const hits=Object.keys(PORTS).filter(p=>PORTS[p].toLowerCase().includes(q));
+    if(!hits.length) throw new Error('Nothing in the list matches "'+q+'".');
+    return hits.map(p=>'Port '+p+': '+PORTS[p]).join('\n');
+  },
+  http(s){
+    const q=s.trim().toLowerCase(); if(!q) throw new Error('Type a status code (like 404) or a class (like 4xx).');
+    if(/^[1-5]xx$/.test(q)){ const c={1:'1xx: information',2:'2xx: success',3:'3xx: redirect, go somewhere else',4:'4xx: the request was the problem (client error)',5:'5xx: the server had a problem (server error)'}; return c[q[0]]; }
+    const n=Number(q); if(!/^\d{3}$/.test(q)) throw new Error('Type a 3-digit code like 404.');
+    return HTTPC[n]?(n+' '+HTTPC[n]):(n+': not in this short list.');
+  },
+  perm(s){
+    let t=s.trim().replace(/^chmod\s+/i,''); if(!t) throw new Error('Type letters like rwxr-x--- or numbers like 750.');
+    const who=['Owner','Group','Everyone else'];
+    const words=b=>[b&4?'read':null,b&2?'write':null,b&1?'run':null].filter(Boolean).join(', ')||'nothing';
+    if(/^[0-7]{3}$/.test(t)){
+      const d=[...t].map(Number); const str=d.map(x=>(x&4?'r':'-')+(x&2?'w':'-')+(x&1?'x':'-')).join('');
+      return t+' = '+str+'\n'+d.map((x,i)=>who[i]+': '+words(x)).join('\n');
+    }
+    if(t.length===10&&/^[-dl]/.test(t)) t=t.slice(1);
+    if(/^[-rwx]{9}$/.test(t)){
+      const d=[0,3,6].map(i=>(t[i]==='r'?4:0)+(t[i+1]==='w'?2:0)+(t[i+2]==='x'?1:0));
+      return t+' = '+d.join('')+'\n'+d.map((x,i)=>who[i]+': '+words(x)).join('\n');
+    }
+    throw new Error('Use 9 letters like rwxr-x--- or 3 digits like 750.');
+  }
+};
+
+/* ---------- toolkit ("field notes") ---------- */
+function closeTool(){ const o=document.getElementById('tool'); if(o)o.remove(); }
+function openTool(tab,text){
+  closeTool();
+  let cur=tab||'ports';
+  const tools=[
+    {id:'ports',name:'Ports',run:T.ports,help:'Look up a port number or a service name.'},
+    {id:'http',name:'HTTP codes',run:T.http,help:'Look up a web status code, or a class like 4xx.'},
+    {id:'perm',name:'Permissions',run:T.perm,help:'Convert between rwxr-x--- letters and 750 numbers.'},
+    {id:'hex',name:'Hex',run:T.fromHex,help:'Turns pairs like 48 69 into letters.'},
+    {id:'xor',name:'XOR',run:null,help:'Decodes hex bytes that were scrambled with a one-byte XOR key.',key:true}
+  ];
+  const inp=el('textarea',{class:'field mono',rows:'3',placeholder:'Type or paste here',autocapitalize:'off',autocorrect:'off',spellcheck:'false'});
+  if(text) inp.value=text;
+  const keyIn=el('input',{class:'field mono',placeholder:'XOR key, 0 to 255',value:'0',inputmode:'numeric','aria-label':'XOR key'});
+  const out=el('div',{class:'out'}), help=el('p',{class:'small'});
+  const tabs=el('div',{class:'tabs',role:'group','aria-label':'Tool type'});
+  function run(){
+    const t=tools.find(x=>x.id===cur); help.textContent=t.help;
+    keyIn.hidden=!t.key;
+    tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===cur)));
+    if(!inp.value.trim()){ out.className='out'; out.textContent='Result shows here.'; return; }
+    try{ out.className='out'; out.textContent=t.key?T.xor(inp.value,keyIn.value):t.run(inp.value); }
+    catch(e){ out.className='out err'; out.textContent=e.message; }
+  }
+  tools.forEach(t=>tabs.append(el('button',{'data-id':t.id,'aria-pressed':'false',onclick:()=>{cur=t.id;run();}},t.name)));
+  inp.addEventListener('input',run); keyIn.addEventListener('input',run);
+  const sheet=el('div',{class:'sheet',role:'dialog','aria-label':'Field notes'},
+    el('h3',{},'Field notes'),
+    el('p',{class:'sub'},'Quick reference tools. Pick one and type or paste. Results show live. The hex and XOR tools are built for plain ASCII text (English letters, digits, punctuation), not as general-purpose Unicode encoders.'),
+    tabs,help,inp,keyIn,out,
+    el('button',{class:'btn block',onclick:closeTool},'Close'));
+  const ov=el('div',{class:'overlay',id:'tool',onclick:e=>{if(e.target===ov)closeTool();}},sheet);
+  document.body.append(ov); run();
+}
+function textWithTool(text,tab,label,prefill){
+  return el('div',{},el('div',{class:'cipher mono'},text),
+    el('div',{style:'margin-top:10px'},el('button',{class:'btn',onclick:()=>openTool(tab,prefill!=null?prefill:text)},label||'Open field notes with this text')));
+}
+
+/* ---------- simulated shell ---------- */
+const FN=(c,p,o)=>({t:'f',c:c,p:p||'rw-r--r--',o:o||'root'});
+const DR=(k,p,o)=>({t:'d',k:k,p:p||'rwxr-xr-x',o:o||'root'});
+function terminal(root,start){
+  const HOME=['home','intern']; let cwd=start.split('/').filter(Boolean);
+  const out=el('div',{class:'term',role:'log','aria-live':'polite'});
+  const inp=el('input',{class:'field mono',placeholder:'type a command, then Enter',autocapitalize:'off',autocorrect:'off',spellcheck:'false','aria-label':'Command'});
+  const nodeAt=parts=>{ let n=root; for(const p of parts){ if(!n||n.t!=='d'||!n.k[p]) return null; n=n.k[p]; } return n; };
+  const resolve=path=>{
+    let base; if(path==='~'||path.startsWith('~/')){base=HOME.slice();path=path.slice(1);} else if(path.startsWith('/')) base=[]; else base=cwd.slice();
+    for(const seg of path.split('/').filter(Boolean)){ if(seg==='.')continue; if(seg==='..')base.pop(); else base.push(seg); }
+    return base;
+  };
+  const ps=()=>'intern@tank-ctl:'+(cwd.join('/')===HOME.join('/')?'~':'/'+cwd.join('/'))+'$ ';
+  const say=t=>{ out.append(document.createTextNode(t+'\n')); out.scrollTop=out.scrollHeight; };
+  const size=n=>n.t==='d'?4096:n.c.length;
+  function ls(args){
+    const flags=args.filter(a=>a[0]==='-').join(''), paths=args.filter(a=>a[0]!=='-');
+    const all=flags.includes('a'), long=flags.includes('l');
+    const parts=paths.length?resolve(paths[0]):cwd, n=nodeAt(parts);
+    if(!n){ say('ls: cannot access \''+(paths[0]||'')+'\': No such file or directory'); return; }
+    if(n.t==='f'){ say(paths[0]); return; }
+    let names=Object.keys(n.k).sort(); if(!all) names=names.filter(x=>x[0]!=='.');
+    if(all&&long) names=['.','..'].concat(names);
+    if(!names.length){ return; }
+    if(long){
+      say(names.map(nm=>{ const c=n.k[nm]||n; const typ=c.t==='d'?'d':'-'; return typ+c.p+' 1 '+c.o.padEnd(6)+' staff '+String(size(c)).padStart(5)+' '+nm+(c.t==='d'?'/':''); }).join('\n'));
+    } else say(names.map(nm=>nm+(n.k[nm].t==='d'?'/':'')).join('  '));
+  }
+  function run(line){
+    say(ps()+line);
+    const a=line.trim().split(/\s+/).filter(Boolean); if(!a.length) return;
+    const cmd=a[0], args=a.slice(1);
+    if(cmd==='help') say('Commands:\n  pwd          show where you are\n  ls           list files (ls -a shows hidden ones, ls -l shows details)\n  cd <folder>  move into a folder (cd .. goes up, cd alone goes home)\n  cat <file>   show what is inside a file\n  whoami       show your user name\n  clear        clear the screen');
+    else if(cmd==='pwd') say('/'+cwd.join('/'));
+    else if(cmd==='whoami') say('intern');
+    else if(cmd==='ls') ls(args);
+    else if(cmd==='cd'){ const parts=args.length?resolve(args[0]):HOME.slice(), n=nodeAt(parts); if(!n) say('cd: '+args[0]+': No such file or directory'); else if(n.t!=='d') say('cd: '+args[0]+': Not a directory'); else cwd=parts; }
+    else if(cmd==='cat'){ if(!args.length){say('cat: give it a file name');return;} const n=nodeAt(resolve(args[0])); if(!n) say('cat: '+args[0]+': No such file or directory'); else if(n.t==='d') say('cat: '+args[0]+': Is a directory'); else say(n.c); }
+    else if(cmd==='clear') out.textContent='';
+    else say(cmd+': command not found. Type help to see what this practice console understands.');
+  }
+  inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); const v=inp.value; inp.value=''; run(v); } });
+  const chips=el('div',{class:'chips'});
+  [['ls','ls'],['ls -a','ls -a'],['ls -l','ls -l'],['pwd','pwd'],['cd ..','cd ..'],['help','help']].forEach(([l,c])=>chips.append(el('button',{class:'chip',onclick:()=>run(c)},l)));
+  const box=el('div',{});
+  box.append(el('div',{class:'sim'},el('b',{},'Simulated exercise. '),'This is a practice console inside the game. It only understands a few commands, runs nothing on your phone, and connects to no real device.'),out,inp,el('div',{class:'small'},'Quick commands:'),chips);
+  say('Tank controller practice console. Type help for commands.'); say('');
+  return box;
+}
+
+/* ---------- challenge data ---------- */
+const STORY=[
+{
+  id:'scan',title:'What\'s on the network',blurb:'A scan of every device in the building.',points:100,min:25,cost:25,
+  flag:'FLAG{192.168.1.66}',
+  story:`<p>11:40 PM at Harbor Lights Aquarium. You are the night intern. The shark tank's heater keeps changing its own settings, and the head keeper, Marcus, has gone home. His text: <em>"Something's messing with the tank controller. Find out what. Do NOT touch the sharks."</em></p>
+<p>You start with a scan of every device on the aquarium network. Each device listens on numbered <b>ports</b>, like doors in a building. One device has a risky old door open.</p>
+<p>Find the device with the risky open service and submit its address as <code>FLAG{address}</code>.</p>`,
+  build(box){
+    const rows=[['192.168.1.40','tank-controller','22 ssh, 80 http, 443 https'],['192.168.1.50','fish-feeder','80 http'],['192.168.1.60','camera','80 http, 554 rtsp'],['192.168.1.66','(unknown)','22 ssh, 23 telnet, 8080 http'],['192.168.1.70','front-door','443 https']];
+    box.append(el('div',{class:'small',style:'margin:0 0 6px'},'Scan results'),
+      el('table',{class:'kv'},el('tr',{},el('th',{},'Address'),el('th',{},'Name'),el('th',{},'Open ports')),
+        ...rows.map(r=>el('tr',{},el('td',{},r[0]),el('td',{},r[1]),el('td',{},r[2])))),
+      el('div',{style:'margin-top:10px'},el('button',{class:'btn',onclick:()=>openTool('ports','')},'Open ports reference')));
+  },
+  hints:['Use the ports reference to see what each service does. Look for one that is old and unencrypted.','Telnet sends everything, including passwords, as readable text. Which device has port 23 open?','The unknown device, 192.168.1.66, has it.'],
+  learn:'Ports are numbered doors on a device. Each open one is a service someone could talk to. Old services like Telnet send everything, passwords included, as plain readable text, so they are a classic finding on any scan. Also notable: a device nobody recognises.',
+  teach:{what:`<b>What you're looking at:</b> a port scan. A scan knocks on the numbered doors of a device and reports which ones answer. Each open door runs a <i>service</i>, a program waiting for connections.`,
+   anatomy:[['443/tcp','The port number (443) and connection type (tcp). 443 is the usual door for secure web traffic.'],['open','Something is listening here. "closed" means nothing answered.'],['https','The service on that port. Different services have different risks: some encrypt traffic, some do not.']],
+   steps:[`Example scan of a made-up printer:\n<div class="ex" style="margin:6px 0">PORT     STATE  SERVICE\n22/tcp   open   ssh\n80/tcp   open   http\n21/tcp   open   ftp</div>`,`For each open port, ask what the service is, and whether it protects what it carries. SSH encrypts everything. FTP does not: its passwords travel as readable text.`,`So on this printer, FTP is the item worth flagging.`,`Now look at the scan below. Which service is risky, and which device runs it?`]}
+},
+{
+  id:'dns',title:'Names and numbers',blurb:'Every device has an address and a name.',points:100,min:25,cost:25,
+  flag:'FLAG{test-pi}',alt:['FLAG{test-pi.harbor.example}'],
+  story:`<p>People remember names, computers use numbers. A system called <b>DNS</b> is the phone book that turns names like <code>tank-ctl.harbor.example</code> into addresses like <code>192.168.1.40</code>.</p>
+<p>Marcus sends the official device list: tank-ctl, feeder, cam1, door. Use the lookup below to find the name that belongs to <code>192.168.1.66</code>, the unknown device. Submit the short name (the part before the first dot) as <code>FLAG{name}</code>.</p>`,
+  build(box){
+    const A={'tank-ctl.harbor.example':'192.168.1.40','feeder.harbor.example':'192.168.1.50','cam1.harbor.example':'192.168.1.60','door.harbor.example':'192.168.1.70','test-pi.harbor.example':'192.168.1.66'};
+    const inp=el('input',{class:'field mono',placeholder:'Type a name or an address',autocapitalize:'off',autocorrect:'off',spellcheck:'false','aria-label':'DNS lookup'});
+    const out=el('div',{class:'out'},'Type a name (like feeder.harbor.example) or an address (like 192.168.1.50).');
+    function look(){
+      const q=inp.value.trim().toLowerCase(); out.className='out';
+      if(!q){out.textContent='Type a name (like feeder.harbor.example) or an address (like 192.168.1.50).';return;}
+      if(A[q]){out.textContent=q+'  ->  '+A[q]+'   (A record: name to address)';return;}
+      const k=Object.keys(A).find(n=>A[n]===q); if(k){out.textContent=q+'  ->  '+k+'   (reverse lookup: address to name)';return;}
+      out.className='out err'; out.textContent='No record found for "'+q+'".';
+    }
+    inp.addEventListener('input',look);
+    box.append(el('div',{class:'sim'},el('b',{},'Simulated exercise. '),'This lookup reads a small table built into the game. It does not query any real DNS server.'),
+      el('div',{class:'small',style:'margin:0 0 6px'},'Official device list: tank-ctl, feeder, cam1, door'),inp,out);
+  },
+  hints:['Try typing 192.168.1.66 into the lookup.','A lookup from an address back to a name is called a reverse lookup.','The result shows the full name. The short name is the part before the first dot.'],
+  learn:'DNS turns names into addresses, and reverse DNS goes the other way. Comparing names you find against the official device list is a simple, powerful habit: anything on the network that is not on the list deserves a closer look.',
+  teach:{what:`<b>What you're looking at:</b> DNS, the internet's phone book. You give it a name, it gives back an address. It can also work in reverse.`,
+   steps:[`Example records:\n<div class="ex" style="margin:6px 0">printer.office.example   10.0.0.20\nscanner.office.example   10.0.0.21</div>`,`Looking up <b>printer.office.example</b> gives 10.0.0.20. A reverse lookup of 10.0.0.21 gives scanner.office.example.`,`If a device shows up with an address but a name nobody expects, that is worth investigating. Comparing names to the official list is how you spot strays.`,`Now do the reverse lookup for the unknown device.`]}
+},
+{
+  id:'status',title:'Web server codes',blurb:'The tank controller keeps a log of every page request.',points:100,min:25,cost:25,
+  flag:'FLAG{/admin/config}',alt:['FLAG{admin/config}','FLAG{admin_config}'],
+  story:`<p>The tank controller has a small web page, and it logs every request it receives. Each line ends with a <b>status code</b>, a 3-digit answer that tells you how the request went.</p>
+<p>Around 2 AM, the unknown device tried a private admin page and got blocked, then found <i>another</i> admin page that opened for it. Find that page and submit its path as <code>FLAG{path}</code>.</p>`,
+  build(box){
+    const L=['09:58:01 192.168.1.20 GET /status 200','09:58:14 192.168.1.20 GET /tanks 200','10:03:40 192.168.1.20 GET /admin 403','10:07:12 192.168.1.31 GET /favicon.ico 404','10:15:09 192.168.1.20 POST /login 401','10:15:31 192.168.1.20 POST /login 200','10:22:47 192.168.1.31 GET /reports 301','10:23:02 192.168.1.31 GET /reports/ 200','02:11:03 192.168.1.66 GET /admin 403','02:11:09 192.168.1.66 GET /backup.zip 404','02:11:18 192.168.1.66 GET /admin/config 200','02:11:25 192.168.1.66 GET /tanks/shark/temp 500','02:11:40 192.168.1.66 POST /tanks/shark/temp 200'];
+    let cls='all';
+    const lb=el('div',{class:'logbox'}), info=el('div',{class:'small'}), chips=el('div',{class:'chips'});
+    const f=el('input',{class:'field mono',placeholder:'Filter, for example: 192.168.1.66',autocapitalize:'off',autocorrect:'off',spellcheck:'false','aria-label':'Filter'});
+    function draw(){
+      const q=f.value.trim().toLowerCase();
+      const rows=L.filter(l=>(cls==='all'||l.split(' ').pop()[0]===cls)&&(!q||l.toLowerCase().includes(q)));
+      lb.textContent=rows.join('\n')||'No lines match.'; info.textContent='Showing '+rows.length+' of '+L.length+' lines.';
+      chips.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===cls)));
+    }
+    [['all','All'],['2','2xx'],['3','3xx'],['4','4xx'],['5','5xx']].forEach(([c,l])=>chips.append(el('button',{class:'chip','data-c':c,'aria-pressed':'false',onclick:()=>{cls=c;draw();}},l)));
+    f.addEventListener('input',draw);
+    box.append(chips,f,info,lb,el('div',{style:'margin-top:10px'},el('button',{class:'btn',onclick:()=>openTool('http','')},'Open HTTP codes reference')));
+    draw();
+  },
+  hints:['Filter by the unknown device\'s address: 192.168.1.66.','Look at its requests. 403 means "forbidden". Which admin request did not get a 403?','The one with status 200 is the page that opened for it.'],
+  learn:'Status codes are grouped: 2xx means success, 3xx means redirect, 4xx means the request was refused or wrong, and 5xx means the server itself failed. Reading a log by status class quickly shows what worked, what was blocked, and what broke.',
+  teach:{what:`<b>What you're looking at:</b> a web server log. Each line records one request, who sent it, what they asked for, and a status code describing the answer.`,
+   anatomy:[['2xx','Success. 200 means "OK, here you go".'],['3xx','Redirect. The page lives somewhere else.'],['4xx','The request was the problem or was refused. 404 = not found, 401 = log in first, 403 = not allowed.'],['5xx','The server failed on its own. 500 is the classic "something broke".']],
+   steps:[`Example log:\n<div class="ex" style="margin:6px 0">GET /home 200\nGET /secret 403\nGET /old-page 301\nGET /report 500</div>`,`/home worked. /secret was refused. /old-page moved somewhere else. /report crashed the server.`,`When investigating, look for 200s on pages that should have been refused: that means access was granted.`,`Use the chips and filter below to narrow the log.`]}
+},
+{
+  id:'shell',title:'Inside the controller',blurb:'A practice console, and a file someone is hiding.',points:100,min:25,cost:25,
+  flag:'FLAG{dotfiles_are_just_hidden}',
+  story:`<p>Marcus gives you access to the tank controller's text console, called a <b>terminal</b>. No buttons: you type short commands and it types back.</p>
+<p>He mentions that the previous keeper kept notes on the shark tank, but they never show up when he lists the files. Find the notes and read them. The flag is inside.</p>`,
+  build(box){
+    const root=DR({home:DR({intern:DR({'readme.txt':FN('Harbor Lights tank controller console.\nType help to see the commands.','rw-r--r--','intern'),'tanks':DR({'shark.cfg':FN('temp_max=26\nalarm=on'),'reef.cfg':FN('temp_max=25\nalarm=on')},'rwxr-xr-x','intern'),'.shark_notes.txt':FN('Shark tank notes.\nAlarm threshold: 26C.\nFLAG{dotfiles_are_just_hidden}','rw-r--r--','intern')},'rwxr-xr-x','intern')})});
+    box.append(terminal(root,'/home/intern'));
+  },
+  hints:['Start with ls to see what is in your folder.','Files whose names begin with a dot are hidden from a normal ls. Try ls -a.','Read the hidden notes file with cat followed by its name.'],
+  learn:'On Linux, any file whose name starts with a dot is hidden from a plain ls. It is not secret or protected, just tucked away. ls -a shows everything. Configuration files, saved history and notes often live in dotfiles, so investigators always check.',
+  teach:{what:`<b>What you're looking at:</b> a terminal. Instead of tapping icons, you type commands. A handful are enough to explore any Linux machine.`,
+   anatomy:[['pwd','"Print working directory": shows which folder you are in.'],['ls','Lists the files in the folder. Add -a to include hidden files, -l for details.'],['cd folder','Moves into a folder. cd .. goes up one level.'],['cat file','Prints what is inside a file.']],
+   steps:[`Example session:\n<div class="ex" style="margin:6px 0">$ ls\ndocs  todo.txt\n$ cat todo.txt\nbuy fish food\n$ ls -a\n.  ..  .secret  docs  todo.txt</div>`,`The plain ls missed ".secret" because its name starts with a dot. ls -a shows it.`,`A good habit: look around with ls, then ls -a, then read interesting files with cat.`,`Try the same moves in the practice console below. The quick-command chips save typing.`]}
+},
+{
+  id:'perms',title:'Who can change what',blurb:'One config file has the wrong permissions.',points:100,min:25,cost:25,
+  flag:'FLAG{shark.cfg}',
+  story:`<p>Every file has <b>permissions</b>: who may read it, change it, or run it. The unknown device changed the shark tank's settings, which should only be possible for the owner.</p>
+<p>The console below starts in <code>/srv/tanks</code>. Find the one config file that <i>anyone</i> on the system is allowed to change, and submit its name as <code>FLAG{filename}</code>.</p>`,
+  build(box){
+    const root=DR({srv:DR({tanks:DR({'shark.cfg':FN('temp_max=26\nalarm=on','rw-rw-rw-'),'reef.cfg':FN('temp_max=25\nalarm=on','rw-r--r--'),'feeder.cfg':FN('portion=small\ntimes=3','rw-r-----'),'pump.sh':FN('#!/bin/sh\nrestart_pump','rwxr-x---')})}),home:DR({intern:DR({})})});
+    box.append(terminal(root,'/srv/tanks'),el('div',{style:'margin-top:10px'},el('button',{class:'btn',onclick:()=>openTool('perm','')},'Open permissions reference')));
+  },
+  hints:['ls -l shows the permissions of each file as a string of letters.','The string has three groups: owner, group, everyone else. Look for a file where the last group includes w (write).','shark.cfg is rw-rw-rw-: everyone can write to it.'],
+  learn:'In "rw-rw-rw-" the three groups are owner, group and everyone else, and each shows read (r), write (w) and run (x). A file anyone can write to means anyone, or any program, on the system can change it. Configuration files should usually be writable only by their owner.',
+  teach:{what:`<b>What you're looking at:</b> Linux file permissions. Every file lists what its owner, its group, and everyone else may do with it.`,
+   anatomy:[['-','First character: file type. A dash is a normal file, d is a folder.'],['rwx','Next three: the owner. r = read, w = write, x = run.'],['r-x','Next three: the group. This one can read and run but not write.'],['---','Last three: everyone else. A dash means that permission is missing.']],
+   steps:[`Example listing:\n<div class="ex" style="margin:6px 0">-rwxr-xr-- 1 root staff  120 backup.sh</div>`,`Split it: owner rwx (everything), group r-x (read and run), everyone else r-- (read only).`,`Numbers work too: r=4, w=2, x=1. So rwx = 7, r-x = 5, r-- = 4, and this file is mode <b>754</b>.`,`Run ls -l in the console and look for a file where everyone else can write.`]}
+},
+{
+  id:'sqli',title:'The staff login',blurb:'A login form that trusts what you type a bit too much.',points:100,min:25,cost:25,
+  flag:'FLAG{input_is_not_code}',
+  story:`<p>The controller's web page has a staff login. Behind it sits a database, and the page builds a database question out of whatever you type. If the page pastes your text straight into that question without care, your text can change the meaning of the question.</p>
+<p>This is a classic mistake called <b>SQL injection</b>. The form below is a safe simulation that shows you the question it builds. Get logged in as admin without knowing the password.</p>`,
+  build(box){
+    const u=el('input',{class:'field mono',placeholder:'Username',autocapitalize:'off',autocorrect:'off',spellcheck:'false','aria-label':'Username'});
+    const p=el('input',{class:'field mono',placeholder:'Password',autocapitalize:'off',autocorrect:'off',spellcheck:'false','aria-label':'Password',style:'margin-top:8px'});
+    const q=el('div',{class:'query'}), res=el('div',{class:'out'},'Fill in the form and tap Log in.');
+    const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    function draw(){ q.innerHTML=esc("SELECT * FROM users WHERE name='")+'<span class="inj">'+esc(u.value)+'</span>'+esc("' AND pass='")+'<span class="inj">'+esc(p.value)+'</span>'+esc("';"); }
+    const orTrue=/'\s*or\s+['"]?(\w+)['"]?\s*=\s*['"]?\1/i;
+    function go(){
+      draw(); const U=u.value, P=p.value; res.className='out';
+      const bypass=orTrue.test(U)||orTrue.test(P)||/^admin'\s*(--|#)/i.test(U.trim());
+      if(bypass){ res.textContent='Query returned 1 row: admin (role: tank-admin)\n\nLogged in as admin.\nFLAG{input_is_not_code}\n\nThe database ran your text as part of the command.'; }
+      else if(/['"]/.test(U+P)){ res.className='out err'; res.textContent='Database error: syntax error near your input.\n\nYour quote mark ended the text early, so the rest of what you typed was read as commands. That is the sign input is being treated as code.'; }
+      else res.textContent='No rows returned. Wrong username or password.';
+    }
+    u.addEventListener('input',draw); p.addEventListener('input',draw);
+    [u,p].forEach(x=>x.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go();}}));
+    box.append(el('div',{class:'sim'},el('b',{},'Simulated exercise. '),'This form is a practice model inside the game. No real database or server is involved, and nothing you type leaves your phone.'),
+      u,p,el('button',{class:'btn primary block',style:'margin-top:10px',onclick:go},'Log in'),el('div',{class:'small',style:'margin-top:10px'},'The database question the page builds:'),q,res);
+    draw();
+  },
+  hints:['Watch the database question change as you type. Your text sits between the single quotes.','If you add a quote of your own, you can end the text early. Then you can add a condition that is always true.','Try the username: \' OR \'1\'=\'1  (and anything for the password).'],
+  learn:'When a site glues your input into a database command, a quote mark can end your text early and let you write commands of your own. The fix is not clever filtering: it is to keep input and commands separate using parameterized (prepared) queries, so input is only ever treated as data.',
+  teach:{what:`<b>What you're looking at:</b> a login that builds a database question by gluing your text into a template. The apostrophe marks where text starts and ends.`,
+   steps:[`Example: a book search builds:\n<div class="ex" style="margin:6px 0">SELECT * FROM books WHERE title='[your text]';</div>`,`Searching for <b>Moby</b> gives title='Moby', which is fine. Searching for <b>O'Brien</b> gives title='O'Brien': the apostrophe closes the text early, and "Brien'" is left over, so the database reports an error.`,`That error is the clue: your input escaped the text and is being read as part of the command. An attacker can then add their own conditions.`,`<b>The fix:</b> parameterized queries. The command is sent separately from the data, so an apostrophe is just a character.\n\nNow watch the query as you type in the form below.`]}
+},
+{
+  id:'packets',title:'Listening to the wire',blurb:'A capture of traffic from the night in question.',points:100,min:25,cost:25,
+  flag:'FLAG{plaintext_on_the_wire}',
+  story:`<p>Marcus saved a short <b>packet capture</b>, a recording of the messages travelling over the aquarium network. Some messages are readable by anyone listening. Others are scrambled.</p>
+<p>Somebody typed a password into a login using the wrong kind of connection. Tap packets to inspect them and find it. The password is your flag.</p>`,
+  build(box){
+    const tls=h=>h.split(' ').join(' ');
+    const P=[
+      ['192.168.1.40','8.8.8.8','DNS','Standard query: A harbor-updates.example','Query: harbor-updates.example (type A)\nA normal lookup. Names are not secret here, but nothing sensitive is inside.'],
+      ['192.168.1.66','192.168.1.40','TCP','SYN: connection request, port 80','TCP handshake. No data yet.'],
+      ['192.168.1.20','192.168.1.40','TLS','Application Data (encrypted)','17 03 03 00 5a 9f 21 c4 7e 08 d3 b1 6a 42 f9 0e 85 3c a7 11 d0 6b 2d e4 98 73 5f ba 04 c6\n\nEncrypted with TLS (HTTPS). Without the key, this is just noise.'],
+      ['192.168.1.66','192.168.1.40','HTTP','POST /login (plain HTTP, port 80)','POST /login HTTP/1.1\nHost: tank-ctl\nContent-Type: application/x-www-form-urlencoded\n\nuser=tank_admin&pass=FLAG{plaintext_on_the_wire}'],
+      ['192.168.1.40','192.168.1.66','HTTP','200 OK','HTTP/1.1 200 OK\nContent-Type: text/html\n\nWelcome, tank_admin.'],
+      ['192.168.1.31','192.168.1.40','TLS','Application Data (encrypted)','17 03 03 00 3d 2b e7 90 1c f4 a8 59 07 de 33 b6 c2 4a 71 8d e0 15 6f 9b 24 ca 58 f3\n\nEncrypted with TLS (HTTPS). Unreadable without the key.']
+    ];
+    const detail=el('div',{class:'msg mono',style:'margin-top:8px;font-size:13px'},'Tap a packet to see what is inside.');
+    const list=el('div',{});
+    P.forEach((p,i)=>{
+      const b=el('button',{class:'pk','aria-pressed':'false',onclick:()=>{
+        list.querySelectorAll('.pk').forEach(x=>x.setAttribute('aria-pressed','false'));
+        b.setAttribute('aria-pressed','true'); detail.textContent='From '+p[0]+' to '+p[1]+'\nProtocol: '+p[2]+'\n\n'+p[4];
+      }},el('b',{},String(i+1)),el('span',{},p[2]+'  '+p[0]+' → '+p[1]+'\n'+p[3]));
+      b.lastChild.style.whiteSpace='pre-wrap'; list.append(b);
+    });
+    box.append(el('div',{class:'sim'},el('b',{},'Simulated exercise. '),'This capture is made-up data inside the game. No network traffic is read from your phone.'),list,detail);
+  },
+  hints:['Look at the protocol column. HTTP is readable; TLS is encrypted.','Tap the packets marked HTTP and read their contents.','The POST /login packet contains the password.'],
+  learn:'Plain HTTP sends everything, passwords included, as readable text to anyone on the path. HTTPS (TLS) encrypts it, so listeners see only noise. That is why login pages must always use HTTPS, and why you should look at the lock in your browser before typing a password.',
+  teach:{what:`<b>What you're looking at:</b> a packet capture. Data on a network travels in small chunks called packets. A capture tool records them so you can read them later, like a security camera for network traffic.`,
+   anatomy:[['HTTP','The web protocol with no encryption. Anyone who can see the packets can read the contents.'],['TLS','The encryption layer behind HTTPS. Contents show as scrambled bytes without the key.'],['POST','A request that sends data to the server, like a login form. Check it for sensitive data.'],['DNS','A name lookup. Shows which names a device is asking about.']],
+   steps:[`Example list:\n<div class="ex" style="margin:6px 0">1  HTTP   GET /news\n2  TLS    Application Data\n3  HTTP   POST /subscribe</div>`,`Packet 2 is encrypted, so you cannot read it. Packets 1 and 3 are plain HTTP, so their content is visible.`,`A POST over HTTP is where you would find form data, like an email address or a password, sitting in the clear.`,`Now inspect the capture below and find the one carrying a password.`]}
+},
+{
+  id:'xor',title:'The last message',blurb:'One more line on the console, scrambled.',points:100,min:25,cost:25,
+  flag:'FLAG{know_your_devices}',ending:true,
+  story:`<p>You block the unknown address. The console prints one last line of hex and goes quiet. Taped to the back of the unknown device, the one that was at 192.168.1.66, Marcus finds a little label: <b>KEY 42</b>.</p>
+<p>The message was scrambled with <b>XOR</b>, a simple trick where every byte is combined with a key number. Doing it a second time with the same key undoes it. Use the XOR tool in the field notes with key 42.</p>`,
+  build(box){
+    const msg="Hello, intern. I am Test-Pi 3. I was installed in 2019 to log tank temperatures, and then everyone forgot about me. My password never changed and my telnet port was always open. I never meant any harm. FLAG{know_your_devices}";
+    const hex=T.toHex([...msg].map(c=>c.charCodeAt(0)^42));
+    box.append(el('div',{class:'cipher mono'},hex),
+      el('div',{style:'margin-top:10px'},el('button',{class:'btn',onclick:()=>openTool('xor',hex)},'Open XOR tool with this text')),
+      el('p',{class:'small'},'Remember the key on the label: 42.'));
+  },
+  hints:['Open the XOR tool and enter 42 as the key.','The decoded text should read as English. If it is gibberish, check the key.','The flag is at the end of the message.'],
+  learn:'XOR combines each byte with a key byte, and applying it again with the same key restores the original. It is the building block of real encryption, but a single repeated key byte is trivial to break. And the real cause here was not a clever attacker: it was a forgotten device with an open Telnet port and an unchanged password. Know what is on your network.',
+  teach:{what:`<b>What you're looking at:</b> XOR, a simple operation on bits. If the bits differ, the result is 1; if they match, it is 0. Scrambling every byte with the same key is a tiny cipher.`,
+   steps:[`Example: the letter <b>A</b> is 65, in bits 01000001. Key 42 is 00101010.`,`XOR bit by bit:\n01000001\n00101010\n--------\n01101011 = 107 = letter <b>k</b>`,`XOR is its own undo button: 107 XOR 42 gives back 65, the letter A. So the same tool encrypts and decrypts.`,`Use the XOR tool with key 42 on the hex below.`]}
+}
+];
+
+const SIDE=[
+{
+  id:'s_port',title:'Which door is that?',blurb:'An open port on the front-desk PC.',points:50,min:10,cost:15,
+  flag:'FLAG{rdp}',
+  story:`<p>A scan of the front-desk PC shows port <code>3389</code> open to the whole network. Use the ports reference to find out what service that is. Submit its short name as <code>FLAG{name}</code>.</p>`,
+  build(box){ box.append(el('div',{class:'cipher mono'},'192.168.1.80   3389/tcp  open'),el('div',{style:'margin-top:10px'},el('button',{class:'btn',onclick:()=>openTool('ports','3389')},'Look up port 3389'))); },
+  hints:['The ports reference has a lookup tool.','Port 3389 is used for remote access to a Windows desktop.','The short name is three letters.'],
+  learn:'Port 3389 is RDP, Windows remote desktop. Exposing it widely is risky, because attackers constantly scan for it and guess passwords. Remote access should be limited to trusted networks and protected with strong authentication.',
+  teach:{what:`<b>What you're looking at:</b> a port number. Most services use well-known ports, so a number alone often tells you what is running.`,steps:[`Example: <b>22</b> is SSH, <b>80</b> is HTTP, <b>443</b> is HTTPS.`,`The reference tool lists the common ones.`]}
+},
+{
+  id:'s_chmod',title:'Permissions in numbers',blurb:'Convert letters to a mode number.',points:50,min:10,cost:15,
+  flag:'FLAG{750}',
+  story:`<p>A backup script has the permissions <code>rwxr-x---</code>. Convert them to the three-digit number form and submit it as <code>FLAG{number}</code>.</p>`,
+  build(box){ box.append(el('div',{class:'cipher mono'},'-rwxr-x--- 1 root staff 120 backup.sh'),el('div',{style:'margin-top:10px'},el('button',{class:'btn',onclick:()=>openTool('perm','rwxr-x---')},'Open permissions tool'))); },
+  hints:['Split the nine letters into three groups of three.','r is 4, w is 2, x is 1. Add up each group.','rwx = 7, r-x = 5, --- = 0.'],
+  learn:'Each group of three permission letters adds up to one digit: read 4, write 2, run 1. So rwxr-x--- is 750: the owner can do everything, the group can read and run, and everyone else gets nothing.',
+  teach:{what:`<b>What you're looking at:</b> permissions written as letters. Each digit in the number form stands for one group.`,steps:[`Example: <b>rw-r--r--</b>. Owner rw- = 4+2 = 6, group r-- = 4, others r-- = 4. That is <b>644</b>.`,`Now do the same with the script's permissions, or use the tool to check.`]}
+},
+{
+  id:'s_ip',title:'Inside or outside?',blurb:'Spot the private address.',points:50,min:10,cost:15,
+  flag:'FLAG{192.168.4.9}',
+  story:`<p>Four addresses appear in a log. Only one is a <b>private</b> address, one that only exists inside a local network. Submit it as <code>FLAG{address}</code>.</p>`,
+  build(box){ box.append(el('div',{class:'cipher mono'},'8.8.8.8\n192.168.4.9\n203.0.113.5\n1.1.1.1')); },
+  hints:['Private ranges start with 10., 172.16 to 172.31, or 192.168.','Look for the address starting 192.168.','Submit it as FLAG{192.168.4.9}.'],
+  learn:'Addresses starting with 10., 172.16 to 172.31, and 192.168. are private: they are used inside homes and offices and are not reachable directly from the internet. Seeing one in a log tells you the traffic came from inside the network.',
+  teach:{what:`<b>What you're looking at:</b> IP addresses. Some are public, reachable from anywhere. Some are reserved for private networks.`,steps:[`Private ranges: <b>10.x.x.x</b>, <b>172.16.x.x to 172.31.x.x</b>, and <b>192.168.x.x</b>.`,`Example: 10.0.0.5 is private. 93.184.216.34 is public.`]}
+},
+{
+  id:'s_wifi',title:'Wi-Fi old and broken',blurb:'Which security type should be retired?',points:50,min:10,cost:15,
+  flag:'FLAG{wep}',
+  story:`<p>The aquarium's guest Wi-Fi offers four security options: Open, WEP, WPA2, WPA3. One is a very old standard from the 1990s with design flaws that let attackers break it in minutes. Submit its name as <code>FLAG{name}</code>.</p>`,
+  build(box){ box.append(el('table',{class:'kv'},el('tr',{},el('td',{},'Open'),el('td',{},'no password, no encryption')),el('tr',{},el('td',{},'WEP'),el('td',{},'1990s standard')),el('tr',{},el('td',{},'WPA2'),el('td',{},'widely used today')),el('tr',{},el('td',{},'WPA3'),el('td',{},'newest')))); },
+  hints:['Look for the oldest standard on the list.','It is not "Open": that one has no encryption by design.','WEP.'],
+  learn:'WEP is broken by design and should never be used. WPA2 with a strong password is acceptable, and WPA3 is the best choice available. "Open" networks have no encryption at all, so anything not protected by HTTPS can be read by others nearby.',
+  teach:{what:`<b>What you're looking at:</b> Wi-Fi security types. They protect the radio link between your device and the router.`,steps:[`Rough ranking from worst to best: Open (nothing), WEP (broken), WPA2 (good), WPA3 (best).`,`Pick the one that is old and cryptographically broken.`]}
+},
+{
+  id:'s_dump',title:'Hex dump',blurb:'Text hiding at the end of a picture file.',points:50,min:10,cost:15,
+  flag:'FLAG{strings_finds_text}',
+  story:`<p>A suspicious image file. Below is a <b>hex dump</b> of it: byte values on the left, and on the right (between the | bars) the same bytes shown as characters, with a dot for anything unprintable. Look near the end.</p>`,
+  build(box){
+    const bytes=[0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,0,0,0,13,0x49,0x48,0x44,0x52,0,0,0,1,0,0,0,1,8,2,0,0,0,0x90,0x77,0x53,0xde];
+    for(let i=0;i<14;i++) bytes.push(0);
+    [...'FLAG{strings_finds_text}'].forEach(c=>bytes.push(c.charCodeAt(0)));
+    const rows=[];
+    for(let i=0;i<bytes.length;i+=16){
+      const ch=bytes.slice(i,i+16);
+      const hex=ch.map(b=>b.toString(16).padStart(2,'0'));
+      const left=hex.slice(0,8).join(' '), right=hex.slice(8).join(' ');
+      rows.push(i.toString(16).padStart(8,'0')+'  '+left.padEnd(23)+'  '+right.padEnd(23)+'  |'+ch.map(b=>b>=32&&b<127?String.fromCharCode(b):'.').join('')+'|');
+    }
+    box.append(el('div',{class:'logbox',style:'max-height:none'},rows.join('\n')));
+  },
+  hints:['The right-hand side shows readable characters.','Look at the last few rows.','Read the characters between the | bars on the final rows.'],
+  learn:'A hex dump shows the bytes of a file next to their text form. Hidden text appended to a file is easy to spot in the right-hand column, and the Linux command "strings" does exactly this: it prints any readable text found inside a file.',
+  teach:{what:`<b>What you're looking at:</b> a hex dump. Left: the address of each row. Middle: the bytes in hex. Right: the same bytes as characters, with a dot where there is no printable character.`,steps:[`Example row:\n<div class="ex" style="margin:6px 0">00000000  48 69 21 00 ...   |Hi!.|</div>`,`48 69 21 are the letters H, i, !. The 00 shows as a dot.`,`Scan the right-hand column for words.`]}
+},
+{
+  id:'s_500',title:'The server broke',blurb:'Which code means the server\'s own fault?',points:50,min:10,cost:15,
+  flag:'FLAG{500}',
+  story:`<p>A page crashed because of a bug on the server, not because of anything the visitor did. Which status code is the classic answer? Use the HTTP codes reference and submit it as <code>FLAG{code}</code>.</p>`,
+  build(box){ box.append(el('div',{style:'margin-top:0'},el('button',{class:'btn',onclick:()=>openTool('http','5xx')},'Open HTTP codes reference'))); },
+  hints:['Codes starting with 5 mean the server failed.','The most general one is "Internal Server Error".','It is 500.'],
+  learn:'4xx codes mean the request was the problem. 5xx codes mean the server failed on its own. 500 is the general "something broke" code, and seeing many 500s in a log can mean a bug, an outage, or someone poking at your server.',
+  teach:{what:`<b>What you're looking at:</b> a status code class. First digit tells the story: 4 = your fault, 5 = the server's fault.`,steps:[`Example: 404 Not Found means you asked for a page that is not there. 500 means the page exists but the server crashed running it.`]}
+}
+];
+const ALL={}; STORY.concat(SIDE).forEach(c=>ALL[c.id]=c);
+
+/* scoring */
+const pts=c=>Math.max(c.min,c.points-c.cost*(S.hints[c.id]||0));
+const total=()=>Object.values(S.solved).reduce((a,b)=>a+b,0);
+const norm=s=>{s=s.trim(); if(!/^flag\{/i.test(s)) s='FLAG{'+s+'}'; return s.toLowerCase();};
+
+/* guide card */
+function guideCard(c){
+  const t=c.teach; if(!t) return null;
+  const card=el('div',{class:'guide'});
+  card.append(el('h4',{},'Field guide'),el('p',{html:t.what}));
+  if(t.anatomy){
+    const note=el('div',{class:'chipnote'},'Tap each piece to see what it means.');
+    const chips=el('div',{class:'chips'});
+    t.anatomy.forEach(([part,ex])=>{
+      const b=el('button',{class:'chip','aria-pressed':'false',onclick:()=>{
+        chips.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));
+        b.setAttribute('aria-pressed','true'); note.textContent=ex;
+      }},part);
+      chips.append(b);
+    });
+    card.append(chips,note);
+  }
+  const box=el('div',{}); let n=0;
+  const btn=el('button',{class:'btn block',style:'margin-top:10px'},'Walk me through an example');
+  btn.addEventListener('click',()=>{
+    if(n<t.steps.length){
+      const last=n===t.steps.length-1;
+      box.append(el('div',{class:'step'+(last?' last':''),html:t.steps[n]}));
+      n++;
+      btn.textContent=n>=t.steps.length?'Example finished':'Next step ('+n+' of '+t.steps.length+')';
+      if(n>=t.steps.length) btn.disabled=true;
+    }
+  });
+  card.append(box,btn); return card;
+}
+
+/* screens */
+let scoreEl=null;
+function header(title,onBack){
+  scoreEl=el('span',{class:'pill'},'Total '+total()+' pts');
+  return el('div',{class:'bar'},
+    onBack?el('button',{class:'btn ghost',style:'min-height:44px;padding:6px 12px',onclick:onBack,'aria-label':'Back'},'‹ Back'):null,
+    el('div',{class:'grow'},title),scoreEl,
+    el('button',{class:'btn',style:'min-height:44px;padding:6px 12px','aria-label':'Open field notes',onclick:()=>openTool('ports','')},'🧰'));
+}
+function setScreen(...nodes){ closeTool(); app.replaceChildren(...nodes); window.scrollTo(0,0); }
+
+function screenTitle(){
+  const started=Object.keys(S.solved).length>0;
+  setScreen(el('div',{class:'wrap hero'},
+    el('div',{class:'mono small',style:'letter-spacing:2px;color:var(--aqua)'},'HARBOR LIGHTS AQUARIUM'),
+    el('h1',{class:'logo'},'Deep',el('br'),el('span',{},'End')),
+    el('div',{class:'wave','aria-hidden':'true',html:'<svg viewBox="0 0 300 20" width="100%" height="20" preserveAspectRatio="none"><path d="M0 10 Q12.5 0 25 10 T50 10 T75 10 T100 10 T125 10 T150 10 T175 10 T200 10 T225 10 T250 10 T275 10 T300 10" fill="none" stroke="#2ee6d0" stroke-width="2.5"/></svg>'}),
+    el('p',{class:'tag'},'It is nearly midnight at the aquarium. The shark tank heater keeps changing its own settings, the head keeper is gone, and you are the night intern. Follow the network to find out who or what is behind it.'),
+    el('div',{class:'card'},el('b',{},'New to this?'),el('p',{class:'sub',style:'margin:6px 0 0'},'This is a CTF (capture the flag): puzzles where the prize is a secret phrase. Every puzzle starts with a Field guide that explains what you are looking at and walks through an example. No experience needed.')),
+    el('button',{class:'btn primary block',onclick:screenMenu},started?'Continue':'Start the night shift'),
+    el('p',{class:'fine'},'8 story chapters and 6 side quests. Everything is fictional and runs on your phone, offline. The console, login form and packet capture are simulations. Learn the tricks, use them for good.')));
+}
+
+function scoreLine(){
+  const sg=STORY.reduce((a,x)=>a+(S.solved[x.id]||0),0), sm=STORY.reduce((a,x)=>a+x.points,0);
+  const qg=SIDE.reduce((a,x)=>a+(S.solved[x.id]||0),0), qm=SIDE.reduce((a,x)=>a+x.points,0);
+  return el('p',{class:'sub'},'Story '+sg+' / '+sm+'  ·  Side quests '+qg+' / '+qm+'  ·  Total '+(sg+qg)+' pts. Your final rank counts story chapters only.');
+}
+function screenMenu(){
+  const wrap=el('div',{class:'wrap'});
+  wrap.append(el('h2',{class:'h2'},'Night shift'));
+  wrap.append(scoreLine());
+  const m=el('div',{class:'bubbles','aria-label':'Story progress'});
+  STORY.forEach(c=>m.append(el('i',{class:S.solved[c.id]!=null?'on':''})));
+  wrap.append(m,el('div',{class:'h3'},'Story'),el('p',{class:'sub'},'Each chapter unlocks the next.'));
+  const rows=el('div',{class:'rows'});
+  STORY.forEach((c,i)=>{
+    const locked=i>0&&S.solved[STORY[i-1].id]==null, done=S.solved[c.id]!=null;
+    rows.append(el('button',{class:'row',disabled:locked?'':null,onclick:()=>{if(!locked)screenPlay(c.id);}},
+      el('div',{class:'grow'},el('div',{class:'t'},(i+1)+'. '+c.title),el('div',{class:'b'},locked?'Locked: solve the previous chapter.':c.blurb)),
+      el('div',{class:'st'},done?'✓ '+S.solved[c.id]:(locked?'🔒':''))));
+  });
+  wrap.append(rows,el('div',{class:'h3'},'Side quests'),el('p',{class:'sub'},'Quick extra beginner puzzles. Any order, any time.'));
+  const rows2=el('div',{class:'rows'});
+  SIDE.forEach(c=>{
+    const done=S.solved[c.id]!=null;
+    rows2.append(el('button',{class:'row',onclick:()=>screenPlay(c.id)},
+      el('div',{class:'grow'},el('div',{class:'t'},c.title),el('div',{class:'b'},c.blurb)),
+      el('div',{class:'st'},done?'✓ '+S.solved[c.id]:'')));
+  });
+  wrap.append(rows2);
+  let armed=false, timer=null;
+  const disarm=()=>{armed=false;clearTimeout(timer);reset.textContent='Reset progress';};
+  const reset=el('button',{class:'btn ghost block',style:'margin-top:20px',onblur:disarm,onclick:()=>{
+    if(!armed){armed=true;reset.textContent='Tap again to erase all progress';timer=setTimeout(disarm,5000);return;}
+    clearTimeout(timer); S={solved:{},hints:{}}; save(); screenTitle();
+  }},'Reset progress');
+  wrap.append(reset);
+  setScreen(header('Deep End',screenTitle),wrap);
+}
+
+function screenPlay(id){
+  const c=ALL[id], isStory=STORY.includes(c), idx=STORY.indexOf(c);
+  const wrap=el('div',{class:'wrap'});
+  wrap.append(el('h2',{class:'h2'},c.title),el('div',{class:'story',html:c.story}));
+  const gc=guideCard(c); if(gc) wrap.append(gc);
+  wrap.append(el('div',{class:'then'},'Now you try:'));
+  const ev=el('div',{class:'card'}); c.build(ev); wrap.append(ev);
+
+  const hintBox=el('div',{});
+  const hintBtn=el('button',{class:'btn block',onclick:()=>{ const n=S.hints[id]||0; if(n<c.hints.length){S.hints[id]=n+1;save();drawHints();} }});
+  function drawHints(){
+    hintBox.replaceChildren(); const n=S.hints[id]||0;
+    for(let i=0;i<n;i++) hintBox.append(el('div',{class:'hint'},el('b',{},'Hint '+(i+1)+': '),c.hints[i]));
+    if(S.solved[id]!=null){hintBtn.hidden=true;return;}
+    hintBtn.hidden=false;
+    if(n>=c.hints.length){hintBtn.disabled=true;hintBtn.textContent='No more hints';}
+    else hintBtn.textContent='Show hint '+(n+1)+' of '+c.hints.length+' (−'+c.cost+' pts)';
+  }
+  drawHints();
+
+  const fb=el('div',{class:'fb',role:'status'});
+  const inp=el('input',{class:'field mono',placeholder:'FLAG{...}',autocapitalize:'off',autocorrect:'off',spellcheck:'false','aria-label':'Flag'});
+  const form=el('div',{class:'flagform'},inp,el('button',{class:'btn primary',onclick:check},'Submit'));
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check();}});
+  const result=el('div',{});
+
+  function showResult(fresh){
+    const earned=S.solved[id]; form.hidden=true; fb.textContent=''; drawHints();
+    const box=el('div',{class:'result'},
+      el('h3',{},'Flag captured: +'+earned+' pts'),
+      el('div',{class:'flagtxt',style:'margin-bottom:8px'},c.flag),
+      el('div',{class:'learn'},el('b',{},'What you learned: '),c.learn));
+    if(c.ending){
+      const got=STORY.reduce((a,x)=>a+(S.solved[x.id]||0),0), max=STORY.reduce((a,x)=>a+x.points,0), pct=got/max*100;
+      const rank=pct>=95?'Harbor Master':pct>=75?'Chief Tank Tech':pct>=50?'Dependable Diver':'Still Snorkeling';
+      box.append(el('p',{class:'story',style:'color:#fff'},'1:07 AM. You unplug the forgotten Pi from the corner of the pump room, change every password, and close the telnet door for good. The shark tank settles back to a calm 24 degrees. Marcus reads your report in the morning and says only: "Next time, ask me before the intern inherits the pump room."'),
+        el('p',{},el('b',{},'Story score: '+got+' / '+max+'. Rank: '+rank+'.')),
+        el('p',{class:'sub',style:'color:#bfe9d3'},'Your rank is based on the story chapters only. Side quests ('+SIDE.reduce((a,x)=>a+(S.solved[x.id]||0),0)+' / '+SIDE.reduce((a,x)=>a+x.points,0)+' pts so far) add to the total in the top bar but not to the rank.'));
+    }
+    const next=isStory&&idx<STORY.length-1?STORY[idx+1]:null;
+    box.append(next?el('button',{class:'btn primary block',onclick:()=>screenPlay(next.id)},'Next: '+next.title):null,
+      el('button',{class:'btn block',style:'margin-top:8px',onclick:screenMenu},'Back to menu'));
+    result.replaceChildren(box);
+    if(scoreEl) scoreEl.textContent='Total '+total()+' pts';
+    if(fresh) box.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function check(){
+    const v=inp.value; if(!v.trim()){fb.className='fb bad';fb.textContent='Type a flag first.';return;}
+    const ok=[c.flag].concat(c.alt||[]).some(f=>norm(v)===f.toLowerCase());
+    if(ok){ if(S.solved[id]==null){S.solved[id]=pts(c);save();} showResult(true); }
+    else { fb.className='fb bad'; fb.textContent='Not quite. Flags look like FLAG{...}. Check the spelling and try again.'; }
+  }
+
+  wrap.append(hintBox,hintBtn,el('div',{style:'height:8px'}),form,fb,result);
+  setScreen(header(isStory?(idx+1)+'. '+c.title:c.title,screenMenu),wrap);
+  if(S.solved[id]!=null) showResult(false);
+}
+
+screenTitle();
+})();
+</script>
+</body>
+</html>
