@@ -92,11 +92,14 @@
 <script>
 "use strict";
 /* ============================================================
-   GHOSTWIRE: Freelance — v0.1
+   GHOSTWIRE: Freelance — v0.2
    Top-down open-world hacker life sim. Laptop in your bag,
    big rig in the safe house, freelance jobs worked in a real
    command terminal, crew you can team up with, heat you can
    cool, and Chapter 1: somebody is framing freelancers.
+   v0.2: battered-laptop-to-workstation progression, skills that
+   grow by doing, reputation/loyalty/heat that persist, and
+   freelance jobs secretly threaded into the frame-up plot.
    No moral labels: actions, traces, consequences, options,
    repair. Logic lives in window.GW for the headless harness.
    ============================================================ */
@@ -122,21 +125,42 @@ var ACH = {
   rigged:    { title:"RIGGED UP", desc:"The safe-house rig grew teeth. Monitors: many. Regrets: none." },
   story1:    { title:"NOT MY HANDLE", desc:"Chapter 1 cleared — for now. Somebody out there is still wearing your name." },
   layLow:    { title:"LAY LOW", desc:"Heat cooled the slow way: patience, clean work, no shortcuts." },
-  bigScore:  { title:"BIG SCORE", desc:"A crew job, a fat payout, and everybody walked away." }
+  bigScore:  { title:"BIG SCORE", desc:"A crew job, a fat payout, and everybody walked away." },
+  thread:    { title:"THE THREAD", desc:"Three unrelated gigs, one pattern. The frame-up has fingerprints." },
+  workstation:{ title:"SERIOUS WORKSTATION", desc:"Signal booster, hardware cracker, proper chair. The safe house hums like a cathedral organ." },
+  loyalCrew: { title:"FAMILY", desc:"A crew member who would warn you, cover you, and never talk. Earned, not bought." }
 };
 var TOOLS = {
   wordlist: { name:"Pro wordlist", price:180, desc:"Crack steps hit harder — password jobs pay +25%." },
   spoofkit: { name:"Spoof kit", price:220, desc:"Spoof steps leave half the traces." },
-  scrubber: { name:"Signal scrubber", price:260, desc:"Every job leaves 2 fewer traces. Your router loves you." }
+  scrubber: { name:"Signal scrubber", price:260, desc:"Every job leaves 2 fewer traces. Your router loves you." },
+  burner:   { name:"Burner phone kit", price:150, desc:"Clean numbers on tap: burning a laptop costs $100, laying low cools 5 more." },
+  antenna:  { name:"Signal antenna", price:200, repReq:5, desc:"Behind the counter. Laptop jobs anywhere leave 1 fewer trace; rooftop work leaves none extra.", serious:true },
+  hwkey:    { name:"Hardware key", price:400, repReq:5, desc:"Behind the counter. Unlocks tier-3 vault jobs — serious money, serious traces.", serious:true }
 };
 var LAPTOPS = [null,
   { name:"Battered laptop", price:0 },
   { name:"Slimbook Pro", price:300 },
-  { name:"Ghostbook X", price:750 }];
+  { name:"Ghostbook X", price:750 },
+  { name:"Bespoke deck", price:1400 }];
 var RIGS = [null,
   { name:"Desk rig (3 monitors)", price:0 },
   { name:"Wall rig (6 monitors)", price:450 },
-  { name:"The Cathedral (9 monitors)", price:1000 }];
+  { name:"The Cathedral (9 monitors)", price:1000 },
+  { name:"Hardware cracker bay", price:1600 },
+  { name:"Signal booster + proper chair", price:2400 }];
+var SKILLS = { cracking:"Cracking", forensics:"Forensics", social:"Social", stealth:"Stealth" };
+var STEP_SKILL = { crack:"cracking", login:"cracking", grep:"forensics", decode:"forensics",
+  scan:"forensics", probe:"forensics", report:"forensics", spoof:"social", wipe:"stealth",
+  block:"stealth", download:"stealth" };
+/* The thread: clues hiding inside ordinary freelance work. */
+var CLUES = [
+  { id:"relay",  name:"sable-relay-3", text:"A relay handle — 'sable-relay-3' — keeps turning up on jobs that have nothing to do with each other." },
+  { id:"meridian", name:"Meridian Mutual", text:"'Meridian Mutual' pays for work nobody admits ordering. The frame-up wore that name first." },
+  { id:"ghost7", name:"GHOST-7 payment tag", text:"Payments tagged GHOST-7 — your handle with a number you never used." },
+  { id:"timestamps", name:"40-second timestamps", text:"Files born in the same 40 seconds, again. Assembly-line evidence." },
+  { id:"librarian", name:"The Librarian's ledger", text:"Somebody catalogues freelancers like books. Handles, habits, pressure points." }
+];
 
 function freshState() {
   return {
@@ -145,7 +169,10 @@ function freshState() {
     crew:{mara:false,dex:false,vex:false}, crewHired:null,
     story:0, jobsDone:0, cleanStreak:0, ach:{}, journal:[], seed:987654321,
     map:"town", px:0, py:0, dir:"down", rentDueDay:7, rentOwed:0,
-    board:[], boardDay:0, activeJob:null, laidLow:false, started:true
+    board:[], boardDay:0, activeJob:null, laidLow:false, started:true, v:2,
+    skills:{cracking:0,forensics:0,social:0,stealth:0},
+    loyalty:{mara:50,dex:50,vex:50}, talked:{}, shortNext:null, planned:false,
+    repClean:0, repDirty:0, sloppy:0, clues:[], ch2:null, warnedDay:0
   };
 }
 var S = freshState();
@@ -164,7 +191,23 @@ function note(title,what){ report(title,what,"","","",""); }
 function unlock(id){ if(!S.ach[id]){ S.ach[id]=true; return ACH[id]; } return null; }
 function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
 function load(){ try{ var raw=localStorage.getItem(SAVE_KEY); if(!raw) return false;
-  var d=JSON.parse(raw), f=freshState(); for(var k in f) if(d[k]!==undefined) f[k]=d[k]; S=f; return true; }catch(e){ return false; } }
+  var d=JSON.parse(raw), f=freshState(); for(var k in f) if(d[k]!==undefined) f[k]=d[k];
+  // v0.1 -> v0.2 migration: nested defaults fill in, the life is kept whole
+  ["skills","loyalty","trust","crew","tools","ach","talked"].forEach(function(k){
+    var base=freshState()[k]; for(var kk in base) if(f[k][kk]===undefined) f[k][kk]=base[kk]; });
+  if(!Array.isArray(f.clues)) f.clues=[];
+  if(f.map==="cafeback"||f.map==="rooftop"){ /* new places are fine to wake in */ }
+  f.v=2; S=f; return true; }catch(e){ return false; } }
+function skillLevel(name){ return Math.min(5, Math.floor((S.skills[name]||0)/4)); }
+function gainSkill(name,n){ if(!name) return; S.skills[name]=(S.skills[name]||0)+(n||1); }
+function standing(){
+  if(S.repDirty>=4 && S.repDirty>S.repClean) return "known quantity — dirty money finds you, clean clients hesitate";
+  if(S.repClean>=5 && S.cleanStreak>=2) return "clean hands — good clients ask for you by handle";
+  if(S.sloppy>=2) return "sloppy lately — clients pay less until the work tightens up";
+  if(S.rep>=8) return "established — better gigs, better pay";
+  return "building a name";
+}
+function knownFace(){ return S.rep>=3 || S.trust.noor>=55 || S.crew.mara || S.crew.dex || S.crew.vex; }
 function hasSave(){ try{ return !!localStorage.getItem(SAVE_KEY); }catch(e){ return false; } }
 function newGame(){ S=freshState(); placePlayerStart(); genBoard(); save(); }
 /* ---------- encoders (real ones — the skills are the point) ---------- */
@@ -235,22 +278,49 @@ var TEMPLATES = [
    make:function(j){ j.steps=[
       {cmd:"scan",arg:j.host,out:"scan "+j.host+"\n  Van hotspot found. Dex: 'I can hold this speed all day. Probably.'",teach:"Moving targets still leak signals. Defenders encrypt in transit, always.",hint:"Try: scan "+j.host},
       {cmd:"spoof",arg:"",out:"spoof --courier\n  The van's tablet now believes you are the depot. The depot believes nothing; it is a building.",teach:"Spoofing works where nothing verifies identity. Mutual authentication kills it.",hint:"Try: spoof"},
-      {cmd:"download",arg:"evidence",out:"download evidence.zip\n  Got it. Dex takes the long way home, whistling. Nobody follows.",teach:"Exfiltration is the moment defenders watch for: big transfers, odd hours, odd places.",hint:"Try: download evidence"} ]; } }
+      {cmd:"download",arg:"evidence",out:"download evidence.zip\n  Got it. Dex takes the long way home, whistling. Nobody follows.",teach:"Exfiltration is the moment defenders watch for: big transfers, odd hours, odd places.",hint:"Try: download evidence"} ]; } },
+ { id:"vault", tier:3, crew:"mara", title:"The vault job", clean:false,
+   brief:function(j){ return "Tier-3 work: a hardware-keyed vault on "+j.host+". Mara walks you past the physical lock; your hardware key does the rest. Serious money, serious traces."; },
+   make:function(j){ j.code=""+ri(100000,999999); j.steps=[
+      {cmd:"scan",arg:j.host,out:"scan "+j.host+"\n  One service, hardened, logging everything. This is not a toy.",teach:"Hardened targets log first and ask questions later. Authorised testing only — the paperwork is the armour.",hint:"Try: scan "+j.host},
+      {cmd:"login",arg:"hwkey",out:"login --hwkey\n  Hardware key accepted. Mara, at the physical door, whispers: 'Told you. Walls with manners.'",teach:"Hardware keys beat passwords because there's nothing to phish. FIDO2/WebAuthn is the real-world version.",hint:"Try: login hwkey"},
+      {cmd:"crack",arg:"",out:"crack --vault\n  Inner seal rotating... combination recovered: "+j.code,teach:"Rate limiting and lockouts are what make this slow in real life. Defenders count attempts.",hint:"Try: crack"},
+      {cmd:"download",arg:"ledger",out:"download ledger.enc\n  Got it. The vault exhales. You were never here — except for the traces, and there are plenty.",teach:"Big exfiltration is loud. Egress alerts exist for exactly this moment.",hint:"Try: download ledger"} ]; } }
 ];
 function makeJob(tpl, storyIdx){
   var j={ tpl:tpl.id, title:tpl.title, tier:tpl.tier, clean:!!tpl.clean, crew:tpl.crew||null,
     client:pick(CLIENTS), host:pick(HOSTS), story:(storyIdx===undefined?null:storyIdx) };
   tpl.make(j);
-  j.pay = tpl.tier===2 ? ri(280,420) : ri(80,170);
+  j.pay = tpl.tier===3 ? ri(520,720) : tpl.tier===2 ? ri(280,420) : ri(80,170);
   if (j.clean && tpl.id==="audit") j.pay=ri(60,100);
+  if (S.rep>=8) j.pay=Math.round(j.pay*1.15);            // established: better clients
+  if (S.repClean>=5 && j.clean) j.pay=Math.round(j.pay*1.1); // clean hands premium
+  if (S.sloppy>=2) j.pay=Math.round(j.pay*0.9);          // sloppy lately: clients hedge
+  j.thread=null;
   j.brief = tpl.brief(j);
   j.step=0; j.traces=0; j.wiped=false; j.where=null; j.hints=0;
   return j;
 }
 function genBoard(){
   S.board=[]; S.boardDay=S.day;
-  var pool=TEMPLATES.filter(function(t){ return t.tier===1 || S.rep>=3; });
+  var pool=TEMPLATES.filter(function(t){
+    return t.tier===1 || (t.tier===2 && S.rep>=3) ||
+           (t.tier===3 && S.rep>=6 && S.tools.hwkey); });
   for(var i=0;i<4;i++){ var t=pool[Math.floor(rng()*pool.length)%pool.length]; S.board.push(makeJob(t)); }
+  // The thread: some ordinary gigs are quietly connected to the frame-up.
+  var missing=CLUES.filter(function(c){ return S.clues.indexOf(c.id)<0; });
+  if(missing.length && rng()<0.75){
+    var solo=TEMPLATES.filter(function(t){ return !t.crew && t.tier===1; });
+    var tj=makeJob(solo[Math.floor(rng()*solo.length)%solo.length]);
+    tj.thread=missing[Math.floor(rng()*missing.length)%missing.length].id;
+    var names={ relay:" The traffic keeps brushing past a relay called 'sable-relay-3'. Probably nothing.",
+      meridian:" The invoice is routed through 'Meridian Mutual'. Probably nothing.",
+      ghost7:" Payment is tagged 'GHOST-7'. You never used a number. Probably nothing.",
+      timestamps:" The files all share timestamps inside the same 40 seconds. Probably nothing.",
+      librarian:" The client mentioned 'the Librarian' like weather. Probably nothing." };
+    tj.brief+=names[tj.thread]||"";
+    S.board[ri(0,3)]=tj;
+  }
   // guarantee one clean gig so there's always a way back
   if(!S.board.some(function(j){return j.clean;})) S.board[0]=makeJob(TEMPLATES[6]);
 }
@@ -279,26 +349,45 @@ var STORY = [
    make:function(j){ j.steps=[
       {cmd:"scan",arg:"drop",out:"scan drop.meridian-evidence.test\n  The planted files, gift-wrapped with your handle. Sloppy timestamps: created BEFORE the 'jobs' they supposedly prove.",teach:"Timestamps are testimony. Inconsistent metadata is how planted evidence unravels.",hint:"Try: scan drop"},
       {cmd:"grep",arg:"timestamps",out:"grep timestamps evidence/\n  Every file born in the same 40 seconds. A frame job, assembly-line style. You copy the proof, hash it, timestamp it properly.",teach:"Hashing evidence preserves it. Chain of custody is what turns files into facts.",hint:"Try: grep timestamps"},
-      {cmd:"wipe",arg:"planted",out:"wipe planted --leave-proof\n  Planted files gone. In their place: the timestamp proof and a note. 'Nice try. — the actual GHOST'\n  By morning, the Meridian story collapses. Your handle is yours again. But somebody out there just learned you noticed...",teach:"The best defence is evidence handled well. Chapter 2 is out there, wearing somebody else's name.",hint:"Try: wipe planted"} ]; } }
+      {cmd:"wipe",arg:"planted",out:"wipe planted --leave-proof\n  Planted files gone. In their place: the timestamp proof and a note. 'Nice try. — the actual GHOST'\n  By morning, the Meridian story collapses. Your handle is yours again. But somebody out there just learned you noticed...",teach:"The best defence is evidence handled well. Chapter 2 is out there, wearing somebody else's name.",hint:"Try: wipe planted"} ]; } },
+ { title:"Chapter 2.1 — The Relay Room", where:"any",
+   brief:"The thread leads to a relay room that rents anonymity by the hour. Whoever wears names keeps their wardrobe here. Grep the session ledger, then decode the locker tag.",
+   make:function(j){ j.msg="the librarian keeps every name"; j.enc=b64enc(rot13(j.msg)); j.steps=[
+      {cmd:"grep",arg:"sessions",out:"grep sessions relay.log\n  Dozens of handles, one operator. Yours. Sable's. Names you half-recognise from the board. All worn by the same hands.",teach:"Correlation is the quiet superpower: separate logs, one pattern. Defenders correlate; so do framers.",hint:"Try: grep sessions"},
+      {cmd:"decode",arg:"base64",out:"decode base64\n  "+rot13(j.msg),teach:"Locker tags, like handles, are only costumes until somebody reads them.",hint:"Try: decode base64 "+j.enc},
+      {cmd:"decode",arg:"rot13",out:"decode rot13\n  \""+j.msg+"\"\n  The Librarian. Somebody catalogues freelancers — and checks them out like books.",teach:"Threat intel is just gossip with evidence attached. Now you have some.",hint:"Try: decode rot13 <that text>"} ]; } },
+ { title:"Chapter 2.2 — Wearing Names", where:"rig",
+   brief:"From the big rig, with your crew's voices in your ear if you've earned them: pull the Librarian's catalogue apart and leave proof where the whole district can find it.",
+   make:function(j){ j.steps=[
+      {cmd:"scan",arg:"catalogue",out:"scan catalogue.librarian.test\n  The catalogue. Every freelancer in the district, shelved by pressure point.",teach:"Data minimisation is defence: what isn't collected can't be weaponised.",hint:"Try: scan catalogue"},
+      {cmd:"grep",arg:"ghost",out:"grep -i ghost catalogue/\n  Your page. Habits, haunts, the café, the dumpster. Somebody has been reading you like a manual.",teach:"OPSEC is boring until it's personal. Vary routines; compartmentalise handles.",hint:"Try: grep ghost"},
+      {cmd:"wipe",arg:"catalogue",out:"wipe catalogue --leave-proof\n  The shelves empty. In their place, the proof — timestamped, hashed, undeniable.\n  By morning every freelancer in the district knows the Librarian's name, and the Librarian knows yours. Chapter 3 will be personal.",teach:"Evidence handled well is still the best defence. It just isn't the end of the story.",hint:"Try: wipe catalogue"} ]; } }
 ];
 function storyJob(){
   if (S.story>=STORY.length) return null;
+  if (S.story===4 && !S.ch2) return null; // Chapter 2 opens via the thread — or the hard way
   var st=STORY[S.story];
   var j={ tpl:"story"+S.story, title:st.title, tier:1, clean:true, crew:null, story:S.story,
     client:"yourself", host:"—", brief:st.brief, pay:0, step:0, traces:0, wiped:false, where:null, hints:0, whereReq:st.where };
   st.make(j); return j;
 }
 /* ---------- terminal engine ---------- */
-var TERM_CMDS=["scan","probe","grep","decode","crack","login","spoof","wipe","block","report","download","help","hint","disconnect"];
+var TERM_CMDS=["scan","probe","grep","decode","crack","login","spoof","wipe","block","report","download","help","hint","disconnect","reconnect"];
 function jobWhere(){
   // where is the player working from right now?
   if (S.map==="safehouse") return "rig";
   if (S.map==="cafe") return "cafe";
+  if (S.map==="cafeback") return "cafeback";
+  if (S.map==="rooftop") return "rooftop";
   return "laptop";
 }
 function startJob(job, where){
   job.where = where || jobWhere();
   job.step=0; job.traces=0; job.wiped=false; job.hints=0;
+  job.hiccupped=false; job.reconnected=false;
+  // The battered laptop has opinions about sustained work.
+  job.hiccupAt = (S.laptopTier===1 && job.where==="laptop" && job.steps.length>1 && rng()<0.35)
+    ? ri(0,job.steps.length-1) : -1;
   S.activeJob=job; save();
   return job;
 }
@@ -309,9 +398,16 @@ function termHelp(){
 function traceCost(job, step){
   var t = job.clean ? 0 : 2;
   if (step && step.cmd==="spoof" && S.tools.spoofkit) t=Math.ceil(t/2);
+  if (step && step.cmd==="spoof" && skillLevel("social")>=3) t=Math.max(0,t-1);
   if (job.where==="rig") t=Math.max(0,t-1);            // rig routes through your own scrubbed setup
+  if (job.where==="rig" && S.rigTier>=4) t=Math.max(0,t-1); // cracker bay / booster routing
   if (job.where==="laptop" && S.laptopTier>=2) t=Math.max(0,t-1);
-  if (job.where==="cafe") t=0;                          // anonymous terminal — but eyes, see below
+  if (job.where==="laptop" && S.laptopTier>=4) t=Math.max(0,t-1);
+  if (job.where==="rooftop") t=Math.max(0,t-1);        // clean signal, high above the noise
+  if (S.tools.antenna && job.where!=="rig") t=Math.max(0,t-1);
+  if (job.crew && S.loyalty[job.crew]>=75) t=Math.max(0,t-1); // loyal crew covers your edges
+  if (S.planned && job.crew) t=Math.max(0,t-1);        // diner-booth planning pays off
+  if (job.where==="cafe"||job.where==="cafeback") t=0; // anonymous terminal — but eyes, see below
   if (S.tools.scrubber) t=Math.max(0,t-2);
   return t;
 }
@@ -324,9 +420,14 @@ function termCmd(raw){
   if(verb==="help") return {out:termHelp(), done:false};
   if(verb==="hint"){ job.hints++; var st=job.steps[job.step];
     return {out: st? ("Hint: "+st.hint) : "All steps done. 'wipe logs' if you want it clean, then 'disconnect'.", done:false}; }
+  if(verb==="reconnect"){
+    if(job.hiccupped && !job.reconnected){ job.reconnected=true; save();
+      return {out:"reconnect\n  Session re-established cleanly, fan screaming, dignity intact. No extra traces from the drop.", done:false}; }
+    return {out:"Connection's fine. The laptop is held together by spite and one good hinge.", done:false};
+  }
   if(verb==="wipe" && parts[1]==="logs"){
     if(job.wiped) return {out:"Logs already wiped. Twice is just vanity.", done:false};
-    job.wiped=true; job.traces=Math.max(0,job.traces-3);
+    job.wiped=true; job.traces=Math.max(0,job.traces-(skillLevel("stealth")>=2?5:3));
     return {out:"wipe logs\n  Session logs scrubbed. Traces on this job: "+job.traces+".", teach:"Defenders ship logs off-box in real time precisely so this trick fails. Centralised logging is a seatbelt.", done:false};
   }
   if(verb==="disconnect"){
@@ -343,7 +444,13 @@ function termCmd(raw){
   var argOk = !step.arg || line.indexOf(step.arg.toLowerCase())>=0;
   if(verb===step.cmd && argOk){
     job.step++; job.traces+=traceCost(job,step);
+    gainSkill(STEP_SKILL[step.cmd],1); // skills grow by doing
     var res={out:step.out, teach:step.teach, done:false, stepDone:true};
+    if(job.hiccupAt===job.step-1 && !job.hiccupped){
+      job.hiccupped=true;
+      res.out+="\n\n⚠ The battered laptop overheats and drops the connection mid-step! It claws its way back — type 'reconnect' before you disconnect, or the messy session leaves +2 traces. (A better laptop ends this nonsense.)";
+      res.hiccup=true;
+    }
     if(job.step>=job.steps.length) res.out+="\n\n[Objective complete. 'wipe logs' then 'disconnect' — or just disconnect and live dangerously.]";
     save(); return res;
   }
@@ -357,20 +464,60 @@ function finishJob(job){
   var achs=[], lines=[];
   var pay=job.pay;
   if(job.tpl==="password" && S.tools.wordlist) pay=Math.round(pay*1.25);
-  var cut=0;
-  if(S.crewHired && job.crew===S.crewHired){ cut=Math.round(pay*0.2); bumpTrust(S.crewHired,6); }
-  else if(job.crew && S.crew[job.crew]){ cut=Math.round(pay*0.2); bumpTrust(job.crew,6); }
+  if((job.tpl==="password"||job.tpl==="locked") && skillLevel("cracking")>=2) pay=Math.round(pay*1.1);
+  if(job.where==="rig" && S.rigTier>=4 && (job.tpl==="password"||job.tpl==="vault")) pay=Math.round(pay*1.15);
+  var cut=0, crewWho=null;
+  if(S.crewHired && job.crew===S.crewHired) crewWho=S.crewHired;
+  else if(job.crew && S.crew[job.crew]) crewWho=job.crew;
+  if(crewWho){
+    var cutRate = skillLevel("social")>=2 ? 0.15 : 0.2;
+    cut=Math.round(pay*cutRate);
+    if(S.shortNext===crewWho){ // you shorted them; they will remember
+      cut=Math.round(cut/2); S.loyalty[crewWho]=clamp(S.loyalty[crewWho]-18,0,100);
+      bumpTrust(crewWho,-10); S.shortNext=null;
+      lines.push(NPCS[crewWho].name+" counts the cut twice. Short. They say nothing, which says everything. Loyalty "+S.loyalty[crewWho]+".");
+      report("Shorted "+NPCS[crewWho].name,"Their cut came up light and they noticed.","Crew loyalty is arithmetic people do in their heads.","Loyalty now "+S.loyalty[crewWho]+".","Bonus them, cover for them, or apologise — before they walk, or talk.","Amends are an option on their menu. Use it.");
+    } else {
+      S.loyalty[crewWho]=clamp(S.loyalty[crewWho]+4,0,100); // paid fair, again
+      if(S.loyalty[crewWho]>=85){ var la=unlock("loyalCrew"); if(la)achs.push(la); }
+    }
+    bumpTrust(crewWho,6);
+  }
   pay-=cut;
-  // café witness risk: anonymous, but people watch
+  if(job.hiccupped && !job.reconnected && !job.wiped) job.traces+=2; // messy dropped session
+  // café witness risk: anonymous, but people watch — and heat makes them watch harder
   var witnessed=false;
-  if(job.where==="cafe" && !job.clean && rng()<0.35) witnessed=true;
+  if(job.where==="cafe" && !job.clean && rng()<0.35+S.heat/250) witnessed=true;
+  if(job.where==="cafeback" && !job.clean && rng()<0.1) witnessed=true;
   var heatGain=job.traces + (witnessed?12:0);
   bumpHeat(heatGain); S.tracesTotal+=job.traces;
-  S.money+=pay; S.jobsDone++; S.rep+= job.tier===2?2:1;
+  S.money+=pay; S.jobsDone++; S.rep+= job.tier>=2?2:1;
+  if(job.story===null){ if(job.clean) S.repClean++; else S.repDirty++;
+    if(job.traces>=4) S.sloppy++; else if(job.traces===0) S.sloppy=Math.max(0,S.sloppy-1); }
+  if(S.planned && job.crew) S.planned=false;
+  // The thread: did you notice what this gig was really touching?
+  if(job.thread && S.clues.indexOf(job.thread)<0){
+    var noticed = skillLevel("forensics")>=1 || rng()<0.65;
+    if(noticed){
+      S.clues.push(job.thread); gainSkill("forensics",2);
+      var clue=CLUES.filter(function(c){return c.id===job.thread;})[0];
+      lines.push("🧵 You notice something: "+clue.text+" (Evidence thread: "+S.clues.length+"/5 — check the laptop.)");
+      report("Evidence thread: "+clue.name,clue.text,"Unrelated gigs keep touching the same machinery. That is not coincidence; that is infrastructure.","Nothing — yet.","Connect 3 clues to open Chapter 2 early, on your terms.","Nothing to repair. Keep pulling the thread.");
+      if(S.clues.length>=3 && !S.ch2){ S.ch2="early";
+        var ta=unlock("thread"); if(ta)achs.push(ta);
+        lines.push("🧵 Three clues connect. Chapter 2 is open — early, on your terms, before the Librarian notices you noticing.");
+        report("The thread connects","Three clues, one pattern: somebody catalogues freelancers and wears their names.","You pulled the thread from ordinary work instead of waiting to be framed again.","Chapter 2 unlocked early.","Finish Chapter 1 if you haven't, then take Chapter 2 from the laptop.","Nothing to repair. This was the repair.");
+      }
+    } else {
+      lines.push("Something about that gig felt familiar. It slips away before you can name it. (Forensics skill helps you spot these.)");
+    }
+  }
   if(job.clean){ bumpHeat(-6); S.cleanStreak++; if(S.cleanStreak>=3){ var a=unlock("layLow"); if(a)achs.push(a); } }
   else S.cleanStreak=0;
   var hours = job.where==="rig" ? 1 : 2;   // the big rig is faster
   if(S.rigTier>=2 && job.where==="rig") hours=0.5;
+  if(job.where==="laptop" && S.laptopTier===1) hours=2.5; // battered laptop: slower, hotter
+  if(job.where==="rooftop") hours=1.5;                     // clean signal, clear head
   advance(hours, 12);
   var a1=unlock("firstGig"); if(a1&&job.story===null)achs.push(a1);
   if(job.traces===0 && !job.clean){ var a2=unlock("cleanExit"); if(a2)achs.push(a2); }
@@ -378,11 +525,21 @@ function finishJob(job){
   if(job.tier===2 && pay>=250){ var a4=unlock("bigScore"); if(a4)achs.push(a4); }
   if(job.story!==null && job.story!==undefined){
     S.story=job.story+1;
-    if(S.story>=STORY.length){ var a5=unlock("story1"); if(a5)achs.push(a5); }
-    lines.push("Story beat cleared. "+(S.story<STORY.length?"The next thread is on your laptop when you're ready.":"Chapter 1 done. Somebody out there is still wearing names — Chapter 2 hook planted."));
+    if(S.story===4){ var a5=unlock("story1"); if(a5)achs.push(a5); }
+    lines.push("Story beat cleared. "+(S.story<4?"The next thread is on your laptop when you're ready.":
+      S.story===4?(S.ch2?"Chapter 1 done — and Chapter 2 is already open. The Librarian is waiting.":"Chapter 1 done. Somebody out there is still wearing names. Pull the evidence thread in ordinary gigs, or wait for Chapter 2 to find you.") :
+      S.story<STORY.length?"One more beat. Finish it from the rig.":
+      "Chapter 2 done. The catalogue is ash and proof. Chapter 3 will be personal."));
   }
+  // Chapter 2, the hard way: miss the thread and it finds you
+  if(S.story>=4 && !S.ch2 && S.jobsDone>=14){
+    S.ch2="hard"; bumpHeat(10);
+    lines.push("🧵 A message with no sender: 'You stopped looking, GHOST. I didn't.' Chapter 2 just opened the hard way. Heat +10.");
+    report("Chapter 2, the hard way","The Librarian noticed you not noticing.","Missed clues don't disappear; they accumulate on the other side.","Heat +10. Chapter 2 open.","Take Chapter 2 from the laptop. Lay low or work clean to cool down first.","Evidence still helps — the thread is still out there in ordinary gigs.");
+  }
+  crewCheck(achs);
   report(job.title,
-    "Job finished from the "+(job.where==="rig"?"safe-house rig":job.where==="cafe"?"café terminal":"laptop")+". Paid $"+pay+(cut?" (crew cut $"+cut+")":"")+".",
+    "Job finished from the "+(job.where==="rig"?"safe-house rig":job.where==="cafe"?"café terminal":job.where==="cafeback"?"café back room":job.where==="rooftop"?"rooftop":"laptop")+". Paid $"+pay+(cut?" (crew cut $"+cut+")":"")+".",
     job.traces? "You left "+job.traces+" trace(s)"+(job.wiped?" even after wiping logs":" — no log wipe")+(witnessed?"; somebody at the café was watching over your shoulder":"")+"."
               : "Zero traces. Clean work"+(job.clean?" — and clean work cools your name":"")+".",
     heatGain? "Heat +"+heatGain+" (now "+S.heat+")." : "No heat gained.",
@@ -398,6 +555,24 @@ function finishJob(job){
   return {out:lines.join("\n"), done:true, paid:pay, achs:achs};
 }
 
+function crewCheck(achs){
+  ["mara","dex","vex"].forEach(function(c){
+    if(!S.crew[c]) return;
+    if(S.loyalty[c]<=5 && S.heat>=50 && !S.talked[c]){
+      S.talked[c]=true; bumpHeat(15); S.loyalty[c]=25;
+      report(NPCS[c].name+" talked","Cornered and burned one time too many, "+NPCS[c].name+" gave Reyes a shape to look for. Yours.",
+        "Loyalty hit bottom while heat was high. People protect themselves.","Heat +15 (now "+S.heat+").",
+        "Lay low, work clean, make amends — loyalty can rebuild from here.",
+        "Amends on their menu. It costs money and pride, in that order.");
+    } else if(S.loyalty[c]<=15){
+      S.crew[c]=false; bumpTrust(c,-15);
+      report(NPCS[c].name+" walked","Your "+NPCS[c].crew+" is out. 'Call me when the maths is fair,' they said, and meant it.",
+        "Shorted cuts and burned trust accumulate like traces.","Crew jobs needing "+NPCS[c].name+" are locked again.",
+        "Make amends, rebuild trust, re-recruit. Or work solo and feel it.",
+        "Amends first. Then be a person, repeatedly.");
+    }
+  });
+}
 /* ---------- time ---------- */
 function advance(hours, energyCost){
   S.hour+=hours; S.energy=clamp(S.energy-(energyCost||0),0,100);
@@ -406,6 +581,11 @@ function advance(hours, energyCost){
 }
 function morningChecks(){
   bumpHeat(-4); // yesterday's traces fade a little
+  // Loyal crew warns you before Reyes gets close.
+  var warner=["mara","dex","vex"].filter(function(c){return S.crew[c]&&S.loyalty[c]>=75;})[0];
+  if(warner && S.heat>=50 && S.warnedDay!==S.day){ S.warnedDay=S.day; bumpHeat(-5);
+    note(NPCS[warner].name+" warned you","A text, no signature: 'Reyes is asking around the café. Be boring today.' Heat −5. Loyalty is a early-warning system."); }
+  crewCheck([]);
   if(S.day>=S.rentDueDay){ S.rentOwed+=RENT; S.rentDueDay+=7;
     report("Safe-house rent due","$"+RENT+" owed for the safe house.","Landlords, even the quiet kind, keep calendars.","Owed: $"+S.rentOwed+".","Pay from the laptop, or earn first — the door stays yours while you sort it.","Pay it down any time; no eviction spiral here, just a debt with a face."); }
   genBoard();
@@ -432,6 +612,9 @@ function optionsFor(ctx){
     o.push(opt("burn","🔥 Burn the laptop ($150)","New machine, fresh start: heat −40. The old one becomes modern art.", S.money<150||S.heat<10, S.heat<10?"Heat's already low. Save the money.":"Need $150."));
     o.push(opt("laylow","🌙 Lay low a day","No gigs, no traces. Heat −20, costs a day.", false));
     o.push(opt("people","👥 People","Crew, fixer, rival — where they are and how they feel about you."));
+    o.push(opt("skills","📈 Skills & standing","Cracking "+skillLevel("cracking")+" · Forensics "+skillLevel("forensics")+" · Social "+skillLevel("social")+" · Stealth "+skillLevel("stealth")+" — they grow by doing."));
+    o.push(opt("thread","🧵 Evidence thread ("+S.clues.length+"/5)","Clues hiding in ordinary gigs. Connect 3 to open Chapter 2 early."));
+    if(S.rep>=5) o.push(opt("intel","📚 The Librarian's cousin ($80)","A contact your reputation unlocked. Intel: a thread clue, or heat cooled.", S.money<80,"Need $80."));
   }
   else if(ctx==="board"){
     S.board.forEach(function(j,i){
@@ -443,24 +626,40 @@ function optionsFor(ctx){
     o.push(opt("back","← Back",""));
   }
   else if(ctx==="safehouse"){
-    o.push(opt("rig","🖥️ Work the big rig","Jobs from here are faster and leave fewer traces. Board + story, big screens."));
+    o.push(opt("rig","🖥️ Work the big rig","Stage "+S.rigTier+": "+RIGS[S.rigTier].name+". Jobs from here are faster and leave fewer traces. Board + story, big screens."));
     o.push(opt("sleep","🛏️ Sleep","New day, heat cools, fresh gigs."));
     o.push(opt("coffee","☕ Coffee & stare at monitors","Energy +20. The monitors stare back, supportively."));
   }
   else if(ctx==="cafe"){
-    o.push(opt("cafejob","⌨️ Use a café terminal","Anonymous — jobs leave no traces here. But people watch screens. Ghosts are made and spotted here."));
+    o.push(opt("cafejob","⌨️ Use a café terminal","Anonymous — jobs leave no traces here. But people watch screens"+(S.heat>=50?", and heat makes them watch harder":"")+". Ghosts are made and spotted here.", S.heat>=85, "Reyes is watching the café. Too hot — back room, rooftop, or lay low."));
+    o.push(opt("backroom","🚪 The back room","Known faces only. Safer terminals, crew hangout, no shoulder-surfers.", !knownFace(), "Noor doesn't know you yet. Rep 3+, her trust, or a crew gets you in."));
     o.push(opt("noor","Talk to Noor","She sees everyone's screen and judges no one. Mostly."));
     o.push(opt("cafedrink","Buy a coffee ($6)","Energy +25.", S.money<6, "Broke. The water is free and Noor pretends not to notice."));
   }
+  else if(ctx==="cafeback"){
+    o.push(opt("cafejob","⌨️ Back-room terminal","Anonymous and unwatched — witness risk is a whisper here. The crew drifts through evenings."));
+    o.push(opt("exitback","← Back to the café",""));
+  }
+  else if(ctx==="rooftopdoor"){
+    o.push(opt("rooftop","🪜 Fire escape to the rooftop","Clean signal, clear head, whole district below."));
+  }
+  else if(ctx==="rooftop"){
+    o.push(opt("roofjob","💻 Work from the rooftop","Signal bonus: laptop jobs leave 1 fewer trace and run faster. Pigeons supervise."));
+    o.push(opt("think","🌆 Sit and think","Energy +10, Forensics +1 XP. Review the thread against the skyline."));
+    o.push(opt("look","Look around","Where everything and everyone is."));
+  }
   else if(ctx==="shop"){
     o.push(opt("ivy","Talk to Ivy","Gear, gossip, and strong opinions about cable management."));
-    if(S.laptopTier<3) o.push(opt("buylaptop","💻 "+LAPTOPS[S.laptopTier+1].name+" ($"+LAPTOPS[S.laptopTier+1].price+")","Better laptop: café/laptop jobs leave 1 fewer trace.", S.money<LAPTOPS[S.laptopTier+1].price,"Need $"+LAPTOPS[S.laptopTier+1].price+"."));
-    if(S.rigTier<3) o.push(opt("buyrig","🖥️ "+RIGS[S.rigTier+1].name+" ($"+RIGS[S.rigTier+1].price+")","Rig upgrade: heavy jobs faster, fewer traces.", S.money<RIGS[S.rigTier+1].price,"Need $"+RIGS[S.rigTier+1].price+"."));
-    for(var t in TOOLS){ if(!S.tools[t]) o.push(opt("buytool:"+t,"🧰 "+TOOLS[t].name+" ($"+TOOLS[t].price+")",TOOLS[t].desc, S.money<TOOLS[t].price,"Need $"+TOOLS[t].price+".")); }
+    if(S.laptopTier<4) o.push(opt("buylaptop","💻 "+LAPTOPS[S.laptopTier+1].name+" ($"+LAPTOPS[S.laptopTier+1].price+")","Better laptop: no overheating, laptop jobs leave fewer traces.", S.money<LAPTOPS[S.laptopTier+1].price,"Need $"+LAPTOPS[S.laptopTier+1].price+"."));
+    if(S.rigTier<5) o.push(opt("buyrig","🖥️ Rig stage "+(S.rigTier+1)+": "+RIGS[S.rigTier+1].name+" ($"+RIGS[S.rigTier+1].price+")","The workstation grows: faster heavy jobs, fewer traces, visible glory.", S.money<RIGS[S.rigTier+1].price,"Need $"+RIGS[S.rigTier+1].price+"."));
+    for(var t in TOOLS){ if(!S.tools[t]){ var gate=TOOLS[t].repReq && S.rep<TOOLS[t].repReq;
+      o.push(opt("buytool:"+t,(TOOLS[t].serious?"🔐 ":"🧰 ")+TOOLS[t].name+" ($"+TOOLS[t].price+")",TOOLS[t].desc,
+        S.money<TOOLS[t].price||gate, gate?("Serious gear — Ivy needs Rep "+TOOLS[t].repReq+" before she opens the counter. Yours: "+S.rep+"."):"Need $"+TOOLS[t].price+".")); } }
   }
   else if(ctx==="diner"){
     o.push(opt("june","Talk to June","Hears everything, repeats the interesting parts."));
     o.push(opt("meal","Eat a real meal ($12)","Energy +50. Pie is a food group here.", S.money<12,"Broke. June slides you toast anyway — pay it forward later."));
+    o.push(opt("booth","🪑 Your booth","Client meets and crew planning. June keeps it free; the vinyl remembers everything."));
     var sj2=storyJob();
     if(sj2 && sj2.whereReq==="diner") o.push(opt("story","🧵 "+sj2.title,"Sable's waiting. Coffee's already poured."));
   }
@@ -473,6 +672,13 @@ function optionsFor(ctx){
     o.push(opt("talk:"+ctx,"Talk to "+n.name, n.role+" · Trust "+S.trust[ctx]));
     if(n.crew && !S.crew[ctx])
       o.push(opt("recruit:"+ctx,"Ask "+n.name+" to join the crew","Crew unlock bigger jobs; they take a 20% cut.", S.trust[ctx]<45, "Trust "+S.trust[ctx]+"/45 — talk, help, be a person first."));
+    if(n.crew && S.crew[ctx]){
+      o.push(opt("bonus:"+ctx,"💸 Bonus "+n.name+" ($40)","Loyalty "+S.loyalty[ctx]+"/100. Fair pay is remembered longer than speeches.", S.money<40,"Need $40."));
+      o.push(opt("cover:"+ctx,"🛡️ Cover for "+n.name+" ($60, heat +5)","Take attention off them onto you. Loyalty jumps.", S.money<60,"Need $60."));
+      o.push(opt("short:"+ctx,"✂️ Short their next cut","Keep half their cut next crew job. They will notice. Loyalty will bleed."));
+    }
+    if(n.crew && !S.crew[ctx] && S.loyalty[ctx]<50)
+      o.push(opt("amends:"+ctx,"🤝 Make amends ($50)","Money, apology, no excuses. Loyalty back to 35; trust rebuilds from there.", S.money<50,"Need $50."));
     if(ctx==="pale") o.push(opt("dirty","Ask about 'special' work","Mr. Pale smiles like a locked door. Bigger pay, bigger traces."));
     if(ctx==="reyes") o.push(opt("surrender","Face the music","Settle up: fine or community service. Actions and evidence, not labels."));
   }
@@ -497,22 +703,69 @@ function act(id){
     return {terminal:true, job:j};
   }
   if(id==="story"){
-    var sj=storyJob(); if(!sj) return done("Chapter 1 complete","The hook for Chapter 2 is planted. Freelance, upgrade, build the crew.");
+    var sj=storyJob(); if(!sj) return done(S.story>=STORY.length?"Chapter 2 complete":"Chapter 1 complete",
+      S.story>=STORY.length?"The catalogue is ash and proof. Freelance, upgrade, keep the crew close. Chapter 3 will be personal.":
+      "Chapter 2 is out there. Pull the evidence thread in ordinary gigs (3 clues opens it early) — or keep working and it will find you the hard way.");
     if(sj.whereReq==="diner" && S.map!=="diner") return done("Wrong place","Sable's waiting at the diner. Go sit across from her.");
     if(sj.whereReq==="rig" && S.map!=="safehouse") return done("Needs the rig","This one needs the big rig at the safe house. Laptop won't cut it.");
     startJob(sj, jobWhere());
     return {terminal:true, job:sj};
   }
-  if(id==="rig"||id==="cafejob") return {panel:"board"};
-  if(id==="wallet") return done("Wallet & heat","Money $"+S.money+"\nHeat "+S.heat+"/100"+(S.heat>=60?" — Officer Reyes is actively looking for you.":S.heat>=30?" — patrols notice you.":" — nobody's looking.")+"\nRep "+S.rep+" · Jobs done "+S.jobsDone+"\nLaptop: "+LAPTOPS[S.laptopTier].name+" · Rig: "+RIGS[S.rigTier].name+(S.rentOwed?"\nRent owed: $"+S.rentOwed:""));
+  if(id==="rig"||id==="cafejob"||id==="roofjob") return {panel:"board"};
+  if(id==="backroom"){ if(!knownFace()) return done("The back room","Noor shakes her head, kindly. 'Known faces, hon.' Rep 3+, her trust, or a crew gets you in.");
+    S.map="cafeback"; S.px=7*TILE; S.py=8*TILE; playerPath=[]; save();
+    return done("The back room","Dim, warm, three terminals nobody shoulder-surfs, and a couch with crew-shaped dents. Safer work, better company."); }
+  if(id==="exitback"){ S.map="cafe"; S.px=12*TILE; S.py=5*TILE; playerPath=[]; save(); return done("Static café","Back among the watched screens."); }
+  if(id==="rooftop"){ S.map="rooftop"; S.px=7*TILE; S.py=8*TILE; playerPath=[]; save();
+    return done("The rooftop","The whole district below, signal bars full, pigeons in parliament. Laptop work up here is cleaner and faster."); }
+  if(id==="think"){ S.energy=clamp(S.energy+10,0,100); gainSkill("forensics",1); advance(0.5,0); save();
+    return done("Sit and think","You turn the thread over against the skyline. Clues: "+S.clues.length+"/5. Forensics XP +1. Energy "+S.energy+"."); }
+  if(id==="skills"){ var sl=[]; for(var sk in SKILLS) sl.push(SKILLS[sk]+" Lv "+skillLevel(sk)+" ("+(S.skills[sk]||0)+" XP)");
+    return done("Skills & standing",sl.join("\n")+"\n\nStanding: "+standing()+"\nClean jobs "+S.repClean+" · Dirty jobs "+S.repDirty+" · Sloppy marks "+S.sloppy+
+    "\nSkills grow by doing: crack/login → Cracking, grep/decode/scan → Forensics, spoof → Social, wipe/block → Stealth. Levels unlock pay, cleaner exits, smaller crew cuts, sharper eyes for the thread."); }
+  if(id==="thread"){ if(!S.clues.length) return done("Evidence thread","Nothing yet. Some ordinary gigs are quietly connected to the frame-up — recurring names in the briefs. Forensics helps you notice. Connect 3 clues to open Chapter 2 early.");
+    var cl=S.clues.map(function(cid){ var c=CLUES.filter(function(x){return x.id===cid;})[0]; return "• "+c.name+" — "+c.text; });
+    return done("Evidence thread ("+S.clues.length+"/5)",cl.join("\n")+"\n\n"+(S.ch2?"Chapter 2 is open.":S.clues.length>=3?"Chapter 2 is open.":"Connect "+(3-S.clues.length)+" more to open Chapter 2 early, on your terms.")); }
+  if(id==="intel"){ if(S.rep<5) return done("No contact","Reputation opens this door at Rep 5.");
+    if(S.money<80) return done("Short","Intel costs $80.");
+    S.money-=80; var missing2=CLUES.filter(function(c){return S.clues.indexOf(c.id)<0;});
+    if(missing2.length && S.clues.length<3){ var c2=missing2[0]; S.clues.push(c2.id);
+      if(S.clues.length>=3 && !S.ch2){ S.ch2="early"; var ta2=unlock("thread");
+        save(); return done("Intel","The cousin slides a page across: "+c2.text+"\n\nThree clues. Chapter 2 is open — early.",ta2); }
+      save(); return done("Intel","The cousin slides a page across: "+c2.text+"\n\nEvidence thread: "+S.clues.length+"/5."); }
+    bumpHeat(-10); save(); return done("Intel","'Reyes is looking at the wrong street this week.' Heat −10, now "+S.heat+"."); }
+  if(id==="booth"){ advance(1,5);
+    if(S.crew.mara||S.crew.dex||S.crew.vex){ S.planned=true; save();
+      return done("Your booth","Crew planning over pie: routes, roles, exits. Next crew job leaves 1 fewer trace per step. June refills coffee like a co-conspirator."); }
+    var pj=makeJob(TEMPLATES[6]); pj.pay=Math.round(pj.pay*1.5); pj.title="Booth client: "+pj.title;
+    S.board.push(pj); save();
+    return done("Your booth","A client who only meets in person, only in this booth. A premium clean gig is on your board. Reputation is a doorbell."); }
+  if(id.indexOf("bonus:")===0){ var bc=id.split(":")[1]; if(S.money<40) return done("Short","A bonus is $40.");
+    S.money-=40; S.loyalty[bc]=clamp(S.loyalty[bc]+12,0,100); bumpTrust(bc,5); save();
+    var ba=S.loyalty[bc]>=85?unlock("loyalCrew"):null;
+    return done("Bonus: "+NPCS[bc].name,"They pocket it without counting. That's the point. Loyalty "+S.loyalty[bc]+".",ba); }
+  if(id.indexOf("cover:")===0){ var cc=id.split(":")[1]; if(S.money<60) return done("Short","Covering costs $60 and attention.");
+    S.money-=60; bumpHeat(5); S.loyalty[cc]=clamp(S.loyalty[cc]+15,0,100); bumpTrust(cc,8); save();
+    report("Covered for "+NPCS[cc].name,"You took the attention; they walked clean.","Loyalty is built in moments like this, not menus.","$60, heat +5 (now "+S.heat+").","Work clean, lay low, let it cool.","Nothing to repair. This was the deposit.");
+    var ca=S.loyalty[cc]>=85?unlock("loyalCrew"):null;
+    return done("Covered","Loyalty "+S.loyalty[cc]+". Some debts only exist between people who keep them.",ca); }
+  if(id.indexOf("short:")===0){ var sc=id.split(":")[1]; S.shortNext=sc; save();
+    return done("Short their cut?","Next crew job with "+NPCS[sc].name+", half their cut stays in your pocket. They will count it. They always count it."); }
+  if(id.indexOf("amends:")===0){ var ac=id.split(":")[1]; if(S.money<50) return done("Short","Amends cost $50 and pride.");
+    S.money-=50; S.loyalty[ac]=Math.max(S.loyalty[ac],35); S.talked[ac]=false; bumpTrust(ac,12); save();
+    report("Made amends: "+NPCS[ac].name,"Money, apology, no excuses.","Repair is a mechanic here, not a cutscene.","$50.","Rebuild trust, re-recruit, pay fair from now on.","Underway. Keep showing up.");
+    return done("Amends",NPCS[ac].name+" studies you. 'Alright. Show me, don't tell me.' Loyalty "+S.loyalty[ac]+", trust "+S.trust[ac]+"."); }
+  if(id==="wallet") return done("Wallet & heat","Money $"+S.money+"\nHeat "+S.heat+"/100"+(S.heat>=60?" — Officer Reyes is actively looking for you.":S.heat>=30?" — patrols notice you, and the café watches harder.":" — nobody's looking.")+"\nRep "+S.rep+" · Jobs done "+S.jobsDone+" · Standing: "+standing()+"\nLaptop: "+LAPTOPS[S.laptopTier].name+" · Rig stage "+S.rigTier+": "+RIGS[S.rigTier].name+"\nSkills — Cracking "+skillLevel("cracking")+" · Forensics "+skillLevel("forensics")+" · Social "+skillLevel("social")+" · Stealth "+skillLevel("stealth")+" · Evidence thread "+S.clues.length+"/5"+(S.rentOwed?"\nRent owed: $"+S.rentOwed:""));
   if(id==="payrent"){ if(S.money<S.rentOwed) return done("Short","Need $"+S.rentOwed+". A gig or two covers it."); S.money-=S.rentOwed; var r=S.rentOwed; S.rentOwed=0; save();
     report("Rent paid","$"+r+" to the quiet landlord.","Roofs cost money, even secret ones.","Wallet $"+S.money+".","Keep working.","Nothing to repair."); return done("Rent paid","$"+r+" gone, safe house yours for another week."); }
-  if(id==="burn"){ if(S.money<150) return done("Can't afford it","Burning a laptop costs $150 for the replacement."); S.money-=150; bumpHeat(-40); advance(1,5); save();
-    report("Burned the laptop","Old machine destroyed, fresh one in the bag.","Traces live on hardware. New hardware, shorter trail.","$150. Heat now "+S.heat+".","Work clean for a while.","Nothing to repair — that was the repair.");
+  if(id==="burn"){ var burnCost=S.tools.burner?100:150;
+    if(S.money<burnCost) return done("Can't afford it","Burning a laptop costs $"+burnCost+" for the replacement.");
+    S.money-=burnCost; bumpHeat(-40); advance(1,5); save();
+    report("Burned the laptop","Old machine destroyed, fresh one in the bag.","Traces live on hardware. New hardware, shorter trail.","$"+burnCost+". Heat now "+S.heat+".","Work clean for a while.","Nothing to repair — that was the repair.");
     return done("Fresh start","The old laptop is modern art now. Heat "+S.heat+"."); }
-  if(id==="laylow"){ S.day++; S.hour=9; S.energy=100; bumpHeat(-20); morningChecks(); save();
+  if(id==="laylow"){ S.day++; S.hour=9; S.energy=100; bumpHeat(S.tools.burner?-25:-20); morningChecks(); save();
     var a=unlock("layLow"); return done("Laid low","A quiet day. No gigs, no traces, just rain on the window and the city forgetting your shape. Heat "+S.heat+".",a); }
-  if(id==="people"){ var lines=[]; for(var k in NPCS) lines.push(NPCS[k].name+" — "+NPCS[k].role+" · Trust "+S.trust[k]+(NPCS[k].crew?(S.crew[k]?" · ON CREW":" · not crew yet"):""));
+  if(id==="people"){ var lines=[]; for(var k in NPCS) lines.push(NPCS[k].name+" — "+NPCS[k].role+" · Trust "+S.trust[k]+(NPCS[k].crew?(S.crew[k]?" · ON CREW · Loyalty "+S.loyalty[k]:" · not crew yet"):""));
     return done("People",lines.join("\n")); }
   if(id==="sleep"){ var r2=sleep(); return done(r2.title,r2.body); }
   if(id==="coffee"){ S.energy=clamp(S.energy+20,0,100); advance(0.5,0); save(); return done("Coffee","Energy "+S.energy+". The monitors approve."); }
@@ -540,7 +793,7 @@ function act(id){
     report(NPCS[c].name+" joined the crew","Your "+NPCS[c].crew+" is in. Bigger jobs unlock; they take a 20% cut.","Trust, built in person, not in a menu.","20% of crew-job pay.","Take a crew job from the board.","Pay them fairly and they stay. Stiff them and word travels.");
     return done("Crew: "+NPCS[c].name,NPCS[c].name+" is in. Crew jobs on the board are open to you now.",a2); }
   if(id==="dirty"){ // Pale's dirty work: instant job, fat pay, fat traces
-    var j2=makeJob(TEMPLATES[3]); j2.crew=null; j2.title="Mr. Pale's 'special' work"; j2.pay=ri(350,500);
+    var j2=makeJob(TEMPLATES[3]); j2.crew=null; j2.dirty=true; j2.thread=null; j2.title="Mr. Pale's 'special' work"; j2.pay=ri(350,500);
     j2.brief="No names, no questions, no log-wipe shortcuts Pale doesn't approve of. The pay is real. So is the attention.";
     S.board.push(j2); save();
     return done("Mr. Pale","'Check your board, freelancer. And remember — I protect my investments.'\n\nA fat, dirty gig is on the board. It will leave traces. Your call, always."); }
@@ -553,10 +806,13 @@ function act(id){
   if(id==="buylaptop"){ var L=LAPTOPS[S.laptopTier+1]; if(!L||S.money<L.price) return done("Not yet","Need $"+(L?L.price:0)+"."); S.money-=L.price; S.laptopTier++; save();
     return done(L.name,"New laptop in the bag. Quieter, faster, fewer traces."); }
   if(id==="buyrig"){ var R=RIGS[S.rigTier+1]; if(!R||S.money<R.price) return done("Not yet","Need $"+(R?R.price:0)+"."); S.money-=R.price; S.rigTier++;
-    var a3=unlock("rigged"); save(); return done(R.name,"Ivy installs it herself and cries a little. 'Beautiful. Terrifying. Beautiful.'",a3); }
-  if(id.indexOf("buytool:")===0){ var t=id.split(":")[1]; if(S.money<TOOLS[t].price) return done("Not yet","Need $"+TOOLS[t].price+".");
+    var a3=S.rigTier>=5?unlock("workstation"):unlock("rigged"); save();
+    return done("Rig stage "+S.rigTier+": "+R.name,"Ivy installs it herself and cries a little. 'Beautiful. Terrifying. Beautiful.' The safe house visibly grows teeth.",a3); }
+  if(id.indexOf("buytool:")===0){ var t=id.split(":")[1];
+    if(TOOLS[t].repReq && S.rep<TOOLS[t].repReq) return done("Behind the counter","Ivy: 'Serious gear needs a serious name. Rep "+TOOLS[t].repReq+", freelancer. Yours is "+S.rep+".'");
+    if(S.money<TOOLS[t].price) return done("Not yet","Need $"+TOOLS[t].price+".");
     S.money-=TOOLS[t].price; S.tools[t]=true; save(); return done(TOOLS[t].name,TOOLS[t].desc); }
-  if(id==="look") return done("The district","Safe house (west, unmarked door) · Static café (north) · Circuit & Vine electronics (east) · diner (south-east) · alley + dumpster (south-west).\nMara by the café, Dex near his car, Vex at the diner, Mr. Pale wherever the money is, Sable everywhere you don't want her.\nHeat "+S.heat+" — "+(S.heat>=60?"Reyes is hunting. Lay low.":"the street is calm."));
+  if(id==="look") return done("The district","Safe house (west, unmarked door, fire escape to the rooftop beside it) · Static café (north, back room for known faces) · Circuit & Vine (east, serious gear behind the counter) · diner (south-east, your booth) · alley + dumpster (south-west).\nMara by the café, Dex near his car, Vex at the diner, crew in the back room evenings, Sable on the rooftop late.\nHeat "+S.heat+" — "+(S.heat>=60?"Reyes is hunting. Lay low.":S.heat>=30?"patrols notice you; the café watches harder.":"the street is calm.")+"\nStanding: "+standing()+". Evidence thread: "+S.clues.length+"/5.");
   return done("Hmm","Nothing happens. The city shrugs.");
 }
 /* ---------- world: tile district + interiors ---------- */
@@ -584,6 +840,7 @@ function buildTown(){
   SIGNS.push(building(g,38,26,52,33,45,"DINER")); DOORS["town:45,33"]={to:"diner",x:8,y:8,label:"Diner"};
   SIGNS.push(building(g,4,27,16,33,10,"")); // blank warehouse, alley behind
   rect(g,3,34,17,36,","); put(g,6,35,"G"); put(g,13,35,"G"); // alley + dumpsters (G)
+  put(g,15,10,"R"); // fire escape beside the safe house -> rooftop
   rect(g,18,24,27,32,";"); // little park
   [[19,25],[26,25],[19,31],[26,31],[22,28]].forEach(function(t){put(g,t[0],t[1],"T");});
   [[5,14],[20,14],[55,23],[24,36],[58,36],[36,14]].forEach(function(t){put(g,t[0],t[1],"L");});
@@ -595,24 +852,28 @@ function buildInterior(kind){
   var g=grid(16,11,"f"); rect(g,0,0,15,0,"#"); rect(g,0,10,15,10,"#"); rect(g,0,0,0,10,"#"); rect(g,15,0,15,10,"#");
   put(g,7,10,"D"); put(g,8,10,"D");
   if(kind==="safehouse"){ rect(g,2,1,13,2,"M"); put(g,2,4,"B"); put(g,3,4,"B"); put(g,12,4,"c"); put(g,5,6,"t"); put(g,10,6,"t"); }
-  if(kind==="cafe"){ rect(g,2,1,6,2,"M"); rect(g,9,1,13,1,"k"); [[3,5],[6,5],[10,5],[13,5],[5,7],[11,7]].forEach(function(t){put(g,t[0],t[1],"t");}); }
+  if(kind==="cafe"){ rect(g,2,1,6,2,"M"); rect(g,9,1,13,1,"k"); [[3,5],[6,5],[10,5],[13,5],[5,7],[11,7]].forEach(function(t){put(g,t[0],t[1],"t");}); put(g,14,5,"b"); }
+  if(kind==="cafeback"){ rect(g,2,1,6,1,"M"); rect(g,9,1,13,1,"M"); [[3,5],[7,5],[11,5]].forEach(function(t){put(g,t[0],t[1],"t");}); put(g,13,8,"c"); put(g,2,8,"c"); }
+  if(kind==="rooftop"){ rect(g,0,0,15,10,"r"); rect(g,0,0,15,0,"#"); rect(g,0,10,15,10,"#"); rect(g,0,0,0,10,"#"); rect(g,15,0,15,10,"#");
+    put(g,7,10,"D"); put(g,8,10,"D"); put(g,12,2,"A"); put(g,3,3,"c"); put(g,4,7,"G"); }
   if(kind==="shop"){ rect(g,2,1,13,1,"s"); rect(g,2,3,5,3,"s"); rect(g,10,3,13,3,"s"); put(g,7,5,"k"); put(g,8,5,"k"); }
   if(kind==="diner"){ rect(g,2,1,13,1,"k"); [[3,4],[7,4],[11,4],[3,7],[7,7],[11,7]].forEach(function(t){put(g,t[0],t[1],"t");}); }
   return g.map(function(r){return r.join("");});
 }
 var MAPS={ town:buildTown(), safehouse:buildInterior("safehouse"), cafe:buildInterior("cafe"),
-           shop:buildInterior("shop"), diner:buildInterior("diner") };
-var SOLID={"#":1,"W":1,"w":1,"T":1,"L":1,"v":1,"M":1,"B":1,"k":1,"s":1,"t":1,"G":1};
+           shop:buildInterior("shop"), diner:buildInterior("diner"),
+           cafeback:buildInterior("cafeback"), rooftop:buildInterior("rooftop") };
+var SOLID={"#":1,"W":1,"w":1,"T":1,"L":1,"v":1,"M":1,"B":1,"k":1,"s":1,"t":1,"G":1,"b":1,"A":1,"R":1};
 function tileAt(map,x,y){ var m=MAPS[map]; if(y<0||y>=m.length||x<0||x>=m[0].length) return "#"; return m[y][x]; }
 function walkable(map,x,y){ return !SOLID[tileAt(map,x,y)]; }
 function placePlayerStart(){ S.map="town"; S.px=8*TILE; S.py=12*TILE; }
 /* NPC schedules: [hourFrom, map, tx, ty] */
 var SCHED={
-  mara:[[0,"town",40,12],[22,"town",8,35]],
-  dex:[[0,"town",24,22],[20,"diner",5,5]],
-  vex:[[0,"diner",11,5],[18,"town",45,24]],
-  pale:[[0,"town",55,22],[21,"cafe",11,6]],
-  sable:[[0,"town",20,28],[16,"cafe",5,6]],
+  mara:[[0,"town",40,12],[18,"cafeback",5,5],[22,"town",8,35]],
+  dex:[[0,"town",24,22],[20,"diner",5,5],[22,"cafeback",9,5]],
+  vex:[[0,"diner",11,5],[18,"town",45,24],[21,"cafeback",11,6]],
+  pale:[[0,"town",55,22],[21,"cafeback",12,6]],
+  sable:[[0,"town",20,28],[16,"cafe",5,6],[23,"rooftop",8,5]],
   ivy:[[0,"shop",7,4]],
   noor:[[0,"cafe",11,2]],
   june:[[0,"diner",7,2]],
@@ -623,6 +884,8 @@ function npcTarget(id){
   var best=SCHED[id][0];
   SCHED[id].forEach(function(s){ if(S.hour>=s[0]) best=s; });
   if(id==="reyes" && S.heat>=60 && S.map==="town") return {map:"town",tx:Math.floor(S.px/TILE),ty:Math.floor(S.py/TILE)};
+  if(id==="reyes" && S.heat>=30){ var spots=[[31,14],[43,12],[45,24],[20,22]];
+    var sp=spots[Math.floor(S.hour/3)%spots.length]; return {map:"town",tx:sp[0],ty:sp[1]}; }
   return {map:best[1],tx:best[2],ty:best[3]};
 }
 function initNpcs(){ for(var id in NPCS){ var t=npcTarget(id); npcPos[id]={map:t.map,x:t.tx*TILE,y:t.ty*TILE,dir:"down",frame:0,moving:false}; } }
@@ -659,7 +922,8 @@ function updateNpcs(dt){
     if(cx===t.tx&&cy===t.ty&&Math.abs(e.x-t.tx*TILE)<2){ e.moving=false; continue; }
     if(!e.path||!e.path.length||e.pathGoal!==t.tx+","+t.ty){
       e.path=bfs(e.map,cx,cy,t.tx,t.ty)||[]; e.pathGoal=t.tx+","+t.ty; }
-    if(e.path.length){ if(moveEntity(e,e.path[0][0],e.path[0][1],e.map,70,dt)) e.path.shift(); }
+    if(e.path.length){ var spd=id==="reyes"?(60+S.heat):70;
+      if(moveEntity(e,e.path[0][0],e.path[0][1],e.map,spd,dt)) e.path.shift(); }
   }
   // Reyes catch check
   if(S.heat>=60 && S.map==="town" && npcPos.reyes && npcPos.reyes.map==="town"){
@@ -675,12 +939,16 @@ function nearInteract(){
     if(ch==="D"){
       if(S.map==="town"){ var d=DOORS["town:"+(ptx+dx)+","+(pty+dy)];
         if(d) return {label:"Enter "+d.label, go:function(){ S.map=d.to; S.px=d.x*TILE; S.py=(d.y)*TILE; playerPath=[]; save(); }}; }
-      else return {label:"Leave", go:function(){ var back={safehouse:[8,11],cafe:[43,11],shop:[57,18],diner:[45,34]}[S.map];
+      else if(S.map==="cafeback") return {label:"Back to the café", go:function(){
+        S.map="cafe"; S.px=12*TILE; S.py=5*TILE; playerPath=[]; save(); }};
+      else return {label:"Leave", go:function(){ var back={safehouse:[8,11],cafe:[43,11],shop:[57,18],diner:[45,34],rooftop:[15,11]}[S.map];
         S.map="town"; S.px=back[0]*TILE; S.py=back[1]*TILE; playerPath=[]; save(); }};
     }
-    if(ch==="G") return {label:"The dumpster", ctx:"alley"};
+    if(ch==="G"&&S.map==="town") return {label:"The dumpster", ctx:"alley"};
+    if(ch==="R") return {label:"Fire escape — rooftop", ctx:"rooftopdoor"};
+    if(ch==="b") return {label:"Back room door", ctx:"cafe"};
     if(ch==="M"&&S.map==="safehouse") return {label:"The big rig", ctx:"safehouse"};
-    if(ch==="M"&&S.map==="cafe") return {label:"Café terminal", ctx:"cafe"};
+    if(ch==="M"&&(S.map==="cafe"||S.map==="cafeback")) return {label:"Café terminal", ctx:S.map};
     if(ch==="B") return {label:"Bed", ctx:"safehouse"};
   }
   for(var id in NPCS){ var e=npcPos[id];
@@ -688,6 +956,8 @@ function nearInteract(){
       return {label:"Talk to "+NPCS[id].name, ctx:id}; }
   if(S.map==="safehouse") return {label:"Safe house", ctx:"safehouse"};
   if(S.map==="cafe") return {label:"Static café", ctx:"cafe"};
+  if(S.map==="cafeback") return {label:"Café back room", ctx:"cafeback"};
+  if(S.map==="rooftop") return {label:"The rooftop", ctx:"rooftop"};
   if(S.map==="shop") return {label:"Circuit & Vine", ctx:"shop"};
   if(S.map==="diner") return {label:"Diner", ctx:"diner"};
   return {label:"Look around", ctx:"street"};
@@ -695,7 +965,8 @@ function nearInteract(){
 /* ---------- rendering ---------- */
 var TILECOL={".":"#17301f","=":"#22262b","-":"#3a4149","~":"#c9a227",",":"#243028",";":"#1d4429",
   "#":"#10151c","W":"#2c3e50","w":"#ffd54f","D":"#6d4c41","T":"#2e7d32","L":"#455a64","v":"#546e7a",
-  "f":"#263238","M":"#0a2a18","B":"#5e35b1","k":"#795548","s":"#37474f","t":"#8d6e63","G":"#2e7d32","c":"#546e7a"};
+  "f":"#263238","M":"#0a2a18","B":"#5e35b1","k":"#795548","s":"#37474f","t":"#8d6e63","G":"#2e7d32","c":"#546e7a",
+  "b":"#4e342e","r":"#37474f","A":"#90a4ae","R":"#6d4c41"};
 function drawSprite(ctx,x,y,dir,frame,moving,pal){
   var bob=moving?Math.abs(Math.sin(frame))*2:0, leg=moving?Math.sin(frame)*3:0;
   ctx.fillStyle="rgba(0,0,0,.35)"; ctx.fillRect(x+4,y+26,24,5);
@@ -730,6 +1001,16 @@ function draw(){
     if(ch==="G"){ ctx.fillStyle="#ffd54f"; ctx.fillRect(tx*TILE-camX+2,ty*TILE-camY+4,TILE-4,3); }
     if(ch==="T"){ ctx.fillStyle="#43a047"; ctx.beginPath(); ctx.arc(tx*TILE-camX+16,ty*TILE-camY+14,13,0,7); ctx.fill(); }
     if(ch==="v"){ ctx.fillStyle="#90a4ae"; ctx.fillRect(tx*TILE-camX+4,ty*TILE-camY+8,24,14); }
+    if(ch==="A"){ ctx.fillStyle="#cfd8dc"; ctx.fillRect(tx*TILE-camX+14,ty*TILE-camY+2,4,26);
+      ctx.fillStyle="#ff5252"; ctx.fillRect(tx*TILE-camX+13,ty*TILE-camY+0,6,5); }
+    if(ch==="R"){ ctx.fillStyle="#ffd54f"; for(var ri2=0;ri2<4;ri2++)ctx.fillRect(tx*TILE-camX+6,ty*TILE-camY+4+ri2*7,20,3); }
+  }
+  if(S.map==="safehouse"){ // the workstation visibly grows with rig stage
+    ctx.fillStyle="#39ff7a"; ctx.font="bold 11px monospace"; ctx.textAlign="left";
+    ctx.fillText("RIG STAGE "+S.rigTier+" — "+RIGS[S.rigTier].name.toUpperCase(), 2*TILE-camX, 1*TILE-camY-4);
+    for(var mi=0;mi<S.rigTier*3;mi++){ ctx.fillStyle=mi%2?"#00e5ff":"#39ff7a";
+      ctx.fillRect((2+mi)*TILE-camX+3, 3*TILE-camY+6, 26, 16); }
+    if(S.rigTier>=5){ ctx.fillStyle="#ffd54f"; ctx.fillRect(7*TILE-camX+8,5*TILE-camY+8,16,18); } // the proper chair
   }
   if(S.map==="town"){ ctx.fillStyle="#a8d8ae"; ctx.font="bold 11px monospace"; ctx.textAlign="center";
     SIGNS.forEach(function(s){ if(s.sign) ctx.fillText(s.sign,s.sx*TILE-camX,s.sy*TILE-camY+14); }); }
@@ -855,7 +1136,7 @@ function showJournal(){
 function interact(){
   var n=nearInteract();
   if(n.go){ n.go(); draw(); return; }
-  var titles={safehouse:"🏠 Safe house",cafe:"☕ Static café",shop:"🔌 Circuit & Vine",diner:"🍳 Diner",alley:"🗑️ The alley",street:"The district"};
+  var titles={safehouse:"🏠 Safe house",cafe:"☕ Static café",cafeback:"🚪 Café back room",rooftop:"🌆 The rooftop",rooftopdoor:"🪜 Fire escape",shop:"🔌 Circuit & Vine",diner:"🍳 Diner",alley:"🗑️ The alley",street:"The district"};
   showOptions(n.ctx, titles[n.ctx]||(NPCS[n.ctx]?NPCS[n.ctx].name:"GHOSTWIRE"), NPCS[n.ctx]?NPCS[n.ctx].role:"");
 }
 
@@ -933,14 +1214,16 @@ function boot(){
     var p=bfs(S.map,sx,sy,tx,ty); if(p)playerPath=p;
   });
   if(!had) showPanel({title:"GHOSTWIRE: Freelance",
-    body:"You're GHOST — freelance hacker, laptop in your bag, big rig in the safe house (west, unmarked door).\n\nTake gigs from the laptop, work them in the terminal with real commands, watch your heat, build a crew, upgrade the rig.\n\nOne problem: somebody is framing freelancers, and your handle just came up. Chapter 1 is on your laptop.\n\nNo labels here. Just traces, consequences, and options."},"street");
+    body:"You're GHOST — freelance hacker, battered laptop in your bag (it overheats; a better one is a goal, not a given), big rig in the safe house (west, unmarked door; fire escape beside it leads to the rooftop).\n\nTake gigs from the laptop, work them in the terminal with real commands, watch your heat, build a crew whose loyalty you earn, grow the rig into a serious workstation. Skills grow by doing. Reputation persists.\n\nOne problem: somebody is framing freelancers, and your handle just came up. Chapter 1 is on your laptop — and some ordinary gigs are quietly threaded into the frame-up. Notice them.\n\nNo labels here. Just traces, consequences, and options."},"street");
   requestAnimationFrame(tick);
 }
 window.GW={ get S(){return S;}, newGame:newGame, act:act, optionsFor:optionsFor,
   termCmd:termCmd, startJob:startJob, storyJob:storyJob, genBoard:genBoard,
   makeJob:makeJob, TEMPLATES:TEMPLATES, STORY:STORY, NPCS:NPCS, ACH:ACH,
-  save:save, load:load, sleep:sleep, advance:advance, draw:draw, bfs:bfs,
+  save:save, load:load, sleep:sleep, advance:advance, draw:draw, bfs:bfs, morningChecks:morningChecks,
   walkable:walkable, tileAt:tileAt, npcTarget:npcTarget, initNpcs:initNpcs,
+  skillLevel:skillLevel, standing:standing, knownFace:knownFace, crewCheck:crewCheck,
+  CLUES:CLUES, TOOLS:TOOLS, LAPTOPS:LAPTOPS, RIGS:RIGS, SKILLS:SKILLS,
   nearInteract:nearInteract, b64enc:b64enc, b64dec:b64dec, hexenc:hexenc, hexdec:hexdec, rot13:rot13,
   get npcPos(){return npcPos;}, MAPS:MAPS };
 boot();
