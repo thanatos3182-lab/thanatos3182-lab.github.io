@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>GHOSTWIRE: Freelance</title>
+<style>
+  :root { font-family: "Trebuchet MS", system-ui, sans-serif; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; background:#050b08; color:#e6f4ea; height:100%; overflow:hidden; touch-action:none; }
+  #wrap { display:flex; flex-direction:column; height:100%; max-width:960px; margin:0 auto; }
+  #hud { display:flex; gap:6px; align-items:center; padding:6px 8px; background:#0a1a10; font-size:13px; flex-wrap:wrap; border-bottom:1px solid #1c3a26; }
+  #hud h1 { font-size:14px; margin:0; color:#5df08a; text-shadow:0 0 10px #2fae5a88; letter-spacing:1px; }
+  .chip { padding:2px 8px; border-radius:10px; background:#17301f; color:#a8d8ae; font-size:12px; white-space:nowrap; }
+  .chip.warn { background:#4a3410; color:#ffd54f; } .chip.hot { background:#4a1616; color:#ff9e9e; }
+  #stage { position:relative; flex:1; display:flex; min-height:0; }
+  canvas { display:block; width:100%; height:100%; background:#08130c; image-rendering:pixelated; }
+  #prompt { position:absolute; left:50%; bottom:10px; transform:translateX(-50%); background:rgba(8,20,12,.93);
+    border:1px solid #2fae5a; color:#c9f2cf; padding:6px 14px; border-radius:999px; font-size:14px; display:none; pointer-events:none; white-space:nowrap; }
+  #controls { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px; background:#0a1a10; border-top:1px solid #1c3a26; }
+  #dpad { display:grid; grid-template-columns:44px 44px 44px; grid-template-rows:44px 44px; gap:4px; }
+  .dbtn { background:#17301f; border:1px solid #2a5c3a; border-radius:10px; color:#c9f2cf; font-size:18px;
+    display:flex; align-items:center; justify-content:center; user-select:none; cursor:pointer; }
+  .dbtn:active { background:#2fae5a; color:#fff; }
+  #dUp{grid-column:2} #dLeft{grid-column:1;grid-row:2} #dDown{grid-column:2;grid-row:2} #dRight{grid-column:3;grid-row:2}
+  #sidebtns { display:flex; flex-direction:column; gap:6px; }
+  .sbtn { padding:11px 16px; background:#17301f; border:1px solid #2fae5a; border-radius:12px; color:#e6f4ea;
+    font-size:15px; font-weight:bold; cursor:pointer; user-select:none; text-align:center; }
+  .sbtn:active { background:#2fae5a; } .sbtn.small { padding:8px 14px; font-size:13px; font-weight:normal; }
+  #overlay { position:absolute; inset:0; background:rgba(3,10,6,.95); display:none; overflow-y:auto; padding:14px; z-index:5; }
+  #overlay.show { display:block; }
+  #panel { max-width:600px; margin:0 auto; background:#0e2415; border:2px solid #2fae5a; border-radius:14px; padding:16px; box-shadow:0 0 40px #2fae5a44; }
+  #panel h2 { margin:0 0 8px; color:#5df08a; font-size:20px; }
+  #panel .body { font-size:15px; line-height:1.45; margin-bottom:12px; white-space:pre-wrap; }
+  .report { background:#081a0e; border:1px solid #2a5c3a; border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:14px; line-height:1.5; }
+  .report b { color:#ffd54f; font-weight:600; }
+  .ach { background:#2a2408; border:1px solid #ffd54f; color:#ffe9a8; border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:15px; }
+  .opt { display:block; width:100%; margin:8px 0; padding:12px; background:#17301f; color:#e6f4ea;
+    border:1px solid #2fae5a; border-radius:10px; font-size:15px; cursor:pointer; text-align:left; }
+  .opt:active { background:#2fae5a; } .opt small { display:block; color:#9fc7a5; font-size:12.5px; margin-top:2px; }
+  .opt.locked { opacity:.45; border-style:dashed; cursor:default; } .opt.locked small { color:#ffd54f; }
+  .jentry { border-bottom:1px solid #2a5c3a; padding:10px 0; font-size:14px; line-height:1.5; }
+  .jentry .jt { color:#5df08a; font-weight:bold; } .jentry .jd { color:#9fc7a5; font-size:12px; }
+  #term { background:#020604; border:1px solid #2fae5a; border-radius:10px; padding:10px; margin-bottom:10px;
+    font-family:"Courier New",monospace; font-size:13.5px; line-height:1.5; color:#7dff9e; height:300px; overflow-y:auto; white-space:pre-wrap; word-break:break-word; }
+  #term .sys { color:#ffd54f; } #term .teach { color:#8fd0ff; } #term .bad { color:#ff9e9e; }
+  #termRow { display:flex; gap:6px; margin-bottom:8px; }
+  #termIn { flex:1; background:#020604; border:1px solid #2fae5a; border-radius:8px; color:#7dff9e;
+    font-family:"Courier New",monospace; font-size:15px; padding:10px; outline:none; min-width:0; }
+  #termGo { background:#17301f; border:1px solid #2fae5a; color:#e6f4ea; border-radius:8px; padding:10px 16px; font-size:15px; cursor:pointer; }
+  .qbtn { display:inline-block; margin:3px 3px 3px 0; padding:7px 10px; background:#10281a; border:1px solid #2a5c3a;
+    border-radius:999px; color:#a8d8ae; font-family:"Courier New",monospace; font-size:12.5px; cursor:pointer; }
+  .qbtn:active { background:#2fae5a; color:#fff; }
+  #footer { padding:4px 10px; font-size:11.5px; color:#8fb896; background:#06120a; text-align:center; }
+  #footer b { color:#ffd54f; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud">
+    <h1>GHOSTWIRE</h1>
+    <span class="chip" id="hDay">Day 1 · 09:00</span>
+    <span class="chip" id="hMoney">$120</span>
+    <span class="chip" id="hEnergy">Energy 100</span>
+    <span class="chip" id="hHeat">Heat 0</span>
+    <span class="chip" id="hRep">Rep 0</span>
+    <span class="chip warn" id="hJob" style="display:none"></span>
+  </div>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="prompt"></div>
+    <div id="overlay"><div id="panel">
+      <h2 id="pTitle"></h2>
+      <div class="body" id="pBody"></div>
+      <div id="pExtra"></div>
+      <div id="pOpts"></div>
+    </div></div>
+  </div>
+  <div id="controls">
+    <div id="dpad">
+      <div class="dbtn" id="dUp">&#9650;</div><div class="dbtn" id="dLeft">&#9664;</div>
+      <div class="dbtn" id="dDown">&#9660;</div><div class="dbtn" id="dRight">&#9654;</div>
+    </div>
+    <div id="sidebtns">
+      <div class="sbtn" id="bLaptop">💻 Laptop</div>
+      <div class="sbtn small" id="bAct">Look around</div>
+      <div class="sbtn small" id="bJournal">Journal</div>
+    </div>
+  </div>
+  <div id="footer">Fiction + real skills — every target here is made up; the commands and the defensive thinking are the real thing. · No labels. Just traces, consequences, and options.</div>
+</div>
+<script>
+"use strict";
+/* ============================================================
+   GHOSTWIRE: Freelance — v0.1
+   Top-down open-world hacker life sim. Laptop in your bag,
+   big rig in the safe house, freelance jobs worked in a real
+   command terminal, crew you can team up with, heat you can
+   cool, and Chapter 1: somebody is framing freelancers.
+   No moral labels: actions, traces, consequences, options,
+   repair. Logic lives in window.GW for the headless harness.
+   ============================================================ */
+var SAVE_KEY = "ghostwireV01";
+var RENT = 100; // safe house, every 7 days
+
+var NPCS = {
+  mara:  { name:"Mara",  role:"lockpick — doors fear her",        crew:"lockpick", color:"#f48fb1", hair:"#3a2a4a", hat:"cap" },
+  dex:   { name:"Dex",   role:"driver — knows every alley",       crew:"driver",   color:"#4fc3f7", hair:"#1a1a1a", hat:"flat" },
+  vex:   { name:"Vex",   role:"social engineer — talks past anyone", crew:"social", color:"#ba68c8", hair:"#c2185b", hat:"none" },
+  pale:  { name:"Mr. Pale", role:"fixer — offers dirty work, clean suits", color:"#cfd8dc", hair:"#eceff1", hat:"none" },
+  sable: { name:"Sable", role:"rival freelancer — maybe worse",   color:"#e57373", hair:"#212121", hat:"hood" },
+  ivy:   { name:"Ivy",   role:"runs Circuit & Vine electronics",  color:"#81c784", hair:"#2e7d32", hat:"none" },
+  noor:  { name:"Noor",  role:"runs the Static internet café",    color:"#ffb74d", hair:"#4e342e", hat:"none" },
+  june:  { name:"June",  role:"diner waitress, hears everything", color:"#fff176", hair:"#6d4c41", hat:"bun" },
+  reyes: { name:"Officer Reyes", role:"district patrol",          color:"#5c6bc0", hair:"#263238", hat:"cap" }
+};
+var ACH = {
+  firstGig:  { title:"FIRST GIG", desc:"Client paid, nobody knocked. The freelance life begins." },
+  cleanExit: { title:"CLEAN EXIT", desc:"Finished a job with zero traces. A ghost would take notes." },
+  ghost:     { title:"GHOST", desc:"Worked a whole job from the café and nobody saw a thing." },
+  crewAll:   { title:"CREW ASSEMBLED", desc:"Lockpick, driver, social engineer. That's not a crew, that's a heist waiting for a date." },
+  rigged:    { title:"RIGGED UP", desc:"The safe-house rig grew teeth. Monitors: many. Regrets: none." },
+  story1:    { title:"NOT MY HANDLE", desc:"Chapter 1 cleared — for now. Somebody out there is still wearing your name." },
+  layLow:    { title:"LAY LOW", desc:"Heat cooled the slow way: patience, clean work, no shortcuts." },
+  bigScore:  { title:"BIG SCORE", desc:"A crew job, a fat payout, and everybody walked away." }
+};
+var TOOLS = {
+  wordlist: { name:"Pro wordlist", price:180, desc:"Crack steps hit harder — password jobs pay +25%." },
+  spoofkit: { name:"Spoof kit", price:220, desc:"Spoof steps leave half the traces." },
+  scrubber: { name:"Signal scrubber", price:260, desc:"Every job leaves 2 fewer traces. Your router loves you." }
+};
+var LAPTOPS = [null,
+  { name:"Battered laptop", price:0 },
+  { name:"Slimbook Pro", price:300 },
+  { name:"Ghostbook X", price:750 }];
+var RIGS = [null,
+  { name:"Desk rig (3 monitors)", price:0 },
+  { name:"Wall rig (6 monitors)", price:450 },
+  { name:"The Cathedral (9 monitors)", price:1000 }];
+
+function freshState() {
+  return {
+    day:1, hour:9, money:120, energy:100, heat:0, rep:0, tracesTotal:0,
+    laptopTier:1, rigTier:1, tools:{}, trust:{mara:20,dex:20,vex:20,pale:30,sable:10,ivy:40,noor:40,june:40,reyes:0},
+    crew:{mara:false,dex:false,vex:false}, crewHired:null,
+    story:0, jobsDone:0, cleanStreak:0, ach:{}, journal:[], seed:987654321,
+    map:"town", px:0, py:0, dir:"down", rentDueDay:7, rentOwed:0,
+    board:[], boardDay:0, activeJob:null, laidLow:false, started:true
+  };
+}
+var S = freshState();
+function rng() { S.seed = (S.seed * 1103515245 + 12345) % 2147483648; return S.seed / 2147483648; }
+function ri(a,b){ return a + Math.floor(rng()*(b-a+1)); }
+function pick(arr){ return arr[Math.floor(rng()*arr.length)%arr.length]; }
+function clamp(n,lo,hi){ return Math.max(lo,Math.min(hi,n)); }
+function fmtHour(h){ var hh=Math.floor(h)%24, mm=Math.floor((h%1)*60); return (hh<10?"0":"")+hh+":"+(mm<10?"0":"")+mm; }
+function bumpHeat(d){ S.heat = clamp(S.heat+d,0,100); }
+function bumpTrust(who,d){ S.trust[who]=clamp((S.trust[who]||0)+d,0,100); }
+function report(title,what,why,cost,options,repair){
+  S.journal.unshift({day:S.day,hour:S.hour,title:title,what:what,why:why,cost:cost,options:options,repair:repair});
+  if (S.journal.length>80) S.journal.length=80;
+}
+function note(title,what){ report(title,what,"","","",""); }
+function unlock(id){ if(!S.ach[id]){ S.ach[id]=true; return ACH[id]; } return null; }
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ var raw=localStorage.getItem(SAVE_KEY); if(!raw) return false;
+  var d=JSON.parse(raw), f=freshState(); for(var k in f) if(d[k]!==undefined) f[k]=d[k]; S=f; return true; }catch(e){ return false; } }
+function hasSave(){ try{ return !!localStorage.getItem(SAVE_KEY); }catch(e){ return false; } }
+function newGame(){ S=freshState(); placePlayerStart(); genBoard(); save(); }
+/* ---------- encoders (real ones — the skills are the point) ---------- */
+var B64="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+function b64enc(s){ var o="",i; for(i=0;i<s.length;i+=3){ var a=s.charCodeAt(i),b=i+1<s.length?s.charCodeAt(i+1):0,c=i+2<s.length?s.charCodeAt(i+2):0;
+  o+=B64[a>>2]+B64[((a&3)<<4)|(b>>4)]+(i+1<s.length?B64[((b&15)<<2)|(c>>6)]:"=")+(i+2<s.length?B64[c&63]:"="); } return o; }
+function b64dec(s){ s=s.replace(/[^A-Za-z0-9+/]/g,""); var o="",i; for(i=0;i<s.length;i+=4){
+  var a=B64.indexOf(s[i]),b=B64.indexOf(s[i+1]),c=B64.indexOf(s[i+2]),d=B64.indexOf(s[i+3]);
+  o+=String.fromCharCode((a<<2)|(b>>4)); if(c>=0&&s[i+2]!==undefined)o+=String.fromCharCode(((b&15)<<4)|(c>>2));
+  if(d>=0&&s[i+3]!==undefined)o+=String.fromCharCode(((c&3)<<6)|d); } return o; }
+function hexenc(s){ var o=""; for(var i=0;i<s.length;i++){ var h=s.charCodeAt(i).toString(16); o+=(h.length<2?"0":"")+h; } return o; }
+function hexdec(s){ s=s.replace(/[^0-9a-fA-F]/g,""); var o=""; for(var i=0;i+1<s.length;i+=2) o+=String.fromCharCode(parseInt(s.substr(i,2),16)); return o; }
+function rot13(s){ return s.replace(/[a-zA-Z]/g,function(c){ var b=c<="Z"?65:97; return String.fromCharCode((c.charCodeAt(0)-b+13)%26+b); }); }
+
+/* ---------- jobs: templates with real command steps ---------- */
+/* step: {cmd:"scan", arg:"host" (substring, optional), out, teach, hint} */
+var CLIENTS=["a nervous accountant","a food-truck owner","a landlord with a grudge","a wedding DJ","a night-shift nurse","a pawnbroker's cousin","a retired teacher","a streamer with 40 followers"];
+var HOSTS=["mail.holloway-legal.test","nas.backroom-deli.test","cam.lot7-parking.test","vpn.meridian-clinic.test","files.ortiz-auto.test","iot.smartfridge-88.test"];
+function ip(){ return "10."+ri(0,40)+"."+ri(0,200)+"."+ri(2,250); }
+var TEMPLATES = [
+ { id:"password", tier:1, title:"Recover my password", clean:false,
+   brief:function(j){ return "Client locked themselves out of "+j.host+". Recover the password, hand it over, no drama."; },
+   make:function(j){ j.pw=pick(["sunflower7","correct-horse","tigerlily99","brasskey42","midnight-ramen"]);
+     j.steps=[
+      {cmd:"scan",arg:j.host,out:"scan "+j.host+"\n  22/tcp ssh   443/tcp https   8080/tcp admin-panel\n  One door is the admin panel. Doors have locks; locks have habits.",teach:"Defenders watch scan traffic first — a scan is a knock that echoes. In real life, only scan systems you own or are hired to test.",hint:"Try: scan "+j.host},
+      {cmd:"probe",arg:"8080",out:"probe 8080\n  admin-panel v2.1 — login form, no rate limit, password hint field ENABLED.\n  Hint on file: 'the usual one, with a number'.",teach:"No rate limit + hints = an invitation. Defenders fix this with lockouts and MFA.",hint:"Try: probe 8080"},
+      {cmd:"crack",arg:"",out:"crack --wordlist\n  trying common patterns... match found.\n  PASSWORD: "+j.pw,teach:"Wordlist attacks work because humans reuse patterns. Long unique passphrases + a password manager end this whole genre.",hint:"Try: crack"} ]; } },
+ { id:"trace", tier:1, title:"Trace the scammer", clean:true,
+   brief:function(j){ return "Someone is scamming "+j.client+"'s customers from a lookalike address. Find where the mail really comes from."; },
+   make:function(j){ j.ip=ip(); j.steps=[
+      {cmd:"grep",arg:"headers",out:"grep headers inbox.mbox\n  Received: from mail.lookalike.test ("+j.ip+")\n  SPF: FAIL   DKIM: none   DMARC: none",teach:"Email headers are the envelope's fingerprints. SPF/DKIM/DMARC failures are how defenders spot spoofed mail.",hint:"Try: grep headers"},
+      {cmd:"probe",arg:j.ip,out:"probe "+j.ip+"\n  Host answers. One mailbox, hundreds of sent scams, sloppy banner: 'bulk-sender-7'.",teach:"Tracing is mostly reading carefully. The scammer left the return address on every envelope.",hint:"Try: probe "+j.ip},
+      {cmd:"report",arg:"",out:"report "+j.ip+"\n  Evidence bundle sent to the host's abuse desk. Mailbox frozen within the hour.",teach:"The defensive move: report with headers attached. Abuse desks act on evidence, not vibes.",hint:"Try: report"} ]; } },
+ { id:"locked", tier:1, title:"Open the locked account", clean:false,
+   brief:function(j){ return j.client+" swears the account on "+j.host+" is theirs. The recovery email is dead. Get them back in."; },
+   make:function(j){ j.code=""+ri(1000,9999); j.steps=[
+      {cmd:"scan",arg:j.host,out:"scan "+j.host+"\n  443/tcp https — account portal, recovery flow present.",teach:"Recovery flows are the side door of every account. Defenders audit them as hard as the front door.",hint:"Try: scan "+j.host},
+      {cmd:"grep",arg:"recovery",out:"grep recovery portal.js\n  // recovery code emailed, ALSO logged for debugging (oops)\n  last code issued: "+j.code,teach:"Debug logs in production: a classic. If it is logged, it leaks. Defenders scrub logs like crime scenes.",hint:"Try: grep recovery"},
+      {cmd:"login",arg:j.code,out:"login --code "+j.code+"\n  Welcome back. Account recovered, password reset link sent to the client.",teach:"One-time codes only protect you if they stay one-time and secret.",hint:"Try: login "+j.code} ]; } },
+ { id:"camera", tier:2, crew:"vex", title:"Wipe the camera feed", clean:false,
+   brief:function(j){ return "A feed on "+j.host+" caught something it shouldn't. Vex can talk the guard away from the desk — you wipe the footage."; },
+   make:function(j){ j.steps=[
+      {cmd:"scan",arg:j.host,out:"scan "+j.host+"\n  554/tcp rtsp   80/tcp dvr-admin   (default creds warning in banner!)",teach:"Default credentials on cameras are an epidemic. Defenders change them on day one.",hint:"Try: scan "+j.host},
+      {cmd:"login",arg:"admin",out:"login admin\n  In. DVR panel open. Vex is telling the guard a story about a lost wedding ring. It is working.",teach:"Social engineering opens doors technology can't. Train people, verify callers, slow down.",hint:"Try: login admin"},
+      {cmd:"wipe",arg:"feed",out:"wipe feed --last 2h\n  Footage replaced with a loop of an empty lot. A pigeon stars in it. Oscar-worthy.",teach:"Tamper-evident storage and off-site backups are how defenders make wipes pointless.",hint:"Try: wipe feed"} ]; } },
+ { id:"deaddrop", tier:1, title:"Decode the dead drop", clean:true,
+   brief:function(j){ return "A message was left for "+j.client+" in three layers of encoding. Peel it."; },
+   make:function(j){ j.msg=pick(["meet at the static cafe","the ledger moves friday","trust no handle but your own","the pigeons know everything"]);
+     j.enc=b64enc(hexenc(rot13(j.msg)));
+     j.steps=[
+      {cmd:"decode",arg:"base64",out:"decode base64\n  "+hexenc(rot13(j.msg))+"\n  Hex. One layer down.",teach:"Base64 is encoding, not encryption — it hides nothing from anyone who recognises it.",hint:"Try: decode base64 "+j.enc},
+      {cmd:"decode",arg:"hex",out:"decode hex\n  "+rot13(j.msg)+"\n  Letters, but wrong. A Caesar shift, probably 13.",teach:"Hex is just bytes wearing a costume. Layered encoding slows down the curious, not the determined.",hint:"Try: decode hex <that hex>"},
+      {cmd:"decode",arg:"rot13",out:"decode rot13\n  \""+j.msg+"\"\n  Message delivered to the client. They went quiet, then paid double-speed.",teach:"ROT13 is a puzzle, not a lock. Real secrecy needs real encryption with a key.",hint:"Try: decode rot13 <that text>"} ]; } },
+ { id:"phonehome", tier:2, crew:"mara", title:"What's phoning home?", clean:true,
+   brief:function(j){ return j.client+"'s office network whispers to somewhere at 3am. Mara gets you into the wiring closet; you find the whisperer."; },
+   make:function(j){ j.ip=ip(); j.steps=[
+      {cmd:"scan",arg:"lan",out:"scan lan\n  14 devices. 13 boring. 1 mystery box under the floor, blinking like it pays rent.",teach:"Asset inventory is defence 101: you cannot protect devices you don't know exist.",hint:"Try: scan lan"},
+      {cmd:"grep",arg:"traffic",out:"grep traffic flows.log\n  03:00  mystery-box -> "+j.ip+"  2.1 MB up, every night, like clockwork.",teach:"Egress monitoring catches what firewalls miss: data leaving at odd hours to odd places.",hint:"Try: grep traffic"},
+      {cmd:"block",arg:j.ip,out:"block "+j.ip+"\n  Whispering stopped. Mara pockets the mystery box 'for the museum'. Client sleeps better.",teach:"Block, then investigate. Containment first, curiosity second.",hint:"Try: block "+j.ip} ]; } },
+ { id:"audit", tier:1, title:"Small-business security audit", clean:true,
+   brief:function(j){ return "Honest work: check "+j.host+" for holes before somebody less friendly does. Slow, clean, cools your name down."; },
+   make:function(j){ j.steps=[
+      {cmd:"scan",arg:j.host,out:"scan "+j.host+"\n  Open ports listed, versions noted. Two services are old enough to vote.",teach:"Patching is unglamorous and stops most real attacks. Boring wins.",hint:"Try: scan "+j.host},
+      {cmd:"probe",arg:"",out:"probe\n  Findings: default creds on one panel, no MFA anywhere, backups untested since spring.",teach:"An audit is a mirror. Most organisations need one held up kindly.",hint:"Try: probe"},
+      {cmd:"report",arg:"",out:"report --client\n  Plain-language report delivered. Client: 'So the password is just... password?' Yes. Yes it was.",teach:"Reports people understand get fixed. Reports full of jargon get filed.",hint:"Try: report"} ]; } },
+ { id:"getaway", tier:2, crew:"dex", title:"The rolling office", clean:false,
+   brief:function(j){ return "A laptop full of evidence rides in a courier van. Dex drives parallel; you pull the files from "+j.host+" mid-route."; },
+   make:function(j){ j.steps=[
+      {cmd:"scan",arg:j.host,out:"scan "+j.host+"\n  Van hotspot found. Dex: 'I can hold this speed all day. Probably.'",teach:"Moving targets still leak signals. Defenders encrypt in transit, always.",hint:"Try: scan "+j.host},
+      {cmd:"spoof",arg:"",out:"spoof --courier\n  The van's tablet now believes you are the depot. The depot believes nothing; it is a building.",teach:"Spoofing works where nothing verifies identity. Mutual authentication kills it.",hint:"Try: spoof"},
+      {cmd:"download",arg:"evidence",out:"download evidence.zip\n  Got it. Dex takes the long way home, whistling. Nobody follows.",teach:"Exfiltration is the moment defenders watch for: big transfers, odd hours, odd places.",hint:"Try: download evidence"} ]; } }
+];
+function makeJob(tpl, storyIdx){
+  var j={ tpl:tpl.id, title:tpl.title, tier:tpl.tier, clean:!!tpl.clean, crew:tpl.crew||null,
+    client:pick(CLIENTS), host:pick(HOSTS), story:(storyIdx===undefined?null:storyIdx) };
+  tpl.make(j);
+  j.pay = tpl.tier===2 ? ri(280,420) : ri(80,170);
+  if (j.clean && tpl.id==="audit") j.pay=ri(60,100);
+  j.brief = tpl.brief(j);
+  j.step=0; j.traces=0; j.wiped=false; j.where=null; j.hints=0;
+  return j;
+}
+function genBoard(){
+  S.board=[]; S.boardDay=S.day;
+  var pool=TEMPLATES.filter(function(t){ return t.tier===1 || S.rep>=3; });
+  for(var i=0;i<4;i++){ var t=pool[Math.floor(rng()*pool.length)%pool.length]; S.board.push(makeJob(t)); }
+  // guarantee one clean gig so there's always a way back
+  if(!S.board.some(function(j){return j.clean;})) S.board[0]=makeJob(TEMPLATES[6]);
+}
+function boardFresh(){ if(S.boardDay!==S.day || !S.board.length) genBoard(); }
+
+/* ---------- story chapter 1 ---------- */
+var STORY = [
+ { title:"Chapter 1.1 — Not My Handle", where:"any",
+   brief:"A message with no sender: 'Nice work on the Meridian job, GHOST.' You never touched Meridian. Somebody is wearing your handle. The message is encoded — peel it.",
+   make:function(j){ j.msg="they pay in your name ghost"; j.enc=b64enc(rot13(j.msg));
+     j.steps=[
+      {cmd:"decode",arg:"base64",out:"decode base64\n  "+rot13(j.msg),teach:"Encoding is a costume. Whoever sent this wanted it found by someone who reads costumes.",hint:"Try: decode base64 "+j.enc},
+      {cmd:"decode",arg:"rot13",out:"decode rot13\n  \""+j.msg+"\"\n  Paid in your name. Framed in your handle. Somebody is building you a reputation you didn't earn — the dangerous kind.",teach:"Attribution is evidence, not vibes. Defenders (and detectives) follow artefacts, not handles.",hint:"Try: decode rot13 <that text>"} ]; } },
+ { title:"Chapter 1.2 — Follow the Money", where:"any",
+   brief:"The fake-you got paid through a drop account. Grep the leaked ledger Mr. Pale 'found' and trace where the money actually went.",
+   make:function(j){ j.ip=ip(); j.steps=[
+      {cmd:"grep",arg:"ghost",out:"grep -i ghost ledger.csv\n  3 payments to 'GHOST' — all forwarded within minutes to "+j.ip+". You never saw a cent.",teach:"Follow the money is not a cliché, it's a method. Logs remember what people deny.",hint:"Try: grep ghost"},
+      {cmd:"probe",arg:j.ip,out:"probe "+j.ip+"\n  A relay. Behind it, a familiar signature in the banner: 'sable-relay-3'. Sable. Of course it's Sable. Or somebody wants you to think so.",teach:"Banners lie too. One artefact is a lead; two independent artefacts are evidence.",hint:"Try: probe "+j.ip} ]; } },
+ { title:"Chapter 1.3 — Coffee with Sable", where:"diner",
+   brief:"Sable agrees to meet at the diner. June keeps the coffee coming and the ears open. Talk first — then check the diner's camera box, because somebody has been watching the watchers.",
+   make:function(j){ j.steps=[
+      {cmd:"scan",arg:"diner-cam",out:"scan diner-cam.test\n  Camera box answers. Somebody else is logged in. Right now. Watching this table.",teach:"Cameras with default creds watch for whoever asks. Change the password, segment the network.",hint:"Try: scan diner-cam"},
+      {cmd:"grep",arg:"sessions",out:"grep sessions cam.log\n  Active session from a relay — 'sable-relay-3' again. Sable goes pale: 'That's not mine. Somebody's wearing BOTH of us.'",teach:"Shared infrastructure cuts both ways: the framer is framing the framer-shaped suspect too.",hint:"Try: grep sessions"} ]; } },
+ { title:"Chapter 1.4 — Clear the Name", where:"rig",
+   brief:"The planted evidence sits on a drop server, timed to 'discover' itself tomorrow. From the big rig, with whoever you've got beside you, pull it apart and leave the truth instead.",
+   make:function(j){ j.steps=[
+      {cmd:"scan",arg:"drop",out:"scan drop.meridian-evidence.test\n  The planted files, gift-wrapped with your handle. Sloppy timestamps: created BEFORE the 'jobs' they supposedly prove.",teach:"Timestamps are testimony. Inconsistent metadata is how planted evidence unravels.",hint:"Try: scan drop"},
+      {cmd:"grep",arg:"timestamps",out:"grep timestamps evidence/\n  Every file born in the same 40 seconds. A frame job, assembly-line style. You copy the proof, hash it, timestamp it properly.",teach:"Hashing evidence preserves it. Chain of custody is what turns files into facts.",hint:"Try: grep timestamps"},
+      {cmd:"wipe",arg:"planted",out:"wipe planted --leave-proof\n  Planted files gone. In their place: the timestamp proof and a note. 'Nice try. — the actual GHOST'\n  By morning, the Meridian story collapses. Your handle is yours again. But somebody out there just learned you noticed...",teach:"The best defence is evidence handled well. Chapter 2 is out there, wearing somebody else's name.",hint:"Try: wipe planted"} ]; } }
+];
+function storyJob(){
+  if (S.story>=STORY.length) return null;
+  var st=STORY[S.story];
+  var j={ tpl:"story"+S.story, title:st.title, tier:1, clean:true, crew:null, story:S.story,
+    client:"yourself", host:"—", brief:st.brief, pay:0, step:0, traces:0, wiped:false, where:null, hints:0, whereReq:st.where };
+  st.make(j); return j;
+}
+/* ---------- terminal engine ---------- */
+var TERM_CMDS=["scan","probe","grep","decode","crack","login","spoof","wipe","block","report","download","help","hint","disconnect"];
+function jobWhere(){
+  // where is the player working from right now?
+  if (S.map==="safehouse") return "rig";
+  if (S.map==="cafe") return "cafe";
+  return "laptop";
+}
+function startJob(job, where){
+  job.where = where || jobWhere();
+  job.step=0; job.traces=0; job.wiped=false; job.hints=0;
+  S.activeJob=job; save();
+  return job;
+}
+function termHelp(){
+  return "Commands: scan <host> · probe [port|ip] · grep <word> · decode base64|hex|rot13 <data> · crack · login [code] · spoof · wipe [logs|feed|planted] · block <ip> · report · download <file> · hint · disconnect\n"+
+    "Finish the job's steps, then disconnect. Optional but wise: 'wipe logs' before you disconnect — traces are how heat finds you.";
+}
+function traceCost(job, step){
+  var t = job.clean ? 0 : 2;
+  if (step && step.cmd==="spoof" && S.tools.spoofkit) t=Math.ceil(t/2);
+  if (job.where==="rig") t=Math.max(0,t-1);            // rig routes through your own scrubbed setup
+  if (job.where==="laptop" && S.laptopTier>=2) t=Math.max(0,t-1);
+  if (job.where==="cafe") t=0;                          // anonymous terminal — but eyes, see below
+  if (S.tools.scrubber) t=Math.max(0,t-2);
+  return t;
+}
+function termCmd(raw){
+  var job=S.activeJob;
+  if(!job) return {out:"No active job. Open the laptop and take a gig first.", done:false};
+  var line=String(raw||"").trim().toLowerCase();
+  if(!line) return {out:"", done:false};
+  var parts=line.split(/\s+/), verb=parts[0];
+  if(verb==="help") return {out:termHelp(), done:false};
+  if(verb==="hint"){ job.hints++; var st=job.steps[job.step];
+    return {out: st? ("Hint: "+st.hint) : "All steps done. 'wipe logs' if you want it clean, then 'disconnect'.", done:false}; }
+  if(verb==="wipe" && parts[1]==="logs"){
+    if(job.wiped) return {out:"Logs already wiped. Twice is just vanity.", done:false};
+    job.wiped=true; job.traces=Math.max(0,job.traces-3);
+    return {out:"wipe logs\n  Session logs scrubbed. Traces on this job: "+job.traces+".", teach:"Defenders ship logs off-box in real time precisely so this trick fails. Centralised logging is a seatbelt.", done:false};
+  }
+  if(verb==="disconnect"){
+    if(job.step<job.steps.length)
+      return {out:"Disconnect now and the job's unfinished — no pay, and the client remembers. Finish the steps first (or type 'abort' to walk away).", done:false, bad:true};
+    return finishJob(job);
+  }
+  if(verb==="abort"){
+    S.activeJob=null; bumpHeat(job.traces); save();
+    return {out:"You walk away mid-job. No pay. The traces you left ("+job.traces+") still count.", done:true, aborted:true};
+  }
+  var step=job.steps[job.step];
+  if(!step) return {out:"Job's done. 'wipe logs' for cleanliness, 'disconnect' to get paid.", done:false};
+  var argOk = !step.arg || line.indexOf(step.arg.toLowerCase())>=0;
+  if(verb===step.cmd && argOk){
+    job.step++; job.traces+=traceCost(job,step);
+    var res={out:step.out, teach:step.teach, done:false, stepDone:true};
+    if(job.step>=job.steps.length) res.out+="\n\n[Objective complete. 'wipe logs' then 'disconnect' — or just disconnect and live dangerously.]";
+    save(); return res;
+  }
+  if(verb===step.cmd && !argOk)
+    return {out:"Right tool, wrong target. "+step.hint, done:false, bad:true};
+  if(TERM_CMDS.indexOf(verb)<0)
+    return {out:"Unknown command '"+verb+"'. Type 'help' for the toolkit.", done:false, bad:true};
+  return {out:"That doesn't move this job forward. "+step.hint, done:false, bad:true};
+}
+function finishJob(job){
+  var achs=[], lines=[];
+  var pay=job.pay;
+  if(job.tpl==="password" && S.tools.wordlist) pay=Math.round(pay*1.25);
+  var cut=0;
+  if(S.crewHired && job.crew===S.crewHired){ cut=Math.round(pay*0.2); bumpTrust(S.crewHired,6); }
+  else if(job.crew && S.crew[job.crew]){ cut=Math.round(pay*0.2); bumpTrust(job.crew,6); }
+  pay-=cut;
+  // café witness risk: anonymous, but people watch
+  var witnessed=false;
+  if(job.where==="cafe" && !job.clean && rng()<0.35) witnessed=true;
+  var heatGain=job.traces + (witnessed?12:0);
+  bumpHeat(heatGain); S.tracesTotal+=job.traces;
+  S.money+=pay; S.jobsDone++; S.rep+= job.tier===2?2:1;
+  if(job.clean){ bumpHeat(-6); S.cleanStreak++; if(S.cleanStreak>=3){ var a=unlock("layLow"); if(a)achs.push(a); } }
+  else S.cleanStreak=0;
+  var hours = job.where==="rig" ? 1 : 2;   // the big rig is faster
+  if(S.rigTier>=2 && job.where==="rig") hours=0.5;
+  advance(hours, 12);
+  var a1=unlock("firstGig"); if(a1&&job.story===null)achs.push(a1);
+  if(job.traces===0 && !job.clean){ var a2=unlock("cleanExit"); if(a2)achs.push(a2); }
+  if(job.where==="cafe" && !witnessed && !job.clean){ var a3=unlock("ghost"); if(a3)achs.push(a3); }
+  if(job.tier===2 && pay>=250){ var a4=unlock("bigScore"); if(a4)achs.push(a4); }
+  if(job.story!==null && job.story!==undefined){
+    S.story=job.story+1;
+    if(S.story>=STORY.length){ var a5=unlock("story1"); if(a5)achs.push(a5); }
+    lines.push("Story beat cleared. "+(S.story<STORY.length?"The next thread is on your laptop when you're ready.":"Chapter 1 done. Somebody out there is still wearing names — Chapter 2 hook planted."));
+  }
+  report(job.title,
+    "Job finished from the "+(job.where==="rig"?"safe-house rig":job.where==="cafe"?"café terminal":"laptop")+". Paid $"+pay+(cut?" (crew cut $"+cut+")":"")+".",
+    job.traces? "You left "+job.traces+" trace(s)"+(job.wiped?" even after wiping logs":" — no log wipe")+(witnessed?"; somebody at the café was watching over your shoulder":"")+"."
+              : "Zero traces. Clean work"+(job.clean?" — and clean work cools your name":"")+".",
+    heatGain? "Heat +"+heatGain+" (now "+S.heat+")." : "No heat gained.",
+    "Take another gig, upgrade gear at Circuit & Vine, meet the crew, or lay low.",
+    heatGain? "Clean audit work, sleep, or burn the laptop cools heat. Traces fade; labels don't stick here." : "Nothing to repair. Keep it that way.");
+  S.activeJob=null; S.crewHired=null;
+  // remove from board if it came from there
+  S.board=S.board.filter(function(b){ return b!==job; });
+  save();
+  lines.unshift("DISCONNECTED. $"+pay+" lands in your wallet."+(cut?" Crew cut $"+cut+" paid with a nod.":""));
+  if(witnessed) lines.push("A guy at the café watched your screen a little too long. Heat +12. The café is anonymous, not invisible.");
+  if(heatGain) lines.push("Heat is now "+S.heat+"."+(S.heat>=60?" Officer Reyes is actively looking. Lay low, clean work, or burn the laptop.":""));
+  return {out:lines.join("\n"), done:true, paid:pay, achs:achs};
+}
+
+/* ---------- time ---------- */
+function advance(hours, energyCost){
+  S.hour+=hours; S.energy=clamp(S.energy-(energyCost||0),0,100);
+  while(S.hour>=24){ S.hour-=24; S.day++; morningChecks(); }
+  if(S.energy<=0){ S.energy=25; S.hour=Math.min(23,S.hour+3); note("Ran on empty","You dozed off wherever you were. Energy partly back, dignity mostly intact."); }
+}
+function morningChecks(){
+  bumpHeat(-4); // yesterday's traces fade a little
+  if(S.day>=S.rentDueDay){ S.rentOwed+=RENT; S.rentDueDay+=7;
+    report("Safe-house rent due","$"+RENT+" owed for the safe house.","Landlords, even the quiet kind, keep calendars.","Owed: $"+S.rentOwed+".","Pay from the laptop, or earn first — the door stays yours while you sort it.","Pay it down any time; no eviction spiral here, just a debt with a face."); }
+  genBoard();
+}
+function sleep(){
+  var wasHot=S.heat>=50;
+  S.day++; S.hour=8; S.energy=100; bumpHeat(wasHot?-14:-8);
+  morningChecks(); save();
+  return {title:"Morning, Day "+S.day, body:"You sleep behind three locks and a monitor's glow. Heat cools to "+S.heat+". New gigs are on the board."+(S.rentOwed?" Rent owed: $"+S.rentOwed+".":"")};
+}
+
+/* ---------- options & actions ---------- */
+function opt(id,label,desc,locked,lockReason){ return {id:id,label:label,desc:desc||"",locked:!!locked,lockReason:lockReason||""}; }
+function crewReady(c){ return S.crew[c]; }
+function optionsFor(ctx){
+  boardFresh();
+  var o=[];
+  if(ctx==="laptop"){
+    o.push(opt("board","📋 Job board","Freelance gigs from clients. Real commands, real pay."));
+    var sj=storyJob();
+    if(sj) o.push(opt("story","🧵 "+sj.title, sj.brief));
+    o.push(opt("wallet","👛 Wallet & heat","$"+S.money+" · Heat "+S.heat+" · Rep "+S.rep+(S.rentOwed?" · Rent owed $"+S.rentOwed:"")));
+    if(S.rentOwed) o.push(opt("payrent","Pay safe-house rent ($"+S.rentOwed+")","Keep the quiet landlord quiet.", S.money<S.rentOwed, "Need $"+S.rentOwed+" — take a gig first."));
+    o.push(opt("burn","🔥 Burn the laptop ($150)","New machine, fresh start: heat −40. The old one becomes modern art.", S.money<150||S.heat<10, S.heat<10?"Heat's already low. Save the money.":"Need $150."));
+    o.push(opt("laylow","🌙 Lay low a day","No gigs, no traces. Heat −20, costs a day.", false));
+    o.push(opt("people","👥 People","Crew, fixer, rival — where they are and how they feel about you."));
+  }
+  else if(ctx==="board"){
+    S.board.forEach(function(j,i){
+      var lock = j.crew && !crewReady(j.crew);
+      o.push(opt("takejob:"+i, (j.clean?"🧹 ":"💻 ")+j.title+" — $"+j.pay,
+        j.brief+(j.crew?" Needs "+NPCS[j.crew].name+" ("+NPCS[j.crew].role.split(" —")[0]+") on crew.":""),
+        lock, j.crew ? "Recruit "+NPCS[j.crew].name+" first — find them in the district." : ""));
+    });
+    o.push(opt("back","← Back",""));
+  }
+  else if(ctx==="safehouse"){
+    o.push(opt("rig","🖥️ Work the big rig","Jobs from here are faster and leave fewer traces. Board + story, big screens."));
+    o.push(opt("sleep","🛏️ Sleep","New day, heat cools, fresh gigs."));
+    o.push(opt("coffee","☕ Coffee & stare at monitors","Energy +20. The monitors stare back, supportively."));
+  }
+  else if(ctx==="cafe"){
+    o.push(opt("cafejob","⌨️ Use a café terminal","Anonymous — jobs leave no traces here. But people watch screens. Ghosts are made and spotted here."));
+    o.push(opt("noor","Talk to Noor","She sees everyone's screen and judges no one. Mostly."));
+    o.push(opt("cafedrink","Buy a coffee ($6)","Energy +25.", S.money<6, "Broke. The water is free and Noor pretends not to notice."));
+  }
+  else if(ctx==="shop"){
+    o.push(opt("ivy","Talk to Ivy","Gear, gossip, and strong opinions about cable management."));
+    if(S.laptopTier<3) o.push(opt("buylaptop","💻 "+LAPTOPS[S.laptopTier+1].name+" ($"+LAPTOPS[S.laptopTier+1].price+")","Better laptop: café/laptop jobs leave 1 fewer trace.", S.money<LAPTOPS[S.laptopTier+1].price,"Need $"+LAPTOPS[S.laptopTier+1].price+"."));
+    if(S.rigTier<3) o.push(opt("buyrig","🖥️ "+RIGS[S.rigTier+1].name+" ($"+RIGS[S.rigTier+1].price+")","Rig upgrade: heavy jobs faster, fewer traces.", S.money<RIGS[S.rigTier+1].price,"Need $"+RIGS[S.rigTier+1].price+"."));
+    for(var t in TOOLS){ if(!S.tools[t]) o.push(opt("buytool:"+t,"🧰 "+TOOLS[t].name+" ($"+TOOLS[t].price+")",TOOLS[t].desc, S.money<TOOLS[t].price,"Need $"+TOOLS[t].price+".")); }
+  }
+  else if(ctx==="diner"){
+    o.push(opt("june","Talk to June","Hears everything, repeats the interesting parts."));
+    o.push(opt("meal","Eat a real meal ($12)","Energy +50. Pie is a food group here.", S.money<12,"Broke. June slides you toast anyway — pay it forward later."));
+    var sj2=storyJob();
+    if(sj2 && sj2.whereReq==="diner") o.push(opt("story","🧵 "+sj2.title,"Sable's waiting. Coffee's already poured."));
+  }
+  else if(ctx==="alley"){
+    o.push(opt("dumpster","🗑️ The dumpster","Every district has one. This one has a mattress of cardboard and excellent acoustics. Lay low here: heat −10, energy −10."));
+    o.push(opt("cans","Collect cans ($15)","Honest small money, always available. The way back starts anywhere."));
+  }
+  else if(NPCS[ctx]){
+    var n=NPCS[ctx];
+    o.push(opt("talk:"+ctx,"Talk to "+n.name, n.role+" · Trust "+S.trust[ctx]));
+    if(n.crew && !S.crew[ctx])
+      o.push(opt("recruit:"+ctx,"Ask "+n.name+" to join the crew","Crew unlock bigger jobs; they take a 20% cut.", S.trust[ctx]<45, "Trust "+S.trust[ctx]+"/45 — talk, help, be a person first."));
+    if(ctx==="pale") o.push(opt("dirty","Ask about 'special' work","Mr. Pale smiles like a locked door. Bigger pay, bigger traces."));
+    if(ctx==="reyes") o.push(opt("surrender","Face the music","Settle up: fine or community service. Actions and evidence, not labels."));
+  }
+  else { // street
+    o.push(opt("look","Look around","Where everything and everyone is."));
+    o.push(opt("laptop","💻 Open laptop","Job board, story, wallet, heat."));
+  }
+  return o;
+}
+function done(title,body,ach){ return {title:title,body:body,ach:ach||null}; }
+function act(id){
+  boardFresh();
+  var achs=[];
+  if(id==="board") return {panel:"board"};
+  if(id==="back"||id==="laptop") return {panel:"laptop"};
+  if(id.indexOf("takejob:")===0){
+    var j=S.board[parseInt(id.split(":")[1],10)];
+    if(!j) return done("Gone","That gig got taken by somebody faster.");
+    if(j.crew && !crewReady(j.crew)) return done("Crew needed","Recruit "+NPCS[j.crew].name+" first.");
+    if(j.crew) S.crewHired=j.crew;
+    startJob(j, jobWhere());
+    return {terminal:true, job:j};
+  }
+  if(id==="story"){
+    var sj=storyJob(); if(!sj) return done("Chapter 1 complete","The hook for Chapter 2 is planted. Freelance, upgrade, build the crew.");
+    if(sj.whereReq==="diner" && S.map!=="diner") return done("Wrong place","Sable's waiting at the diner. Go sit across from her.");
+    if(sj.whereReq==="rig" && S.map!=="safehouse") return done("Needs the rig","This one needs the big rig at the safe house. Laptop won't cut it.");
+    startJob(sj, jobWhere());
+    return {terminal:true, job:sj};
+  }
+  if(id==="rig"||id==="cafejob") return {panel:"board"};
+  if(id==="wallet") return done("Wallet & heat","Money $"+S.money+"\nHeat "+S.heat+"/100"+(S.heat>=60?" — Officer Reyes is actively looking for you.":S.heat>=30?" — patrols notice you.":" — nobody's looking.")+"\nRep "+S.rep+" · Jobs done "+S.jobsDone+"\nLaptop: "+LAPTOPS[S.laptopTier].name+" · Rig: "+RIGS[S.rigTier].name+(S.rentOwed?"\nRent owed: $"+S.rentOwed:""));
+  if(id==="payrent"){ if(S.money<S.rentOwed) return done("Short","Need $"+S.rentOwed+". A gig or two covers it."); S.money-=S.rentOwed; var r=S.rentOwed; S.rentOwed=0; save();
+    report("Rent paid","$"+r+" to the quiet landlord.","Roofs cost money, even secret ones.","Wallet $"+S.money+".","Keep working.","Nothing to repair."); return done("Rent paid","$"+r+" gone, safe house yours for another week."); }
+  if(id==="burn"){ if(S.money<150) return done("Can't afford it","Burning a laptop costs $150 for the replacement."); S.money-=150; bumpHeat(-40); advance(1,5); save();
+    report("Burned the laptop","Old machine destroyed, fresh one in the bag.","Traces live on hardware. New hardware, shorter trail.","$150. Heat now "+S.heat+".","Work clean for a while.","Nothing to repair — that was the repair.");
+    return done("Fresh start","The old laptop is modern art now. Heat "+S.heat+"."); }
+  if(id==="laylow"){ S.day++; S.hour=9; S.energy=100; bumpHeat(-20); morningChecks(); save();
+    var a=unlock("layLow"); return done("Laid low","A quiet day. No gigs, no traces, just rain on the window and the city forgetting your shape. Heat "+S.heat+".",a); }
+  if(id==="people"){ var lines=[]; for(var k in NPCS) lines.push(NPCS[k].name+" — "+NPCS[k].role+" · Trust "+S.trust[k]+(NPCS[k].crew?(S.crew[k]?" · ON CREW":" · not crew yet"):""));
+    return done("People",lines.join("\n")); }
+  if(id==="sleep"){ var r2=sleep(); return done(r2.title,r2.body); }
+  if(id==="coffee"){ S.energy=clamp(S.energy+20,0,100); advance(0.5,0); save(); return done("Coffee","Energy "+S.energy+". The monitors approve."); }
+  if(id==="cafedrink"){ if(S.money<6) return done("Broke","Noor slides you water. 'Pay me in gossip.'"); S.money-=6; S.energy=clamp(S.energy+25,0,100); save(); return done("Coffee","Energy "+S.energy+"."); }
+  if(id==="meal"){ if(S.money<12){ S.energy=clamp(S.energy+20,0,100); bumpTrust("june",4); save(); return done("Toast, on June","'Pay it forward,' June says. Energy "+S.energy+"."); }
+    S.money-=12; S.energy=clamp(S.energy+50,0,100); save(); return done("A real meal","Pie included. Energy "+S.energy+"."); }
+  if(id==="dumpster"){ bumpHeat(-10); S.energy=clamp(S.energy-10,0,100); advance(2,0); save();
+    return done("The dumpster","Cardboard mattress, excellent acoustics, nobody looking. Heat "+S.heat+". Somewhere, a raccoon respects you."); }
+  if(id==="cans"){ S.money+=15; advance(1,10); save(); return done("Cans","$15 of honest small money. Wallet $"+S.money+"."); }
+  if(id.indexOf("talk:")===0){ var who=id.split(":")[1]; bumpTrust(who,7); advance(0.5,3); save();
+    var lines2={ mara:"Mara spins a lockpick like a coin. 'Doors are just walls with manners. You working, or just visiting?'",
+      dex:"Dex knows which alleys flood and which cops nap where. 'You need wheels, you call me. You need sense, call Mara.'",
+      vex:"Vex is mid-story about convincing a bank she's its own auditor. 'People are the original unpatched software, darling.'",
+      pale:"Mr. Pale's suit has never met a wrinkle. 'Freelance is a lovely word. It means nobody protects you. I can fix that — for a percentage.'",
+      sable:"Sable doesn't look up from her screen. 'If you're here about Meridian, get in line. Somebody's wearing my name too.'",
+      ivy:"Ivy solders something tiny. 'Your rig could be beautiful, you know. It currently looks like a cry for help with fans.'",
+      noor:"Noor wipes a counter that is already clean. 'Café rules: no loud typing, no crying at the terminals, tip your barista.'",
+      june:"June refills your coffee before you ask. 'Sable was in. Pale was in. Everybody's asking about you, hon. Eat something.'",
+      reyes:"Officer Reyes nods, professional. 'I'm here about actions and evidence. Keep both boring and we'll get along.'" };
+    return done(NPCS[who].name,(lines2[who]||"You talk a while.")+"\n\nTrust "+S.trust[who]+"."); }
+  if(id.indexOf("recruit:")===0){ var c=id.split(":")[1];
+    if(S.trust[c]<45) return done("Not yet",NPCS[c].name+" likes you fine, but crew is family. Trust "+S.trust[c]+"/45.");
+    S.crew[c]=true; bumpTrust(c,10); advance(1,5);
+    var all=S.crew.mara&&S.crew.dex&&S.crew.vex; var a2=all?unlock("crewAll"):null; save();
+    report(NPCS[c].name+" joined the crew","Your "+NPCS[c].crew+" is in. Bigger jobs unlock; they take a 20% cut.","Trust, built in person, not in a menu.","20% of crew-job pay.","Take a crew job from the board.","Pay them fairly and they stay. Stiff them and word travels.");
+    return done("Crew: "+NPCS[c].name,NPCS[c].name+" is in. Crew jobs on the board are open to you now.",a2); }
+  if(id==="dirty"){ // Pale's dirty work: instant job, fat pay, fat traces
+    var j2=makeJob(TEMPLATES[3]); j2.crew=null; j2.title="Mr. Pale's 'special' work"; j2.pay=ri(350,500);
+    j2.brief="No names, no questions, no log-wipe shortcuts Pale doesn't approve of. The pay is real. So is the attention.";
+    S.board.push(j2); save();
+    return done("Mr. Pale","'Check your board, freelancer. And remember — I protect my investments.'\n\nA fat, dirty gig is on the board. It will leave traces. Your call, always."); }
+  if(id==="surrender"){
+    var fine=Math.min(S.money, Math.round(S.heat*2));
+    S.money-=fine; var old=S.heat; bumpHeat(-50); advance(3,15); save();
+    report("Faced the music","Settled with Officer Reyes: $"+fine+" fine"+(fine<old*2?" (all you had; the rest is community service — fixing the precinct's ancient router, ironically)":"")+".",
+      "Actions and evidence, settled like an adult.","$"+fine+". Heat "+old+" → "+S.heat+".","Work clean, lay low, rebuild.","Paid is paid. No label follows you out the door.");
+    return done("Settled","Fine $"+fine+". Heat now "+S.heat+". Reyes: 'Boring from here, freelancer. Boring is beautiful.'"); }
+  if(id==="buylaptop"){ var L=LAPTOPS[S.laptopTier+1]; if(!L||S.money<L.price) return done("Not yet","Need $"+(L?L.price:0)+"."); S.money-=L.price; S.laptopTier++; save();
+    return done(L.name,"New laptop in the bag. Quieter, faster, fewer traces."); }
+  if(id==="buyrig"){ var R=RIGS[S.rigTier+1]; if(!R||S.money<R.price) return done("Not yet","Need $"+(R?R.price:0)+"."); S.money-=R.price; S.rigTier++;
+    var a3=unlock("rigged"); save(); return done(R.name,"Ivy installs it herself and cries a little. 'Beautiful. Terrifying. Beautiful.'",a3); }
+  if(id.indexOf("buytool:")===0){ var t=id.split(":")[1]; if(S.money<TOOLS[t].price) return done("Not yet","Need $"+TOOLS[t].price+".");
+    S.money-=TOOLS[t].price; S.tools[t]=true; save(); return done(TOOLS[t].name,TOOLS[t].desc); }
+  if(id==="look") return done("The district","Safe house (west, unmarked door) · Static café (north) · Circuit & Vine electronics (east) · diner (south-east) · alley + dumpster (south-west).\nMara by the café, Dex near his car, Vex at the diner, Mr. Pale wherever the money is, Sable everywhere you don't want her.\nHeat "+S.heat+" — "+(S.heat>=60?"Reyes is hunting. Lay low.":"the street is calm."));
+  return done("Hmm","Nothing happens. The city shrugs.");
+}
+/* ---------- world: tile district + interiors ---------- */
+var TILE=32;
+function grid(w,h,ch){ var g=[]; for(var y=0;y<h;y++){ g.push([]); for(var x=0;x<w;x++) g[y].push(ch); } return g; }
+function rect(g,x0,y0,x1,y1,ch){ for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++) if(g[y]&&g[y][x]!==undefined)g[y][x]=ch; }
+function put(g,x,y,ch){ if(g[y])g[y][x]=ch; }
+var DOORS={}; // "map:x,y" -> {to,x,y,label}
+function building(g,x0,y0,x1,y1,doorX,sign){
+  rect(g,x0,y0,x1,y1,"#"); rect(g,x0,y1,x1,y1,"W");
+  for(var x=x0+1;x<x1;x+=3) put(g,x,y1,"w");
+  put(g,doorX,y1,"D"); return {sign:sign,sx:(x0+x1)/2,sy:y0};
+}
+var SIGNS=[];
+function buildTown(){
+  var g=grid(64,40,".");
+  rect(g,0,18,63,20,"="); rect(g,30,0,32,39,"=");          // roads
+  rect(g,0,17,63,17,"-"); rect(g,0,21,63,21,"-");          // sidewalks
+  rect(g,29,0,29,39,"-"); rect(g,33,0,33,39,"-");
+  for(var x=2;x<64;x+=4) put(g,x,19,"~");
+  SIGNS=[];
+  SIGNS.push(building(g,3,4,14,10,8,"SAFE HOUSE")); DOORS["town:8,10"]={to:"safehouse",x:7,y:8,label:"Safe house"};
+  SIGNS.push(building(g,36,3,50,10,43,"STATIC CAFÉ")); DOORS["town:43,10"]={to:"cafe",x:8,y:8,label:"Static café"};
+  SIGNS.push(building(g,52,12,62,17,57,"CIRCUIT & VINE")); DOORS["town:57,17"]={to:"shop",x:7,y:8,label:"Circuit & Vine"};
+  SIGNS.push(building(g,38,26,52,33,45,"DINER")); DOORS["town:45,33"]={to:"diner",x:8,y:8,label:"Diner"};
+  SIGNS.push(building(g,4,27,16,33,10,"")); // blank warehouse, alley behind
+  rect(g,3,34,17,36,","); put(g,6,35,"G"); put(g,13,35,"G"); // alley + dumpsters (G)
+  rect(g,18,24,27,32,";"); // little park
+  [[19,25],[26,25],[19,31],[26,31],[22,28]].forEach(function(t){put(g,t[0],t[1],"T");});
+  [[5,14],[20,14],[55,23],[24,36],[58,36],[36,14]].forEach(function(t){put(g,t[0],t[1],"L");});
+  [[12,19],[48,19],[31,6],[31,30],[20,19]].forEach(function(t){put(g,t[0],t[1],"v");}); // parked cars on roads
+  rect(g,0,0,63,0,"#"); rect(g,0,39,63,39,"#"); rect(g,0,0,0,39,"#"); rect(g,63,0,63,39,"#");
+  return g.map(function(r){return r.join("");});
+}
+function buildInterior(kind){
+  var g=grid(16,11,"f"); rect(g,0,0,15,0,"#"); rect(g,0,10,15,10,"#"); rect(g,0,0,0,10,"#"); rect(g,15,0,15,10,"#");
+  put(g,7,10,"D"); put(g,8,10,"D");
+  if(kind==="safehouse"){ rect(g,2,1,13,2,"M"); put(g,2,4,"B"); put(g,3,4,"B"); put(g,12,4,"c"); put(g,5,6,"t"); put(g,10,6,"t"); }
+  if(kind==="cafe"){ rect(g,2,1,6,2,"M"); rect(g,9,1,13,1,"k"); [[3,5],[6,5],[10,5],[13,5],[5,7],[11,7]].forEach(function(t){put(g,t[0],t[1],"t");}); }
+  if(kind==="shop"){ rect(g,2,1,13,1,"s"); rect(g,2,3,5,3,"s"); rect(g,10,3,13,3,"s"); put(g,7,5,"k"); put(g,8,5,"k"); }
+  if(kind==="diner"){ rect(g,2,1,13,1,"k"); [[3,4],[7,4],[11,4],[3,7],[7,7],[11,7]].forEach(function(t){put(g,t[0],t[1],"t");}); }
+  return g.map(function(r){return r.join("");});
+}
+var MAPS={ town:buildTown(), safehouse:buildInterior("safehouse"), cafe:buildInterior("cafe"),
+           shop:buildInterior("shop"), diner:buildInterior("diner") };
+var SOLID={"#":1,"W":1,"w":1,"T":1,"L":1,"v":1,"M":1,"B":1,"k":1,"s":1,"t":1,"G":1};
+function tileAt(map,x,y){ var m=MAPS[map]; if(y<0||y>=m.length||x<0||x>=m[0].length) return "#"; return m[y][x]; }
+function walkable(map,x,y){ return !SOLID[tileAt(map,x,y)]; }
+function placePlayerStart(){ S.map="town"; S.px=8*TILE; S.py=12*TILE; }
+/* NPC schedules: [hourFrom, map, tx, ty] */
+var SCHED={
+  mara:[[0,"town",40,12],[22,"town",8,35]],
+  dex:[[0,"town",24,22],[20,"diner",5,5]],
+  vex:[[0,"diner",11,5],[18,"town",45,24]],
+  pale:[[0,"town",55,22],[21,"cafe",11,6]],
+  sable:[[0,"town",20,28],[16,"cafe",5,6]],
+  ivy:[[0,"shop",7,4]],
+  noor:[[0,"cafe",11,2]],
+  june:[[0,"diner",7,2]],
+  reyes:[[0,"town",31,14]]
+};
+var npcPos={};
+function npcTarget(id){
+  var best=SCHED[id][0];
+  SCHED[id].forEach(function(s){ if(S.hour>=s[0]) best=s; });
+  if(id==="reyes" && S.heat>=60 && S.map==="town") return {map:"town",tx:Math.floor(S.px/TILE),ty:Math.floor(S.py/TILE)};
+  return {map:best[1],tx:best[2],ty:best[3]};
+}
+function initNpcs(){ for(var id in NPCS){ var t=npcTarget(id); npcPos[id]={map:t.map,x:t.tx*TILE,y:t.ty*TILE,dir:"down",frame:0,moving:false}; } }
+function bfs(map,sx,sy,tx,ty){
+  if(sx===tx&&sy===ty) return [];
+  var key=function(x,y){return x+","+y;}, prev={}, q=[[sx,sy]], seen={}; seen[key(sx,sy)]=1;
+  while(q.length){ var cur=q.shift(), cx=cur[0], cy=cur[1];
+    var dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+    for(var i=0;i<4;i++){ var nx=cx+dirs[i][0], ny=cy+dirs[i][1];
+      if(seen[key(nx,ny)]) continue;
+      if(!(nx===tx&&ny===ty) && !walkable(map,nx,ny)) continue;
+      if(nx===tx&&ny===ty && !walkable(map,nx,ny) && tileAt(map,nx,ny)!=="D") {
+        // target solid: path to adjacent instead handled by caller
+      }
+      seen[key(nx,ny)]=1; prev[key(nx,ny)]=[cx,cy];
+      if(nx===tx&&ny===ty){ var path=[],c=[tx,ty];
+        while(!(c[0]===sx&&c[1]===sy)){ path.unshift(c); c=prev[key(c[0],c[1])]; } return path; }
+      q.push([nx,ny]);
+    } }
+  return null;
+}
+var playerPath=[];
+function moveEntity(e,tx,ty,map,speed,dt){
+  var gx=tx*TILE, gy=ty*TILE, dx=gx-e.x, dy=gy-e.y, d=Math.hypot(dx,dy);
+  if(d<2){ e.x=gx; e.y=gy; e.moving=false; return true; }
+  var step=speed*dt; e.x+=dx/d*Math.min(step,d); e.y+=dy/d*Math.min(step,d);
+  e.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
+  e.moving=true; e.frame+=dt*8; return false;
+}
+function updateNpcs(dt){
+  for(var id in NPCS){ var e=npcPos[id]; if(!e) continue; var t=npcTarget(id);
+    if(e.map!==t.map){ e.map=t.map; e.x=t.tx*TILE; e.y=t.ty*TILE; e.path=null; continue; }
+    var cx=Math.floor(e.x/TILE), cy=Math.floor(e.y/TILE);
+    if(cx===t.tx&&cy===t.ty&&Math.abs(e.x-t.tx*TILE)<2){ e.moving=false; continue; }
+    if(!e.path||!e.path.length||e.pathGoal!==t.tx+","+t.ty){
+      e.path=bfs(e.map,cx,cy,t.tx,t.ty)||[]; e.pathGoal=t.tx+","+t.ty; }
+    if(e.path.length){ if(moveEntity(e,e.path[0][0],e.path[0][1],e.map,70,dt)) e.path.shift(); }
+  }
+  // Reyes catch check
+  if(S.heat>=60 && S.map==="town" && npcPos.reyes && npcPos.reyes.map==="town"){
+    var d=Math.hypot(npcPos.reyes.x-S.px,npcPos.reyes.y-S.py);
+    if(d<TILE*0.9 && !ui.overlayOpen) showPanel(act("surrender"),"street");
+  }
+}
+function nearInteract(){
+  var ptx=Math.floor((S.px+TILE/2)/TILE), pty=Math.floor((S.py+TILE/2)/TILE);
+  // doors
+  for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){
+    var ch=tileAt(S.map,ptx+dx,pty+dy);
+    if(ch==="D"){
+      if(S.map==="town"){ var d=DOORS["town:"+(ptx+dx)+","+(pty+dy)];
+        if(d) return {label:"Enter "+d.label, go:function(){ S.map=d.to; S.px=d.x*TILE; S.py=(d.y)*TILE; playerPath=[]; save(); }}; }
+      else return {label:"Leave", go:function(){ var back={safehouse:[8,11],cafe:[43,11],shop:[57,18],diner:[45,34]}[S.map];
+        S.map="town"; S.px=back[0]*TILE; S.py=back[1]*TILE; playerPath=[]; save(); }};
+    }
+    if(ch==="G") return {label:"The dumpster", ctx:"alley"};
+    if(ch==="M"&&S.map==="safehouse") return {label:"The big rig", ctx:"safehouse"};
+    if(ch==="M"&&S.map==="cafe") return {label:"Café terminal", ctx:"cafe"};
+    if(ch==="B") return {label:"Bed", ctx:"safehouse"};
+  }
+  for(var id in NPCS){ var e=npcPos[id];
+    if(e&&e.map===S.map&&Math.hypot(e.x-S.px,e.y-S.py)<TILE*1.4)
+      return {label:"Talk to "+NPCS[id].name, ctx:id}; }
+  if(S.map==="safehouse") return {label:"Safe house", ctx:"safehouse"};
+  if(S.map==="cafe") return {label:"Static café", ctx:"cafe"};
+  if(S.map==="shop") return {label:"Circuit & Vine", ctx:"shop"};
+  if(S.map==="diner") return {label:"Diner", ctx:"diner"};
+  return {label:"Look around", ctx:"street"};
+}
+/* ---------- rendering ---------- */
+var TILECOL={".":"#17301f","=":"#22262b","-":"#3a4149","~":"#c9a227",",":"#243028",";":"#1d4429",
+  "#":"#10151c","W":"#2c3e50","w":"#ffd54f","D":"#6d4c41","T":"#2e7d32","L":"#455a64","v":"#546e7a",
+  "f":"#263238","M":"#0a2a18","B":"#5e35b1","k":"#795548","s":"#37474f","t":"#8d6e63","G":"#2e7d32","c":"#546e7a"};
+function drawSprite(ctx,x,y,dir,frame,moving,pal){
+  var bob=moving?Math.abs(Math.sin(frame))*2:0, leg=moving?Math.sin(frame)*3:0;
+  ctx.fillStyle="rgba(0,0,0,.35)"; ctx.fillRect(x+4,y+26,24,5);
+  ctx.fillStyle=pal.pants; ctx.fillRect(x+9,y+20-bob+Math.max(0,leg),6,9); ctx.fillRect(x+17,y+20-bob+Math.max(0,-leg),6,9);
+  ctx.fillStyle=pal.body; ctx.fillRect(x+7,y+11-bob,18,11);
+  ctx.fillStyle=pal.skin; ctx.fillRect(x+10,y+2-bob,12,10);
+  ctx.fillStyle=pal.hair; ctx.fillRect(x+10,y+2-bob,12,4);
+  if(pal.hat==="cap"){ ctx.fillStyle=pal.body; ctx.fillRect(x+9,y+1-bob,14,4); ctx.fillRect(x+9,y+4-bob,18,2); }
+  if(pal.hat==="hood"){ ctx.fillStyle=pal.body; ctx.fillRect(x+8,y+0-bob,16,7); }
+  if(pal.hat==="bun"){ ctx.fillStyle=pal.hair; ctx.fillRect(x+13,y-2-bob,6,5); }
+  if(pal.hat==="flat"){ ctx.fillStyle="#37474f"; ctx.fillRect(x+9,y+1-bob,14,3); }
+  ctx.fillStyle="#111";
+  if(dir==="down"){ ctx.fillRect(x+13,y+7-bob,2,2); ctx.fillRect(x+18,y+7-bob,2,2); }
+  if(dir==="left") ctx.fillRect(x+11,y+7-bob,2,2);
+  if(dir==="right") ctx.fillRect(x+19,y+7-bob,2,2);
+}
+function npcPal(id){ var n=NPCS[id]; return {body:n.color,hair:n.hair,hat:n.hat,skin:"#e8b98a",pants:"#263238"}; }
+var playerPal={body:"#1b5e20",hair:"#111",hat:"hood",skin:"#e8b98a",pants:"#212121"};
+function draw(){
+  var cv=ui.cv, ctx=ui.ctx; if(!cv||!ctx) return;
+  var W=cv.width,H=cv.height; if(!W||!H) return;
+  var map=MAPS[S.map], mw=map[0].length*TILE, mh=map.length*TILE;
+  var camX=clamp(S.px-W/2,0,Math.max(0,mw-W)), camY=clamp(S.py-H/2,0,Math.max(0,mh-H));
+  if(mw<W)camX=(mw-W)/2; if(mh<H)camY=(mh-H)/2;
+  ctx.fillStyle="#050b08"; ctx.fillRect(0,0,W,H);
+  var x0=Math.max(0,Math.floor(camX/TILE)), x1=Math.min(map[0].length-1,Math.ceil((camX+W)/TILE));
+  var y0=Math.max(0,Math.floor(camY/TILE)), y1=Math.min(map.length-1,Math.ceil((camY+H)/TILE));
+  for(var ty=y0;ty<=y1;ty++)for(var tx=x0;tx<=x1;tx++){
+    var ch=map[ty][tx]; ctx.fillStyle=TILECOL[ch]||"#17301f";
+    ctx.fillRect(tx*TILE-camX,ty*TILE-camY,TILE,TILE);
+    if(ch==="M"){ ctx.fillStyle="#39ff7a"; for(var i=0;i<3;i++)ctx.fillRect(tx*TILE-camX+4+i*9,ty*TILE-camY+7,7,12); }
+    if(ch==="G"){ ctx.fillStyle="#ffd54f"; ctx.fillRect(tx*TILE-camX+2,ty*TILE-camY+4,TILE-4,3); }
+    if(ch==="T"){ ctx.fillStyle="#43a047"; ctx.beginPath(); ctx.arc(tx*TILE-camX+16,ty*TILE-camY+14,13,0,7); ctx.fill(); }
+    if(ch==="v"){ ctx.fillStyle="#90a4ae"; ctx.fillRect(tx*TILE-camX+4,ty*TILE-camY+8,24,14); }
+  }
+  if(S.map==="town"){ ctx.fillStyle="#a8d8ae"; ctx.font="bold 11px monospace"; ctx.textAlign="center";
+    SIGNS.forEach(function(s){ if(s.sign) ctx.fillText(s.sign,s.sx*TILE-camX,s.sy*TILE-camY+14); }); }
+  var ents=[];
+  for(var id in NPCS){ var e=npcPos[id]; if(e&&e.map===S.map) ents.push({y:e.y,id:id,e:e}); }
+  ents.push({y:S.py,id:null});
+  ents.sort(function(a,b){return a.y-b.y;});
+  ents.forEach(function(en){
+    if(en.id){ drawSprite(ctx,en.e.x-camX,en.e.y-camY,en.e.dir,en.e.frame,en.e.moving,npcPal(en.id));
+      ctx.fillStyle="#e6f4ea"; ctx.font="10px sans-serif"; ctx.textAlign="center";
+      ctx.fillText(NPCS[en.id].name,en.e.x-camX+16,en.e.y-camY-3); }
+    else drawSprite(ctx,S.px-camX,S.py-camY,S.dir,ui.pframe,ui.pmoving,playerPal);
+  });
+  // day/night
+  var h=S.hour, dark=0;
+  if(h>=20||h<5)dark=0.45; else if(h>=18)dark=0.25; else if(h<7)dark=0.2;
+  if(dark&&S.map==="town"){ ctx.fillStyle="rgba(4,8,30,"+dark+")"; ctx.fillRect(0,0,W,H); }
+  updateHud();
+}
+function updateHud(){
+  if(!ui.hDay) return;
+  ui.hDay.textContent="Day "+S.day+" · "+fmtHour(S.hour);
+  ui.hMoney.textContent="$"+S.money; ui.hEnergy.textContent="Energy "+Math.round(S.energy);
+  ui.hHeat.textContent="Heat "+S.heat; ui.hHeat.className="chip"+(S.heat>=60?" hot":S.heat>=30?" warn":"");
+  ui.hRep.textContent="Rep "+S.rep;
+  if(S.activeJob){ ui.hJob.style.display=""; ui.hJob.textContent="💻 "+S.activeJob.title; }
+  else ui.hJob.style.display="none";
+  var n=nearInteract();
+  if(!ui.overlayOpen){ ui.prompt.style.display=""; ui.prompt.textContent=n.label+" — tap Look around / E"; }
+  else ui.prompt.style.display="none";
+}
+
+/* ---------- UI panels ---------- */
+var ui={overlayOpen:false,pframe:0,pmoving:false};
+function el(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function closePanel(){ ui.overlayOpen=false; el("overlay").className=""; draw(); }
+function showOptions(ctx,title,body){
+  ui.overlayOpen=true; el("overlay").className="show";
+  el("pTitle").textContent=title||"GHOSTWIRE";
+  el("pBody").textContent=body||"";
+  el("pExtra").innerHTML="";
+  var box=el("pOpts"); box.innerHTML="";
+  optionsFor(ctx).forEach(function(o){
+    var b=document.createElement("button"); b.className="opt"+(o.locked?" locked":"");
+    b.innerHTML=esc(o.label)+(o.desc?"<small>"+esc(o.desc)+"</small>":"")+(o.locked&&o.lockReason?"<small>🔒 "+esc(o.lockReason)+"</small>":"");
+    if(!o.locked) b.onclick=function(){ handleAct(o.id,ctx); };
+    box.appendChild(b);
+  });
+  var c=document.createElement("button"); c.className="opt"; c.textContent="Close";
+  c.onclick=closePanel; box.appendChild(c);
+  updateHud();
+}
+function showPanel(res,ctx){
+  if(!res) return;
+  if(res.panel){ var t={laptop:"💻 Laptop",board:"📋 Job board"}[res.panel]||"GHOSTWIRE";
+    showOptions(res.panel,t,res.panel==="board"?"Gigs refresh daily. Clean work cools your name; dirty work pays for the risk.":"Your whole office, in a bag."); return; }
+  if(res.terminal){ showTerminal(res.job); return; }
+  ui.overlayOpen=true; el("overlay").className="show";
+  el("pTitle").textContent=res.title||"GHOSTWIRE";
+  el("pBody").textContent=res.body||"";
+  el("pExtra").innerHTML=res.ach?('<div class="ach">🏆 '+esc(res.ach.title)+"<br>"+esc(res.ach.desc)+"</div>"):"";
+  var box=el("pOpts"); box.innerHTML="";
+  var c=document.createElement("button"); c.className="opt"; c.textContent="Back to the district";
+  c.onclick=closePanel; box.appendChild(c);
+  updateHud();
+}
+function handleAct(id,ctx){
+  if(id==="look"){ showPanel(act("look"),ctx); return; }
+  showPanel(act(id),ctx);
+}
+function showTerminal(job){
+  ui.overlayOpen=true; el("overlay").className="show";
+  el("pTitle").textContent="💻 "+job.title;
+  el("pBody").textContent=job.brief+"\n\nWorking from: "+(job.where==="rig"?"the big rig (faster, fewer traces)":job.where==="cafe"?"a café terminal (anonymous — but eyes)":"your laptop")+
+    (job.pay?"\nPay: $"+job.pay+(job.crew?" (crew cut 20%)":""):"");
+  el("pExtra").innerHTML='<div id="term"></div><div id="termRow"><input id="termIn" placeholder="type a command… (help)" autocomplete="off"><button id="termGo">Run</button></div><div id="qbtns"></div>';
+  var box=el("pOpts"); box.innerHTML="";
+  var term=el("term");
+  function print(txt,cls){ var d=document.createElement("div"); if(cls)d.className=cls; d.textContent=txt; term.appendChild(d); term.scrollTop=term.scrollHeight; }
+  print("GHOSTWIRE terminal — fictional target, real skills. Type 'help'.","sys");
+  if(job.enc) print("Encoded payload: "+job.enc,"sys");
+  var inp=el("termIn");
+  function run(){
+    var v=inp.value; inp.value=""; if(!v.trim())return;
+    print("> "+v);
+    var r=termCmd(v);
+    if(r.out) print(r.out, r.bad?"bad":"");
+    if(r.teach) print("◈ "+r.teach,"teach");
+    if(r.done){ var res={title:job.title,body:r.out,ach:r.achs&&r.achs[0]};
+      var extra=(r.achs||[]).slice(1);
+      setTimeout(function(){ showPanel(res,"street");
+        if(extra.length) el("pExtra").innerHTML+=extra.map(function(a){return '<div class="ach">🏆 '+esc(a.title)+"<br>"+esc(a.desc)+"</div>";}).join("");
+      },600); }
+    updateHud();
+  }
+  el("termGo").onclick=run;
+  inp.addEventListener("keydown",function(e){ if(e.key==="Enter")run(); e.stopPropagation(); });
+  var qb=el("qbtns");
+  ["help","hint","wipe logs","disconnect"].forEach(function(c){
+    var b=document.createElement("span"); b.className="qbtn"; b.textContent=c;
+    b.onclick=function(){ inp.value=c; run(); }; qb.appendChild(b);
+  });
+  // step quick-fill: the current step's command skeleton
+  var st=job.steps[job.step];
+  if(st){ var b2=document.createElement("span"); b2.className="qbtn"; b2.textContent="⌨ "+st.cmd+" …";
+    b2.onclick=function(){ inp.value=st.cmd+" "; inp.focus(); }; qb.appendChild(b2); }
+  setTimeout(function(){ try{inp.focus();}catch(e){} },50);
+  updateHud();
+}
+function showJournal(){
+  ui.overlayOpen=true; el("overlay").className="show";
+  el("pTitle").textContent="📓 Journal";
+  el("pBody").textContent="What happened, why, what it cost, what remains, how to repair it.";
+  el("pExtra").innerHTML=S.journal.length?S.journal.map(function(j){
+    return '<div class="jentry"><span class="jt">'+esc(j.title)+'</span> <span class="jd">Day '+j.day+" "+fmtHour(j.hour)+"</span><br>"+esc(j.what)+
+      (j.why?"<br><b>Why:</b> "+esc(j.why):"")+(j.cost?"<br><b>Cost:</b> "+esc(j.cost):"")+
+      (j.options?"<br><b>Options:</b> "+esc(j.options):"")+(j.repair?"<br><b>Repair:</b> "+esc(j.repair):"")+"</div>";
+  }).join(""):"<p>Nothing yet. Go make some decisions.</p>";
+  var box=el("pOpts"); box.innerHTML="";
+  var c=document.createElement("button"); c.className="opt"; c.textContent="Close"; c.onclick=closePanel; box.appendChild(c);
+}
+function interact(){
+  var n=nearInteract();
+  if(n.go){ n.go(); draw(); return; }
+  var titles={safehouse:"🏠 Safe house",cafe:"☕ Static café",shop:"🔌 Circuit & Vine",diner:"🍳 Diner",alley:"🗑️ The alley",street:"The district"};
+  showOptions(n.ctx, titles[n.ctx]||(NPCS[n.ctx]?NPCS[n.ctx].name:"GHOSTWIRE"), NPCS[n.ctx]?NPCS[n.ctx].role:"");
+}
+
+/* ---------- input & loop ---------- */
+var keys={};
+function tick(ts){
+  var dt=Math.min(0.05,(ts-(ui.last||ts))/1000); ui.last=ts;
+  if(!ui.overlayOpen){
+    var dx=0,dy=0;
+    if(keys.left)dx-=1; if(keys.right)dx+=1; if(keys.up)dy-=1; if(keys.down)dy+=1;
+    ui.pmoving=false;
+    if(dx||dy){ playerPath=[];
+      var sp=150*dt, nx=S.px+dx*sp, ny=S.py+dy*sp;
+      if(walkable(S.map,Math.floor((nx+16)/TILE),Math.floor((S.py+24)/TILE))) S.px=nx;
+      if(walkable(S.map,Math.floor((S.px+16)/TILE),Math.floor((ny+24)/TILE))) S.py=ny;
+      S.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
+      ui.pmoving=true; ui.pframe+=dt*9;
+    } else if(playerPath.length){
+      var e={x:S.px,y:S.py,dir:S.dir,frame:ui.pframe,moving:true};
+      if(moveEntity(e,playerPath[0][0],playerPath[0][1],S.map,160,dt)) playerPath.shift();
+      S.px=e.x;S.py=e.y;S.dir=e.dir;ui.pframe=e.frame;ui.pmoving=true;
+    }
+    S.hour+=dt/60; // 1 game-hour per real minute of wandering
+    if(S.hour>=24){ S.hour-=24; S.day++; morningChecks(); }
+    updateNpcs(dt);
+  }
+  draw();
+  requestAnimationFrame(tick);
+}
+function boot(){
+  ui.cv=el("cv"); ui.ctx=ui.cv.getContext("2d");
+  ui.hDay=el("hDay");ui.hMoney=el("hMoney");ui.hEnergy=el("hEnergy");ui.hHeat=el("hHeat");
+  ui.hRep=el("hRep");ui.hJob=el("hJob");ui.prompt=el("prompt");
+  function resize(){ var r=ui.cv.parentNode.getBoundingClientRect();
+    ui.cv.width=Math.max(320,Math.floor(r.width)); ui.cv.height=Math.max(320,Math.floor(r.height)); }
+  resize(); if(window.addEventListener)window.addEventListener("resize",resize);
+  var had=load();
+  if(!had){ newGame(); }
+  if(!S.px&&!S.py) placePlayerStart();
+  boardFresh(); initNpcs();
+  el("bLaptop").onclick=function(){ showOptions("laptop","💻 Laptop","Your whole office, in a bag."); };
+  el("bAct").onclick=interact;
+  el("bJournal").onclick=showJournal;
+  [["dUp","up"],["dDown","down"],["dLeft","left"],["dRight","right"]].forEach(function(p){
+    var b=el(p[0]);
+    b.addEventListener("pointerdown",function(e){e.preventDefault();keys[p[1]]=true;});
+    b.addEventListener("pointerup",function(){keys[p[1]]=false;});
+    b.addEventListener("pointerleave",function(){keys[p[1]]=false;});
+  });
+  document.addEventListener("keydown",function(e){
+    if(ui.overlayOpen) return;
+    var k=e.key.toLowerCase();
+    if(k==="arrowup"||k==="w")keys.up=true; if(k==="arrowdown"||k==="s")keys.down=true;
+    if(k==="arrowleft"||k==="a")keys.left=true; if(k==="arrowright"||k==="d")keys.right=true;
+    if(k==="e"||k===" ")interact();
+    if(k==="l")showOptions("laptop","💻 Laptop","Your whole office, in a bag.");
+  });
+  document.addEventListener("keyup",function(e){ var k=e.key.toLowerCase();
+    if(k==="arrowup"||k==="w")keys.up=false; if(k==="arrowdown"||k==="s")keys.down=false;
+    if(k==="arrowleft"||k==="a")keys.left=false; if(k==="arrowright"||k==="d")keys.right=false; });
+  ui.cv.addEventListener("pointerdown",function(e){
+    if(ui.overlayOpen)return;
+    var r=ui.cv.getBoundingClientRect();
+    var map=MAPS[S.map],mw=map[0].length*TILE,mh=map.length*TILE;
+    var camX=clamp(S.px-ui.cv.width/2,0,Math.max(0,mw-ui.cv.width));
+    var camY=clamp(S.py-ui.cv.height/2,0,Math.max(0,mh-ui.cv.height));
+    if(mw<ui.cv.width)camX=(mw-ui.cv.width)/2; if(mh<ui.cv.height)camY=(mh-ui.cv.height)/2;
+    var tx=Math.floor((e.clientX-r.left+camX)/TILE), ty=Math.floor((e.clientY-r.top+camY)/TILE);
+    var sx=Math.floor(S.px/TILE), sy=Math.floor(S.py/TILE);
+    if(!walkable(S.map,tx,ty)){ // tap a building/NPC: path beside it, then interact on arrival handled by prompt
+      var found=null;
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){ if(!found&&walkable(S.map,tx+d[0],ty+d[1]))found=[tx+d[0],ty+d[1]]; });
+      if(found){tx=found[0];ty=found[1];} else return;
+    }
+    var p=bfs(S.map,sx,sy,tx,ty); if(p)playerPath=p;
+  });
+  if(!had) showPanel({title:"GHOSTWIRE: Freelance",
+    body:"You're GHOST — freelance hacker, laptop in your bag, big rig in the safe house (west, unmarked door).\n\nTake gigs from the laptop, work them in the terminal with real commands, watch your heat, build a crew, upgrade the rig.\n\nOne problem: somebody is framing freelancers, and your handle just came up. Chapter 1 is on your laptop.\n\nNo labels here. Just traces, consequences, and options."},"street");
+  requestAnimationFrame(tick);
+}
+window.GW={ get S(){return S;}, newGame:newGame, act:act, optionsFor:optionsFor,
+  termCmd:termCmd, startJob:startJob, storyJob:storyJob, genBoard:genBoard,
+  makeJob:makeJob, TEMPLATES:TEMPLATES, STORY:STORY, NPCS:NPCS, ACH:ACH,
+  save:save, load:load, sleep:sleep, advance:advance, draw:draw, bfs:bfs,
+  walkable:walkable, tileAt:tileAt, npcTarget:npcTarget, initNpcs:initNpcs,
+  nearInteract:nearInteract, b64enc:b64enc, b64dec:b64dec, hexenc:hexenc, hexdec:hexdec, rot13:rot13,
+  get npcPos(){return npcPos;}, MAPS:MAPS };
+boot();
+</script>
+</body>
+</html>
