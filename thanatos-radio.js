@@ -277,34 +277,34 @@
         bsrc.start(t); bsrc.stop(t + dur + 0.05);
       } else if (kind === "drip") { // Shirley: judging drips
         [0, 0.45, 0.95].forEach(function (off, i) {
-          var o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = "sine"; o.frequency.setValueAtTime(1400 - i * 250, ctx.currentTime + off);
-          o.frequency.exponentialRampToValueAtTime(500, ctx.currentTime + off + 0.12);
-          g.gain.setValueAtTime(0.0001, ctx.currentTime + off);
-          g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + off + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + off + 0.16);
-          o.connect(g); g.connect(ctx.destination);
-          o.start(ctx.currentTime + off); o.stop(ctx.currentTime + off + 0.2);
+          var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(1400 - i * 250, audioCtx.currentTime + off);
+          o.frequency.exponentialRampToValueAtTime(500, audioCtx.currentTime + off + 0.12);
+          g.gain.setValueAtTime(0.0001, audioCtx.currentTime + off);
+          g.gain.exponentialRampToValueAtTime(0.18, audioCtx.currentTime + off + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + off + 0.16);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(audioCtx.currentTime + off); o.stop(audioCtx.currentTime + off + 0.2);
         });
       } else if (kind === "squish") { // Barry: one long squiiiish
-        var o2 = ctx.createOscillator(), g2 = ctx.createGain(), f2 = ctx.createBiquadFilter();
+        var o2 = audioCtx.createOscillator(), g2 = audioCtx.createGain(), f2 = audioCtx.createBiquadFilter();
         o2.type = "sawtooth";
-        o2.frequency.setValueAtTime(220, ctx.currentTime);
-        o2.frequency.exponentialRampToValueAtTime(70, ctx.currentTime + 0.9);
+        o2.frequency.setValueAtTime(220, audioCtx.currentTime);
+        o2.frequency.exponentialRampToValueAtTime(70, audioCtx.currentTime + 0.9);
         f2.type = "lowpass"; f2.frequency.value = 420;
-        g2.gain.setValueAtTime(0.0001, ctx.currentTime);
-        g2.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.25);
-        g2.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.0);
-        o2.connect(f2); f2.connect(g2); g2.connect(ctx.destination);
-        o2.start(); o2.stop(ctx.currentTime + 1.05);
+        g2.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        g2.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime + 0.25);
+        g2.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.0);
+        o2.connect(f2); f2.connect(g2); g2.connect(audioCtx.destination);
+        o2.start(); o2.stop(audioCtx.currentTime + 1.05);
       } else if (kind === "bing") { // The Toaster: BING only, Gizmo translates
-        var ob = ctx.createOscillator(), gb = ctx.createGain();
+        var ob = audioCtx.createOscillator(), gb = audioCtx.createGain();
         ob.type = "sine"; ob.frequency.value = 1568;
-        gb.gain.setValueAtTime(0.0001, ctx.currentTime);
-        gb.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + 0.015);
-        gb.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.7);
-        ob.connect(gb); gb.connect(ctx.destination);
-        ob.start(); ob.stop(ctx.currentTime + 0.75);
+        gb.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        gb.gain.exponentialRampToValueAtTime(0.22, audioCtx.currentTime + 0.015);
+        gb.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.7);
+        ob.connect(gb); gb.connect(audioCtx.destination);
+        ob.start(); ob.stop(audioCtx.currentTime + 0.75);
       } else { // gurgle
         var osc = audioCtx.createOscillator(); osc.type = "sine";
         osc.frequency.setValueAtTime(180, t);
