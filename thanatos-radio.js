@@ -92,17 +92,26 @@
   var mode = "radio";       // "radio" | "podcast"
   var includeStories = false;
   function buildPrograms() {
-    var list = [{ kind: "speech", title: "Daily Programming — Announcements & New Releases", label: "Studio programming", text: announcementText }];
-    var eps = EPISODES.map(function (e) { return { kind: "episode", title: e[0], label: "Studio programming", file: e[1] }; });
+    // Real recorded audio (Package 1, in radio/) leads; older episodes
+    // remain device-voice readings until their audio packages render.
+    var daily = { kind: "music", title: "Daily Programming — Announcements & New Releases", label: "Studio programming", url: "radio/daily-programming.mp3" };
+    var ep68 = { kind: "music", title: "Concentrated Conversations — Episode 68: Right This Way (Everybody, Again) [real voices]", label: "Studio programming", url: "radio/episode-68.mp3" };
+    var interview = { kind: "music", title: "Interview 01 — Terrence's Bathroom Crew [real voices]", label: "Interviews", url: "radio/interview-01-terrence.mp3" };
+    var ids = [1, 2, 3].map(function (n) {
+      return { kind: "music", title: "Station ID — Thanatos Radio", label: "Station ID", url: "radio/station-id-0" + n + ".mp3" };
+    });
+    var eps = EPISODES.filter(function (e) { return e[1].indexOf("episode-68") === -1; })
+      .map(function (e) { return { kind: "episode", title: e[0], label: "Studio programming", file: e[1] }; });
     var mus = MUSIC.map(function (m) { return { kind: "music", title: m[0], label: "Music — Shattered Cycle", url: m[1] }; });
+    var list;
     if (mode === "podcast") {
-      list = list.concat(eps);
+      list = [daily, ep68, interview].concat(eps);
     } else {
+      list = [daily, ids[0], ep68, ids[1], interview, ids[2]];
       var mi = 0;
       eps.forEach(function (ep, i) {
         list.push(ep);
-        list.push({ kind: "speech", title: "Station ID — Thanatos Radio", label: "Station ID",
-          text: (function (n) { return function () { return BUMPERS[n % BUMPERS.length]; }; })(i) });
+        list.push(ids[i % ids.length]);
         if (mi < mus.length) list.push(mus[mi++]);
         if (mi < mus.length) list.push(mus[mi++]);
       });
