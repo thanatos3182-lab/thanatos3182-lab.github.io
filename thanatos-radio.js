@@ -249,6 +249,28 @@
         gain.gain.exponentialRampToValueAtTime(0.2 * volume(), t + 0.55);
         gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
         bsrc.start(t); bsrc.stop(t + dur + 0.05);
+      } else if (kind === "drip") { // Shirley: judging drips
+        [0, 0.45, 0.95].forEach(function (off, i) {
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(1400 - i * 250, ctx.currentTime + off);
+          o.frequency.exponentialRampToValueAtTime(500, ctx.currentTime + off + 0.12);
+          g.gain.setValueAtTime(0.0001, ctx.currentTime + off);
+          g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + off + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + off + 0.16);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(ctx.currentTime + off); o.stop(ctx.currentTime + off + 0.2);
+        });
+      } else if (kind === "squish") { // Barry: one long squiiiish
+        var o2 = ctx.createOscillator(), g2 = ctx.createGain(), f2 = ctx.createBiquadFilter();
+        o2.type = "sawtooth";
+        o2.frequency.setValueAtTime(220, ctx.currentTime);
+        o2.frequency.exponentialRampToValueAtTime(70, ctx.currentTime + 0.9);
+        f2.type = "lowpass"; f2.frequency.value = 420;
+        g2.gain.setValueAtTime(0.0001, ctx.currentTime);
+        g2.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.25);
+        g2.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.0);
+        o2.connect(f2); f2.connect(g2); g2.connect(ctx.destination);
+        o2.start(); o2.stop(ctx.currentTime + 1.05);
       } else { // gurgle
         var osc = audioCtx.createOscillator(); osc.type = "sine";
         osc.frequency.setValueAtTime(180, t);
@@ -317,6 +339,8 @@
   function soundKindFor(entry) {
     if (/static/i.test(entry.name)) return "static";
     if (/brute/i.test(entry.name)) return "breath";
+    if (/shirley/i.test(entry.name)) return "drip";
+    if (/bath mat/i.test(entry.name)) return "squish";
     return "gurgle";
   }
 

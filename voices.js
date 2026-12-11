@@ -93,7 +93,7 @@ window.TEU_VOICES = [
   {
     "name": "The Toaster",
     "group": "Maximus & the Gang",
-    "voice": "Shares Gizmo's voice family (Polite Sprout), flatter and robotic — mostly BING",
+    "voice": "Two contexts, both on record: in the podcast the Toaster is BING/ding only and Gizmo translates; in The Toaster Explains it speaks in Gizmo's Polite Sprout voice family, flatter and robotic. Thanatos Radio rule: Fred to confirm",
     "pitch": 1.5,
     "rate": 0.85,
     "line": "BING.",
@@ -462,11 +462,11 @@ window.TEU_VOICES = [
   {
     "name": "Shirley the Showerhead",
     "group": "Terrence's Bathroom Crew",
-    "voice": "Passive-aggressive drips — sweet tone, judgment in every drop",
+    "voice": "SOUND-ONLY — judging drips only. Shirley never speaks words; other characters interpret the drips",
     "pitch": 1.2,
     "rate": 0.9,
-    "line": "No, it's fine. Drip. Everything's fine. Drip.",
-    "status": "proposed",
+    "line": "…drip. …drip. …DRIP.",
+    "status": "sound-only",
     "aliases": [
       "SHIRLEY",
       "SHIRLEY THE SHOWERHEAD"
@@ -475,11 +475,11 @@ window.TEU_VOICES = [
   {
     "name": "Barry the Bath Mat",
     "group": "Terrence's Bathroom Crew",
-    "voice": "Warm, squished, supportive — every word lands with a squiiiish (not Barry Banana)",
+    "voice": "SOUND-ONLY — squish only, never words (not Barry Banana). 'Squiiiish = I am tired' is the family's translation, not Barry speaking",
     "pitch": 0.85,
     "rate": 0.85,
-    "line": "Squiiiish. I'm here. Lean on me. Everyone does.",
-    "status": "proposed",
+    "line": "…squiiiish.",
+    "status": "sound-only",
     "aliases": [
       "BARRY THE BATH MAT",
       "BARRY"
