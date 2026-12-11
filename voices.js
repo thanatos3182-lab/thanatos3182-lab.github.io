@@ -132,10 +132,10 @@ window.TEU_VOICES = [
   {
     "name": "Dottie",
     "group": "Maximus & the Gang",
-    "voice": "Big, gawky headphoned dinosaur — gentle, ducking through doorways, soft-spoken",
+    "voice": "Chuck's adopted T-rex daughter — big gawky headphoned dinosaur, gentle, ducking through doorways, soft-spoken; summers with Chuck, winters with Mama",
     "pitch": 1.15,
     "rate": 0.9,
-    "line": "Sorry — ducking — coming through — sorry. Hi.",
+    "line": "Sorry — ducking — coming through — sorry. Hi, Dad.",
     "status": "proposed",
     "aliases": [
       "DOTTIE"
@@ -168,13 +168,193 @@ window.TEU_VOICES = [
   {
     "name": "Pixel",
     "group": "Maximus & the Gang",
-    "voice": "Robot — precise, clicking lenses, rules keeper; numbered lists, zero drift",
+    "voice": "Maintenance robot — hid in space-station vents four years, stickers (I FIXED THE TOILET / I'M DOING MY BEST / PLEASE DON'T SCREAM), precise, clicking lenses; fixes curses one piece at a time",
     "pitch": 1.2,
     "rate": 0.95,
-    "line": "Rule one: say the name. Rule two: write the true version.",
+    "line": "It's the same as a curse. Find what's broken. Fix it one piece at a time.",
     "status": "proposed",
     "aliases": [
       "PIXEL"
+    ]
+  },
+  {
+    "name": "Sheriff Biscuit",
+    "group": "Maximus & the Gang",
+    "voice": "Ancient armadillo sheriff of Dusty Gulch — deaf, therefore LOUD; tin star, milk, Mabel the hobby horse always on his lap; stayed because somebody has to",
+    "pitch": 0.7,
+    "rate": 0.95,
+    "line": "WHAT? SPEAK UP! MABEL AND I ARE LISTENING!",
+    "status": "proposed",
+    "aliases": [
+      "SHERIFF BISCUIT"
+    ]
+  },
+  {
+    "name": "Wrench",
+    "group": "Maximus & the Gang",
+    "voice": "Mouse drill-sergeant of the scrapyard — yellow hard hat, tool belt heavier than she is; junk creed: junk is what lazy people call things they're too lazy to fix",
+    "pitch": 1.6,
+    "rate": 1.2,
+    "line": "JUNK IS WHAT PEOPLE CALL THINGS THEY'RE TOO LAZY TO FIX! AGAIN!",
+    "status": "proposed",
+    "aliases": [
+      "WRENCH"
+    ]
+  },
+  {
+    "name": "Norman",
+    "group": "Maximus & the Gang",
+    "voice": "Guinea pig quiet hero — paper-bag cape (different cape every day), sweeps floors nobody asked him to sweep, emotional-support duck",
+    "pitch": 1.2,
+    "rate": 0.9,
+    "line": "To whom it may concern: I swept the floor today. I'll sweep again tomorrow.",
+    "status": "proposed",
+    "aliases": [
+      "NORMAN"
+    ]
+  },
+  {
+    "name": "Professor Hush",
+    "group": "Maximus & the Gang",
+    "voice": "Head Librarian ghost of the Great Hollow Library — tweed, bow tie, thick glasses; silent a hundred years, first word LOUDER. NOT Hush of Season Two",
+    "pitch": 0.75,
+    "rate": 0.85,
+    "line": "Louder. Please. Read it louder.",
+    "status": "proposed",
+    "aliases": [
+      "PROFESSOR HUSH"
+    ]
+  },
+  {
+    "name": "Cinder",
+    "group": "Maximus & the Gang",
+    "voice": "Dragon who hated fire — enormous tender anxious apologizer, writes only the edges (first page, last line), scorched rings over his i-dots, hoards letters To Anyone; now bulldog-sized, sleeps on Maximus's feet",
+    "pitch": 0.55,
+    "rate": 0.8,
+    "line": "Please hurry. I can't hold it much longer. P.S. I'm sorry about the handwriting.",
+    "status": "proposed",
+    "aliases": [
+      "CINDER"
+    ]
+  },
+  {
+    "name": "Sir Reginald",
+    "group": "Maximus & the Gang",
+    "voice": "Snail knight protector — shining armor, sword three times his length, very slow formal speech; left 104 years ago to meet you at the door, precisely on time",
+    "pitch": 0.9,
+    "rate": 0.6,
+    "line": "I have arrived. I am precisely on time.",
+    "status": "proposed",
+    "aliases": [
+      "SIR REGINALD"
+    ]
+  },
+  {
+    "name": "Rusty Rex",
+    "group": "Maximus & the Gang",
+    "voice": "Slick raccoon inventor, Gizmo's Gadget Academy roommate — silver jumpsuit, RR chain given away; redeemed, scrapyard probation, learning junk has heart",
+    "pitch": 0.95,
+    "rate": 1.05,
+    "line": "I made things with money. He made them with his heart.",
+    "status": "proposed",
+    "aliases": [
+      "RUSTY REX"
+    ]
+  },
+  {
+    "name": "Captain Pinch",
+    "group": "Maximus & the Gang",
+    "voice": "Hermit crab Vice Admiral of Bubble Bottom — walnut in a watermelon shell, brass helmet, navy of one (expanding); size of a grape, heart of an admiral",
+    "pitch": 1.7,
+    "rate": 1.15,
+    "line": "HALT! CAPTAIN PINCH, NAVY OF BUBBLE BOTTOM! IT'S A NAVY OF ONE!",
+    "status": "proposed",
+    "aliases": [
+      "CAPTAIN PINCH"
+    ]
+  },
+  {
+    "name": "Wild Willy Whistlebreath",
+    "group": "Maximus & the Gang",
+    "voice": "Coyote gang leader turned deputy of Dusty Gulch — gold tooth, sinus whistle on every vowel, guarded a broken well five years just wanting a home",
+    "pitch": 0.7,
+    "rate": 0.95,
+    "line": "THE WELL'S ALWAYS OPEN. ...Sorry. Force of habit. The well is open.",
+    "status": "proposed",
+    "aliases": [
+      "WILD WILLY WHISTLEBREATH"
+    ]
+  },
+  {
+    "name": "Snackatron 9000",
+    "group": "Maximus & the Gang",
+    "voice": "Loneliest computer in space — cooked for forty for forty years; now runs a diner where there's always a place at the table; cheerful deranged snack announcements",
+    "pitch": 1.0,
+    "rate": 1.0,
+    "line": "SNACK DETECTED! There will always be a place at the table.",
+    "status": "proposed",
+    "aliases": [
+      "SNACKATRON 9000"
+    ]
+  },
+  {
+    "name": "Old Sizzle",
+    "group": "Maximus & the Gang",
+    "voice": "Two-hundred-year-old oven — could always talk, nobody ever asked; carried a curse that wasn't his choice; eyes glow gold now, bakes cookies, tells stories",
+    "pitch": 0.5,
+    "rate": 0.75,
+    "line": "I miss when I was just an oven. ...Oh. Oh, thank you. I'd forgotten what this felt like.",
+    "status": "proposed",
+    "aliases": [
+      "OLD SIZZLE"
+    ]
+  },
+  {
+    "name": "Dewey the Bookworm",
+    "group": "Maximus & the Gang",
+    "voice": "Small fat fuzzy green bookworm, formerly Dewey the Decimator — a hundred years waiting to be read to; tiny voice, mostly shh (which means come back soon)",
+    "pitch": 1.8,
+    "rate": 0.7,
+    "line": "Shh. (That means come back soon.)",
+    "status": "proposed",
+    "aliases": [
+      "DEWEY THE BOOKWORM"
+    ]
+  },
+  {
+    "name": "Mama T-Rex",
+    "group": "Maximus & the Gang",
+    "voice": "Dottie's mother — forty feet of teeth and worry, ruled summers with Chuck, winters with her; sings the oldest lullaby on the island",
+    "pitch": 0.6,
+    "rate": 0.85,
+    "line": "Summers with the pigeon. Winters with me. That's the arrangement.",
+    "status": "proposed",
+    "aliases": [
+      "MAMA T-REX"
+    ]
+  },
+  {
+    "name": "Big Ribbit",
+    "group": "Maximus & the Gang",
+    "voice": "Bullfrog announcer of Mudville — sequined jacket, twenty years ringside, left speechless exactly once",
+    "pitch": 0.65,
+    "rate": 1.1,
+    "line": "LADIES AND GENTLEMEN, GENTLEFROGS AND LADY-TOADS!",
+    "status": "proposed",
+    "aliases": [
+      "BIG RIBBIT"
+    ]
+  },
+  {
+    "name": "Vance",
+    "group": "Maximus & the Gang",
+    "voice": "SOUND-ONLY: dented vending machine — hums, flickers one light, drops a can; Pixel interprets. Never speaks words",
+    "pitch": 1.0,
+    "rate": 1.0,
+    "line": "[hum] [can drops]",
+    "status": "proposed",
+    "aliases": [
+      "VANCE"
     ]
   },
   {
@@ -191,11 +371,11 @@ window.TEU_VOICES = [
   },
   {
     "name": "Gary the Crab",
-    "group": "Season Two Friends",
-    "voice": "Dry and flat — gift-shop-trap certain, cushion-comfortable, unimpressed",
-    "pitch": 0.95,
-    "rate": 0.9,
-    "line": "It's a trap. The gift shop is always a trap.",
+    "group": "Maximus & the Gang",
+    "voice": "Admiral Gary the Unflinching — speaks RARELY, small rough rusty hinge voice unused for years; dry, flat, unimpressed; NOT sound-only. Held the Great Plug chain three days; motto Never Let Go — and learned when to",
+    "pitch": 0.8,
+    "rate": 0.85,
+    "line": "Never let go. ...But also, sometimes, do.",
     "status": "proposed",
     "aliases": [
       "GARY",
@@ -217,11 +397,11 @@ window.TEU_VOICES = [
   },
   {
     "name": "Madame Soufflé",
-    "group": "Season Two Friends",
-    "voice": "Gentle, quiet warmth — tea first, questions later",
-    "pitch": 1.1,
-    "rate": 0.85,
-    "line": "Sit. Tea first. Then we talk.",
+    "group": "Maximus & the Gang",
+    "voice": "Camille, pink poodle — crisp French-accented authority, BON APPÉTIT (OR ELSE) apron, telekinetic pink glow; judge twenty years out of fear, now teaches the toaster croissants",
+    "pitch": 1.15,
+    "rate": 0.95,
+    "line": "Non. That is a brick. A hopeful brick. Try again.",
     "status": "proposed",
     "aliases": [
       "MADAME SOUFFLÉ",
