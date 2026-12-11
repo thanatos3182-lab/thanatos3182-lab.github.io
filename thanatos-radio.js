@@ -396,8 +396,7 @@
     u.pitch = item.voice.pitch;
     u.rate = item.voice.rate;
     u.volume = volume();
-    var sv = pickVoice(item.voice);
-    if (sv) u.voice = sv;
+    u.lang = "en-US";
     var done = false;
     function next() { if (!done) { done = true; speakQueue(gen); } }
     u.onend = next;
@@ -563,7 +562,10 @@
       if (!("speechSynthesis" in window)) { el.now.textContent = "Sound check: this device has no speech voice."; return; }
       window.speechSynthesis.resume();
       var u = new SpeechSynthesisUtterance("Thanatos Radio sound check. Build. Learn. Create. Recover.");
+      u.lang = "en-US";
       u.volume = volume();
+      var vc = (window.speechSynthesis.getVoices() || []).length;
+      el.now.textContent = "Sound check: speaking… (" + vc + " device voices found)";
       u.onend = function () { el.now.textContent = "Sound check done — voice works. Press Play."; };
       u.onerror = function (e) { el.now.textContent = "Sound check voice error: " + (e && e.error ? e.error : "unknown"); };
       setTimeout(function () { window.speechSynthesis.speak(u); }, 250);
