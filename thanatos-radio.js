@@ -11,6 +11,11 @@
   window.__thanatosRadio = true;
 
   var MUSIC = [
+    ["The Peeling Dead — Rot From The Inside (Take 2)", "radio/peeling-dead-rot-from-the-inside-take2.mp3", "Music — The Peeling Dead"],
+    ["Shattered Cycle — Tectonic Heartbeat", "radio/shattered-cycle-tectonic-heartbeat.mp3", "Music — Shattered Cycle"],
+    ["Shattered Cycle — Hold Me As We Burn", "radio/shattered-cycle-hold-me-as-we-burn.mp3", "Music — Shattered Cycle"],
+    ["Shattered Cycle — Beautiful Broken Frame", "radio/shattered-cycle-beautiful-broken-frame.mp3", "Music — Shattered Cycle"],
+    ["The Peeling Dead — Rot From The Inside (Take 1: Mango's Teeth)", "radio/peeling-dead-rot-from-the-inside-take1.mp3", "Music — The Peeling Dead"],
     ["Shattered Cycle — 01 Dead Weight in the Static", "https://github.com/thanatos3182-lab/shattered-cycle/releases/download/v0.5/01-dead-weight-in-the-static.mp3"],
     ["Shattered Cycle — 02 The Concrete Kingdom", "https://github.com/thanatos3182-lab/shattered-cycle/releases/download/v0.5/02-the-concrete-kingdom.mp3"],
     ["Shattered Cycle — 03 Cold Sweat & Wires", "https://github.com/thanatos3182-lab/shattered-cycle/releases/download/v0.5/03-cold-sweat-and-wires.mp3"],
@@ -102,7 +107,7 @@
     });
     var eps = EPISODES.filter(function (e) { return e[1].indexOf("episode-68") === -1; })
       .map(function (e) { return { kind: "episode", title: e[0], label: "Studio programming", file: e[1] }; });
-    var mus = MUSIC.map(function (m) { return { kind: "music", title: m[0], label: "Music — Shattered Cycle", url: m[1] }; });
+    var mus = MUSIC.map(function (m) { return { kind: "music", title: m[0], label: m[2] || "Music — Shattered Cycle", url: m[1] }; });
     var list;
     if (mode === "podcast") {
       list = [daily, ep68, interview].concat(eps);
