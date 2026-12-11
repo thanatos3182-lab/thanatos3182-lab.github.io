@@ -93,11 +93,11 @@ window.TEU_VOICES = [
   {
     "name": "The Toaster",
     "group": "Maximus & the Gang",
-    "voice": "Two contexts, both on record: in the podcast the Toaster is BING/ding only and Gizmo translates; in The Toaster Explains it speaks in Gizmo's Polite Sprout voice family, flatter and robotic. Thanatos Radio rule: Fred to confirm",
+    "voice": "SOUND-ONLY on Thanatos Radio (Fred's ruling, 2026-12-11): BING/ding only, and Gizmo translates. In The Toaster Explains shorts it speaks in Gizmo's Polite Sprout voice family — that show is the exception, the radio follows the podcast rule",
     "pitch": 1.5,
     "rate": 0.85,
     "line": "BING.",
-    "status": "locked",
+    "status": "sound-only",
     "aliases": [
       "THE TOASTER",
       "TOASTER"

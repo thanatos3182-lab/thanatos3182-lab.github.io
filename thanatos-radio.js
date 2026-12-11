@@ -271,6 +271,14 @@
         g2.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.0);
         o2.connect(f2); f2.connect(g2); g2.connect(ctx.destination);
         o2.start(); o2.stop(ctx.currentTime + 1.05);
+      } else if (kind === "bing") { // The Toaster: BING only, Gizmo translates
+        var ob = ctx.createOscillator(), gb = ctx.createGain();
+        ob.type = "sine"; ob.frequency.value = 1568;
+        gb.gain.setValueAtTime(0.0001, ctx.currentTime);
+        gb.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + 0.015);
+        gb.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.7);
+        ob.connect(gb); gb.connect(ctx.destination);
+        ob.start(); ob.stop(ctx.currentTime + 0.75);
       } else { // gurgle
         var osc = audioCtx.createOscillator(); osc.type = "sine";
         osc.frequency.setValueAtTime(180, t);
@@ -341,6 +349,7 @@
     if (/brute/i.test(entry.name)) return "breath";
     if (/shirley/i.test(entry.name)) return "drip";
     if (/bath mat/i.test(entry.name)) return "squish";
+    if (/toaster/i.test(entry.name)) return "bing";
     return "gurgle";
   }
 
