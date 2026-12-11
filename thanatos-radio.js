@@ -197,7 +197,7 @@
     '<div class="tr-row" style="margin-top:0;justify-content:space-between">' +
       '<span class="tr-title">📻 THANATOS RADIO</span>' +
       '<span class="tr-sub">Concentrated Conversations · The official TEU broadcast</span>' +
-      '<button type="button" id="tr-min" aria-label="Minimize or expand player">▾</button>' +
+      '<button type="button" id="tr-min" aria-label="Expand or minimize player">▴ Expand</button>' +
     "</div>" +
     '<div class="tr-body">' +
       '<div class="tr-now"><span id="tr-now-label">Now playing</span> · <span id="tr-now">Studio programming</span></div>' +
@@ -219,8 +219,9 @@
       "keeps playing while you switch hub tabs. Opening a separate reader page pauses it. " +
       'Voices: <a href="voice-catalog.html" style="color:#2bff6a">TEU Voice Catalog</a>.</div>' +
     "</div>";
+  bar.classList.add("tr-min"); // starts small; visitor expands it
   document.body.appendChild(bar);
-  document.body.style.paddingBottom = "190px";
+  document.body.style.paddingBottom = "64px";
 
   var el = {
     now: bar.querySelector("#tr-now"),
@@ -244,7 +245,7 @@
   bar.querySelector("#tr-min").addEventListener("click", function () {
     bar.classList.toggle("tr-min");
     document.body.style.paddingBottom = bar.classList.contains("tr-min") ? "64px" : "190px";
-    this.textContent = bar.classList.contains("tr-min") ? "▴" : "▾";
+    this.textContent = bar.classList.contains("tr-min") ? "▴ Expand" : "▾ Minimize";
   });
 
   // ---- playback state -----------------------------------------------------
