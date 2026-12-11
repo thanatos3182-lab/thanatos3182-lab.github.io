@@ -35,13 +35,13 @@
 
   var EPISODES = [
     ["Concentrated Conversations — Episode 68: Right This Way (Everybody, Again)", "read-concentrated-conversations-episode-68.html"],
-    ["Concentrated Conversations — Season 4, Part 3 (Episode 67)", "read-concentrated-conversations-season-4-part-3.html"],
-    ["Concentrated Conversations — Season 4, Part 2: Everybody Makes Friends", "read-concentrated-conversations-season-4-part-2.html"],
-    ["Concentrated Conversations — Season 4: The Whole Universe in One Studio", "read-concentrated-conversations-season-4.html"],
-    ["Concentrated Conversations — Season 3", "read-concentrated-conversations-season-3.html"],
-    ["Concentrated Conversations — Season 2", "read-concentrated-conversations-season-2.html"],
-    ["Concentrated Conversations — Live", "read-concentrated-conversations-live.html"],
-    ["Concentrated Conversations — Season 1", "read-concentrated-conversations.html"]
+    ["Concentrated Conversations — Season 4, Part 3 (Episode 67)", "read-concentrated-conversations-season-4-part-3.html", "radio/episode-67.mp3"],
+    ["Concentrated Conversations — Season 4, Part 2: Everybody Makes Friends", "read-concentrated-conversations-season-4-part-2.html", "radio/season-4-part-2.mp3"],
+    ["Concentrated Conversations — Season 4: The Whole Universe in One Studio", "read-concentrated-conversations-season-4.html", "radio/season-4.mp3"],
+    ["Concentrated Conversations — Season 3", "read-concentrated-conversations-season-3.html", "radio/season-3.mp3"],
+    ["Concentrated Conversations — Season 2", "read-concentrated-conversations-season-2.html", "radio/season-2.mp3"],
+    ["Concentrated Conversations — Live", "read-concentrated-conversations-live.html", "radio/live.mp3"],
+    ["Concentrated Conversations — Season 1", "read-concentrated-conversations.html", "radio/season-1.mp3"]
   ];
 
   var STORIES = [
@@ -155,7 +155,7 @@
     var shows = SHOWS.map(function (m) { return { kind: "music", title: m[0], label: m[2], url: m[1] }; });
     var segs = SEGMENTS.map(function (m) { return { kind: "music", title: m[0], label: "Segments", url: m[1] }; });
     var eps = EPISODES.filter(function (e) { return e[1].indexOf("episode-68") === -1; })
-      .map(function (e) { return { kind: "episode", title: e[0], label: "Studio programming", file: e[1] }; });
+      .map(function (e) { return e[2] ? { kind: "music", title: e[0] + " [real voices]", label: "Studio programming", url: e[2] } : { kind: "episode", title: e[0], label: "Studio programming", file: e[1] }; });
     var mus = MUSIC.map(function (m) { return { kind: "music", title: m[0], label: m[2] || "Music — Shattered Cycle", url: m[1] }; });
     var list;
     if (mode === "podcast") {
