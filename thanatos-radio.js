@@ -144,12 +144,13 @@
     } else {
       // Broadcast day: song -> segment -> show -> song -> segment ...
       list = [daily, ids[0], ep68];
-      var pools = [mus, segs, shows, mus, segs, eps];
+      var pools = [mus, segs, shows, eps];
+      var pattern = [0, 1, 2, 0, 1, 3]; // song, segment, show, song, segment, episode
       var idxs = pools.map(function () { return 0; });
-      var remaining = mus.length * 2 + segs.length + shows.length + eps.length;
+      var remaining = mus.length + segs.length + shows.length + eps.length;
       var turn = 0, idn = 1;
       while (remaining > 0) {
-        var p = turn % pools.length;
+        var p = pattern[turn % pattern.length];
         if (idxs[p] < pools[p].length) {
           list.push(pools[p][idxs[p]++]); remaining--;
           if (turn % 6 === 5) list.push(ids[idn++ % ids.length]);
