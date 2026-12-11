@@ -103,7 +103,14 @@
     ["BRUSH TALK 02 — Listener Letters", "radio/brush-talk-02.mp3", "Brush Talk"],
     ["Interview 04 — Chuck & Pax [real voices]", "radio/interview-04-chuck-pax.mp3", "Interviews"],
     ["BRUSH TALK 03 — Hygiene Is Recovery", "radio/brush-talk-03.mp3", "Brush Talk"],
-    ["Interview 05 — Milo & Juniper [real voices]", "radio/interview-05-milo-juniper.mp3", "Interviews"]
+    ["Interview 05 — Milo & Juniper [real voices]", "radio/interview-05-milo-juniper.mp3", "Interviews"],
+    ["Originals 01 — The Green Room", "radio/originals-01-the-green-room.mp3", "Originals"],
+    ["Interview 06 — Dottie & Her Dad [real voices]", "radio/interview-06-dottie.mp3", "Interviews"],
+    ["Originals 02 — Update Ideas", "radio/originals-02-update-ideas.mp3", "Originals"],
+    ["Interview 07 — Admiral Gary Speaks [real voices]", "radio/interview-07-gary-admiral.mp3", "Interviews"],
+    ["Originals 03 — Coming Soon", "radio/originals-03-coming-soon.mp3", "Originals"],
+    ["Interview 08 — Cinder the Dragon [real voices]", "radio/interview-08-cinder.mp3", "Interviews"],
+    ["Originals 04 — Night Shift Studio", "radio/originals-04-night-shift-studio.mp3", "Originals"]
   ];
   var SEGMENTS = [
     ["Nature Documentary — Fred In His Habitat", "radio/segment-nature-documentary-fred.mp3"],
@@ -124,7 +131,19 @@
     ["The Maximus Minute 02", "radio/segment-maximus-minute-02.mp3"],
     ["Nature Documentary — Maximus", "radio/segment-nature-doc-maximus.mp3"],
     ["Nature Documentary — Gizmo", "radio/segment-nature-doc-gizmo.mp3"],
-    ["Station Promo", "radio/segment-station-promo.mp3"]
+    ["Station Promo", "radio/segment-station-promo.mp3"],
+    ["Dottie's Corner", "radio/segment-dotties-corner.mp3"],
+    ["Wrench's Workshop", "radio/segment-wrench-workshop.mp3"],
+    ["To Anyone — with Cinder", "radio/segment-cinder-letters.mp3"],
+    ["Sheriff Biscuit & Mabel Morning Report", "radio/segment-sheriff-mabel.mp3"],
+    ["Norman's Cape Report", "radio/segment-norman-cape.mp3"],
+    ["Sir Reginald Slow News", "radio/segment-reginald-news.mp3"],
+    ["Pixel's Maintenance Minute", "radio/segment-pixel-maintenance.mp3"],
+    ["Madame Soufflé's Kitchen", "radio/segment-madame-kitchen.mp3"],
+    ["Professor Hush Reads Aloud", "radio/segment-hush-reading.mp3"],
+    ["Snackatron Diner", "radio/segment-snackatron-diner.mp3"],
+    ["Vice Admiral Pinch Navy Report", "radio/segment-pinch-navy.mp3"],
+    ["Dottie Doorway Announcement", "radio/segment-dottie-doorway.mp3"]
   ];
   function buildPrograms() {
     var daily = { kind: "music", title: "Daily Programming — Announcements & New Releases", label: "Studio programming", url: "radio/daily-programming.mp3" };
