@@ -39,6 +39,30 @@
     ["Concentrated Conversations — Season 1", "read-concentrated-conversations.html"]
   ];
 
+  var STORIES = [
+    ["Story Reading — Terrence the Toilet (All 3 Parts)", "read-terrence-the-toilet.html"],
+    ["Story Reading — The Cathedral of Static (Complete Book)", "read-cathedral-of-static.html"],
+    ["Story Reading — The Raisin Royals, Part 1", "read-raisin-royals-1.html"],
+    ["Story Reading — The Raisin Royals, Part 2", "read-raisin-royals-2.html"],
+    ["Story Reading — The Raisin Royals, Part 3", "read-raisin-royals-3.html"],
+    ["Story Reading — The Peeling Dead, Part 1", "read-peeling-dead.html"],
+    ["Story Reading — The Peeling Dead, Part 2", "read-peeling-dead-2.html"],
+    ["Story Reading — The Peeling Dead, Part 3", "read-peeling-dead-3.html"],
+    ["Story Reading — Grape-Zilla Hosts", "read-grape-zilla-hosts.html"],
+    ["Story Reading — Keep Me (Vesper)", "read-keep-me-vesper.html"],
+    ["Story Reading — Photos You Didn't Take", "read-photos-you-didnt-take.html"],
+    ["Story Reading — The Shadow That Gets There First", "read-shadow-that-gets-there-first.html"],
+    ["Story Reading — Voicemail From Tomorrow", "read-voicemail-from-tomorrow.html"],
+    ["Story Reading — The Man in the Mirror", "read-the-man-in-the-mirror.html"],
+    ["Story Reading — Echo Protocol", "read-echo-protocol.html"],
+    ["Story Reading — The Machine", "read-the-machine.html"],
+    ["Story Reading — The Last Place Left", "read-the-last-place-left.html"],
+    ["Story Reading — The Seed", "read-the-seed.html"],
+    ["Story Reading — The Toaster Still Looked Guilty", "read-the-toaster-still-looked-guilty.html"],
+    ["Story Reading — The Things We Cannot See", "read-the-things-we-cannot-see.html"],
+    ["Story Reading — The Dark Demeterd Hammer", "read-the-dark-demeterd-hammer.html"]
+  ];
+
   function announcementText() {
     var today = new Date().toLocaleDateString(undefined, {
       weekday: "long", year: "numeric", month: "long", day: "numeric"
@@ -48,6 +72,7 @@
       "Daily programming for " + today + ": announcements, interviews, new releases, production updates, and special episodes.",
       "New releases on the hub now: Concentrated Conversations Episode 68, Right This Way, Everybody, Again, with the whole studio and new Season Two friends.",
       "Also new: Terrence the Toilet, all three parts, and The Cathedral of Static, the complete book.",
+      "Story readings are in the playlist too: Terrence the Toilet, The Cathedral of Static, the Raisin Royals, the Peeling Dead, the horror books and the short stories, read aloud.",
       "In music: Shattered Cycle, the twelve track debut album, plus extras, is in the playlist below.",
       "Use the program selector to pick an episode or a track. The player keeps playing while you browse the hub tabs. Background listening, no losing the conversation.",
       "Build. Learn. Create. Recover."
@@ -56,6 +81,7 @@
 
   var PROGRAMS = [{ kind: "speech", title: "Daily Programming — Announcements & New Releases", label: "Studio programming", text: announcementText }]
     .concat(EPISODES.map(function (e) { return { kind: "episode", title: e[0], label: "Studio programming", file: e[1] }; }))
+    .concat(STORIES.map(function (e) { return { kind: "episode", title: e[0], label: "Story readings", file: e[1] }; }))
     .concat(MUSIC.map(function (m) { return { kind: "music", title: m[0], label: "Music — Shattered Cycle", url: m[1] }; }));
 
   // ---- voice lookup -------------------------------------------------------
