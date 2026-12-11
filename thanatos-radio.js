@@ -151,6 +151,8 @@
   function buildPrograms() {
     var daily = { kind: "music", title: "Daily Programming — Announcements & New Releases", label: "Studio programming", url: "radio/daily-programming.mp3" };
     var universe1 = { kind: "music", title: "Thanatos Universe — Episode 1: The Night the Station Went Live [real voices]", label: "Universe Story", url: "radio/universe-episode-01.mp3" };
+    var universe2 = { kind: "music", title: "Thanatos Universe — Episode 2: The Idea That Walked In [real voices]", label: "Universe Story", url: "radio/universe-episode-02.mp3" };
+    var universe3 = { kind: "music", title: "Thanatos Universe — Episode 3: Thirty Minutes to Air [real voices]", label: "Universe Story", url: "radio/universe-episode-03.mp3" };
     var ep68 = { kind: "music", title: "Concentrated Conversations — Episode 68: Right This Way (Everybody, Again) [real voices]", label: "Studio programming", url: "radio/episode-68.mp3" };
     var interview1 = { kind: "music", title: "Interview 01 — Terrence's Bathroom Crew [real voices]", label: "Interviews", url: "radio/interview-01-terrence.mp3" };
     var ids = [1, 2, 3].map(function (n) {
@@ -163,10 +165,10 @@
     var mus = MUSIC.map(function (m) { return { kind: "music", title: m[0], label: m[2] || "Music — Shattered Cycle", url: m[1] }; });
     var list;
     if (mode === "podcast") {
-      list = [daily, universe1, ep68, interview1].concat(shows).concat(eps);
+      list = [daily, universe1, universe2, universe3, ep68, interview1].concat(shows).concat(eps);
     } else {
       // Broadcast day: song -> segment -> show -> song -> segment ...
-      list = [daily, ids[0], universe1, ep68];
+      list = [daily, ids[0], universe1, universe2, universe3, ep68];
       var pools = [mus, segs, shows, eps];
       var pattern = [0, 1, 2, 0, 1, 3]; // song, segment, show, song, segment, episode
       var idxs = pools.map(function () { return 0; });
