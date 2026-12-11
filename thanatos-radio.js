@@ -72,17 +72,50 @@
       "Daily programming for " + today + ": announcements, interviews, new releases, production updates, and special episodes.",
       "New releases on the hub now: Concentrated Conversations Episode 68, Right This Way, Everybody, Again, with the whole studio and new Season Two friends.",
       "Also new: Terrence the Toilet, all three parts, and The Cathedral of Static, the complete book.",
-      "Story readings are in the playlist too: Terrence the Toilet, The Cathedral of Static, the Raisin Royals, the Peeling Dead, the horror books and the short stories, read aloud.",
+      "Story readings are available if you want them: tick the story readings box in the player and Terrence, the Cathedral, the horror books and the short stories join the lineup.",
       "In music: Shattered Cycle, the twelve track debut album, plus extras, is in the playlist below.",
       "Use the program selector to pick an episode or a track. The player keeps playing while you browse the hub tabs. Background listening, no losing the conversation.",
       "Build. Learn. Create. Recover."
     ].join(" ");
   }
 
-  var PROGRAMS = [{ kind: "speech", title: "Daily Programming — Announcements & New Releases", label: "Studio programming", text: announcementText }]
-    .concat(EPISODES.map(function (e) { return { kind: "episode", title: e[0], label: "Studio programming", file: e[1] }; }))
-    .concat(STORIES.map(function (e) { return { kind: "episode", title: e[0], label: "Story readings", file: e[1] }; }))
-    .concat(MUSIC.map(function (m) { return { kind: "music", title: m[0], label: "Music — Shattered Cycle", url: m[1] }; }));
+  // Radio station + podcast: Radio mode interleaves episodes, station IDs
+  // and music like a broadcast day. Podcast mode is episodes back to back.
+  // Story readings are OPTIONAL: off by default, listener opts in.
+  var BUMPERS = [
+    "You're listening to Thanatos Radio. Concentrated Conversations, the official broadcast of the Thanatos Entertainment Universe.",
+    "Thanatos Radio. Build. Learn. Create. Recover.",
+    "This is Thanatos Radio, where the sock is load-bearing and nobody goes alone.",
+    "Thanatos Radio. Sessions are five minutes. No crying after flush.",
+    "You're on Thanatos Radio. Keep to the path, and keep it weird."
+  ];
+  var mode = "radio";       // "radio" | "podcast"
+  var includeStories = false;
+  function buildPrograms() {
+    var list = [{ kind: "speech", title: "Daily Programming — Announcements & New Releases", label: "Studio programming", text: announcementText }];
+    var eps = EPISODES.map(function (e) { return { kind: "episode", title: e[0], label: "Studio programming", file: e[1] }; });
+    var mus = MUSIC.map(function (m) { return { kind: "music", title: m[0], label: "Music — Shattered Cycle", url: m[1] }; });
+    if (mode === "podcast") {
+      list = list.concat(eps);
+    } else {
+      var mi = 0;
+      eps.forEach(function (ep, i) {
+        list.push(ep);
+        list.push({ kind: "speech", title: "Station ID — Thanatos Radio", label: "Station ID",
+          text: (function (n) { return function () { return BUMPERS[n % BUMPERS.length]; }; })(i) });
+        if (mi < mus.length) list.push(mus[mi++]);
+        if (mi < mus.length) list.push(mus[mi++]);
+      });
+      while (mi < mus.length) list.push(mus[mi++]);
+    }
+    if (includeStories) {
+      list = list.concat(STORIES.map(function (e) {
+        return { kind: "episode", title: e[0], label: "Story readings (optional)", file: e[1] };
+      }));
+    }
+    return list;
+  }
+  var PROGRAMS = buildPrograms();
 
   // ---- voice lookup -------------------------------------------------------
   var byAlias = {};
@@ -161,6 +194,11 @@
         '<button type="button" id="tr-next" aria-label="Next program">⏭</button>' +
         '<label class="tr-sub">Volume <input type="range" id="tr-vol" min="0" max="100" value="90" aria-label="Volume"></label>' +
       "</div>" +
+      '<div class="tr-row">' +
+        '<label class="tr-sub">Mode <select id="tr-mode" aria-label="Radio or podcast mode">' +
+        '<option value="radio">📻 Radio station</option><option value="podcast">🎙️ Podcast</option></select></label>' +
+        '<label class="tr-sub"><input type="checkbox" id="tr-stories"> 📖 Story readings (optional)</label>' +
+      "</div>" +
       '<div class="tr-row"><select id="tr-select" aria-label="Choose a program"></select></div>' +
       '<div class="tr-note">Illustrative player concept, not a live broadcast. Background listening: ' +
       "keeps playing while you switch hub tabs. Opening a separate reader page pauses it. " +
@@ -174,14 +212,20 @@
     nowLabel: bar.querySelector("#tr-now-label"),
     play: bar.querySelector("#tr-play"),
     select: bar.querySelector("#tr-select"),
-    vol: bar.querySelector("#tr-vol")
+    vol: bar.querySelector("#tr-vol"),
+    modeSel: bar.querySelector("#tr-mode"),
+    storiesChk: bar.querySelector("#tr-stories")
   };
-  PROGRAMS.forEach(function (p, i) {
-    var o = document.createElement("option");
-    o.value = String(i);
-    o.textContent = (p.kind === "music" ? "🎵 " : "🎙️ ") + p.title;
-    el.select.appendChild(o);
-  });
+  function refillSelect() {
+    el.select.innerHTML = "";
+    PROGRAMS.forEach(function (p, i) {
+      var o = document.createElement("option");
+      o.value = String(i);
+      o.textContent = (p.kind === "music" ? "🎵 " : "🎙️ ") + p.title;
+      el.select.appendChild(o);
+    });
+  }
+  refillSelect();
   bar.querySelector("#tr-min").addEventListener("click", function () {
     bar.classList.toggle("tr-min");
     document.body.style.paddingBottom = bar.classList.contains("tr-min") ? "64px" : "190px";
@@ -498,6 +542,12 @@
     var was = playing; idx = (idx - 1 + PROGRAMS.length) % PROGRAMS.length;
     if (was) startProgram(); else { haltAll(); started = false; setNow(); }
   });
+  function rebuild() {
+    haltAll(); playing = false; started = false; idx = 0;
+    PROGRAMS = buildPrograms(); refillSelect(); setNow();
+  }
+  el.modeSel.addEventListener("change", function () { mode = el.modeSel.value; rebuild(); });
+  el.storiesChk.addEventListener("change", function () { includeStories = el.storiesChk.checked; rebuild(); });
   el.select.addEventListener("change", function () {
     idx = Number(el.select.value);
     if (playing) startProgram();
