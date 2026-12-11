@@ -193,6 +193,7 @@
         '<button type="button" id="tr-stop" aria-label="Stop">⏹</button>' +
         '<button type="button" id="tr-next" aria-label="Next program">⏭</button>' +
         '<label class="tr-sub">Volume <input type="range" id="tr-vol" min="0" max="100" value="90" aria-label="Volume"></label>' +
+        '<button type="button" id="tr-test" aria-label="Sound check">🔊 Sound check</button>' +
       "</div>" +
       '<div class="tr-row">' +
         '<label class="tr-sub">Mode <select id="tr-mode" aria-label="Radio or podcast mode">' +
@@ -400,7 +401,12 @@
     var done = false;
     function next() { if (!done) { done = true; speakQueue(gen); } }
     u.onend = next;
-    u.onerror = next;
+    u.onerror = function (e) {
+      if (e && e.error && e.error !== "interrupted" && e.error !== "canceled") {
+        el.now.textContent = PROGRAMS[idx].title + " (voice error: " + e.error + " — tap Play again)";
+      }
+      next();
+    };
     window.speechSynthesis.speak(u);
   }
 
@@ -411,7 +417,9 @@
       chunkSentences(s.text).forEach(function (c) { queue.push({ voice: s.voice, text: c }); });
     });
     startKeepalive();
-    speakQueue(generation);
+    var gen = generation;
+    if ("speechSynthesis" in window) window.speechSynthesis.resume();
+    setTimeout(function () { speakQueue(gen); }, 300);
   }
 
   function soundKindFor(entry) {
@@ -473,7 +481,9 @@
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       audio.src = p.url;
       audio.volume = volume();
-      audio.play().catch(function () { /* visitor can press play again */ });
+      audio.play().catch(function (e) {
+        el.now.textContent = p.title + " (music couldn't start: " + (e && e.name ? e.name : "blocked") + " — tap Play again)";
+      });
     } else if (!("speechSynthesis" in window)) {
       playing = false; setNow();
       el.now.textContent = p.title + " (speech not supported on this device — try the music programs)";
@@ -546,6 +556,19 @@
     haltAll(); playing = false; started = false; idx = 0;
     PROGRAMS = buildPrograms(); refillSelect(); setNow();
   }
+  bar.querySelector("#tr-test").addEventListener("click", function () {
+    haltAll(); playing = false; started = false; setNow();
+    el.now.textContent = "Sound check: BING, then a voice. If you hear neither, check media volume / silent mode.";
+    playSound("bing", function () {
+      if (!("speechSynthesis" in window)) { el.now.textContent = "Sound check: this device has no speech voice."; return; }
+      window.speechSynthesis.resume();
+      var u = new SpeechSynthesisUtterance("Thanatos Radio sound check. Build. Learn. Create. Recover.");
+      u.volume = volume();
+      u.onend = function () { el.now.textContent = "Sound check done — voice works. Press Play."; };
+      u.onerror = function (e) { el.now.textContent = "Sound check voice error: " + (e && e.error ? e.error : "unknown"); };
+      setTimeout(function () { window.speechSynthesis.speak(u); }, 250);
+    });
+  });
   el.modeSel.addEventListener("change", function () { mode = el.modeSel.value; rebuild(); });
   el.storiesChk.addEventListener("change", function () { includeStories = el.storiesChk.checked; rebuild(); });
   el.select.addEventListener("change", function () {
