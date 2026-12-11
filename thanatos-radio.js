@@ -96,31 +96,68 @@
   ];
   var mode = "radio";       // "radio" | "podcast"
   var includeStories = false;
+  var SHOWS = [
+    ["Interview 02 — The Peeling Dead [real voices + live performance]", "radio/interview-02-peeling-dead.mp3", "Interviews"],
+    ["BRUSH TALK 01 — The Two-Minute Rule", "radio/brush-talk-01.mp3", "Brush Talk"],
+    ["Interview 03 — Gary the Crab [real voices]", "radio/interview-03-gary.mp3", "Interviews"],
+    ["BRUSH TALK 02 — Listener Letters", "radio/brush-talk-02.mp3", "Brush Talk"],
+    ["Interview 04 — Chuck & Pax [real voices]", "radio/interview-04-chuck-pax.mp3", "Interviews"],
+    ["BRUSH TALK 03 — Hygiene Is Recovery", "radio/brush-talk-03.mp3", "Brush Talk"],
+    ["Interview 05 — Milo & Juniper [real voices]", "radio/interview-05-milo-juniper.mp3", "Interviews"]
+  ];
+  var SEGMENTS = [
+    ["Nature Documentary — Fred In His Habitat", "radio/segment-nature-documentary-fred.mp3"],
+    ["Produce Aisle Weather", "radio/segment-produce-weather.mp3"],
+    ["The Maximus Minute", "radio/segment-maximus-minute.mp3"],
+    ["Chuck's Training Tip", "radio/segment-chuck-training.mp3"],
+    ["Gizmo's Invention Report", "radio/segment-gizmo-invention.mp3"],
+    ["Boffo's Ghost Forecast", "radio/segment-boffo-forecast.mp3"],
+    ["Dedication Line — A Free Banana for Kale", "radio/segment-dedication.mp3"],
+    ["Mr. Crumb's Haunted Real Estate", "radio/segment-crumb-realestate.mp3"],
+    ["Chadwick Advertisement", "radio/segment-chadwick-ad.mp3"],
+    ["Plungie PSA", "radio/segment-plungie-psa.mp3"],
+    ["Hank the Hairdryer Alarm", "radio/segment-hank-alarm.mp3"],
+    ["Recovery Minute", "radio/segment-recovery-minute.mp3"],
+    ["Coloring Studio Calm", "radio/segment-coloring-calm.mp3"],
+    ["Cathedral Candle Minute", "radio/segment-cathedral-candle.mp3"],
+    ["Produce Aisle Traffic", "radio/segment-produce-traffic-02.mp3"],
+    ["The Maximus Minute 02", "radio/segment-maximus-minute-02.mp3"],
+    ["Nature Documentary — Maximus", "radio/segment-nature-doc-maximus.mp3"],
+    ["Nature Documentary — Gizmo", "radio/segment-nature-doc-gizmo.mp3"],
+    ["Station Promo", "radio/segment-station-promo.mp3"]
+  ];
   function buildPrograms() {
-    // Real recorded audio (Package 1, in radio/) leads; older episodes
-    // remain device-voice readings until their audio packages render.
     var daily = { kind: "music", title: "Daily Programming — Announcements & New Releases", label: "Studio programming", url: "radio/daily-programming.mp3" };
     var ep68 = { kind: "music", title: "Concentrated Conversations — Episode 68: Right This Way (Everybody, Again) [real voices]", label: "Studio programming", url: "radio/episode-68.mp3" };
-    var interview = { kind: "music", title: "Interview 01 — Terrence's Bathroom Crew [real voices]", label: "Interviews", url: "radio/interview-01-terrence.mp3" };
+    var interview1 = { kind: "music", title: "Interview 01 — Terrence's Bathroom Crew [real voices]", label: "Interviews", url: "radio/interview-01-terrence.mp3" };
     var ids = [1, 2, 3].map(function (n) {
       return { kind: "music", title: "Station ID — Thanatos Radio", label: "Station ID", url: "radio/station-id-0" + n + ".mp3" };
     });
+    var shows = SHOWS.map(function (m) { return { kind: "music", title: m[0], label: m[2], url: m[1] }; });
+    var segs = SEGMENTS.map(function (m) { return { kind: "music", title: m[0], label: "Segments", url: m[1] }; });
     var eps = EPISODES.filter(function (e) { return e[1].indexOf("episode-68") === -1; })
       .map(function (e) { return { kind: "episode", title: e[0], label: "Studio programming", file: e[1] }; });
     var mus = MUSIC.map(function (m) { return { kind: "music", title: m[0], label: m[2] || "Music — Shattered Cycle", url: m[1] }; });
     var list;
     if (mode === "podcast") {
-      list = [daily, ep68, interview].concat(eps);
+      list = [daily, ep68, interview1].concat(shows).concat(eps);
     } else {
-      list = [daily, ids[0], ep68, ids[1], interview, ids[2]];
-      var mi = 0;
-      eps.forEach(function (ep, i) {
-        list.push(ep);
-        list.push(ids[i % ids.length]);
-        if (mi < mus.length) list.push(mus[mi++]);
-        if (mi < mus.length) list.push(mus[mi++]);
-      });
-      while (mi < mus.length) list.push(mus[mi++]);
+      // Broadcast day: song -> segment -> show -> song -> segment ...
+      list = [daily, ids[0], ep68];
+      var pools = [mus, segs, shows, mus, segs, eps];
+      var idxs = pools.map(function () { return 0; });
+      var remaining = mus.length * 2 + segs.length + shows.length + eps.length;
+      var turn = 0, idn = 1;
+      while (remaining > 0) {
+        var p = turn % pools.length;
+        if (idxs[p] < pools[p].length) {
+          list.push(pools[p][idxs[p]++]); remaining--;
+          if (turn % 6 === 5) list.push(ids[idn++ % ids.length]);
+        }
+        turn++;
+        if (turn > 500) break;
+      }
+      list.push(interview1);
     }
     if (includeStories) {
       list = list.concat(STORIES.map(function (e) {
