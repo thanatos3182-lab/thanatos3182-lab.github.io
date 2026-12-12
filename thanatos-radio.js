@@ -31,6 +31,11 @@
     ["Shattered Cycle — 11 Iron in the Chest", "https://github.com/thanatos3182-lab/shattered-cycle/releases/download/v0.5/11-iron-in-the-chest.mp3"],
     ["Shattered Cycle — 12 King of the Ruined Ground", "https://github.com/thanatos3182-lab/shattered-cycle/releases/download/v0.5/12-king-of-the-ruined-ground.mp3"],
     ["The Peeling Dead — Watch a Banana Cry", "radio/peeling-dead-watch-a-banana-cry.mp3", "Music — The Peeling Dead"],
+    ["The Peeling Dead — Murder Weapon Fruit", "radio/peeling-dead-murder-weapon-fruit.mp3", "Music — The Peeling Dead"],
+    ["The Peeling Dead — Rotten With Pride", "radio/peeling-dead-rotten-with-pride.mp3", "Music — The Peeling Dead"],
+    ["The Peeling Dead — You're a Lecture in a Cape", "radio/peeling-dead-lecture-in-a-cape.mp3", "Music — The Peeling Dead"],
+    ["The Peeling Dead — Lawn Clippings & Regret", "radio/peeling-dead-lawn-clippings-regret.mp3", "Music — The Peeling Dead"],
+    ["The Peeling Dead — Toothpick Riot", "radio/peeling-dead-toothpick-riot.mp3", "Music — The Peeling Dead"],
     ["Shattered Cycle — Bonus 01: 3:14 AM (Unmixed Demo)", "https://github.com/thanatos3182-lab/shattered-cycle/releases/download/v0.5/bonus-01-3-14-am-unmixed-demo.mp3"],
     ["Shattered Cycle — Bonus 03: Ash & Sovereign (Heavy Industrial Rework)", "https://github.com/thanatos3182-lab/shattered-cycle/releases/download/v0.5/bonus-03-ash-and-sovereign-heavy-industrial-rework.mp3"],
     ["Shattered Cycle — Compass of Stone", "https://github.com/thanatos3182-lab/shattered-cycle/releases/download/v0.5/compass_of_stone.mp3"]
