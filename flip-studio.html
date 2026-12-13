@@ -81,7 +81,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
 <body>
 <div id="app">
   <header>
-    <div class="brand"><b>TEU Flip Studio</b><small>Thanatos Entertainment Universe</small></div>
+    <div class="brand"><b>TEU Flip Studio</b><small>Thanatos Entertainment Universe · v0.6</small></div>
     <span id="saveState">Saved</span>
     <button id="bUndo">Undo</button>
     <button id="bPlay">Play</button>
@@ -151,6 +151,25 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
       <div class="sw" id="swFace"></div>
       <div class="row" id="faces"></div>
       <p class="hint">Tap a look to add a face. With a body or head selected, the face attaches to it and follows it. With a face selected, tapping another look swaps the expression in this frame.</p>
+      <p class="hint"><b>Face rig (parented features):</b> select a character piece, then tap Set head / eyes / mouth and tap the spot on the character. Eye and mouth positions are stored as offsets from the head center, so they ride along when the piece moves, scales, turns or flips. Pupil and mouth travel is clamped to a percent of head size, so nothing drifts outside the face. Copy the frame and change the sliders to animate a look or a talking mouth.</p>
+      <div class="row">
+        <button data-anchor="head">Set head</button>
+        <button data-anchor="eyeL">Left eye</button>
+        <button data-anchor="eyeR">Right eye</button>
+        <button data-anchor="mouth">Set mouth</button>
+      </div>
+      <div class="row">
+        <button id="bFaceRigOn">Face rig on/off</button>
+        <button id="bFaceRigClear" class="danger">Clear rig</button>
+      </div>
+      <label class="rg"><span>Look X</span><input type="range" id="rPupilX" min="-100" max="100" value="0"></label>
+      <label class="rg"><span>Look Y</span><input type="range" id="rPupilY" min="-100" max="100" value="0"></label>
+      <label class="rg"><span>Mouth</span><input type="range" id="rMouthOpen" min="0" max="100" value="0"></label>
+      <label class="rg"><span>Clamp %</span><input type="range" id="rFaceClamp" min="2" max="40" value="14"><span id="faceClampVal" style="width:40px;text-align:right">14%</span></label>
+      <label class="rg"><span>Head</span><input type="range" id="rHeadR" min="10" max="300" value="80"></label>
+      <label class="rg"><span>Eyes</span><input type="range" id="rEyeR" min="3" max="80" value="16"></label>
+      <label class="rg"><span>M. width</span><input type="range" id="rMouthW" min="8" max="160" value="44"></label>
+      <p class="hint" id="faceRigHint">No face rig on the selected piece yet.</p>
     </div>
     <div class="pan" data-for="library">
       <div class="row">
@@ -207,7 +226,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
 const $=id=>document.getElementById(id);
 const W=960,H=540,PAPER='#fbfaf5';
 const S={fps:8,nextId:1,bgs:{},srcs:{},frames:[],cur:0,audio:null};
-let thumbsAll=false,lasso=null,patchGap=true,tool='move',sel=-1,color='#1b1a2e',brush=6,ebrush=12,tol=40,trimMode='wand',onion=true,playing=false,playIdx=0,timer=0,drag=null;
+let thumbsAll=false,lasso=null,anchorMode=null,patchGap=true,tool='move',sel=-1,color='#1b1a2e',brush=6,ebrush=12,tol=40,trimMode='wand',onion=true,playing=false,playIdx=0,timer=0,drag=null;
 const undoStack=[];
 let LIB=[];const libExpanded=new Set();
 const cv=$('cv'),ctx=cv.getContext('2d');
@@ -217,7 +236,8 @@ function mkCanvas(w,h,rf){const c=document.createElement('canvas');c.width=w;c.h
 const touch=c=>{c._url=null;};
 const curF=()=>S.frames[S.cur];
 const mkFrame=bg=>({bg:bg||null,sprites:[],ink:null});
-const snapSprites=f=>f.sprites.map(s=>({...s}));
+const cloneFaceRig=fr=>fr?JSON.parse(JSON.stringify(fr)):fr;
+const snapSprites=f=>f.sprites.map(s=>({...s,faceRig:cloneFaceRig(s.faceRig)}));
 const newSid=()=>'p'+(S.nextId++);
 const pvx=sp=>sp.px!=null?sp.px:S.srcs[sp.src].width/2;
 const pvy=sp=>sp.py!=null?sp.py:S.srcs[sp.src].height/2;
@@ -259,10 +279,63 @@ function sheet(title,opts,cancelLabel,msg){
   });
 }
 /* ---------- drawing ---------- */
+/* ---------- face rig: parented + clamped features ----------
+   Anchors are offsets from the head center, in piece-local pixels.
+   Rendering happens inside the piece transform, so features inherit
+   move / scale / rotate / flip. Pupil + mouth shift is clamped to
+   clampPct of the head radius: features cannot leave the face. */
+function clampVec(x,y,maxR){
+  const d=Math.hypot(x,y);
+  if(d<=maxR||d===0)return {x,y};
+  const k=maxR/d;return {x:x*k,y:y*k};
+}
+function defaultFaceRig(sp){
+  const src=S.srcs[sp.src],w=src?src.width:200,h=src?src.height:200,hr=Math.max(20,Math.min(w,h)*.22);
+  return {on:true,head:{x:w/2,y:h*.32},headR:hr,clampPct:14,
+    eyeL:{dx:-hr*.42,dy:-hr*.08,r:hr*.2},eyeR:{dx:hr*.42,dy:-hr*.08,r:hr*.2},
+    mouth:{dx:0,dy:hr*.42,w:hr*.55},pupil:{x:0,y:0},mouthOpen:0,mouthShift:{x:0,y:0}};
+}
+function validFaceRig(fr){
+  if(fr==null)return true;
+  if(typeof fr!=='object'||!fr.head||!fr.eyeL||!fr.eyeR||!fr.mouth)return false;
+  const nums=[fr.head.x,fr.head.y,fr.headR,fr.clampPct,fr.eyeL.dx,fr.eyeL.dy,fr.eyeL.r,
+    fr.eyeR.dx,fr.eyeR.dy,fr.eyeR.r,fr.mouth.dx,fr.mouth.dy,fr.mouth.w];
+  return nums.every(n=>Number.isFinite(+n))&&+fr.headR>0;
+}
+function drawFaceRig(c,sp){
+  const fr=sp.faceRig;if(!fr||!fr.on||!validFaceRig(fr))return;
+  const ox=-pvx(sp),oy=-pvy(sp),maxR=Math.max(0,(+fr.clampPct||0)/100*fr.headR);
+  const pup=clampVec((fr.pupil?fr.pupil.x:0)*maxR,(fr.pupil?fr.pupil.y:0)*maxR,maxR);
+  const msh=clampVec((fr.mouthShift?fr.mouthShift.x:0)*maxR*.5,(fr.mouthShift?fr.mouthShift.y:0)*maxR*.5,maxR*.5);
+  c.save();c.lineCap='round';c.lineJoin='round';
+  for(const eye of [fr.eyeL,fr.eyeR]){
+    const ex=ox+fr.head.x+eye.dx,ey=oy+fr.head.y+eye.dy,r=Math.max(2,eye.r);
+    c.fillStyle='#ffffff';c.strokeStyle='rgba(20,16,12,.85)';c.lineWidth=Math.max(1.5,r*.14);
+    c.beginPath();c.ellipse(ex,ey,r,r*1.12,0,0,7);c.fill();c.stroke();
+    const pr=Math.max(1.5,r*.42);
+    /* pupil center clamped so the whole pupil stays inside the eye white */
+    const pc=clampVec(pup.x,pup.y,Math.max(0,r-pr));
+    c.fillStyle='#171310';c.beginPath();c.arc(ex+pc.x,ey+pc.y,pr,0,7);c.fill();
+    c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(ex+pc.x-pr*.3,ey+pc.y-pr*.3,Math.max(1,pr*.28),0,7);c.fill();
+  }
+  const mx=ox+fr.head.x+fr.mouth.dx+msh.x,my=oy+fr.head.y+fr.mouth.dy+msh.y;
+  const mw=Math.max(4,fr.mouth.w),open=clamp(fr.mouthOpen||0,0,1);
+  if(open<.04){
+    c.strokeStyle='#3a1f1a';c.lineWidth=Math.max(2,mw*.07);
+    c.beginPath();c.arc(mx,my-mw*.14,mw*.5,Math.PI*.15,Math.PI*.85);c.stroke();
+  }else{
+    const mh=Math.max(3,mw*.62*open);
+    c.fillStyle='#4a1712';c.strokeStyle='#2c0f0b';c.lineWidth=Math.max(1.5,mw*.05);
+    c.beginPath();c.ellipse(mx,my,mw/2,mh/2,0,0,7);c.fill();c.stroke();
+    c.fillStyle='#ffffff';c.beginPath();c.ellipse(mx,my-mh*.3,mw*.36,mh*.16,0,0,7);c.fill();
+    c.fillStyle='#c45a5a';c.beginPath();c.ellipse(mx,my+mh*.28,mw*.3,mh*.2,0,0,7);c.fill();
+  }
+  c.restore();
+}
 function drawSprite(c,sp){
   const src=S.srcs[sp.src];if(!src)return;
   c.save();c.translate(sp.x,sp.y);c.rotate(sp.r);c.scale(sp.flip?-sp.s:sp.s,sp.s);
-  c.drawImage(src,-pvx(sp),-pvy(sp));c.restore();
+  c.drawImage(src,-pvx(sp),-pvy(sp));drawFaceRig(c,sp);c.restore();
 }
 function drawFrame(c,f){
   c.fillStyle=PAPER;c.fillRect(0,0,W,H);
@@ -377,7 +450,12 @@ async function swapLook(){
   const im=await pickPhoto('New look for this character');if(!im)return;
   const old=S.srcs[sp.src],c=spriteCanvas(im),id=addSrc(c),snap=snapSprites(f);
   pushUndo(()=>{f.sprites=snap;});
-  sp.s*=old.height/c.height;sp.px=pvx(sp)/old.width*c.width;sp.py=pvy(sp)/old.height*c.height;sp.src=id;changed();
+  sp.s*=old.height/c.height;sp.px=pvx(sp)/old.width*c.width;sp.py=pvy(sp)/old.height*c.height;sp.src=id;
+  if(sp.faceRig){const kx=c.width/old.width,ky=c.height/old.height,fr=sp.faceRig;
+    fr.head.x*=kx;fr.head.y*=ky;fr.headR*=ky;
+    [fr.eyeL,fr.eyeR].forEach(e=>{e.dx*=kx;e.dy*=ky;e.r*=ky;});
+    fr.mouth.dx*=kx;fr.mouth.dy*=ky;fr.mouth.w*=kx;}
+  changed();
 }
 /* ---------- faces ---------- */
 const FACES=[['happy','Happy'],['sad','Sad'],['angry','Angry'],['shocked','Shocked'],['smirk','Smirk'],['sleepy','Sleepy'],['wink','Wink']];
@@ -554,6 +632,7 @@ cv.addEventListener('pointerdown',e=>{
   else if(tool==='trim')downTrim(p,e.pointerId);
   else if(tool==='split')downSplit(p,e.pointerId);
   else if(tool==='joint')downJoint(p,e.pointerId);
+  else if(tool==='face'&&anchorMode)downAnchor(p);
   else if(tool==='audio')return;
   else downMove(p,e.pointerId);
 });
@@ -610,7 +689,7 @@ function syncPanel(){
     ?'Tap the paper or background around your character to make it clear. Raise Match if bits are left behind. Trimming changes the character in every frame that uses it.'
     :'Rub over anything you want to remove. Trimming changes the character in every frame that uses it.';
   $('bWand').classList.toggle('on',trimMode==='wand');$('bRub').classList.toggle('on',trimMode==='erase');
-  syncLibraryPanel();
+  syncLibraryPanel();syncFaceRigPanel();
 }
 document.querySelectorAll('#tools button').forEach(b=>{
   b.onclick=()=>{if(playing)return;const t=b.dataset.t;if(t==='scene')setScene();else if(t==='add')addCharacter();else setTool(t);};
@@ -623,6 +702,78 @@ function buildSwatches(el){
 }
 buildSwatches($('swDraw'));buildSwatches($('swFace'));
 FACES.forEach(([k,label])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{if(!playing)useFace(k);};$('faces').appendChild(b);});
+function selFaceRig(create){
+  const sp=curF().sprites[sel];if(!sp)return null;
+  if(!sp.faceRig&&create)sp.faceRig=defaultFaceRig(sp);
+  return sp.faceRig||null;
+}
+function syncFaceRigPanel(){
+  const sp=curF()&&curF().sprites[sel],fr=sp&&sp.faceRig,hint=$('faceRigHint');
+  if(!hint)return;
+  document.querySelectorAll('[data-anchor]').forEach(b=>b.classList.toggle('on',b.dataset.anchor===anchorMode));
+  hint.textContent=!sp?'Select a character piece with Move, then set its head, eyes and mouth here.'
+    :fr?('Face rig '+(fr.on?'on':'off')+' — head anchored, eyes/mouth parented, travel clamped to '+fr.clampPct+'% of head size.'+(anchorMode?' Tap the '+anchorMode+' spot on the character.':''))
+    :'No face rig on the selected piece yet. Tap Set head to start one.';
+  if(fr){
+    $('rPupilX').value=Math.round((fr.pupil?fr.pupil.x:0)*100);
+    $('rPupilY').value=Math.round((fr.pupil?fr.pupil.y:0)*100);
+    $('rMouthOpen').value=Math.round((fr.mouthOpen||0)*100);
+    $('rFaceClamp').value=fr.clampPct;$('faceClampVal').textContent=fr.clampPct+'%';
+    $('rHeadR').value=Math.round(fr.headR);
+    $('rEyeR').value=Math.round(fr.eyeL.r);
+    $('rMouthW').value=Math.round(fr.mouth.w);
+  }
+}
+function downAnchor(p){
+  const f=curF();let i=sel;
+  if(!f.sprites[i]||!hitSprite(f.sprites[i],p)){const j=selectAt(p);if(j>=0)i=j;}
+  if(i<0||!f.sprites[i]){toast('Tap on the character piece first.');return;}
+  sel=i;const sp=f.sprites[i],snap=snapSprites(f);
+  pushUndo(()=>{f.sprites=snap;});
+  const fr=selFaceRig(true),l=toLocal(sp,p);
+  if(anchorMode==='head'){
+    /* moving the head anchor carries eye/mouth offsets with it */
+    fr.head={x:l.x,y:l.y};
+  }else if(anchorMode==='eyeL'||anchorMode==='eyeR'){
+    fr[anchorMode].dx=l.x-fr.head.x;fr[anchorMode].dy=l.y-fr.head.y;
+  }else if(anchorMode==='mouth'){
+    fr.mouth.dx=l.x-fr.head.x;fr.mouth.dy=l.y-fr.head.y;
+  }
+  fr.on=true;anchorMode=null;syncPanel();changed();
+  toast('Anchored. It now rides with the head, clamped inside the face.',3000);
+}
+document.querySelectorAll('[data-anchor]').forEach(b=>{
+  b.onclick=()=>{
+    if(!curF().sprites[sel]){toast('Select a character piece with Move first.');return;}
+    anchorMode=anchorMode===b.dataset.anchor?null:b.dataset.anchor;
+    if(anchorMode)selFaceRig(true);
+    syncFaceRigPanel();render();
+    if(anchorMode)toast('Tap the '+anchorMode+' spot on the character.',3000);
+  };
+});
+$('bFaceRigOn').onclick=()=>{
+  const fr=selFaceRig(true);if(!fr){toast('Select a character piece first.');return;}
+  const f=curF(),snap=snapSprites(f);pushUndo(()=>{f.sprites=snap;});
+  fr.on=!fr.on;syncFaceRigPanel();changed();
+};
+$('bFaceRigClear').onclick=()=>{
+  const sp=curF().sprites[sel];if(!sp||!sp.faceRig)return;
+  const f=curF(),snap=snapSprites(f);pushUndo(()=>{f.sprites=snap;});
+  delete sp.faceRig;anchorMode=null;syncFaceRigPanel();changed();toast('Face rig cleared from this piece.');
+};
+function faceSlider(id,fn){
+  $(id).oninput=e=>{
+    const fr=selFaceRig(true);if(!fr)return;
+    fn(fr,+e.target.value);syncFaceRigPanel();changed();
+  };
+}
+faceSlider('rPupilX',(fr,v)=>{fr.pupil=fr.pupil||{x:0,y:0};fr.pupil.x=clamp(v/100,-1,1);});
+faceSlider('rPupilY',(fr,v)=>{fr.pupil=fr.pupil||{x:0,y:0};fr.pupil.y=clamp(v/100,-1,1);});
+faceSlider('rMouthOpen',(fr,v)=>{fr.mouthOpen=clamp(v/100,0,1);});
+faceSlider('rFaceClamp',(fr,v)=>{fr.clampPct=clamp(v,0,60);});
+faceSlider('rHeadR',(fr,v)=>{fr.headR=Math.max(5,v);});
+faceSlider('rEyeR',(fr,v)=>{fr.eyeL.r=fr.eyeR.r=Math.max(2,v);});
+faceSlider('rMouthW',(fr,v)=>{fr.mouth.w=Math.max(4,v);});
 $('rBrush').oninput=e=>{brush=+e.target.value;};
 $('rTol').oninput=e=>{tol=+e.target.value;};
 $('rEB').oninput=e=>{ebrush=+e.target.value;};
@@ -889,7 +1040,7 @@ $('bSave').onclick=async()=>{
 $('bMore').onclick=async()=>{
   const v=await sheet('More',[{label:'How it works',value:'help'},{label:'New project',value:'new',danger:true}]);
   if(v==='help')sheet('How it works',[],'Got it',
-    '1. Scene: shoot or pick a photo of your set.\n2. Add: photograph a drawn or cut-out character. Trim wipes the paper away.\n3. Split: draw a loop around an arm, head, or leg. It becomes its own piece, still attached to the body.\n4. Joint: tap or drag the white dot to where that piece bends, like the shoulder.\n5. Move: drag any piece. Move the body and its pieces follow. The green dot resizes and turns.\n6. Tap + Copy frame, then nudge a piece a little. Repeat.\n7. Face adds expressions you can swap between frames.\n8. Library: select a character with Move and tap Save selected rig to store its whole rig — body, split pieces, joints, attached faces. Insert puts a working copy (instance) in the frame; hurting the copy never touches the library original. Save the same name again, or Save as new version on an instance, to update a rig: the new version is added and old versions stay insertable, so older episodes keep the rig they were made with.\n9. Audio: pick a voice line, song, or scene track. Use Offset to nudge sound against the cards — positive starts it later, negative skips into it. Play flips the cards with the sound, once through.\n10. Ghost shows the last frame in green. Play previews. Save exports PNGs, a ZIP, or a video with the sound baked in.\n\nYour project, audio included, saves itself on this phone. The rig library is saved separately and survives New Project. Export library downloads every rig and version as teu-rig-library.json; Import library merges such a file in without overwriting anything already here.');
+    '1. Scene: shoot or pick a photo of your set.\n2. Add: photograph a drawn or cut-out character. Trim wipes the paper away.\n3. Split: draw a loop around an arm, head, or leg. It becomes its own piece, still attached to the body.\n4. Joint: tap or drag the white dot to where that piece bends, like the shoulder.\n5. Move: drag any piece. Move the body and its pieces follow. The green dot resizes and turns.\n6. Tap + Copy frame, then nudge a piece a little. Repeat.\n7. Face adds expressions you can swap between frames. Face rig anchors eyes and mouth to the head: set head, eyes and mouth once, then Look X/Y and Mouth sliders animate them per frame, clamped inside the face so they never drift off. Anchors save in the rig library too.\n8. Library: select a character with Move and tap Save selected rig to store its whole rig — body, split pieces, joints, attached faces. Insert puts a working copy (instance) in the frame; hurting the copy never touches the library original. Save the same name again, or Save as new version on an instance, to update a rig: the new version is added and old versions stay insertable, so older episodes keep the rig they were made with.\n9. Audio: pick a voice line, song, or scene track. Use Offset to nudge sound against the cards — positive starts it later, negative skips into it. Play flips the cards with the sound, once through.\n10. Ghost shows the last frame in green. Play previews. Save exports PNGs, a ZIP, or a video with the sound baked in.\n\nYour project, audio included, saves itself on this phone. The rig library is saved separately and survives New Project. Export library downloads every rig and version as teu-rig-library.json; Import library merges such a file in without overwriting anything already here.');
   else if(v==='new'){
     const ok=await sheet('Start a new project?',[{label:'Yes, clear everything',value:'y',danger:true}],'Keep working','This removes all frames and audio from this phone. Your rig library is kept.');
     if(ok==='y'){if(playing)stopPlay();S.bgs={};S.srcs={};S.frames=[mkFrame()];S.cur=0;sel=-1;undoStack.length=0;setAudio(null);buildStrip();syncPanel();changed();}
@@ -1097,7 +1248,7 @@ async function saveRig(updateOnly){
     name,version,created:new Date().toISOString(),thumb:rigThumb(pieces),rootKey:root.id,
     pieces:pieces.map(piece=>({
       key:piece.id,parentKey:piece.parent&&inSet.has(piece.parent)?piece.parent:null,srcKey:piece.src,
-      px:pvx(piece),py:pvy(piece),x:piece.x,y:piece.y,s:piece.s,r:piece.r,flip:!!piece.flip,face:piece.face||null
+      px:pvx(piece),py:pvy(piece),x:piece.x,y:piece.y,s:piece.s,r:piece.r,flip:!!piece.flip,face:piece.face||null,faceRig:cloneFaceRig(piece.faceRig)||null
     })),
     srcs
   };
@@ -1128,7 +1279,7 @@ async function insertRig(entry){
       return {
         id:idMap[piece.key],src:newSrc[piece.srcKey],px:piece.px,py:piece.py,
         x:t.x,y:t.y,s:t.s,r:t.r,flip:t.flip,face:piece.face||undefined,
-        parent:piece.parentKey?idMap[piece.parentKey]:null,
+        parent:piece.parentKey?idMap[piece.parentKey]:null,faceRig:cloneFaceRig(piece.faceRig)||undefined,
         rigId:entry.id,rigVersion:entry.version,rigName:entry.name
       };
     });
@@ -1168,6 +1319,7 @@ function validRigEntry(e){
   for(const pc of e.pieces){
     if(!pc||!pc.key||!pc.srcKey||!e.srcs[pc.srcKey])return false;
     if(![pc.px,pc.py,pc.x,pc.y,pc.s,pc.r].every(n=>Number.isFinite(+n)))return false;
+    if(pc.faceRig!=null&&!validFaceRig(pc.faceRig))return false;
   }
   return true;
 }
