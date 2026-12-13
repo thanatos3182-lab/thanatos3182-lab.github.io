@@ -81,7 +81,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
 <body>
 <div id="app">
   <header>
-    <div class="brand"><b>TEU Flip Studio</b><small>Thanatos Entertainment Universe · v0.6</small></div>
+    <div class="brand"><b>TEU Flip Studio</b><small>Thanatos Entertainment Universe · v0.7</small></div>
     <span id="saveState">Saved</span>
     <button id="bUndo">Undo</button>
     <button id="bPlay">Play</button>
@@ -162,6 +162,14 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
         <button id="bFaceRigOn">Face rig on/off</button>
         <button id="bFaceRigClear" class="danger">Clear rig</button>
       </div>
+      <p class="hint"><b>Expressions:</b> tap a preset, then fine-tune with the sliders. The expression is stored per frame — copy the frame and change it to animate. Brows, eyelids and smile are parented to the head and clamped like the eyes and mouth.</p>
+      <div class="row" id="exprPresets"></div>
+      <label class="rg"><span>Brow</span><input type="range" id="rBrow" min="-100" max="100" value="10"></label>
+      <label class="rg"><span>Brow angle</span><input type="range" id="rBrowAngle" min="-100" max="100" value="0"></label>
+      <label class="rg"><span>Eyelids</span><input type="range" id="rLid" min="0" max="125" value="100"></label>
+      <label class="rg"><span>Smile</span><input type="range" id="rSmile" min="-100" max="100" value="45"></label>
+      <div class="row"><button id="bExprAudio">Expressions by audio: off</button></div>
+      <p class="hint">Expressions by audio: with a track picked in Audio, this character's brows, eyelids, smile and mouth follow the voice while playing and in the exported video — loud raises the brows and widens the eyes, pauses blink. It rides on top of the preset below it.</p>
       <label class="rg"><span>Look X</span><input type="range" id="rPupilX" min="-100" max="100" value="0"></label>
       <label class="rg"><span>Look Y</span><input type="range" id="rPupilY" min="-100" max="100" value="0"></label>
       <label class="rg"><span>Mouth</span><input type="range" id="rMouthOpen" min="0" max="100" value="0"></label>
@@ -293,42 +301,120 @@ function defaultFaceRig(sp){
   const src=S.srcs[sp.src],w=src?src.width:200,h=src?src.height:200,hr=Math.max(20,Math.min(w,h)*.22);
   return {on:true,head:{x:w/2,y:h*.32},headR:hr,clampPct:14,
     eyeL:{dx:-hr*.42,dy:-hr*.08,r:hr*.2},eyeR:{dx:hr*.42,dy:-hr*.08,r:hr*.2},
-    mouth:{dx:0,dy:hr*.42,w:hr*.55},pupil:{x:0,y:0},mouthOpen:0,mouthShift:{x:0,y:0}};
+    mouth:{dx:0,dy:hr*.42,w:hr*.55},pupil:{x:0,y:0},mouthOpen:0,mouthShift:{x:0,y:0},
+    expr:defaultExpr()};
+}
+/* ---------- expressions: presets + audio-driven ----------
+   Stored on the face rig (fr.expr), so they save per frame and in the
+   rig library, and old rigs without expr still import (defaults fill in).
+   brow -1 lowered..1 raised, browAngle -1 inner-up..1 inner-down (grumpy),
+   lid 0 shut..1 open..1.25 wide, smile -1 frown..1 grin. */
+const EXPR_PRESETS={
+  calm:{label:'Calm',brow:.1,browAngle:0,lid:1,smile:.45,pupilX:0,pupilY:0,mouthOpen:0},
+  surprised:{label:'Surprised',brow:1,browAngle:-.35,lid:1.25,smile:.1,pupilX:0,pupilY:-.25,mouthOpen:.55},
+  grumpy:{label:'Grumpy',brow:-.75,browAngle:1,lid:.72,smile:-.7,pupilX:0,pupilY:.1,mouthOpen:0},
+  laughing:{label:'Laughing',brow:.55,browAngle:-.2,lid:.45,smile:1,pupilX:0,pupilY:-.1,mouthOpen:.7},
+  'side-eye':{label:'Side-eye',brow:-.15,browAngle:.45,lid:.8,smile:-.25,pupilX:.9,pupilY:.05,mouthOpen:0},
+  sleepy:{label:'Sleepy',brow:-.3,browAngle:-.1,lid:.28,smile:.2,pupilX:0,pupilY:.35,mouthOpen:.08}
+};
+function defaultExpr(){const p=EXPR_PRESETS.calm;return {name:'calm',brow:p.brow,browAngle:p.browAngle,lid:p.lid,smile:p.smile,audio:false};}
+function ensureExpr(fr){
+  if(!fr.expr||typeof fr.expr!=='object')fr.expr=defaultExpr();
+  const e=fr.expr,d=defaultExpr();
+  for(const k of ['brow','browAngle','lid','smile'])if(!Number.isFinite(+e[k]))e[k]=d[k];
+  e.brow=clamp(+e.brow,-1,1);e.browAngle=clamp(+e.browAngle,-1,1);
+  e.lid=clamp(+e.lid,0,1.25);e.smile=clamp(+e.smile,-1,1);e.audio=!!e.audio;
+  if(typeof e.name!=='string')e.name='custom';
+  return e;
+}
+function applyExprPreset(fr,name){
+  const p=EXPR_PRESETS[name];if(!p)return false;
+  const e=ensureExpr(fr);
+  e.name=name;e.brow=p.brow;e.browAngle=p.browAngle;e.lid=p.lid;e.smile=p.smile;
+  fr.pupil={x:p.pupilX,y:p.pupilY};fr.mouthOpen=p.mouthOpen;
+  return true;
+}
+/* audioFace is the live voice reading: level 0..1, pitch 0..1 (brightness
+   proxy), blink 0..1. Only set while playing or exporting video. */
+const audioFace={active:false,level:0,pitch:.5,blink:0};
+function exprEffective(fr){
+  const e=ensureExpr(fr);
+  let brow=e.brow,browAngle=e.browAngle,lid=e.lid,smile=e.smile,open=clamp(fr.mouthOpen||0,0,1);
+  if(e.audio&&audioFace.active){
+    const lv=clamp(audioFace.level,0,1);
+    brow=clamp(brow+lv*.95,-1,1.15);
+    lid=clamp(lid+lv*.4,0,1.3)*(1-clamp(audioFace.blink,0,1)*.94);
+    smile=clamp(smile+(clamp(audioFace.pitch,0,1)-.5)*.55+lv*.3,-1,1);
+    open=clamp(Math.max(open*.35,lv*1.2),0,1);
+  }
+  return {brow,browAngle,lid:clamp(lid,0,1.3),smile,open};
 }
 function validFaceRig(fr){
   if(fr==null)return true;
   if(typeof fr!=='object'||!fr.head||!fr.eyeL||!fr.eyeR||!fr.mouth)return false;
   const nums=[fr.head.x,fr.head.y,fr.headR,fr.clampPct,fr.eyeL.dx,fr.eyeL.dy,fr.eyeL.r,
     fr.eyeR.dx,fr.eyeR.dy,fr.eyeR.r,fr.mouth.dx,fr.mouth.dy,fr.mouth.w];
-  return nums.every(n=>Number.isFinite(+n))&&+fr.headR>0;
+  if(!nums.every(n=>Number.isFinite(+n))||!(+fr.headR>0))return false;
+  if(fr.expr!=null){
+    if(typeof fr.expr!=='object')return false;
+    for(const k of ['brow','browAngle','lid','smile'])
+      if(fr.expr[k]!=null&&!Number.isFinite(+fr.expr[k]))return false;
+  }
+  return true;
 }
 function drawFaceRig(c,sp){
   const fr=sp.faceRig;if(!fr||!fr.on||!validFaceRig(fr))return;
   const ox=-pvx(sp),oy=-pvy(sp),maxR=Math.max(0,(+fr.clampPct||0)/100*fr.headR);
   const pup=clampVec((fr.pupil?fr.pupil.x:0)*maxR,(fr.pupil?fr.pupil.y:0)*maxR,maxR);
   const msh=clampVec((fr.mouthShift?fr.mouthShift.x:0)*maxR*.5,(fr.mouthShift?fr.mouthShift.y:0)*maxR*.5,maxR*.5);
+  const ex2=exprEffective(fr);
   c.save();c.lineCap='round';c.lineJoin='round';
-  for(const eye of [fr.eyeL,fr.eyeR]){
+  const eyes=[{eye:fr.eyeL,side:-1},{eye:fr.eyeR,side:1}];
+  for(const {eye,side} of eyes){
     const ex=ox+fr.head.x+eye.dx,ey=oy+fr.head.y+eye.dy,r=Math.max(2,eye.r);
+    const lidK=Math.max(.06,ex2.lid),ry=r*1.12*lidK;
     c.fillStyle='#ffffff';c.strokeStyle='rgba(20,16,12,.85)';c.lineWidth=Math.max(1.5,r*.14);
-    c.beginPath();c.ellipse(ex,ey,r,r*1.12,0,0,7);c.fill();c.stroke();
-    const pr=Math.max(1.5,r*.42);
-    /* pupil center clamped so the whole pupil stays inside the eye white */
-    const pc=clampVec(pup.x,pup.y,Math.max(0,r-pr));
-    c.fillStyle='#171310';c.beginPath();c.arc(ex+pc.x,ey+pc.y,pr,0,7);c.fill();
-    c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(ex+pc.x-pr*.3,ey+pc.y-pr*.3,Math.max(1,pr*.28),0,7);c.fill();
+    c.beginPath();c.ellipse(ex,ey,r,ry,0,0,7);c.fill();c.stroke();
+    if(ex2.lid>.12){
+      const pr=Math.max(1.5,r*.42*(0.75+0.25*Math.min(1,ex2.lid)));
+      /* pupil center clamped so the whole pupil stays inside the eye white */
+      const pc=clampVec(pup.x,pup.y,Math.max(0,r-pr));
+      const py=clamp(pc.y,-Math.max(0,ry-pr*.7),Math.max(0,ry-pr*.7));
+      c.fillStyle='#171310';c.beginPath();c.ellipse(ex+pc.x,ey+py,pr,pr*Math.min(1,lidK+.25),0,0,7);c.fill();
+      c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(ex+pc.x-pr*.3,ey+py-pr*.3,Math.max(1,pr*.28),0,7);c.fill();
+    }else{
+      /* shut eye: a calm curved line */
+      c.strokeStyle='rgba(20,16,12,.9)';c.lineWidth=Math.max(2,r*.16);
+      c.beginPath();c.arc(ex,ey-r*.35,r*.8,Math.PI*.2,Math.PI*.8);c.stroke();
+    }
+    /* brow: parented to the eye anchor, raise + angle clamped to maxR */
+    const raise=clamp(ex2.brow*maxR*1.6,-maxR*1.6,maxR*1.6);
+    const by=ey-r*1.5-raise,bw=r*1.05;
+    const innerDy=clamp(ex2.browAngle*r*.55,-r*.7,r*.7);
+    const ix=ex-side*bw,oxp=ex+side*bw;
+    c.strokeStyle='rgba(35,24,16,.92)';c.lineWidth=Math.max(2.5,r*.3);
+    c.beginPath();c.moveTo(ix,by+innerDy);
+    c.quadraticCurveTo(ex,by-r*.28-Math.max(0,ex2.brow)*r*.18,oxp,by-innerDy*.35);c.stroke();
   }
   const mx=ox+fr.head.x+fr.mouth.dx+msh.x,my=oy+fr.head.y+fr.mouth.dy+msh.y;
-  const mw=Math.max(4,fr.mouth.w),open=clamp(fr.mouthOpen||0,0,1);
+  const mw=Math.max(4,fr.mouth.w),open=ex2.open,smile=ex2.smile;
+  const cornerY=-smile*mw*.14;
   if(open<.04){
     c.strokeStyle='#3a1f1a';c.lineWidth=Math.max(2,mw*.07);
-    c.beginPath();c.arc(mx,my-mw*.14,mw*.5,Math.PI*.15,Math.PI*.85);c.stroke();
+    c.beginPath();c.moveTo(mx-mw/2,my+cornerY);
+    c.quadraticCurveTo(mx,my+smile*mw*.34,mx+mw/2,my+cornerY);c.stroke();
   }else{
     const mh=Math.max(3,mw*.62*open);
     c.fillStyle='#4a1712';c.strokeStyle='#2c0f0b';c.lineWidth=Math.max(1.5,mw*.05);
-    c.beginPath();c.ellipse(mx,my,mw/2,mh/2,0,0,7);c.fill();c.stroke();
-    c.fillStyle='#ffffff';c.beginPath();c.ellipse(mx,my-mh*.3,mw*.36,mh*.16,0,0,7);c.fill();
-    c.fillStyle='#c45a5a';c.beginPath();c.ellipse(mx,my+mh*.28,mw*.3,mh*.2,0,0,7);c.fill();
+    c.beginPath();
+    c.moveTo(mx-mw/2,my+cornerY);
+    c.quadraticCurveTo(mx,my-mh/2+cornerY*.4,mx+mw/2,my+cornerY);
+    c.quadraticCurveTo(mx,my+mh/2+smile*mw*.1,mx-mw/2,my+cornerY);
+    c.closePath();c.fill();c.stroke();
+    c.save();c.clip();
+    c.fillStyle='#ffffff';c.beginPath();c.ellipse(mx,my-mh*.32,mw*.36,mh*.18,0,0,7);c.fill();
+    c.fillStyle='#c45a5a';c.beginPath();c.ellipse(mx,my+mh*.3,mw*.3,mh*.22,0,0,7);c.fill();
+    c.restore();
   }
   c.restore();
 }
@@ -715,6 +801,14 @@ function syncFaceRigPanel(){
     :fr?('Face rig '+(fr.on?'on':'off')+' — head anchored, eyes/mouth parented, travel clamped to '+fr.clampPct+'% of head size.'+(anchorMode?' Tap the '+anchorMode+' spot on the character.':''))
     :'No face rig on the selected piece yet. Tap Set head to start one.';
   if(fr){
+    const e=ensureExpr(fr);
+    $('rBrow').value=Math.round(e.brow*100);
+    $('rBrowAngle').value=Math.round(e.browAngle*100);
+    $('rLid').value=Math.round(e.lid*100);
+    $('rSmile').value=Math.round(e.smile*100);
+    $('bExprAudio').textContent='Expressions by audio: '+(e.audio?'on':'off');
+    $('bExprAudio').classList.toggle('on',e.audio);
+    document.querySelectorAll('#exprPresets button').forEach(b=>b.classList.toggle('on',b.dataset.expr===e.name));
     $('rPupilX').value=Math.round((fr.pupil?fr.pupil.x:0)*100);
     $('rPupilY').value=Math.round((fr.pupil?fr.pupil.y:0)*100);
     $('rMouthOpen').value=Math.round((fr.mouthOpen||0)*100);
@@ -767,6 +861,30 @@ function faceSlider(id,fn){
     fn(fr,+e.target.value);syncFaceRigPanel();changed();
   };
 }
+Object.keys(EXPR_PRESETS).forEach(name=>{
+  const b=document.createElement('button');b.textContent=EXPR_PRESETS[name].label;b.dataset.expr=name;
+  b.onclick=()=>{
+    const sp=curF().sprites[sel];if(!sp){toast('Select a character piece with Move first.');return;}
+    const f=curF(),snap=snapSprites(f);pushUndo(()=>{f.sprites=snap;});
+    const fr=selFaceRig(true);fr.on=true;applyExprPreset(fr,name);
+    syncFaceRigPanel();changed();
+    toast(EXPR_PRESETS[name].label+' — copy the frame and change it to animate.',2600);
+  };
+  $('exprPresets').appendChild(b);
+});
+$('bExprAudio').onclick=()=>{
+  const sp=curF().sprites[sel];if(!sp){toast('Select a character piece with Move first.');return;}
+  const fr=selFaceRig(true),e=ensureExpr(fr);e.audio=!e.audio;fr.on=true;
+  if(e.audio){buildExprTimeline();toast(S.audio?'Expressions will follow the audio on Play and in the video.':'Turned on — pick a track in Audio and it will drive this face.',3400);}
+  syncFaceRigPanel();changed();
+};
+function exprSlider(id,key,scale){
+  faceSlider(id,(fr,v)=>{const e=ensureExpr(fr);e[key]=clamp(v/scale,key==='lid'?0:-1,key==='lid'?1.25:1);e.name='custom';});
+}
+exprSlider('rBrow','brow',100);
+exprSlider('rBrowAngle','browAngle',100);
+exprSlider('rLid','lid',100);
+exprSlider('rSmile','smile',100);
 faceSlider('rPupilX',(fr,v)=>{fr.pupil=fr.pupil||{x:0,y:0};fr.pupil.x=clamp(v/100,-1,1);});
 faceSlider('rPupilY',(fr,v)=>{fr.pupil=fr.pupil||{x:0,y:0};fr.pupil.y=clamp(v/100,-1,1);});
 faceSlider('rMouthOpen',(fr,v)=>{fr.mouthOpen=clamp(v/100,0,1);});
@@ -879,7 +997,7 @@ function applyAudioSettings(){
   audioEl.muted=!!S.audio.muted;
 }
 function setAudio(a){
-  S.audio=a;
+  S.audio=a;exprTimeline=null;exprTimelineFor=null;audioFace.active=false;
   if(a){audioEl.src=a.url;applyAudioSettings();}
   else{stopAudioPlayback();audioEl.removeAttribute('src');audioEl.load();}
   syncAudioPanel();scheduleSave();
@@ -924,6 +1042,79 @@ $('bAudioRemove').onclick=()=>{if(playing||!S.audio)return;setAudio(null);toast(
 $('bAudioMute').onclick=()=>{if(!S.audio)return;S.audio.muted=!S.audio.muted;applyAudioSettings();syncAudioPanel();scheduleSave();};
 $('rAudioVol').oninput=e=>{if(!S.audio)return;S.audio.volume=+e.target.value/100;applyAudioSettings();scheduleSave();};
 $('rAudioOff').oninput=e=>{if(!S.audio)return;S.audio.offset=+e.target.value;$('audioOffVal').textContent=S.audio.offset.toFixed(1)+'s';scheduleSave();};
+/* ---------- expressions by audio ----------
+   The picked track is decoded once and measured 30x a second: loudness
+   (RMS, smoothed attack/release), a pitch-brightness proxy (zero-crossing
+   rate), and blinks (periodic, plus one when a loud stretch pauses).
+   Playback and video export sample that timeline; drawing clamps every
+   feature to the head, so the voice can never push a face apart. */
+let exprTimeline=null,exprTimelineFor=null,exprBuilding=null;
+function computeExprTimeline(buf){
+  const rate=30,sr=buf.sampleRate,hop=Math.max(1,Math.round(sr/rate));
+  const ch0=buf.getChannelData(0),ch1=buf.numberOfChannels>1?buf.getChannelData(1):null;
+  const n=Math.max(1,Math.floor(buf.length/hop));
+  const level=new Float32Array(n),pitch=new Float32Array(n),blink=new Float32Array(n);
+  let smooth=0;
+  for(let i=0;i<n;i++){
+    let sum=0,cross=0,prev=0;const start=i*hop,end=Math.min(buf.length,start+hop);
+    for(let j=start;j<end;j++){
+      const v=ch1?(ch0[j]+ch1[j])*.5:ch0[j];
+      sum+=v*v;if((v>=0)!==(prev>=0))cross++;prev=v;
+    }
+    const rms=Math.sqrt(sum/Math.max(1,end-start));
+    const raw=clamp((rms-.012)/.2,0,1);
+    smooth+= (raw-smooth)*(raw>smooth?.55:.16);
+    level[i]=smooth;
+    pitch[i]=clamp(((cross/Math.max(1,end-start))-.015)/.16,0,1);
+  }
+  const addBlink=t=>{
+    const c=Math.round(t*rate);
+    for(let k=-3;k<=3;k++){const i=c+k;if(i>=0&&i<n)blink[i]=Math.max(blink[i],1-Math.abs(k)/3.5);}
+  };
+  let nextBlink=1.1,seed=7,lastBlink=-9;
+  const dur=n/rate;
+  while(nextBlink<dur){addBlink(nextBlink);lastBlink=nextBlink;seed=(seed*16807)%2147483647;nextBlink+=2.3+(seed%170)/100;}
+  for(let i=2;i<n;i++){
+    if(level[i-2]>.42&&level[i]<.13&&i/rate-lastBlink>.9){addBlink(i/rate+.05);lastBlink=i/rate;}
+  }
+  return {rate,level,pitch,blink,duration:dur};
+}
+async function buildExprTimeline(buf){
+  if(!S.audio)return null;
+  if(exprTimeline&&exprTimelineFor===S.audio.url)return exprTimeline;
+  if(exprBuilding)return exprBuilding;
+  const url=S.audio.url;
+  exprBuilding=(async()=>{
+    try{
+      let b=buf;
+      if(!b){
+        const AC=window.AudioContext||window.webkitAudioContext;
+        if(!AC)return null;
+        const actx=new AC();
+        try{b=await actx.decodeAudioData(dataUrlBytes(url));}finally{try{actx.close();}catch(e){}}
+      }
+      if(!S.audio||S.audio.url!==url)return null;
+      exprTimeline=computeExprTimeline(b);exprTimelineFor=url;
+      return exprTimeline;
+    }catch(e){return null;}
+    finally{exprBuilding=null;}
+  })();
+  return exprBuilding;
+}
+function sampleAudioFace(t){
+  const tl=exprTimeline;
+  if(!tl||t<0||t>tl.duration){audioFace.active=false;audioFace.level=0;audioFace.blink=0;return;}
+  const i=clamp(Math.floor(t*tl.rate),0,tl.level.length-1);
+  audioFace.active=true;audioFace.level=tl.level[i];audioFace.pitch=tl.pitch[i];audioFace.blink=tl.blink[i];
+}
+let exprRaf=0;
+function exprLoop(){
+  if(!playing||!audioMode){exprRaf=0;audioFace.active=false;return;}
+  if(!audioEl.paused)sampleAudioFace(audioEl.currentTime);
+  else{audioFace.level*=.8;audioFace.blink=0;}
+  render();
+  exprRaf=requestAnimationFrame(exprLoop);
+}
 /* ---------- playback ---------- */
 function tick(){
   if(audioMode){
@@ -933,7 +1124,7 @@ function tick(){
   playIdx=(playIdx+1)%S.frames.length;render();
 }
 function stopPlay(){
-  clearInterval(timer);playing=false;audioMode=false;stopAudioPlayback();
+  clearInterval(timer);playing=false;audioMode=false;audioFace.active=false;stopAudioPlayback();
   $('bPlay').textContent='Play';$('bPlay').classList.remove('on');render();
 }
 function togglePlay(){
@@ -943,7 +1134,7 @@ function togglePlay(){
   playIdx=audioMode?0:S.cur;
   $('bPlay').textContent='Stop';$('bPlay').classList.add('on');
   timer=setInterval(tick,1000/S.fps);render();
-  if(audioMode)startAudioPlayback();
+  if(audioMode){startAudioPlayback();buildExprTimeline();if(!exprRaf)exprRaf=requestAnimationFrame(exprLoop);}
 }
 $('bPlay').onclick=togglePlay;
 /* ---------- export ---------- */
@@ -997,6 +1188,7 @@ async function exportVideo(){
       if(!AC)throw new Error('no AudioContext');
       actx=new AC();await actx.resume();
       const buf=await actx.decodeAudioData(dataUrlBytes(S.audio.url));
+      await buildExprTimeline(buf);
       const dest=actx.createMediaStreamDestination();
       const gain=actx.createGain();gain.gain.value=clamp(S.audio.volume==null?1:S.audio.volume,0,1);
       asrc=actx.createBufferSource();asrc.buffer=buf;
@@ -1021,7 +1213,13 @@ async function exportVideo(){
   const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
   const done=new Promise(r=>{rec.onstop=r;});rec.start();
   toast(withAudio?'Recording video with sound...':'Recording video...',60000);
-  for(let k=0;k<S.frames.length;k++){drawFrame(g,S.frames[k]);await sleep(1000/S.fps);}
+  const eoff=S.audio?(S.audio.offset||0):0;
+  for(let k=0;k<S.frames.length;k++){
+    if(withAudio)sampleAudioFace(k/S.fps-Math.max(eoff,0)+Math.max(-eoff,0));
+    else audioFace.active=false;
+    drawFrame(g,S.frames[k]);await sleep(1000/S.fps);
+  }
+  audioFace.active=false;render();
   await sleep(250);rec.stop();await done;
   if(asrc){try{asrc.stop();}catch(e){}}
   if(actx){try{await actx.close();}catch(e){}}
@@ -1040,7 +1238,7 @@ $('bSave').onclick=async()=>{
 $('bMore').onclick=async()=>{
   const v=await sheet('More',[{label:'How it works',value:'help'},{label:'New project',value:'new',danger:true}]);
   if(v==='help')sheet('How it works',[],'Got it',
-    '1. Scene: shoot or pick a photo of your set.\n2. Add: photograph a drawn or cut-out character. Trim wipes the paper away.\n3. Split: draw a loop around an arm, head, or leg. It becomes its own piece, still attached to the body.\n4. Joint: tap or drag the white dot to where that piece bends, like the shoulder.\n5. Move: drag any piece. Move the body and its pieces follow. The green dot resizes and turns.\n6. Tap + Copy frame, then nudge a piece a little. Repeat.\n7. Face adds expressions you can swap between frames. Face rig anchors eyes and mouth to the head: set head, eyes and mouth once, then Look X/Y and Mouth sliders animate them per frame, clamped inside the face so they never drift off. Anchors save in the rig library too.\n8. Library: select a character with Move and tap Save selected rig to store its whole rig — body, split pieces, joints, attached faces. Insert puts a working copy (instance) in the frame; hurting the copy never touches the library original. Save the same name again, or Save as new version on an instance, to update a rig: the new version is added and old versions stay insertable, so older episodes keep the rig they were made with.\n9. Audio: pick a voice line, song, or scene track. Use Offset to nudge sound against the cards — positive starts it later, negative skips into it. Play flips the cards with the sound, once through.\n10. Ghost shows the last frame in green. Play previews. Save exports PNGs, a ZIP, or a video with the sound baked in.\n\nYour project, audio included, saves itself on this phone. The rig library is saved separately and survives New Project. Export library downloads every rig and version as teu-rig-library.json; Import library merges such a file in without overwriting anything already here.');
+    '1. Scene: shoot or pick a photo of your set.\n2. Add: photograph a drawn or cut-out character. Trim wipes the paper away.\n3. Split: draw a loop around an arm, head, or leg. It becomes its own piece, still attached to the body.\n4. Joint: tap or drag the white dot to where that piece bends, like the shoulder.\n5. Move: drag any piece. Move the body and its pieces follow. The green dot resizes and turns.\n6. Tap + Copy frame, then nudge a piece a little. Repeat.\n7. Face adds expressions you can swap between frames. Face rig anchors eyes and mouth to the head: set head, eyes and mouth once, then Look X/Y and Mouth sliders animate them per frame, clamped inside the face so they never drift off. Expression presets (Calm, Surprised, Grumpy, Laughing, Side-eye, Sleepy) set brows, eyelids, smile and look per frame, with sliders to fine-tune. Expressions by audio makes the brows, eyelids, smile and mouth of a character follow the picked track on Play and in the exported video, blinking in the pauses. Anchors and expressions save in the rig library too.\n8. Library: select a character with Move and tap Save selected rig to store its whole rig — body, split pieces, joints, attached faces. Insert puts a working copy (instance) in the frame; hurting the copy never touches the library original. Save the same name again, or Save as new version on an instance, to update a rig: the new version is added and old versions stay insertable, so older episodes keep the rig they were made with.\n9. Audio: pick a voice line, song, or scene track. Use Offset to nudge sound against the cards — positive starts it later, negative skips into it. Play flips the cards with the sound, once through.\n10. Ghost shows the last frame in green. Play previews. Save exports PNGs, a ZIP, or a video with the sound baked in.\n\nYour project, audio included, saves itself on this phone. The rig library is saved separately and survives New Project. Export library downloads every rig and version as teu-rig-library.json; Import library merges such a file in without overwriting anything already here.');
   else if(v==='new'){
     const ok=await sheet('Start a new project?',[{label:'Yes, clear everything',value:'y',danger:true}],'Keep working','This removes all frames and audio from this phone. Your rig library is kept.');
     if(ok==='y'){if(playing)stopPlay();S.bgs={};S.srcs={};S.frames=[mkFrame()];S.cur=0;sel=-1;undoStack.length=0;setAudio(null);buildStrip();syncPanel();changed();}
