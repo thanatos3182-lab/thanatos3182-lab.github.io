@@ -1,0 +1,604 @@
+{
+  "maximus": [
+    {
+      "pose": "sitting-calm",
+      "file": "maximus/01-sitting-calm.png",
+      "bbox": [
+        23,
+        79,
+        452,
+        623
+      ],
+      "size": [
+        429,
+        544
+      ]
+    },
+    {
+      "pose": "standing",
+      "file": "maximus/02-standing.png",
+      "bbox": [
+        454,
+        59,
+        869,
+        623
+      ],
+      "size": [
+        415,
+        564
+      ]
+    },
+    {
+      "pose": "walking",
+      "file": "maximus/03-walking.png",
+      "bbox": [
+        882,
+        101,
+        1401,
+        624
+      ],
+      "size": [
+        519,
+        523
+      ]
+    },
+    {
+      "pose": "head-tilt",
+      "file": "maximus/04-head-tilt.png",
+      "bbox": [
+        1404,
+        64,
+        1873,
+        624
+      ],
+      "size": [
+        469,
+        560
+      ]
+    },
+    {
+      "pose": "tea",
+      "file": "maximus/05-tea.png",
+      "bbox": [
+        5,
+        695,
+        573,
+        1225
+      ],
+      "size": [
+        568,
+        530
+      ]
+    },
+    {
+      "pose": "surprised",
+      "file": "maximus/06-surprised.png",
+      "bbox": [
+        573,
+        644,
+        936,
+        1228
+      ],
+      "size": [
+        363,
+        584
+      ]
+    },
+    {
+      "pose": "sleepy",
+      "file": "maximus/07-sleepy.png",
+      "bbox": [
+        948,
+        694,
+        1368,
+        1230
+      ],
+      "size": [
+        420,
+        536
+      ]
+    },
+    {
+      "pose": "happy",
+      "file": "maximus/08-happy.png",
+      "bbox": [
+        1390,
+        684,
+        1876,
+        1229
+      ],
+      "size": [
+        486,
+        545
+      ]
+    }
+  ],
+  "gizmo": [
+    {
+      "pose": "standing",
+      "file": "gizmo/01-standing.png",
+      "bbox": [
+        0,
+        218,
+        320,
+        787
+      ],
+      "size": [
+        320,
+        569
+      ]
+    },
+    {
+      "pose": "waving",
+      "file": "gizmo/02-waving.png",
+      "bbox": [
+        320,
+        217,
+        703,
+        790
+      ],
+      "size": [
+        383,
+        573
+      ]
+    },
+    {
+      "pose": "walking",
+      "file": "gizmo/03-walking.png",
+      "bbox": [
+        703,
+        216,
+        1022,
+        814
+      ],
+      "size": [
+        319,
+        598
+      ]
+    },
+    {
+      "pose": "toaster-up",
+      "file": "gizmo/04-toaster-up.png",
+      "bbox": [
+        1022,
+        217,
+        1416,
+        787
+      ],
+      "size": [
+        394,
+        570
+      ]
+    },
+    {
+      "pose": "surprised",
+      "file": "gizmo/05-surprised.png",
+      "bbox": [
+        1416,
+        224,
+        1747,
+        784
+      ],
+      "size": [
+        331,
+        560
+      ]
+    },
+    {
+      "pose": "thinking",
+      "file": "gizmo/06-thinking.png",
+      "bbox": [
+        1747,
+        210,
+        2025,
+        787
+      ],
+      "size": [
+        278,
+        577
+      ]
+    },
+    {
+      "pose": "running",
+      "file": "gizmo/07-running.png",
+      "bbox": [
+        2025,
+        219,
+        2389,
+        779
+      ],
+      "size": [
+        364,
+        560
+      ]
+    },
+    {
+      "pose": "laughing",
+      "file": "gizmo/08-laughing.png",
+      "bbox": [
+        2389,
+        224,
+        2707,
+        813
+      ],
+      "size": [
+        318,
+        589
+      ]
+    }
+  ],
+  "chuck": [
+    {
+      "pose": "standing-a",
+      "file": "chuck/01-standing-a.png",
+      "bbox": [
+        0,
+        388,
+        221,
+        988
+      ],
+      "size": [
+        221,
+        600
+      ]
+    },
+    {
+      "pose": "standing-b",
+      "file": "chuck/02-standing-b.png",
+      "bbox": [
+        221,
+        371,
+        425,
+        973
+      ],
+      "size": [
+        204,
+        602
+      ]
+    },
+    {
+      "pose": "kung-fu-kick",
+      "file": "chuck/03-kung-fu-kick.png",
+      "bbox": [
+        425,
+        390,
+        660,
+        970
+      ],
+      "size": [
+        235,
+        580
+      ]
+    },
+    {
+      "pose": "walking",
+      "file": "chuck/04-walking.png",
+      "bbox": [
+        660,
+        389,
+        853,
+        979
+      ],
+      "size": [
+        193,
+        590
+      ]
+    },
+    {
+      "pose": "wing-wave",
+      "file": "chuck/05-wing-wave.png",
+      "bbox": [
+        853,
+        395,
+        1120,
+        969
+      ],
+      "size": [
+        267,
+        574
+      ]
+    },
+    {
+      "pose": "surprised",
+      "file": "chuck/06-surprised.png",
+      "bbox": [
+        1120,
+        391,
+        1362,
+        999
+      ],
+      "size": [
+        242,
+        608
+      ]
+    },
+    {
+      "pose": "face-plant",
+      "file": "chuck/07-face-plant.png",
+      "bbox": [
+        1362,
+        753,
+        1408,
+        997
+      ],
+      "size": [
+        46,
+        244
+      ]
+    },
+    {
+      "pose": "running",
+      "file": "chuck/08-running.png",
+      "bbox": [
+        1408,
+        422,
+        1627,
+        996
+      ],
+      "size": [
+        219,
+        574
+      ]
+    },
+    {
+      "pose": "laughing",
+      "file": "chuck/09-laughing.png",
+      "bbox": [
+        1627,
+        411,
+        1920,
+        980
+      ],
+      "size": [
+        293,
+        569
+      ]
+    }
+  ],
+  "pruneface": [
+    {
+      "pose": "standing-grumpy",
+      "file": "pruneface/01-standing-grumpy.png",
+      "bbox": [
+        80,
+        69,
+        377,
+        862
+      ],
+      "size": [
+        297,
+        793
+      ]
+    },
+    {
+      "pose": "arms-crossed",
+      "file": "pruneface/02-arms-crossed.png",
+      "bbox": [
+        411,
+        67,
+        687,
+        858
+      ],
+      "size": [
+        276,
+        791
+      ]
+    },
+    {
+      "pose": "pointing",
+      "file": "pruneface/03-pointing.png",
+      "bbox": [
+        702,
+        71,
+        1111,
+        861
+      ],
+      "size": [
+        409,
+        790
+      ]
+    },
+    {
+      "pose": "side-eye",
+      "file": "pruneface/04-side-eye.png",
+      "bbox": [
+        1111,
+        68,
+        1323,
+        866
+      ],
+      "size": [
+        212,
+        798
+      ]
+    },
+    {
+      "pose": "surprised",
+      "file": "pruneface/05-surprised.png",
+      "bbox": [
+        1323,
+        72,
+        1657,
+        860
+      ],
+      "size": [
+        334,
+        788
+      ]
+    },
+    {
+      "pose": "talking",
+      "file": "pruneface/06-talking.png",
+      "bbox": [
+        1657,
+        71,
+        1975,
+        858
+      ],
+      "size": [
+        318,
+        787
+      ]
+    },
+    {
+      "pose": "shrug",
+      "file": "pruneface/07-shrug.png",
+      "bbox": [
+        1975,
+        79,
+        2352,
+        873
+      ],
+      "size": [
+        377,
+        794
+      ]
+    },
+    {
+      "pose": "laughing",
+      "file": "pruneface/08-laughing.png",
+      "bbox": [
+        2352,
+        79,
+        2684,
+        870
+      ],
+      "size": [
+        332,
+        791
+      ]
+    }
+  ],
+  "scooter": [
+    {
+      "pose": "standing",
+      "file": "scooter/01-standing.png",
+      "bbox": [
+        37,
+        169,
+        357,
+        779
+      ],
+      "size": [
+        320,
+        610
+      ]
+    },
+    {
+      "pose": "writing",
+      "file": "scooter/02-writing.png",
+      "bbox": [
+        367,
+        187,
+        679,
+        778
+      ],
+      "size": [
+        312,
+        591
+      ]
+    },
+    {
+      "pose": "waving",
+      "file": "scooter/03-waving.png",
+      "bbox": [
+        679,
+        174,
+        1033,
+        778
+      ],
+      "size": [
+        354,
+        604
+      ]
+    },
+    {
+      "pose": "walking",
+      "file": "scooter/04-walking.png",
+      "bbox": [
+        1033,
+        175,
+        1383,
+        774
+      ],
+      "size": [
+        350,
+        599
+      ]
+    },
+    {
+      "pose": "surprised",
+      "file": "scooter/05-surprised.png",
+      "bbox": [
+        1391,
+        177,
+        1698,
+        778
+      ],
+      "size": [
+        307,
+        601
+      ]
+    },
+    {
+      "pose": "thinking",
+      "file": "scooter/06-thinking.png",
+      "bbox": [
+        1708,
+        176,
+        1999,
+        778
+      ],
+      "size": [
+        291,
+        602
+      ]
+    },
+    {
+      "pose": "running",
+      "file": "scooter/07-running.png",
+      "bbox": [
+        1999,
+        185,
+        2381,
+        766
+      ],
+      "size": [
+        382,
+        581
+      ]
+    },
+    {
+      "pose": "laughing",
+      "file": "scooter/08-laughing.png",
+      "bbox": [
+        2381,
+        189,
+        2708,
+        780
+      ],
+      "size": [
+        327,
+        591
+      ]
+    }
+  ],
+  "set-studio": [
+    {
+      "file": "sets/clay-studio-set.jpg",
+      "size": [
+        1920,
+        1280
+      ]
+    }
+  ],
+  "set-entrance": [
+    {
+      "file": "sets/clay-entrance-set.jpg",
+      "size": [
+        1920,
+        1280
+      ]
+    }
+  ]
+}
