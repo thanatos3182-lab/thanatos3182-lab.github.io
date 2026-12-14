@@ -81,7 +81,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
 <body>
 <div id="app">
   <header>
-    <div class="brand"><b>TEU Flip Studio</b><small>Thanatos Entertainment Universe · v1.3.1</small></div>
+    <div class="brand"><b>TEU Flip Studio</b><small>Thanatos Entertainment Universe · v1.4</small></div>
     <span id="saveState">Saved</span>
     <button id="bUndo">Undo</button>
     <button id="bPlay">Play</button>
@@ -167,6 +167,13 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
 <label class="rg"><span>Stride</span><input type="range" id="rWStride" min="2" max="40" value="12"></label>
 <label class="rg"><span>Swing</span><input type="range" id="rWSwing" min="5" max="45" value="22"></label>
 <p class="hint">Walk: select the character with Move. Tag its leg and arm pieces (select a piece, tap Tag leg or Tag arm). With no tags it guesses by position. Walk adds the steps after this frame. Frames = per step cycle, Stride = pixels per frame.</p>
+<div class="row"><b>Camera &amp; holds (v1.4)</b></div>
+<label class="rg"><span>Pan X</span><input type="range" id="rCamX" min="-480" max="480" value="0"></label>
+<label class="rg"><span>Pan Y</span><input type="range" id="rCamY" min="-270" max="270" value="0"></label>
+<label class="rg"><span>Zoom</span><input type="range" id="rCamZ" min="25" max="400" value="100"></label>
+<div class="row"><button id="bCamKey">Set camera key</button><button id="bCamReset">Reset view</button><button id="bCamClear">Clear key</button><span id="camVal"></span></div>
+<label class="rg"><span>Hold</span><input type="range" id="rHold" min="1" max="48" value="1"><span id="holdVal" style="width:76px;text-align:right">1f</span></label>
+<p class="hint"><b>Camera:</b> the sliders set a camera key on this frame. Set a key, move to a later frame, pan/zoom to set another — Play and video export ease between keys (pan + zoom per shot). Clear key removes this frame's key. <b>Hold</b> keeps this frame on screen longer for comic timing in Play and video (ZIP still exports one PNG per frame).</p>
 <div class="row">
 <button id="bTagLag">Tag lag (hair/strings)</button>
 <label class="rg" style="flex:1"><span>Easing</span><select id="selEase"><option value="smooth">Smooth</option><option value="strong">Extra smooth</option><option value="back">Back-out</option><option value="linear">Linear</option></select></label>
@@ -214,6 +221,9 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
       <label class="rg"><span>Smile</span><input type="range" id="rSmile" min="-100" max="100" value="45"></label>
       <div class="row"><button id="bExprAudio">Expressions by audio: off</button></div>
       <p class="hint">Expressions by audio: with a track picked in Audio, this character's brows, eyelids, smile and mouth follow the voice while playing and in the exported video — loud raises the brows and widens the eyes, pauses blink. It rides on top of the preset below it.</p>
+      <label class="rg"><span>Mouth shape</span><select id="selMouthShape"><option value="auto">Auto (by sound)</option><option value="closed">Closed M/B/P</option><option value="O">O</option><option value="E">E wide</option><option value="open">Open</option><option value="smile">Smile</option></select></label>
+      <div class="row"><button id="bLifeBlink">Blink: on</button><button id="bLifeBreath">Breathing: on</button><button id="bLifeDarts">Eye darts: on</button></div>
+      <p class="hint"><b>Mouth shapes by sound (v1.4):</b> Auto reads loudness, pitch and tone from the track and picks closed (M/B/P), O, E wide, open or smile shapes. Pick a shape yourself to pose it. <b>Life:</b> blink every 3–5 seconds, idle breathing and eye darts run on Play and in exported video only — editing stays still.</p>
       <label class="rg"><span>Look X</span><input type="range" id="rPupilX" min="-100" max="100" value="0"></label>
       <label class="rg"><span>Look Y</span><input type="range" id="rPupilY" min="-100" max="100" value="0"></label>
       <label class="rg"><span>Mouth</span><input type="range" id="rMouthOpen" min="0" max="100" value="0"></label>
@@ -305,7 +315,7 @@ const cv=$('cv'),ctx=cv.getContext('2d');
 function mkCanvas(w,h,rf){const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d',rf?{willReadFrequently:true}:undefined);return c;}
 const touch=c=>{c._url=null;featherCache.clear();jointColorCache.clear();};
 const curF=()=>S.frames[S.cur];
-const mkFrame=bg=>({bg:bg||null,sprites:[],ink:null});
+const mkFrame=bg=>({bg:bg||null,sprites:[],ink:null,cam:null,hold:1});
 const cloneFaceRig=fr=>fr?JSON.parse(JSON.stringify(fr)):fr;
 const snapSprites=f=>f.sprites.map(s=>({...s,faceRig:cloneFaceRig(s.faceRig)}));
 const newSid=()=>'p'+(S.nextId++);
@@ -334,7 +344,7 @@ function toast(msg,ms){const t=$('toast');t.textContent=msg;t.hidden=false;clear
 function addSrc(c){const id='s'+(S.nextId++);S.srcs[id]=c;return id;}
 function addBg(c){const id='b'+(S.nextId++);S.bgs[id]=c;return id;}
 function cloneCanvas(c){const n=mkCanvas(c.width,c.height,true);n.getContext('2d').drawImage(c,0,0);return n;}
-function cloneFrame(f){return {bg:f.bg,sprites:snapSprites(f),ink:f.ink?cloneCanvas(f.ink):null};}
+function cloneFrame(f){return {bg:f.bg,sprites:snapSprites(f),ink:f.ink?cloneCanvas(f.ink):null,cam:f.cam?{...f.cam}:null,hold:holdOf(f)};}
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},5000);}
 function sheet(title,opts,cancelLabel,msg){
   return new Promise(res=>{
@@ -386,6 +396,8 @@ function ensureExpr(fr){
   for(const k of ['brow','browAngle','lid','smile'])if(!Number.isFinite(+e[k]))e[k]=d[k];
   e.brow=clamp(+e.brow,-1,1);e.browAngle=clamp(+e.browAngle,-1,1);
   e.lid=clamp(+e.lid,0,1.25);e.smile=clamp(+e.smile,-1,1);e.audio=!!e.audio;
+  e.life=(e.life&&typeof e.life==='object')?e.life:{};
+  ['blink','breath','darts'].forEach(k=>{if(typeof e.life[k]!=='boolean')e.life[k]=true;});
   if(typeof e.name!=='string')e.name='custom';
   return e;
 }
@@ -398,18 +410,45 @@ function applyExprPreset(fr,name){
 }
 /* audioFace is the live voice reading: level 0..1, pitch 0..1 (brightness
    proxy), blink 0..1. Only set while playing or exporting video. */
-const audioFace={active:false,level:0,pitch:.5,blink:0};
-function exprEffective(fr){
+const audioFace={active:false,level:0,pitch:.5,blink:0,mouthShape:'closed',mouthParams:{open:0,width:1,round:0,teeth:0}};
+/* v1.4 life clock: only active during Play / video export, so editing
+   stays still and old projects render exactly as before when paused. */
+const lifeClock={active:false,t:0};
+function exprEffective(fr,seed){
   const e=ensureExpr(fr);
   let brow=e.brow,browAngle=e.browAngle,lid=e.lid,smile=e.smile,open=clamp(fr.mouthOpen||0,0,1);
+  let audioBlink=0;
   if(e.audio&&audioFace.active){
     const lv=clamp(audioFace.level,0,1);
     brow=clamp(brow+lv*.95,-1,1.15);
-    lid=clamp(lid+lv*.4,0,1.3)*(1-clamp(audioFace.blink,0,1)*.94);
+    lid=clamp(lid+lv*.4,0,1.3);audioBlink=clamp(audioFace.blink,0,1);
     smile=clamp(smile+(clamp(audioFace.pitch,0,1)-.5)*.55+lv*.3,-1,1);
     open=clamp(Math.max(open*.35,lv*1.2),0,1);
   }
-  return {brow,browAngle,lid:clamp(lid,0,1.3),smile,open};
+  /* v1.4 mouth shapes: manual pose wins; Auto follows the sound
+     (closed M/B/P, O, E wide, open, smile); no audio = legacy mouth. */
+  let mouth;const shapeSel=fr.mouthShape||'auto';
+  if(shapeSel!=='auto'&&MOUTH_SHAPES[shapeSel]){
+    const base=MOUTH_SHAPES[shapeSel],fct=shapeSel==='closed'?0:clamp(.45+open,0,1);
+    mouth={shape:shapeSel,open:base.open*fct,width:base.width,round:base.round,teeth:base.teeth};
+    open=mouth.open;
+  }else if(e.audio&&audioFace.active&&audioFace.mouthParams){
+    mouth={shape:audioFace.mouthShape||'open',open:audioFace.mouthParams.open,
+      width:audioFace.mouthParams.width,round:audioFace.mouthParams.round,teeth:audioFace.mouthParams.teeth};
+    open=mouth.open;
+  }else{
+    mouth={shape:open<.04?'closed':'open',open,width:1,round:.3,teeth:.3};
+  }
+  if(mouth.shape==='smile'||mouth.shape==='E')smile=Math.max(smile,.45);
+  /* v1.4 life: blink 3-5s + eye darts, Play/export only. */
+  const life=e.life||{};let blinkLife=0,dart={x:0,y:0};
+  if(lifeClock.active){
+    const sd=seed||7;
+    if(life.blink!==false)blinkLife=blinkAmountAt(lifeClock.t,sd);
+    if(life.darts!==false)dart=eyeDartAt(lifeClock.t,sd);
+  }
+  lid=clamp(lid,0,1.3)*(1-Math.max(audioBlink,blinkLife)*.94);
+  return {brow,browAngle,lid,smile,open,mouth,pupilDart:dart,blinkLife};
 }
 function validFaceRig(fr){
   if(fr==null)return true;
@@ -417,19 +456,26 @@ function validFaceRig(fr){
   const nums=[fr.head.x,fr.head.y,fr.headR,fr.clampPct,fr.eyeL.dx,fr.eyeL.dy,fr.eyeL.r,
     fr.eyeR.dx,fr.eyeR.dy,fr.eyeR.r,fr.mouth.dx,fr.mouth.dy,fr.mouth.w];
   if(!nums.every(n=>Number.isFinite(+n))||!(+fr.headR>0))return false;
+  if(fr.mouthShape!=null&&['auto','closed','O','E','open','smile'].indexOf(fr.mouthShape)<0)return false;
   if(fr.expr!=null){
     if(typeof fr.expr!=='object')return false;
     for(const k of ['brow','browAngle','lid','smile'])
       if(fr.expr[k]!=null&&!Number.isFinite(+fr.expr[k]))return false;
+    if(fr.expr.life!=null){
+      if(typeof fr.expr.life!=='object')return false;
+      for(const k of ['blink','breath','darts'])
+        if(fr.expr.life[k]!=null&&typeof fr.expr.life[k]!=='boolean')return false;
+    }
   }
   return true;
 }
 function drawFaceRig(c,sp){
   const fr=sp.faceRig;if(!fr||!fr.on||!validFaceRig(fr))return;
   const ox=-pvx(sp),oy=-pvy(sp),maxR=Math.max(0,(+fr.clampPct||0)/100*fr.headR);
-  const pup=clampVec((fr.pupil?fr.pupil.x:0)*maxR,(fr.pupil?fr.pupil.y:0)*maxR,maxR);
+  const ex2=exprEffective(fr,seedOf(sp.id));
+  const dart=ex2.pupilDart||{x:0,y:0};
+  const pup=clampVec(((fr.pupil?fr.pupil.x:0)+dart.x)*maxR,((fr.pupil?fr.pupil.y:0)+dart.y)*maxR,maxR);
   const msh=clampVec((fr.mouthShift?fr.mouthShift.x:0)*maxR*.5,(fr.mouthShift?fr.mouthShift.y:0)*maxR*.5,maxR*.5);
-  const ex2=exprEffective(fr);
   c.save();c.lineCap='round';c.lineJoin='round';
   const eyes=[{eye:fr.eyeL,side:-1},{eye:fr.eyeR,side:1}];
   for(const {eye,side} of eyes){
@@ -459,23 +505,45 @@ function drawFaceRig(c,sp){
     c.quadraticCurveTo(ex,by-r*.28-Math.max(0,ex2.brow)*r*.18,oxp,by-innerDy*.35);c.stroke();
   }
   const mc=clampVec(fr.mouth.dx+msh.x,fr.mouth.dy+msh.y,fr.headR*.9);const mx=ox+fr.head.x+mc.x,my=oy+fr.head.y+mc.y;
-  const mw=Math.max(4,fr.mouth.w),open=ex2.open,smile=ex2.smile;
-  const cornerY=-smile*mw*.14;
-  if(open<.04){
+  const mw=Math.max(4,fr.mouth.w),smile=ex2.smile;
+  const mp=ex2.mouth||{shape:'open',open:ex2.open,width:1,round:.3,teeth:.3};
+  const mwid=mw*mp.width,cornerY=-smile*mw*.14;
+  if(mp.shape==='closed'||mp.open<.03){
+    /* closed M/B/P: pressed lips, corners follow the smile */
     c.strokeStyle='#3a1f1a';c.lineWidth=Math.max(2,mw*.07);
-    c.beginPath();c.moveTo(mx-mw/2,my+cornerY);
-    c.quadraticCurveTo(mx,my+smile*mw*.34,mx+mw/2,my+cornerY);c.stroke();
+    c.beginPath();c.moveTo(mx-mwid/2,my+cornerY);
+    c.quadraticCurveTo(mx,my+smile*mw*.3,mx+mwid/2,my+cornerY);c.stroke();
   }else{
-    const mh=Math.max(3,mw*.62*open);
+    let mh=Math.max(3,mw*mp.open*(.5+.55*mp.round));
+    if(mp.shape==='E')mh=Math.min(mh,mw*.34);
     c.fillStyle='#4a1712';c.strokeStyle='#2c0f0b';c.lineWidth=Math.max(1.5,mw*.05);
     c.beginPath();
-    c.moveTo(mx-mw/2,my+cornerY);
-    c.quadraticCurveTo(mx,my-mh/2+cornerY*.4,mx+mw/2,my+cornerY);
-    c.quadraticCurveTo(mx,my+mh/2+smile*mw*.1,mx-mw/2,my+cornerY);
-    c.closePath();c.fill();c.stroke();
+    if(mp.round>.7){
+      /* O: tall round lips */
+      c.ellipse(mx,my,mwid/2,mh/2,0,0,7);
+    }else{
+      c.moveTo(mx-mwid/2,my+cornerY);
+      c.quadraticCurveTo(mx,my-mh/2+cornerY*.4,mx+mwid/2,my+cornerY);
+      c.quadraticCurveTo(mx,my+mh/2+smile*mw*.1,mx-mwid/2,my+cornerY);
+      c.closePath();
+    }
+    c.fill();c.stroke();
     c.save();c.clip();
-    c.fillStyle='#ffffff';c.beginPath();c.ellipse(mx,my-mh*.32,mw*.36,mh*.18,0,0,7);c.fill();
-    c.fillStyle='#c45a5a';c.beginPath();c.ellipse(mx,my+mh*.3,mw*.3,mh*.22,0,0,7);c.fill();
+    if(mp.teeth>.05){
+      c.globalAlpha*=.35+.65*mp.teeth;
+      c.fillStyle='#ffffff';c.beginPath();
+      c.ellipse(mx,my-mh*.3,mwid*.38,mh*(.14+.3*mp.teeth),0,0,7);c.fill();
+      if(mp.shape==='E'){
+        c.strokeStyle='rgba(60,40,30,.55)';c.lineWidth=Math.max(1,mw*.025);
+        for(const fx of [-.18,0,.18]){c.beginPath();c.moveTo(mx+mwid*fx,my-mh*.48);c.lineTo(mx+mwid*fx,my-mh*.05);c.stroke();}
+      }
+      c.globalAlpha=1;
+    }
+    if(mp.teeth<.85){
+      c.globalAlpha*=1-mp.teeth*.7;
+      c.fillStyle='#c45a5a';c.beginPath();c.ellipse(mx,my+mh*.3,mwid*.3,mh*.22,0,0,7);c.fill();
+      c.globalAlpha=1;
+    }
     c.restore();
   }
   c.restore();
@@ -527,6 +595,145 @@ function easeCurve(t,mode){
   if(mode==='strong')return t*t*t*(t*(t*6-15)+10);
   if(mode==='back'){const c=1.2,u=t-1;return 1+(c+1)*u*u*u+c*u*u;}
   return t*t*(3-2*t);
+}
+/* ---------- v1.4: camera, holds, mouth shapes, life ----------
+   Camera keys and holds live on frames (f.cam / f.hold); absent =
+   identity camera and hold 1, so old projects load unchanged.
+   Mouth shapes are classified from the audio timeline (loudness,
+   pitch brightness, low/high tone balance). Blink/breathing/darts
+   are deterministic functions of playback time + character seed.
+   Everything here is render/playback state: originals untouched. */
+/* v1.4 pure:start */
+function lifeHash(n){const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+function seedOf(id){let h=7;const str=String(id||'face');for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))%100000;return h;}
+function sanitizeCam(cam){
+  if(!cam||typeof cam!=='object')return null;
+  const x=+cam.x,y=+cam.y,z=+cam.z;
+  if(![x,y,z].every(Number.isFinite))return null;
+  return {x:clamp(x,-960,960),y:clamp(y,-540,540),z:clamp(z,.25,4)};
+}
+function sanitizeHold(h){const n=Math.round(+h);return Number.isFinite(n)?clamp(n,1,48):1;}
+function holdOf(f){return sanitizeHold(f&&f.hold);}
+function frameStarts(frames){
+  const starts=[];let u=0;
+  frames.forEach(f=>{starts.push(u);u+=holdOf(f);});
+  return {starts,total:u};
+}
+function frameAtPosIn(frames,pos){
+  if(!frames.length)return 0;
+  const st=frameStarts(frames),p=clamp(pos,0,Math.max(0,st.total-1e-6));
+  let idx=0;
+  for(let i=0;i<frames.length;i++){if(st.starts[i]<=p)idx=i;else break;}
+  return idx;
+}
+const camLerp=(a,b,t)=>a+(b-a)*t;
+/* Camera at a timeline position (in frame units, holds included).
+   Interpolates between the nearest keys with the studio easing;
+   zoom interpolates in log space so pushes feel even. */
+function camAt(frames,pos,easeMode){
+  const st=frameStarts(frames),keys=[];
+  frames.forEach((f,i)=>{const c=sanitizeCam(f&&f.cam);if(c)keys.push({u:st.starts[i],cam:c});});
+  if(!keys.length)return {x:0,y:0,z:1};
+  if(pos<=keys[0].u)return {...keys[0].cam};
+  const last=keys[keys.length-1];
+  if(pos>=last.u)return {...last.cam};
+  for(let i=0;i<keys.length-1;i++){
+    const a=keys[i],b=keys[i+1];
+    if(pos>=a.u&&pos<=b.u){
+      const raw=b.u>a.u?(pos-a.u)/(b.u-a.u):0,e=easeCurve(raw,easeMode||'smooth');
+      return {x:camLerp(a.cam.x,b.cam.x,e),y:camLerp(a.cam.y,b.cam.y,e),
+        z:Math.exp(camLerp(Math.log(a.cam.z),Math.log(b.cam.z),e))};
+    }
+  }
+  return {...last.cam};
+}
+const MOUTH_SHAPES={
+  closed:{open:0,width:.92,round:0,teeth:0},
+  O:{open:.85,width:.48,round:1,teeth:0},
+  E:{open:.38,width:1.18,round:0,teeth:1},
+  open:{open:1,width:1,round:.35,teeth:.35},
+  smile:{open:.45,width:1.12,round:0,teeth:.8}
+};
+const MOUTH_SHAPE_NAMES=['closed','O','E','open','smile'];
+/* Phoneme-ish guess from one audio slice: silence and low lip-murmur
+   close the mouth (M/B/P), low round tone is O, bright high tone is
+   E wide, loud mid tone is open A, softer bright tone smiles. */
+function classifyMouth(level,pitch,lowR,highR){
+  if(level<.06)return 'closed';
+  if(level<.16&&lowR>.55)return 'closed';
+  if(lowR>.58&&pitch<.45)return 'O';
+  if(highR>.34&&pitch>.55)return 'E';
+  if(level>.62)return 'open';
+  if(pitch>.5)return 'smile';
+  if(lowR>.45)return 'O';
+  return level>.35?'open':'smile';
+}
+function mouthParamsFor(shape,level){
+  const base=MOUTH_SHAPES[shape]||MOUTH_SHAPES.open;
+  if(shape==='closed')return {open:0,width:base.width,round:base.round,teeth:base.teeth};
+  const f=clamp(.3+level*1.05,0,1);
+  return {open:base.open*f,width:base.width,round:base.round,teeth:base.teeth};
+}
+/* Per-slice mouth arrays for the audio timeline: one-slice flicker is
+   voted out, params smooth with fast attack / slower release. */
+function buildMouthArrays(level,pitch,lowR,highR){
+  const n=level.length,raw=[];
+  for(let i=0;i<n;i++)raw.push(classifyMouth(level[i],pitch[i],lowR[i],highR[i]));
+  const labels=raw.map((sh,i)=>{
+    if(i===0||i===n-1)return sh;
+    return (sh===raw[i-1]||sh===raw[i+1])?sh:raw[i-1];
+  });
+  const shape=new Uint8Array(n),open=new Float32Array(n),width=new Float32Array(n),
+    round=new Float32Array(n),teeth=new Float32Array(n);
+  let prev=null;
+  for(let i=0;i<n;i++){
+    shape[i]=Math.max(0,MOUTH_SHAPE_NAMES.indexOf(labels[i]));
+    const p=mouthParamsFor(labels[i],level[i]);
+    if(prev){
+      const k=p.open>prev.open?.55:.3;
+      p.open=prev.open+(p.open-prev.open)*k;
+      p.width=prev.width+(p.width-prev.width)*.4;
+      p.round=prev.round+(p.round-prev.round)*.4;
+      p.teeth=prev.teeth+(p.teeth-prev.teeth)*.4;
+    }
+    open[i]=p.open;width[i]=p.width;round[i]=p.round;teeth[i]=p.teeth;prev=p;
+  }
+  return {shape,open,width,round,teeth};
+}
+/* Blink every 3-5 seconds (deterministic per character seed),
+   0.24s envelope. Pure function of playback time. */
+function blinkAmountAt(t,seed){
+  if(!(t>=0))return 0;
+  let start=1+lifeHash(seed)*1.4,cycle=0;
+  while(start+.24<t&&cycle<10000){start+=3+lifeHash(seed+cycle*17.3)*2;cycle++;}
+  const dt=t-start;
+  if(dt<0||dt>.24)return 0;
+  return Math.pow(Math.sin(Math.PI*dt/.24),1.5);
+}
+/* Eye darts: gaze target changes every ~0.9-2.2s, 90ms glide. */
+function eyeDartAt(t,seed){
+  if(!(t>=0))return {x:0,y:0};
+  let start=0,cycle=0,prev={x:0,y:0},target={x:0,y:0};
+  while(cycle<10000){
+    const dur=.9+lifeHash(seed+cycle*29.7)*1.3;
+    if(t<start+dur){
+      const k=clamp((t-start)/.09,0,1),e=k*k*(3-2*k);
+      return {x:prev.x+(target.x-prev.x)*e,y:prev.y+(target.y-prev.y)*e};
+    }
+    prev=target;start+=dur;cycle++;
+    target={x:(lifeHash(seed+cycle*41.3)*2-1)*.55,y:(lifeHash(seed+cycle*53.9)*2-1)*.3};
+  }
+  return target;
+}
+/* Idle breathing: slow chest rise/fall, phase per character. */
+function breathAt(t,seed){
+  return Math.sin(t*2*Math.PI/3.8+lifeHash(seed)*6.283);
+}
+/* v1.4 pure:end */
+function frameStartUnits(idx){return frameStarts(S.frames).starts[idx]||0;}
+function totalUnits(){return frameStarts(S.frames).total;}
+function applyCam(c,cam){
+  c.translate(W/2+cam.x,H/2+cam.y);c.scale(cam.z,cam.z);c.translate(-W/2,-H/2);
 }
 function featheredSrc(sp,feather){
   const src=S.srcs[sp.src];if(!src||!(feather>0))return {img:src,pad:0};
@@ -853,7 +1060,7 @@ function drawSprite(c,sp,opts){
   const sm=SM(),fe=featheredSrc(sp,opts.ghost||!sm.enabled?0:sm.feather);
   c.save();
   if(opts.alpha!=null)c.globalAlpha*=opts.alpha;
-  c.translate(sp.x,sp.y);
+  c.translate(sp.x,sp.y+(opts.offsetY||0));
   if(!opts.ghost&&sm.enabled&&sm.squash>0&&opts.motion){
     const k=squashAmount(opts.motion,sm);
     if(k>.002){
@@ -873,9 +1080,13 @@ function drawSprite(c,sp,opts){
   if(!opts.noFace)drawFaceRig(c,sp);
   c.restore();
 }
-function drawFrame(c,f){
+function drawFrame(c,f,opts){
+  opts=opts||{};
   const sm=SM(),idx=S.frames.indexOf(f);
+  const pos=opts.posUnits!=null?opts.posUnits:(idx>=0?frameStartUnits(idx):0);
+  const cam=camAt(S.frames,pos,sm.ease);
   c.fillStyle=PAPER;c.fillRect(0,0,W,H);
+  c.save();applyCam(c,cam);
   if(f.bg&&S.bgs[f.bg])c.drawImage(S.bgs[f.bg],0,0);
   if(sm.enabled&&sm.blur>0&&idx>0){
     for(const back of [2,1]){
@@ -888,15 +1099,34 @@ function drawFrame(c,f){
       }
     }
   }
-  for(const sp of f.sprites){drawUnderpaint(c,f,sp,sm);drawOverlapExtension(c,f,sp,sm);drawSprite(c,sp,{motion:spriteMotion(f,sp),frame:f});}
+  /* v1.4 idle breathing: the face rig's body subtree rises/falls a
+     whisper during Play/export. Render offset only, never baked. */
+  const lifeT=opts.lifeT!=null?opts.lifeT:(lifeClock.active?lifeClock.t:null);
+  const breathOff={};
+  if(lifeT!=null){
+    for(const sp of f.sprites){
+      const fr=sp.faceRig;
+      if(!fr||!fr.on||!validFaceRig(fr))continue;
+      const e=ensureExpr(fr);
+      if(e.life&&e.life.breath===false)continue;
+      const target=(sp.parent&&f.sprites.find(x=>x.id===sp.parent))||sp;
+      const dy=breathAt(lifeT,seedOf(sp.id))*1.6;
+      [target].concat(descendants(f,target)).forEach(p=>{breathOff[p.id]=dy;});
+    }
+  }
+  for(const sp of f.sprites){drawUnderpaint(c,f,sp,sm);drawOverlapExtension(c,f,sp,sm);drawSprite(c,sp,{motion:spriteMotion(f,sp),frame:f,offsetY:breathOff[sp.id]||0});}
   for(const sp of f.sprites)drawJointDisc(c,f,sp,sm);
   for(const sp of f.sprites)drawFoldShadow(c,f,sp,sm);
-  if(f.ink)c.drawImage(f.ink,0,0);applyFx(c,f);
+  if(f.ink)c.drawImage(f.ink,0,0);
+  c.restore();
+  applyFx(c,f);
 }
 const gcv=mkCanvas(W,H);
-function ghost(f){
+function ghost(f,cam){
   const g=gcv.getContext('2d');g.clearRect(0,0,W,H);
+  g.save();if(cam)applyCam(g,cam);
   f.sprites.forEach(s=>drawSprite(g,s));if(f.ink)g.drawImage(f.ink,0,0);
+  g.restore();
   g.globalCompositeOperation='source-atop';g.fillStyle='#39ff6a';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';
   ctx.save();ctx.globalAlpha=.28;ctx.drawImage(gcv,0,0);ctx.restore();
 }
@@ -919,23 +1149,32 @@ let raf=0;
 function render(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;paint();});}
 function paint(){
   const idx=playing?playIdx:S.cur,f=S.frames[idx];if(!f)return;
-  drawFrame(ctx,f);
+  const pos=playing?playPosUnits:frameStartUnits(idx);
+  const cam=camAt(S.frames,pos,SM().ease);
+  drawFrame(ctx,f,{posUnits:pos});
   if(!playing){
-    if(onion&&idx>0)ghost(S.frames[idx-1]);
+    if(onion&&idx>0)ghost(S.frames[idx-1],cam);
     if(!f.bg&&!f.sprites.length&&!f.ink){
       ctx.save();ctx.fillStyle='#4d7a58';ctx.font='600 30px "Avenir Next","Segoe UI",Roboto,sans-serif';ctx.textAlign='center';
       ctx.fillText('Tap Scene to start with a photo',W/2,H/2-8);
       ctx.font='24px "Avenir Next","Segoe UI",Roboto,sans-serif';ctx.fillText('then Add your characters',W/2,H/2+28);ctx.restore();
     }
     const sp=f.sprites[sel];
+    ctx.save();applyCam(ctx,cam);
     if(sp&&(tool==='move'||tool==='trim'||tool==='face'||tool==='split'||tool==='joint'||tool==='motion'))drawSel(sp);
     if(lasso&&lasso.length>1){ctx.save();ctx.lineWidth=4;ctx.strokeStyle='#39ff6a';ctx.setLineDash([12,8]);ctx.beginPath();lasso.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.stroke();ctx.restore();}
+    ctx.restore();
     if(thumbsAll){thumbsAll=false;S.frames.forEach(drawThumb);}else drawThumb(f);
   }
 }
 function changed(all){if(all)thumbsAll=true;render();scheduleSave();}
 /* ---------- geometry ---------- */
-function pt(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+function pt(e){
+  const r=cv.getBoundingClientRect();
+  const raw={x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};
+  const cam=camAt(S.frames,frameStartUnits(S.cur),SM().ease);
+  return {x:W/2+(raw.x-W/2-cam.x)/cam.z,y:H/2+(raw.y-H/2-cam.y)/cam.z};
+}
 function toLocal(sp,p){
   const dx=p.x-sp.x,dy=p.y-sp.y,co=Math.cos(-sp.r),si=Math.sin(-sp.r);
   let lx=(dx*co-dy*si)/sp.s,ly=(dx*si+dy*co)/sp.s;if(sp.flip)lx=-lx;
@@ -1314,12 +1553,12 @@ document.querySelectorAll('[data-anchor]').forEach(b=>{
 $('bFaceRigOn').onclick=()=>{
   const fr=selFaceRig(true);if(!fr){toast('Select a character piece first.');return;}
   const f=curF(),snap=snapSprites(f);pushUndo(()=>{f.sprites=snap;});
-  fr.on=!fr.on;syncFaceRigPanel();changed();
+  fr.on=!fr.on;syncFaceRigPanel();syncV14Panel();changed();
 };
 $('bFaceRigClear').onclick=()=>{
   const sp=curF().sprites[sel];if(!sp||!sp.faceRig)return;
   const f=curF(),snap=snapSprites(f);pushUndo(()=>{f.sprites=snap;});
-  delete sp.faceRig;anchorMode=null;syncFaceRigPanel();changed();toast('Face rig cleared from this piece.');
+  delete sp.faceRig;anchorMode=null;syncFaceRigPanel();syncV14Panel();changed();toast('Face rig cleared from this piece.');
 };
 function faceSlider(id,fn){
   let armed=true;
@@ -1418,10 +1657,10 @@ function buildStrip(){
   S.frames.forEach((f,i)=>{
     const b=document.createElement('button');b.className='th'+(i===S.cur?' on':'');b.setAttribute('aria-label','Frame '+(i+1));
     const c=document.createElement('canvas');c.width=192;c.height=108;b.appendChild(c);
-    const n=document.createElement('i');n.textContent=i+1;b.appendChild(n);
+    const n=document.createElement('i');n.textContent=(i+1)+(holdOf(f)>1?' \u00d7'+holdOf(f):'')+(f.cam?' \u25c9':'');b.appendChild(n);
     b.onclick=()=>goFrame(i);el.appendChild(b);f._th=c;drawThumb(f);
   });
-  $('fcount').textContent=(S.cur+1)+' / '+S.frames.length;
+  $('fcount').textContent=(S.cur+1)+' / '+S.frames.length+' \u00b7 '+(totalUnits()/S.fps).toFixed(1)+'s';
   const on=el.children[S.cur];if(on)el.scrollLeft=on.offsetLeft-el.clientWidth/2+on.offsetWidth/2;
 }
 function goFrame(i){
@@ -1446,7 +1685,13 @@ $('bDel').onclick=async()=>{
 $('bPrev').onclick=()=>goFrame(S.cur-1);
 $('bNext').onclick=()=>goFrame(S.cur+1);
 $('bOnion').onclick=()=>{onion=!onion;$('bOnion').classList.toggle('on',onion);render();};
-$('fps').onchange=e=>{S.fps=+e.target.value;if(playing){clearInterval(timer);timer=setInterval(tick,1000/S.fps);}scheduleSave();};
+$('fps').onchange=e=>{
+  const pos=playing?playPosUnits:0;
+  S.fps=+e.target.value;
+  if(playing)playStartTs=performance.now()-pos/S.fps*1000;
+  if(typeof syncV14Panel==='function')syncV14Panel();
+  buildStrip();scheduleSave();
+};
 $('bUndo').onclick=undo;
 /* ---------- audio ---------- */
 const audioEl=new Audio();audioEl.preload='auto';
@@ -1525,18 +1770,27 @@ function computeExprTimeline(buf){
   const ch0=buf.getChannelData(0),ch1=buf.numberOfChannels>1?buf.getChannelData(1):null;
   const n=Math.max(1,Math.floor(buf.length/hop));
   const level=new Float32Array(n),pitch=new Float32Array(n),blink=new Float32Array(n);
-  let smooth=0;
+  const lowR=new Float32Array(n),highR=new Float32Array(n);
+  /* v1.4 tone balance for mouth shapes: one-pole low/high split.
+     Low-dominant = round O / lip murmur; high-dominant = bright E. */
+  const a1=1-Math.exp(-2*Math.PI*500/sr),a2=1-Math.exp(-2*Math.PI*2800/sr);
+  let smooth=0,lp1=0,lp2=0;
   for(let i=0;i<n;i++){
-    let sum=0,cross=0,prev=0;const start=i*hop,end=Math.min(buf.length,start+hop);
+    let sum=0,cross=0,prev=0,lowSum=0,midSum=0,highSum=0;
+    const start=i*hop,end=Math.min(buf.length,start+hop);
     for(let j=start;j<end;j++){
       const v=ch1?(ch0[j]+ch1[j])*.5:ch0[j];
       sum+=v*v;if((v>=0)!==(prev>=0))cross++;prev=v;
+      lp1+=a1*(v-lp1);lp2+=a2*(v-lp2);
+      lowSum+=lp1*lp1;midSum+=(lp2-lp1)*(lp2-lp1);highSum+=(v-lp2)*(v-lp2);
     }
     const rms=Math.sqrt(sum/Math.max(1,end-start));
     const raw=clamp((rms-.012)/.2,0,1);
     smooth+= (raw-smooth)*(raw>smooth?.55:.16);
     level[i]=smooth;
     pitch[i]=clamp(((cross/Math.max(1,end-start))-.015)/.16,0,1);
+    const tot=lowSum+midSum+highSum+1e-12;
+    lowR[i]=lowSum/tot;highR[i]=highSum/tot;
   }
   const addBlink=t=>{
     const c=Math.round(t*rate);
@@ -1548,7 +1802,10 @@ function computeExprTimeline(buf){
   for(let i=2;i<n;i++){
     if(level[i-2]>.42&&level[i]<.13&&i/rate-lastBlink>.9){addBlink(i/rate+.05);lastBlink=i/rate;}
   }
-  return {rate,level,pitch,blink,duration:dur};
+  const mouth=buildMouthArrays(level,pitch,lowR,highR);
+  return {rate,level,pitch,blink,lowR,highR,
+    mShape:mouth.shape,mOpen:mouth.open,mWidth:mouth.width,
+    mRound:mouth.round,mTeeth:mouth.teeth,duration:dur};
 }
 async function buildExprTimeline(buf){
   if(!S.audio)return null;
@@ -1574,9 +1831,17 @@ async function buildExprTimeline(buf){
 }
 function sampleAudioFace(t){
   const tl=exprTimeline;
-  if(!tl||t<0||t>tl.duration){audioFace.active=false;audioFace.level=0;audioFace.blink=0;return;}
+  if(!tl||t<0||t>tl.duration){
+    audioFace.active=false;audioFace.level=0;audioFace.blink=0;
+    audioFace.mouthShape='closed';audioFace.mouthParams={open:0,width:.92,round:0,teeth:0};
+    return;
+  }
   const i=clamp(Math.floor(t*tl.rate),0,tl.level.length-1);
   audioFace.active=true;audioFace.level=tl.level[i];audioFace.pitch=tl.pitch[i];audioFace.blink=tl.blink[i];
+  if(tl.mShape){
+    audioFace.mouthShape=MOUTH_SHAPE_NAMES[tl.mShape[i]]||'open';
+    audioFace.mouthParams={open:tl.mOpen[i],width:tl.mWidth[i],round:tl.mRound[i],teeth:tl.mTeeth[i]};
+  }
 }
 let exprRaf=0;
 function exprLoop(){
@@ -1587,25 +1852,51 @@ function exprLoop(){
   exprRaf=requestAnimationFrame(exprLoop);
 }
 /* ---------- playback ---------- */
-function tick(){
+/* v1.4 playback is time-based: holds stretch frames, the camera
+   eases continuously between keys, and blink/breathing/darts run
+   on the same clock. Frame position is in frame units. */
+let playRaf=0,playStartTs=0,playPosUnits=0;
+function playLoop(ts){
+  if(!playing){playRaf=0;return;}
+  const elapsed=(ts-playStartTs)/1000,totalSec=Math.max(.001,totalUnits()/S.fps);
+  let posSec;
   if(audioMode){
-    if(playIdx>=S.frames.length-1){stopPlay();return;}
-    playIdx++;render();return;
+    if(elapsed>=totalSec){stopPlay();return;}
+    posSec=elapsed;
+  }else{
+    posSec=elapsed%totalSec;
   }
-  playIdx=(playIdx+1)%S.frames.length;render();
+  playPosUnits=posSec*S.fps;
+  playIdx=frameAtPosIn(S.frames,playPosUnits);
+  lifeClock.active=true;lifeClock.t=elapsed;
+  if(audioMode){
+    if(!audioEl.paused)sampleAudioFace(audioEl.currentTime);
+    else{
+      audioFace.level*=.8;audioFace.blink=0;
+      if(audioFace.mouthParams)audioFace.mouthParams.open*=.8;
+    }
+  }
+  render();
+  playRaf=requestAnimationFrame(playLoop);
 }
 function stopPlay(){
-  clearInterval(timer);playing=false;audioMode=false;audioFace.active=false;stopAudioPlayback();
+  clearInterval(timer);cancelAnimationFrame(playRaf);playRaf=0;
+  playing=false;audioMode=false;audioFace.active=false;
+  lifeClock.active=false;stopAudioPlayback();
   $('bPlay').textContent='Play';$('bPlay').classList.remove('on');render();
 }
 function togglePlay(){
   if(playing){stopPlay();return;}
   if(S.frames.length<2&&!S.audio){toast('Add a second frame to play it back.');return;}
   playing=true;audioMode=!!S.audio;
-  playIdx=audioMode?0:S.cur;
+  const startUnits=audioMode?0:frameStartUnits(S.cur);
+  playPosUnits=startUnits;playIdx=frameAtPosIn(S.frames,startUnits);
+  playStartTs=performance.now()-startUnits/S.fps*1000;
+  lifeClock.active=true;lifeClock.t=startUnits/S.fps;
   $('bPlay').textContent='Stop';$('bPlay').classList.add('on');
-  timer=setInterval(tick,1000/S.fps);render();
-  if(audioMode){startAudioPlayback();buildExprTimeline();if(!exprRaf)exprRaf=requestAnimationFrame(exprLoop);}
+  if(audioMode){startAudioPlayback();buildExprTimeline();}
+  render();
+  playRaf=requestAnimationFrame(playLoop);
 }
 $('bPlay').onclick=togglePlay;
 /* ---------- export ---------- */
@@ -1655,28 +1946,30 @@ async function exportVideo(){
 }
 async function exportVideoInner(){
   if(!window.MediaRecorder){toast('This browser cannot make video. Use the ZIP of frames instead.',3500);return;}
-  const ex=mkCanvas(W,H),g=ex.getContext('2d');drawFrame(g,S.frames[0]);
+  const ex=mkCanvas(W,H),g=ex.getContext('2d');drawFrame(g,S.frames[0],{posUnits:0,lifeT:0});
   const vStream=ex.captureStream(30);
   let stream=vStream,actx=null,asrc=null,withAudio=false;
-  if(S.audio&&!S.audio.muted){
+  if(S.audio){
     try{
       const AC=window.AudioContext||window.webkitAudioContext;
       if(!AC)throw new Error('no AudioContext');
       actx=new AC();await actx.resume();
       const buf=await actx.decodeAudioData(dataUrlBytes(S.audio.url));
       await buildExprTimeline(buf);
-      const dest=actx.createMediaStreamDestination();
-      const gain=actx.createGain();gain.gain.value=clamp(S.audio.volume==null?1:S.audio.volume,0,1);
-      asrc=actx.createBufferSource();asrc.buffer=buf;
-      asrc.connect(gain);gain.connect(dest);
-      stream=new MediaStream(vStream.getVideoTracks().concat(dest.stream.getAudioTracks()));
-      withAudio=true;
-      const off=S.audio.offset||0;
-      asrc._startAt=actx.currentTime+Math.max(off,0)+0.05;asrc._startOff=Math.max(-off,0);
+      if(!S.audio.muted){
+        const dest=actx.createMediaStreamDestination();
+        const gain=actx.createGain();gain.gain.value=clamp(S.audio.volume==null?1:S.audio.volume,0,1);
+        asrc=actx.createBufferSource();asrc.buffer=buf;
+        asrc.connect(gain);gain.connect(dest);
+        stream=new MediaStream(vStream.getVideoTracks().concat(dest.stream.getAudioTracks()));
+        withAudio=true;
+        const off=S.audio.offset||0;
+        asrc._startAt=actx.currentTime+Math.max(off,0)+0.05;asrc._startOff=Math.max(-off,0);
+      }
     }catch(e){
       withAudio=false;stream=vStream;
       if(actx){try{actx.close();}catch(_){}actx=null;}
-      toast('Audio could not be baked in on this device — exporting silent video instead.',4500);
+      if(!S.audio.muted)toast('Audio could not be baked in on this device — exporting silent video instead.',4500);
     }
   }
   const types=withAudio
@@ -1689,13 +1982,21 @@ async function exportVideoInner(){
   const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
   const done=new Promise(r=>{rec.onstop=r;});rec.start();if(asrc&&asrc._startAt!=null){try{asrc.start(Math.max(asrc._startAt,actx.currentTime+0.02),asrc._startOff);}catch(e){}}
   toast(withAudio?'Recording video with sound...':'Recording video...',60000);
+  /* v1.4: render the timeline at 30fps so holds, camera moves,
+     mouth shapes and life all land in the exported video. */
   const eoff=S.audio?(S.audio.offset||0):0;
-  for(let k=0;k<S.frames.length;k++){
-    if(withAudio)sampleAudioFace(k/S.fps-Math.max(eoff,0)+Math.max(-eoff,0));
+  const totalSec=Math.max(.001,totalUnits()/S.fps),steps=Math.max(1,Math.ceil(totalSec*30));
+  const t0=performance.now();
+  for(let k=0;k<steps;k++){
+    const t=k/30,pos=Math.min(t*S.fps,Math.max(0,totalUnits()-1e-6));
+    const idx=frameAtPosIn(S.frames,pos);
+    lifeClock.active=true;lifeClock.t=t;
+    if(exprTimeline)sampleAudioFace(t-Math.max(eoff,0)+Math.max(-eoff,0));
     else audioFace.active=false;
-    drawFrame(g,S.frames[k]);await sleep(1000/S.fps);
+    drawFrame(g,S.frames[idx],{posUnits:pos,lifeT:t});
+    await sleep(Math.max(0,t0+(k+1)*1000/30-performance.now()));
   }
-  audioFace.active=false;render();
+  audioFace.active=false;lifeClock.active=false;render();
   await sleep(250);rec.stop();await done;
   if(asrc){try{asrc.stop();}catch(e){}}
   if(actx){try{await actx.close();}catch(e){}}
@@ -1714,7 +2015,7 @@ $('bSave').onclick=async()=>{
 $('bMore').onclick=async()=>{
   const v=await sheet('More',[{label:'How it works',value:'help'},{label:'New project',value:'new',danger:true}]);
   if(v==='help')sheet('How it works',[],'Got it',
-    '1. Scene: shoot or pick a photo of your set.\n2. Add: photograph a drawn or cut-out character. Trim wipes the paper away.\n3. Split: draw a loop around an arm, head, or leg. It becomes its own piece, still attached to the body.\n4. Joint: tap or drag the white dot to where that piece bends, like the shoulder.\n5. Move: drag any piece. Move the body and its pieces follow. The green dot resizes and turns.\n6. Tap + Copy frame, then nudge a piece a little. Repeat.\n7. Face adds expressions you can swap between frames. Face rig anchors eyes and mouth to the head: set head, eyes and mouth once, then Look X/Y and Mouth sliders animate them per frame, clamped inside the face so they never drift off. Expression presets (Calm, Surprised, Grumpy, Laughing, Side-eye, Sleepy) set brows, eyelids, smile and look per frame, with sliders to fine-tune. Expressions by audio makes the brows, eyelids, smile and mouth of a character follow the picked track on Play and in the exported video, blinking in the pauses. Anchors and expressions save in the rig library too.\n8. Library: select a character with Move and tap Save selected rig to store its whole rig — body, split pieces, joints, attached faces. Insert puts a working copy (instance) in the frame; hurting the copy never touches the library original. Save the same name again, or Save as new version on an instance, to update a rig: the new version is added and old versions stay insertable, so older episodes keep the rig they were made with.\n9. Audio: pick a voice line, song, or scene track. Use Offset to nudge sound against the cards — positive starts it later, negative skips into it. Play flips the cards with the sound, once through.\nMotion smoothing: Feather, Joint blend (real parent/child textures crossfaded across the seam at capped low opacity — no solid discs), Continuity, Contact shadow, Squash-stretch, Secondary lag (tag hair/strings with Tag lag), Motion blur, Joint mesh bend with falloff radius (artwork folds at joints instead of hinging), subtle warm Fold shadow, texture-clone Under-painting and Longer overlap blend the seams so pieces stop looking pasted together. Continuity samples the skin/clothing on both sides of each joint and gradients between them; repairs rebuild every frame as limbs move and are never baked in. Smoothing is render-only — turn it off and the exact original artwork renders again; rig exports keep the original pieces and the smoothing settings separately.\n10. Ghost shows the last frame in green. Play previews. Save exports PNGs, a ZIP, or a video with the sound baked in.\n\nYour project, audio included, saves itself on this phone. The rig library is saved separately and survives New Project. Export library downloads every rig and version as teu-rig-library.json; Import library merges such a file in without overwriting anything already here.');
+    '1. Scene: shoot or pick a photo of your set.\n2. Add: photograph a drawn or cut-out character. Trim wipes the paper away.\n3. Split: draw a loop around an arm, head, or leg. It becomes its own piece, still attached to the body.\n4. Joint: tap or drag the white dot to where that piece bends, like the shoulder.\n5. Move: drag any piece. Move the body and its pieces follow. The green dot resizes and turns.\n6. Tap + Copy frame, then nudge a piece a little. Repeat.\n7. Face adds expressions you can swap between frames. Face rig anchors eyes and mouth to the head: set head, eyes and mouth once, then Look X/Y and Mouth sliders animate them per frame, clamped inside the face so they never drift off. Expression presets (Calm, Surprised, Grumpy, Laughing, Side-eye, Sleepy) set brows, eyelids, smile and look per frame, with sliders to fine-tune. Expressions by audio makes the brows, eyelids, smile and mouth of a character follow the picked track on Play and in the exported video, blinking in the pauses. Anchors and expressions save in the rig library too.\n8. Library: select a character with Move and tap Save selected rig to store its whole rig — body, split pieces, joints, attached faces. Insert puts a working copy (instance) in the frame; hurting the copy never touches the library original. Save the same name again, or Save as new version on an instance, to update a rig: the new version is added and old versions stay insertable, so older episodes keep the rig they were made with.\n9. Audio: pick a voice line, song, or scene track. Use Offset to nudge sound against the cards — positive starts it later, negative skips into it. Play flips the cards with the sound, once through.\nMotion smoothing: Feather, Joint blend (real parent/child textures crossfaded across the seam at capped low opacity — no solid discs), Continuity, Contact shadow, Squash-stretch, Secondary lag (tag hair/strings with Tag lag), Motion blur, Joint mesh bend with falloff radius (artwork folds at joints instead of hinging), subtle warm Fold shadow, texture-clone Under-painting and Longer overlap blend the seams so pieces stop looking pasted together. Continuity samples the skin/clothing on both sides of each joint and gradients between them; repairs rebuild every frame as limbs move and are never baked in. Smoothing is render-only — turn it off and the exact original artwork renders again; rig exports keep the original pieces and the smoothing settings separately.\nCamera, holds and life (v1.4): in Motion, Pan/Zoom sliders set a camera key on this frame; set another key on a later frame and Play/video ease between them. Hold keeps a frame on screen longer. In Face, mouth shapes follow the sound (closed M/B/P, O, E wide, open, smile) or pose one yourself; Blink, Breathing and Eye darts make characters feel alive on Play and in video.\n10. Ghost shows the last frame in green. Play previews. Save exports PNGs, a ZIP, or a video with the sound baked in.\n\nYour project, audio included, saves itself on this phone. The rig library is saved separately and survives New Project. Export library downloads every rig and version as teu-rig-library.json; Import library merges such a file in without overwriting anything already here.');
   else if(v==='new'){
     const ok=await sheet('Start a new project?',[{label:'Yes, clear everything',value:'y',danger:true}],'Keep working','This removes all frames and audio from this phone. Your rig library is kept.');
     if(ok==='y'){if(playing)stopPlay();S.bgs={};S.srcs={};S.fx=null;S.frames=[mkFrame()];S.cur=0;sel=-1;undoStack.length=0;setAudio(null);buildStrip();syncPanel();changed();}
@@ -1732,7 +2033,7 @@ function serialize(){
   const frames=S.frames.map(f=>{
     if(f.bg&&S.bgs[f.bg])bgs[f.bg]=urlOf(S.bgs[f.bg],true);
     f.sprites.forEach(s=>{if(S.srcs[s.src])srcs[s.src]=urlOf(S.srcs[s.src]);});
-    return {bg:f.bg,sprites:f.sprites,ink:f.ink?urlOf(f.ink):null};
+    return {bg:f.bg,sprites:f.sprites,ink:f.ink?urlOf(f.ink):null,cam:sanitizeCam(f.cam),hold:holdOf(f)};
   });
   const audio=S.audio?{name:S.audio.name,url:S.audio.url,duration:S.audio.duration,offset:S.audio.offset||0,volume:S.audio.volume==null?1:S.audio.volume,muted:!!S.audio.muted}:null;
   return {v:2,fps:S.fps,nextId:S.nextId,cur:S.cur,bgs,srcs,frames,audio,fx:S.fx||null,smooth:smoothSettings(S.smooth)};
@@ -1754,7 +2055,7 @@ async function load(){
     for(const id in (d.srcs||{})){if(typeof d.srcs[id]!=='string'||d.srcs[id].indexOf('data:image/')!==0)continue;const im=await imgFromUrl(d.srcs[id]),c=mkCanvas(im.width,im.height,true);c.getContext('2d').drawImage(im,0,0);c._url=d.srcs[id];ns.srcs[id]=c;}
     for(const f of d.frames){
       let ink=null;if(f.ink&&typeof f.ink==='string'&&f.ink.indexOf('data:image/')===0){const im=await imgFromUrl(f.ink);ink=mkCanvas(W,H,true);ink.getContext('2d').drawImage(im,0,0);ink._url=f.ink;}
-      ns.frames.push({bg:f.bg&&ns.bgs[f.bg]?f.bg:null,sprites:Array.isArray(f.sprites)?f.sprites.filter(sp=>sp&&ns.srcs[sp.src]&&[sp.x,sp.y,sp.s,sp.r].every(n=>Number.isFinite(+n))&&sp.s>0):[],ink});
+      ns.frames.push({bg:f.bg&&ns.bgs[f.bg]?f.bg:null,sprites:Array.isArray(f.sprites)?f.sprites.filter(sp=>sp&&ns.srcs[sp.src]&&[sp.x,sp.y,sp.s,sp.r].every(n=>Number.isFinite(+n))&&sp.s>0):[],ink,cam:sanitizeCam(f.cam),hold:sanitizeHold(f.hold)});
     }
     if(!ns.frames.length)return false;
     ns.frames.forEach(fr=>fr.sprites.forEach(sp=>{if(!sp.id)sp.id='p'+(ns.nextId++);if(sp.parent===undefined)sp.parent=null;const c=ns.srcs[sp.src];if(c&&sp.px==null){sp.px=c.width/2;sp.py=c.height/2;}}));
@@ -2061,7 +2362,7 @@ function tweenFrames(A,B,n,ease){
  const sm=SM();
  for(let i=1;i<=n;i++){
   const raw=i/(n+1);let t=ease?easeCurve(raw,sm.ease):raw;
-  const nf=cloneFrame(A);nf.ink=null;
+  const nf=cloneFrame(A);nf.ink=null;nf.cam=null;nf.hold=1;
   nf.sprites.forEach(s=>{
    const b=B.sprites.find(x=>x.id===s.id);if(!b)return;
    let tt=t;
@@ -2144,7 +2445,7 @@ function makeWalk(dir){
  const A=(+$('rWSwing').value)*Math.PI/180,K=A*1.2,total=frames*cycles,out=[],sm=SM();
  const lagIds=descendants(base,root).filter(p=>p.role==='lag').map(p=>p.id);
  for(let i=1;i<=total;i++){
-  const ph=2*Math.PI*i/frames,nf=cloneFrame(base);nf.ink=null;
+  const ph=2*Math.PI*i/frames,nf=cloneFrame(base);nf.ink=null;nf.cam=null;nf.hold=1;
   const byId=id=>nf.sprites.find(p=>p.id===id);
   const edge=clamp(Math.min(i,total-i+1)/Math.max(1,total*.18),0,1);
   const env=easeOn?(.3+.7*easeCurve(edge,sm.ease)):1;
@@ -2329,6 +2630,108 @@ $('bSmoothOn').onclick=()=>{S.smooth=SM();S.smooth.enabled=!S.smooth.enabled;syn
  toast(S.smooth.enabled?'Smoothing on — render-layer repairs, originals untouched.':'Smoothing off — exact original artwork.',3000);};
 const _syncPanelSmooth=syncPanel;
 syncPanel=function(){_syncPanelSmooth();syncSmoothPanel();};
+
+/* ---------- v1.4 camera / holds / mouth / life panel ---------- */
+function frameTimingUndo(f){
+  const oldCam=f.cam?{...f.cam}:null,oldHold=f.hold;
+  pushUndo(()=>{f.cam=oldCam;f.hold=oldHold;});
+}
+function syncCamLabels(cam){
+  $('camVal').textContent=Math.round(cam.x)+', '+Math.round(cam.y)+' \u00b7 '+Math.round(cam.z*100)+'%';
+}
+function syncV14Panel(){
+  if(!S.frames.length||!curF())return;
+  const f=curF(),cam=camAt(S.frames,frameStartUnits(S.cur),SM().ease);
+  if(document.activeElement!==$('rCamX'))$('rCamX').value=Math.round(cam.x);
+  if(document.activeElement!==$('rCamY'))$('rCamY').value=Math.round(cam.y);
+  if(document.activeElement!==$('rCamZ'))$('rCamZ').value=Math.round(cam.z*100);
+  syncCamLabels(cam);
+  const keyBtn=$('bCamKey');
+  keyBtn.textContent=f.cam?'Camera key: set':'Set camera key';
+  keyBtn.classList.toggle('on',!!f.cam);
+  $('bCamClear').disabled=!f.cam;
+  if(document.activeElement!==$('rHold'))$('rHold').value=holdOf(f);
+  $('holdVal').textContent=holdOf(f)+'f \u00b7 '+(holdOf(f)/S.fps).toFixed(2)+'s';
+  const sp=f.sprites[sel],fr=sp&&sp.faceRig;
+  const selShape=$('selMouthShape');
+  selShape.disabled=!sp;
+  selShape.value=fr&&fr.mouthShape?fr.mouthShape:'auto';
+  const life=fr?ensureExpr(fr).life:null;
+  [['bLifeBlink','blink','Blink'],['bLifeBreath','breath','Breathing'],['bLifeDarts','darts','Eye darts']].forEach(([id,key,label])=>{
+    const b=$(id),on=!life||life[key]!==false;
+    b.disabled=!sp;b.textContent=label+': '+(on?'on':'off');b.classList.toggle('on',!!sp&&on);
+  });
+}
+['rCamX','rCamY','rCamZ'].forEach(id=>{
+  let armed=true;const el=$(id);
+  el.addEventListener('pointerdown',()=>{armed=true;});
+  el.oninput=()=>{
+    if(playing)return;
+    const f=curF();if(!f)return;
+    if(armed){frameTimingUndo(f);armed=false;}
+    f.cam={x:+$('rCamX').value,y:+$('rCamY').value,z:+$('rCamZ').value/100};
+    syncCamLabels(f.cam);
+    $('bCamKey').textContent='Camera key: set';$('bCamKey').classList.add('on');
+    $('bCamClear').disabled=false;
+    render();scheduleSave();
+  };
+  el.addEventListener('change',()=>{armed=true;buildStrip();changed(true);});
+});
+$('bCamKey').onclick=()=>{
+  if(playing)return;const f=curF();if(!f)return;
+  frameTimingUndo(f);
+  f.cam=camAt(S.frames,frameStartUnits(S.cur),SM().ease);
+  buildStrip();syncV14Panel();changed(true);
+  toast('Camera key set on frame '+(S.cur+1)+'. Move to a later frame and pan/zoom for the move.',3400);
+};
+$('bCamReset').onclick=()=>{
+  if(playing)return;const f=curF();if(!f)return;
+  frameTimingUndo(f);f.cam={x:0,y:0,z:1};
+  buildStrip();syncV14Panel();changed(true);toast('Camera key reset to full frame.',2400);
+};
+$('bCamClear').onclick=()=>{
+  if(playing)return;const f=curF();if(!f||!f.cam)return;
+  frameTimingUndo(f);f.cam=null;
+  buildStrip();syncV14Panel();changed(true);toast('Camera key cleared from this frame.',2400);
+};
+{
+  let armed=true;const el=$('rHold');
+  el.addEventListener('pointerdown',()=>{armed=true;});
+  el.oninput=()=>{
+    if(playing)return;
+    const f=curF();if(!f)return;
+    if(armed){frameTimingUndo(f);armed=false;}
+    f.hold=sanitizeHold(+el.value);
+    $('holdVal').textContent=f.hold+'f \u00b7 '+(f.hold/S.fps).toFixed(2)+'s';
+    render();scheduleSave();
+  };
+  el.addEventListener('change',()=>{armed=true;buildStrip();changed(true);});
+}
+$('selMouthShape').onchange=e=>{
+  const sp=curF().sprites[sel];
+  if(!sp){toast('Select a character piece with Move first.');syncV14Panel();return;}
+  const f=curF(),snap=snapSprites(f);pushUndo(()=>{f.sprites=snap;});
+  const fr=selFaceRig(true);fr.on=true;fr.mouthShape=e.target.value;
+  if(fr.mouthShape==='auto')buildExprTimeline();
+  syncV14Panel();changed();
+  toast(fr.mouthShape==='auto'
+    ?'Mouth shapes will follow the sound on Play and in the video.'
+    :'Mouth posed: '+e.target.options[e.target.selectedIndex].text+'.',3000);
+};
+[['bLifeBlink','blink','Blink'],['bLifeBreath','breath','Breathing'],['bLifeDarts','darts','Eye darts']].forEach(([id,key,label])=>{
+  $(id).onclick=()=>{
+    const sp=curF().sprites[sel];
+    if(!sp){toast('Select a character piece with Move first.');return;}
+    const f=curF(),snap=snapSprites(f);pushUndo(()=>{f.sprites=snap;});
+    const fr=selFaceRig(true),e=ensureExpr(fr);
+    e.life[key]=!(e.life[key]!==false);
+    fr.on=true;
+    syncV14Panel();changed();
+    toast(label+': '+(e.life[key]?'on':'off')+' (Play and video only).',2400);
+  };
+});
+const _syncPanelV14=syncPanel;
+syncPanel=function(){_syncPanelV14();syncV14Panel();};
 
 /* ---------- start ---------- */
 (async()=>{
