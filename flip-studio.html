@@ -81,7 +81,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
 <body>
 <div id="app">
   <header>
-    <div class="brand"><b>TEU Flip Studio</b><small>Thanatos Entertainment Universe · v0.9</small></div>
+    <div class="brand"><b>TEU Flip Studio</b><small>Thanatos Entertainment Universe · v1.3.1</small></div>
     <span id="saveState">Saved</span>
     <button id="bUndo">Undo</button>
     <button id="bPlay">Play</button>
@@ -167,6 +167,25 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
 <label class="rg"><span>Stride</span><input type="range" id="rWStride" min="2" max="40" value="12"></label>
 <label class="rg"><span>Swing</span><input type="range" id="rWSwing" min="5" max="45" value="22"></label>
 <p class="hint">Walk: select the character with Move. Tag its leg and arm pieces (select a piece, tap Tag leg or Tag arm). With no tags it guesses by position. Walk adds the steps after this frame. Frames = per step cycle, Stride = pixels per frame.</p>
+<div class="row">
+<button id="bTagLag">Tag lag (hair/strings)</button>
+<label class="rg" style="flex:1"><span>Easing</span><select id="selEase"><option value="smooth">Smooth</option><option value="strong">Extra smooth</option><option value="back">Back-out</option><option value="linear">Linear</option></select></label>
+</div>
+<p class="hint"><b>Natural joint blend (v1.3):</b> joint repairs crossfade real parent and child artwork strips across the seam — no solid color discs or blotches — with opacity capped low and the mesh warp carrying most of the repair. Fold shadow is a subtle warm crease. <b>Joint mesh deformation (v1.2):</b> artwork near a joint bends on a render-time grid warp instead of hinging like cardboard — falloff radius sets how far the bend spreads. Longer overlap extends the limb under its parent, and under-painting clones parent texture where a limb swings away. <b>Seam blending + continuity (v1.1):</b> Continuity samples the skin/clothing on <b>both</b> sides of a joint and gradients between them, so repairs match instead of patching in a foreign color. Repairs are rebuilt at render time from the current joint angle and position — they stay intact through limb motion, Tween, Walk and export, and are never baked into the artwork. Smoothing is a render layer only: turn it off and the exact original pieces render again. Feather softens cut edges, contact shadow seats pieces into the body, squash-stretch follows motion, lag makes tagged hair/strings trail behind, motion blur blends fast frames. Settings save separately from the original rig pieces; old rigs import unchanged.</p>
+<div class="row"><button id="bSmoothOn" class="on">Smoothing: on</button></div>
+<label class="rg"><span>Feather</span><input type="range" id="rSmFeather" min="0" max="8" step="0.5" value="2"></label>
+<label class="rg"><span>Joint blend</span><input type="range" id="rSmJoint" min="0" max="100" value="28"></label>
+<label class="rg"><span>Continuity</span><input type="range" id="rSmContinuity" min="0" max="100" value="90"></label>
+<div class="row"><button id="bJointAuto" class="on">Joint color: sampled</button><input type="color" id="cJoint" value="#222222" aria-label="Joint disc color" style="width:56px;height:40px"></div>
+<label class="rg"><span>Contact shadow</span><input type="range" id="rSmShadow" min="0" max="100" value="22"></label>
+<label class="rg"><span>Squash-stretch</span><input type="range" id="rSmSquash" min="0" max="100" value="25"></label>
+<label class="rg"><span>Secondary lag</span><input type="range" id="rSmLag" min="0" max="100" value="35"></label>
+<label class="rg"><span>Motion blur</span><input type="range" id="rSmBlur" min="0" max="100" value="22"></label>
+<label class="rg"><span>Joint mesh bend</span><input type="range" id="rSmMesh" min="0" max="100" value="80"></label>
+<label class="rg"><span>Mesh falloff radius</span><input type="range" id="rSmMeshR" min="16" max="160" value="80"></label>
+<label class="rg"><span>Fold shadow</span><input type="range" id="rSmFold" min="0" max="100" value="22"></label>
+<label class="rg"><span>Under-painting</span><input type="range" id="rSmUnder" min="0" max="100" value="25"></label>
+<label class="rg"><span>Longer overlap</span><input type="range" id="rSmOverlap" min="0" max="100" value="65"></label>
 </div>
 <div class="pan" data-for="joint">
       <p class="hint">Tap or drag to where the piece should bend, like a shoulder or neck. It turns around the white dot.</p>
@@ -275,7 +294,8 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
 'use strict';
 const $=id=>document.getElementById(id);
 const W=960,H=540,PAPER='#fbfaf5';
-const S={fps:8,nextId:1,bgs:{},srcs:{},frames:[],cur:0,audio:null};
+const S={fps:8,nextId:1,bgs:{},srcs:{},frames:[],cur:0,audio:null,smooth:null};
+const featherCache=new Map(),jointColorCache=new Map();
 let thumbsAll=false,lasso=null,anchorMode=null,patchGap=true,tool='move',sel=-1,color='#1b1a2e',brush=6,ebrush=12,tol=40,trimMode='wand',onion=true,playing=false,playIdx=0,timer=0,drag=null;
 const undoStack=[];
 let LIB=[];const libExpanded=new Set();
@@ -283,7 +303,7 @@ const cv=$('cv'),ctx=cv.getContext('2d');
 
 /* ---------- helpers ---------- */
 function mkCanvas(w,h,rf){const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d',rf?{willReadFrequently:true}:undefined);return c;}
-const touch=c=>{c._url=null;};
+const touch=c=>{c._url=null;featherCache.clear();jointColorCache.clear();};
 const curF=()=>S.frames[S.cur];
 const mkFrame=bg=>({bg:bg||null,sprites:[],ink:null});
 const cloneFaceRig=fr=>fr?JSON.parse(JSON.stringify(fr)):fr;
@@ -460,15 +480,417 @@ function drawFaceRig(c,sp){
   }
   c.restore();
 }
-function drawSprite(c,sp){
+/* ---------- v1.1: seam blending + joint smoothing + continuity ----------
+   Fred's principles:
+   1. Skin/clothing continuity: a joint repair samples BOTH the parent
+      and child artwork at the connection and gradients between their
+      actual colors/texture profiles. No single foreign patch color.
+   2. Seam persistence: repairs are recomputed render-time, per frame,
+      from the joint's current angle/position (drawFrame -> drawJointDisc),
+      so they follow limb motion, Tween, Walk, Play and every export.
+      Nothing is baked into frames or pieces.
+   3. Non-destructive: originals in S.srcs / rig srcs are only read.
+      Feathering draws into a cached COPY; discs/shadows/squash/blur are
+      canvas render state. Smoothing off = exact original render path.
+      Rig export stores original srcs and smooth settings separately.
+   Settings live in S.smooth; old projects/rigs keep their old shape. */
+const SMOOTH_DEFAULTS={enabled:true,feather:2,joint:.28,continuity:.9,jointAuto:true,jointColor:'#222222',shadow:.22,squash:.25,lag:.35,blur:.22,mesh:.8,meshRadius:80,fold:.22,underpaint:.25,overlap:.65,ease:'smooth',nat:1};
+function smoothSettings(raw){
+  const d=SMOOTH_DEFAULTS,o=(raw&&typeof raw==='object')?raw:{};
+  const num=(v,lo,hi,def)=>Number.isFinite(+v)?clamp(+v,lo,hi):def;
+  /* v1.3 natural migration: pre-v1.3 saved settings carried blotch-heavy
+     disc/fold/underpaint strengths. Scale those down once (nat marker),
+     raise mesh so the warp carries the repair. User can re-raise sliders. */
+  const mig=o.nat===1?1:.45, migJoint=o.nat===1?1:.5;
+  return {enabled:o.enabled==null?d.enabled:!!o.enabled,
+    feather:num(o.feather==null?d.feather:o.feather,0,8,d.feather),joint:num(o.joint==null?d.joint:o.joint*migJoint,0,1,d.joint),
+    continuity:num(o.continuity==null?d.continuity:o.continuity,0,1,d.continuity),
+    jointAuto:o.jointAuto==null?d.jointAuto:!!o.jointAuto,
+    jointColor:/^#[0-9a-f]{6}$/i.test(o.jointColor||'')?o.jointColor:d.jointColor,
+    shadow:num(o.shadow==null?d.shadow:o.shadow*mig,0,1,d.shadow),squash:num(o.squash==null?d.squash:o.squash,0,1,d.squash),
+    lag:num(o.lag==null?d.lag:o.lag,0,1,d.lag),blur:num(o.blur==null?d.blur:o.blur*mig,0,1,d.blur),
+    mesh:num(o.mesh==null?d.mesh:(o.nat===1?o.mesh:Math.max(o.mesh,.8)),0,1,d.mesh),meshRadius:num(o.meshRadius==null?d.meshRadius:(o.nat===1?o.meshRadius:Math.max(o.meshRadius,80)),16,160,d.meshRadius),
+    fold:num(o.fold==null?d.fold:o.fold*mig,0,1,d.fold),underpaint:num(o.underpaint==null?d.underpaint:o.underpaint*mig,0,1,d.underpaint),overlap:num(o.overlap==null?d.overlap:o.overlap,0,1,d.overlap),nat:1,
+    ease:['smooth','strong','back','linear'].indexOf(o.ease)>=0?o.ease:d.ease};
+}
+const SM=()=>smoothSettings(S.smooth);
+/* v1.3 natural caps: repair opacity stays low; mesh warp does the work.
+   Pure + unit-testable. */
+function jointBlendAlpha(sm){return !sm.enabled||!(sm.joint>0)?0:Math.min(.34,.07+.27*sm.joint);}
+function textureBlendAt(off,sm){ /* off -1 parent side .. +1 child side */
+  const t=clamp((off+1)/2,0,1),fade=Math.sin(t*Math.PI);
+  return jointBlendAlpha(sm)*(.35+.65*fade)*(.4+.6*sm.continuity);
+}
+function easeCurve(t,mode){
+  t=clamp(t,0,1);
+  if(mode==='linear')return t;
+  if(mode==='strong')return t*t*t*(t*(t*6-15)+10);
+  if(mode==='back'){const c=1.2,u=t-1;return 1+(c+1)*u*u*u+c*u*u;}
+  return t*t*(3-2*t);
+}
+function featheredSrc(sp,feather){
+  const src=S.srcs[sp.src];if(!src||!(feather>0))return {img:src,pad:0};
+  const key=sp.src+'|'+feather,hit=featherCache.get(key);
+  if(hit&&hit.src===src)return hit;
+  const pad=Math.ceil(feather*2),out=mkCanvas(src.width+pad*2,src.height+pad*2,true),g=out.getContext('2d');
+  g.drawImage(src,pad,pad);
+  const mask=mkCanvas(out.width,out.height,true),mg=mask.getContext('2d');
+  try{mg.filter='blur('+feather+'px)';}catch(e){}
+  mg.drawImage(src,pad,pad);
+  g.globalCompositeOperation='destination-in';g.drawImage(mask,0,0);
+  const entry={img:out,pad,src};featherCache.set(key,entry);return entry;
+}
+function sampleJointColor(sp){
+  const src=S.srcs[sp.src];if(!src)return [34,34,34];
+  const cx=Math.round(pvx(sp)),cy=Math.round(pvy(sp)),key=sp.src+'|'+cx+','+cy;
+  if(jointColorCache.has(key))return jointColorCache.get(key);
+  let rgb=[34,34,34];
+  try{
+    const g=src.getContext('2d');
+    outer:for(let rad=0;rad<=28;rad+=4){
+      for(let a=0;a<12;a++){
+        const x=clamp(Math.round(cx+Math.cos(a/12*6.283)*rad),0,src.width-1);
+        const y=clamp(Math.round(cy+Math.sin(a/12*6.283)*rad),0,src.height-1);
+        const d=g.getImageData(x,y,1,1).data;
+        if(d[3]>160){rgb=[d[0],d[1],d[2]];break outer;}
+      }
+    }
+  }catch(e){}
+  jointColorCache.set(key,rgb);return rgb;
+}
+function hexRgb(hex){return [parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];}
+const mixRgb=(a,b,t)=>[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*t));
+const rgba=(rgb,a)=>'rgba('+rgb[0]+','+rgb[1]+','+rgb[2]+','+clamp(a,0,1)+')';
+/* Read-only local color sample: alpha-weighted average around a point in
+   a piece's OWN artwork. Cached by src+point; touch() clears the cache
+   when artwork is edited. The original canvas is never drawn into. */
+function sampleLocalColor(sp,lx,ly){
+  const src=S.srcs[sp.src];if(!src)return null;
+  const cx=Math.round(lx),cy=Math.round(ly),key='c|'+sp.src+'|'+cx+','+cy;
+  if(jointColorCache.has(key))return jointColorCache.get(key);
+  let rgb=null;
+  try{
+    const g=src.getContext('2d');
+    for(const [rad,step] of [[6,3],[14,4],[26,6]]){
+      let r=0,gg=0,b=0,w=0;
+      for(let y=cy-rad;y<=cy+rad;y+=step)for(let x=cx-rad;x<=cx+rad;x+=step){
+        if(x<0||y<0||x>=src.width||y>=src.height)continue;
+        const d=g.getImageData(x,y,1,1).data,weight=d[3]/255;
+        if(weight>.25){r+=d[0]*weight;gg+=d[1]*weight;b+=d[2]*weight;w+=weight;}
+      }
+      if(w>1.5){rgb=[Math.round(r/w),Math.round(gg/w),Math.round(b/w)];break;}
+    }
+  }catch(e){}
+  jointColorCache.set(key,rgb);return rgb;
+}
+function sampleCanvasColor(sp,point){
+  const l=toLocal(sp,point);return sampleLocalColor(sp,l.x,l.y);
+}
+function averageColors(list){
+  const ok=list.filter(Boolean);if(!ok.length)return null;
+  return [0,1,2].map(i=>Math.round(ok.reduce((a,c)=>a+c[i],0)/ok.length));
+}
+/* Continuity profile for one joint, computed fresh from the CURRENT
+   frame geometry: axis points from parent side to child side; colors are
+   sampled along that axis (with perpendicular texture samples) from the
+   parent artwork on the parent side and the child artwork on the child
+   side, meeting in a mix at the pivot. Because this runs inside
+   drawFrame, the repair re-aims itself every frame the limb moves. */
+function jointContinuity(f,sp,r){
+  const parent=f&&f.sprites.find(x=>x.id===sp.parent);
+  if(!parent||!S.srcs[parent.src]||!S.srcs[sp.src])return null;
+  const joint={x:sp.x,y:sp.y};
+  const childC=localToCanvas(sp,S.srcs[sp.src].width/2,S.srcs[sp.src].height/2);
+  const parentC=localToCanvas(parent,S.srcs[parent.src].width/2,S.srcs[parent.src].height/2);
+  let ax=childC.x-joint.x,ay=childC.y-joint.y;
+  if(Math.hypot(ax,ay)<4){ax=joint.x-parentC.x;ay=joint.y-parentC.y;}
+  if(Math.hypot(ax,ay)<4){ax=Math.cos(sp.r);ay=Math.sin(sp.r);}
+  const len=Math.hypot(ax,ay);ax/=len;ay/=len;
+  const px=-ay,py=ax,offsets=[-.82,-.55,-.3,-.12,0,.12,.3,.55,.82];
+  const stops=offsets.map(off=>{
+    const samples=[];
+    for(const side of [-.38,-.18,0,.18,.38]){
+      const point={x:joint.x+ax*off*r+px*side*r,y:joint.y+ay*off*r+py*side*r};
+      if(off<0)samples.push(sampleCanvasColor(parent,point));
+      else if(off>0)samples.push(sampleCanvasColor(sp,point));
+      else samples.push(sampleCanvasColor(parent,point),sampleCanvasColor(sp,point));
+    }
+    return {off,rgb:averageColors(samples)};
+  });
+  /* Fill any transparent-side gaps from the nearest real sample so the
+     gradient never falls back to an unrelated color. */
+  const fallback=sampleJointColor(sp);
+  for(let i=0;i<stops.length;i++)if(!stops[i].rgb){
+    let best=null,bd=1e9;
+    stops.forEach((st,j)=>{if(st.rgb&&Math.abs(j-i)<bd){bd=Math.abs(j-i);best=st.rgb;}});
+    stops[i].rgb=best||fallback;
+  }
+  return {parent,axis:{x:ax,y:ay},perp:{x:px,y:py},stops};
+}
+let jointLayer=null,jointLayer2=null;
+/* v1.3 texture-clone joint blend: NO solid discs. Real parent artwork
+   and real child artwork are each drawn (shifted a hair toward the seam
+   so texture clones across any gap), masked by opposing alpha gradients
+   along the joint axis, and crossfaded at capped low opacity. What
+   shows at the seam is the character's own skin/clothing texture from
+   both sides, never a black/blue color blob. Render-layer only;
+   originals are read, never painted. Recomputed every frame from the
+   current joint geometry, so the blend persists through motion. */
+function drawPieceClone(g,piece,joint,cx,cy,shiftX,shiftY,feather){
+  const fe=featheredSrc(piece,feather);
+  g.save();
+  g.translate(cx+(piece.x-joint.x)+shiftX,cy+(piece.y-joint.y)+shiftY);
+  g.rotate(piece.r);g.scale(piece.flip?-piece.s:piece.s,piece.s);
+  g.drawImage(fe.img,-pvx(piece)-fe.pad,-pvy(piece)-fe.pad);
+  g.restore();
+}
+function textureStrip(layer,piece,joint,size,axis,fromChild,sm){
+  if(layer.width!==size||layer.height!==size){layer.width=size;layer.height=size;}
+  const g=layer.getContext('2d'),cx=size/2,cy=size/2,r=size/2;
+  g.clearRect(0,0,size,size);g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  /* Clone shift: nudge texture toward/across the seam by a few px. */
+  const shift=(fromChild?-1:1)*Math.min(5,r*.14);
+  drawPieceClone(g,piece,joint,cx,cy,axis.x*shift,axis.y*shift,sm.feather);
+  /* Opposing alpha gradient along the axis: parent texture owns the
+     parent side and fades out across the seam; child texture fades in.
+     Radial falloff keeps the patch edge invisible. */
+  const grad=g.createLinearGradient(cx-axis.x*r,cy-axis.y*r,cx+axis.x*r,cy+axis.y*r);
+  const stops=[-1,-.55,-.2,0,.2,.55,1];
+  stops.forEach(off=>{
+    const t=(off+1)/2;
+    const a=fromChild?Math.pow(t,1.6):Math.pow(1-t,1.6);
+    grad.addColorStop(t,'rgba(0,0,0,'+a.toFixed(3)+')');
+  });
+  g.globalCompositeOperation='destination-in';g.fillStyle=grad;g.fillRect(0,0,size,size);
+  const mask=g.createRadialGradient(cx,cy,0,cx,cy,r);
+  mask.addColorStop(0,'rgba(0,0,0,1)');mask.addColorStop(.72,'rgba(0,0,0,.75)');
+  mask.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=mask;g.fillRect(0,0,size,size);
+  g.globalCompositeOperation='source-over';
+  return layer;
+}
+function drawJointDisc(c,f,sp,sm){
+  if(!sm.enabled||!(sm.joint>0)||!sp.parent)return;
   const src=S.srcs[sp.src];if(!src)return;
-  c.save();c.translate(sp.x,sp.y);c.rotate(sp.r);c.scale(sp.flip?-sp.s:sp.s,sp.s);
-  c.drawImage(src,-pvx(sp),-pvy(sp));drawFaceRig(c,sp);c.restore();
+  const parent=f&&f.sprites.find(x=>x.id===sp.parent);
+  const base=clamp(Math.min(src.width,src.height)*sp.s*.16,4,34);
+  const r=base*(.45+.55*sm.joint)*(.8+.3*sm.continuity);
+  const peak=jointBlendAlpha(sm);
+  if(parent&&sm.continuity>0&&sm.jointAuto){
+    const cont=jointContinuity(f,sp,r);
+    if(cont){
+      const size=Math.max(2,Math.ceil(r*2)),joint={x:sp.x,y:sp.y};
+      if(!jointLayer)jointLayer=mkCanvas(size,size,true);
+      if(!jointLayer2)jointLayer2=mkCanvas(size,size,true);
+      c.save();c.globalAlpha*=peak;
+      c.drawImage(textureStrip(jointLayer,parent,joint,size,cont.axis,false,sm),sp.x-r,sp.y-r);
+      c.drawImage(textureStrip(jointLayer2,sp,joint,size,cont.axis,true,sm),sp.x-r,sp.y-r);
+      c.restore();
+      return;
+    }
+  }
+  /* Manual picked color: still capped low and small — a whisper, not a blob. */
+  const rgb=hexRgb(sm.jointColor);
+  const g=c.createRadialGradient(sp.x,sp.y,0,sp.x,sp.y,r);
+  g.addColorStop(0,rgba(rgb,peak*.8));
+  g.addColorStop(.7,rgba(rgb,peak*.3));
+  g.addColorStop(1,rgba(rgb,0));
+  c.save();c.fillStyle=g;c.beginPath();c.arc(sp.x,sp.y,r,0,7);c.fill();c.restore();
+}
+
+/* ---------- v1.2: joint mesh deformation ----------
+   Render-time only, like all smoothing: the grid warp, overlap extension,
+   fold shadow and under-painting are recomputed from the CURRENT joint
+   geometry inside drawFrame, so repairs persist through every frame of
+   limb motion and are never baked into pieces. Smoothing off (or mesh
+   sliders at 0) returns the exact original render path; rig export keeps
+   original srcs and these settings separately. Continuity is preserved:
+   under-painting and fold tones sample the parent/child artwork through
+   the same jointContinuity profile as the v1.1 discs. */
+/* Signed bend at a joint: angle between the parent axis (parent center ->
+   joint) and the child axis (joint -> child center). 0 = straight limb.
+   Pure function of frame geometry, so it re-aims every frame. */
+function jointBend(f,sp){
+  if(!f||!sp.parent)return null;
+  const parent=f.sprites.find(x=>x.id===sp.parent);
+  if(!parent||!S.srcs[parent.src]||!S.srcs[sp.src])return null;
+  const pc=localToCanvas(parent,S.srcs[parent.src].width/2,S.srcs[parent.src].height/2);
+  const cc=localToCanvas(sp,S.srcs[sp.src].width/2,S.srcs[sp.src].height/2);
+  let ax=sp.x-pc.x,ay=sp.y-pc.y,bx=cc.x-sp.x,by=cc.y-sp.y;
+  const la=Math.hypot(ax,ay),lb=Math.hypot(bx,by);
+  if(la<4||lb<4)return null;
+  ax/=la;ay/=la;bx/=lb;by/=lb;
+  const bend=Math.atan2(ax*by-ay*bx,ax*bx+ay*by);
+  return {parent,bend,parentAxis:{x:ax,y:ay},childAxis:{x:bx,y:by}};
+}
+/* Mesh falloff: 1 at the pivot, easing to 0 at the falloff radius.
+   Pure + unit-testable. */
+function meshFalloff(dist,radius){
+  if(!(radius>0))return 0;
+  const t=clamp(dist/radius,0,1);
+  return Math.exp(-2.6*t*t)*(1-t*t);
+}
+/* Counter-rotation applied to artwork at distance `dist` (piece-local px)
+   from the pivot: near the joint the artwork rotates back toward the
+   parent direction, far away it keeps the child's full rotation. That
+   gradient is the bend — skin/clothing folding instead of hinging. */
+function meshWarpAngle(bend,dist,sm){
+  if(!sm.enabled||!(sm.mesh>0))return 0;
+  const capped=clamp(bend,-1.25,1.25);
+  return -capped*sm.mesh*.9*meshFalloff(dist,sm.meshRadius);
+}
+function foldShadowAlpha(bend,sm){
+  if(!sm.enabled||!(sm.fold>0))return 0;
+  return clamp(Math.abs(bend)/1.1,0,1)*.2*sm.fold;
+}
+/* Grid-warp draw of a piece image. Called inside drawSprite's transform
+   (origin = pivot, piece-local units). Cells near the pivot get the
+   counter-rotation; 1px cell overlap hides grid seams. The source canvas
+   is only read — originals stay editable. */
+function drawMeshWarped(c,fe,sp,bend,sm){
+  const img=fe.img,pad=fe.pad,ox=-pvx(sp)-pad,oy=-pvy(sp)-pad;
+  const cols=clamp(Math.ceil(img.width/44),4,10),rows=clamp(Math.ceil(img.height/44),4,12);
+  const cw=img.width/cols,ch=img.height/rows;
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+    const sx=i*cw,sy=j*ch;
+    const cx=ox+sx+cw/2,cy=oy+sy+ch/2;
+    const dist=Math.hypot(cx,cy);
+    const th=meshWarpAngle(bend,dist,sm);
+    /* Slight stretch on the outside of the bend, compress inside. */
+    const stretch=1+Math.abs(th)*.16;
+    c.save();
+    if(th)c.rotate(th);
+    if(stretch!==1){const a=Math.atan2(cy,cx);c.rotate(a);c.scale(stretch,1/Math.sqrt(stretch));c.rotate(-a);}
+    c.drawImage(img,Math.max(0,sx-1),Math.max(0,sy-1),cw+2,ch+2,ox+sx-1,oy+sy-1,cw+2,ch+2);
+    c.restore();
+  }
+}
+/* Longer overlap: a clipped copy of the child artwork shifted toward the
+   parent, drawn behind the piece inside a disc at the joint, so rotation
+   never reveals a cut edge. Render-layer only. */
+function drawOverlapExtension(c,f,sp,sm){
+  if(!sm.enabled||!(sm.overlap>0)||!sp.parent)return;
+  const jb=jointBend(f,sp);if(!jb)return;
+  const src=S.srcs[sp.src];if(!src)return;
+  const fe=featheredSrc(sp,sm.feather);
+  const r=clamp(Math.min(src.width,src.height)*sp.s*.34,8,64)*(.5+.8*sm.overlap);
+  const shift=r*.55*sm.overlap;
+  c.save();
+  c.beginPath();c.arc(sp.x,sp.y,r,0,7);c.clip();
+  c.globalAlpha*=.78;
+  c.translate(sp.x-jb.childAxis.x*shift,sp.y-jb.childAxis.y*shift);
+  c.rotate(sp.r);c.scale(sp.flip?-sp.s:sp.s,sp.s);
+  c.drawImage(fe.img,-pvx(sp)-fe.pad,-pvy(sp)-fe.pad);
+  c.restore();
+}
+/* Under-painting: parent-sampled color laid where the limb swings away,
+   so no hole/background shows through the joint. Uses the continuity
+   profile's parent-side stops; drawn before the child piece. */
+function drawUnderpaint(c,f,sp,sm){
+  if(!sm.enabled||!(sm.underpaint>0)||!sp.parent)return;
+  const parent=f&&f.sprites.find(x=>x.id===sp.parent);
+  const src=S.srcs[sp.src];if(!src||!parent)return;
+  const jb=jointBend(f,sp);if(!jb)return;
+  const r=clamp(Math.min(src.width,src.height)*sp.s*.26,7,48)*(.5+.7*sm.underpaint);
+  const size=Math.max(2,Math.ceil(r*2)),joint={x:sp.x,y:sp.y};
+  if(!jointLayer)jointLayer=mkCanvas(size,size,true);
+  /* Clone real parent texture across where the limb swings away,
+     radial-masked and capped low. No solid color fill. */
+  const layer=jointLayer;
+  if(layer.width!==size||layer.height!==size){layer.width=size;layer.height=size;}
+  const g=layer.getContext('2d'),cx=size/2,cy=size/2;
+  g.clearRect(0,0,size,size);g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  const shift=Math.min(6,r*.18);
+  drawPieceClone(g,parent,joint,cx,cy,jb.childAxis.x*shift,jb.childAxis.y*shift,sm.feather);
+  const mask=g.createRadialGradient(cx,cy,0,cx,cy,r);
+  mask.addColorStop(0,'rgba(0,0,0,1)');mask.addColorStop(.7,'rgba(0,0,0,.6)');
+  mask.addColorStop(1,'rgba(0,0,0,0)');
+  g.globalCompositeOperation='destination-in';g.fillStyle=mask;g.fillRect(0,0,size,size);
+  g.globalCompositeOperation='source-over';
+  c.save();c.globalAlpha*=Math.min(.3,.55*sm.underpaint);
+  c.drawImage(layer,sp.x-r-jb.childAxis.x*r*.2,sp.y-r-jb.childAxis.y*r*.2);
+  c.restore();
+}
+/* Fold shadow: crease shadow on the inside of the bend, deepening with
+   bend angle. Tone darkens the continuity color at the pivot. */
+function drawFoldShadow(c,f,sp,sm){
+  if(!sm.enabled||!(sm.fold>0)||!sp.parent)return;
+  const jb=jointBend(f,sp);if(!jb)return;
+  const alpha=foldShadowAlpha(jb.bend,sm);if(alpha<.01)return;
+  const src=S.srcs[sp.src];if(!src)return;
+  const r=clamp(Math.min(src.width,src.height)*sp.s*.19,6,36);
+  /* Inside of the bend: perpendicular to child axis, toward parent axis. */
+  const side=jb.bend>=0?1:-1;
+  const ix=-jb.childAxis.y*side,iy=jb.childAxis.x*side;
+  const cx=sp.x+ix*r*.42+jb.childAxis.x*r*.18,cy=sp.y+iy*r*.42+jb.childAxis.y*r*.18;
+  const cont=sm.jointAuto?jointContinuity(f,sp,r):null;
+  const base=cont?averageColors(cont.stops.slice(3,6).map(st=>st.rgb)):hexRgb(sm.jointColor);
+  const rgb=base?mixRgb(base.map(v=>Math.round(v*.72)),[74,48,32],.45):[74,48,32]; /* warm crease, never black */
+  c.save();
+  c.translate(cx,cy);c.rotate(Math.atan2(jb.childAxis.y,jb.childAxis.x));
+  const g=c.createRadialGradient(0,0,0,0,0,r);
+  g.addColorStop(0,rgba(rgb,alpha));g.addColorStop(1,rgba(rgb,0));
+  c.fillStyle=g;c.beginPath();c.ellipse(0,0,r*1.05,r*.38,0,0,7);c.fill();
+  c.restore();
+}
+function spriteMotion(f,sp){
+  const idx=S.frames.indexOf(f);if(idx<0)return {vx:0,vy:0,dr:0,speed:0};
+  const prev=S.frames[idx-1],next=S.frames[idx+1];
+  const p=prev&&prev.sprites.find(x=>x.id===sp.id),n=next&&next.sprites.find(x=>x.id===sp.id);
+  let vx=0,vy=0,dr=0;
+  const angD=(a,b)=>((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+  if(p&&n){vx=(n.x-p.x)/2;vy=(n.y-p.y)/2;dr=angD(p.r,n.r)/2;}
+  else if(p){vx=sp.x-p.x;vy=sp.y-p.y;dr=angD(p.r,sp.r);}
+  else if(n){vx=n.x-sp.x;vy=n.y-sp.y;dr=angD(sp.r,n.r);}
+  return {vx,vy,dr,speed:Math.hypot(vx,vy)};
+}
+function squashAmount(motion,sm){
+  if(!(sm.squash>0))return 0;
+  return clamp((motion.speed/260+Math.abs(motion.dr)*.55)*sm.squash,0,.18);
+}
+function drawSprite(c,sp,opts){
+  opts=opts||{};const src=S.srcs[sp.src];if(!src)return;
+  const sm=SM(),fe=featheredSrc(sp,opts.ghost||!sm.enabled?0:sm.feather);
+  c.save();
+  if(opts.alpha!=null)c.globalAlpha*=opts.alpha;
+  c.translate(sp.x,sp.y);
+  if(!opts.ghost&&sm.enabled&&sm.squash>0&&opts.motion){
+    const k=squashAmount(opts.motion,sm);
+    if(k>.002){
+      const a=opts.motion.speed>1?Math.atan2(opts.motion.vy,opts.motion.vx):sp.r;
+      c.rotate(a);c.scale(1+k,1-k*.72);c.rotate(-a);
+    }
+  }
+  c.rotate(sp.r);c.scale(sp.flip?-sp.s:sp.s,sp.s);
+  if(!opts.ghost&&sm.enabled&&sp.parent&&sm.shadow>0){
+    c.shadowColor='rgba(0,0,0,'+(.26*sm.shadow)+')';
+    c.shadowBlur=10*sm.shadow+2;c.shadowOffsetX=2;c.shadowOffsetY=4;
+  }
+  const jb=(!opts.ghost&&sm.enabled&&sm.mesh>0&&opts.frame&&sp.parent)?jointBend(opts.frame,sp):null;
+  if(jb&&Math.abs(jb.bend)>.03)drawMeshWarped(c,fe,sp,jb.bend,sm);
+  else c.drawImage(fe.img,-pvx(sp)-fe.pad,-pvy(sp)-fe.pad);
+  c.shadowColor='rgba(0,0,0,0)';c.shadowBlur=0;c.shadowOffsetX=0;c.shadowOffsetY=0;
+  if(!opts.noFace)drawFaceRig(c,sp);
+  c.restore();
 }
 function drawFrame(c,f){
+  const sm=SM(),idx=S.frames.indexOf(f);
   c.fillStyle=PAPER;c.fillRect(0,0,W,H);
   if(f.bg&&S.bgs[f.bg])c.drawImage(S.bgs[f.bg],0,0);
-  for(const sp of f.sprites)drawSprite(c,sp);
+  if(sm.enabled&&sm.blur>0&&idx>0){
+    for(const back of [2,1]){
+      const pf=S.frames[idx-back];if(!pf)continue;
+      for(const psp of pf.sprites){
+        const cur=f.sprites.find(x=>x.id===psp.id);if(!cur)continue;
+        const m=spriteMotion(f,cur);
+        if(m.speed<7&&Math.abs(m.dr)<.07)continue;
+        drawSprite(c,psp,{ghost:true,noFace:true,alpha:sm.blur*(back===1?.3:.15)});
+      }
+    }
+  }
+  for(const sp of f.sprites){drawUnderpaint(c,f,sp,sm);drawOverlapExtension(c,f,sp,sm);drawSprite(c,sp,{motion:spriteMotion(f,sp),frame:f});}
+  for(const sp of f.sprites)drawJointDisc(c,f,sp,sm);
+  for(const sp of f.sprites)drawFoldShadow(c,f,sp,sm);
   if(f.ink)c.drawImage(f.ink,0,0);applyFx(c,f);
 }
 const gcv=mkCanvas(W,H);
@@ -661,8 +1083,9 @@ function downSplit(p,id){
   sel=i;syncPanel();lasso=[p];drag={id,type:'lasso',sp:t};render();
 }
 function downJoint(p,id){
-  const f=curF();
-  if(!f.sprites[sel]){sel=selectAt(p);syncPanel();render();if(sel<0)toast('Tap a piece first.');return;}
+  const f=curF();const hit=selectAt(p);
+  if(hit>=0&&hit!==sel){sel=hit;syncPanel();render();return;}
+  if(!f.sprites[sel]){sel=hit;syncPanel();render();if(sel<0)toast('Tap a piece first.');return;}
   const sp=f.sprites[sel],fsnap=S.frames.map(fr=>[fr,snapSprites(fr)]);
   pushUndo(()=>{fsnap.forEach(([fr,sn])=>{fr.sprites=sn;});});
   setPivotAll(sp,toLocal(sp,p));drag={id,type:'joint',sp};render();
@@ -715,12 +1138,12 @@ function splitPart(sp,pts){
   const fsnap=S.frames.map(fr=>[fr,snapSprites(fr)]);
   pushUndo(()=>{g.putImageData(before,0,0);touch(src);fsnap.forEach(([fr,sn])=>{fr.sprites=sn;});},w*h*4);
   g.putImageData(body,bx,by);touch(src);
-  const partSrc=addSrc(ac);let ns=-1;
+  const partSrc=addSrc(ac),partId=newSid();let ns=-1;
   S.frames.forEach(fr=>{
     fr.sprites.slice().forEach(s=>{
       if(s.src!==oldId)return;
       const pos=localToCanvas(s,ox+jx,oy+jy),at=fr.sprites.indexOf(s)+1;
-      fr.sprites.splice(at,0,{id:newSid(),src:partSrc,px:jx,py:jy,x:pos.x,y:pos.y,s:s.s,r:s.r,flip:s.flip,parent:s.id});
+      fr.sprites.splice(at,0,{id:partId,src:partSrc,px:jx,py:jy,x:pos.x,y:pos.y,s:s.s,r:s.r,flip:s.flip,parent:s.id});
       if(s===sp)ns=at;
     });
   });
@@ -805,6 +1228,7 @@ function undo(){
 }
 /* ---------- tools and panels ---------- */
 function setTool(t){
+  if(t!=='face'){anchorMode=null;if(typeof autoFace!=='undefined'&&autoFace)setAutoFace(false);}
   tool=t;
   document.querySelectorAll('#tools button').forEach(b=>{if(!b.classList.contains('act'))b.classList.toggle('on',b.dataset.t===(t==='erase'?'draw':t));});
   $('bPen').classList.toggle('on',t!=='erase');$('bInkErase').classList.toggle('on',t==='erase');
@@ -883,7 +1307,6 @@ document.querySelectorAll('[data-anchor]').forEach(b=>{
   b.onclick=()=>{
     if(!curF().sprites[sel]){toast('Select a character piece with Move first.');return;}
     anchorMode=anchorMode===b.dataset.anchor?null:b.dataset.anchor;
-    if(anchorMode)selFaceRig(true);
     syncFaceRigPanel();render();
     if(anchorMode)toast('Tap the '+anchorMode+' spot on the character.',3000);
   };
@@ -899,10 +1322,15 @@ $('bFaceRigClear').onclick=()=>{
   delete sp.faceRig;anchorMode=null;syncFaceRigPanel();changed();toast('Face rig cleared from this piece.');
 };
 function faceSlider(id,fn){
+  let armed=true;
+  $(id).addEventListener('pointerdown',()=>{armed=true;});
   $(id).oninput=e=>{
+    const sp=curF().sprites[sel];if(!sp)return;
+    if(armed){const f=curF(),snap=snapSprites(f);pushUndo(()=>{f.sprites=snap;});armed=false;}
     const fr=selFaceRig(true);if(!fr)return;
     fn(fr,+e.target.value);syncFaceRigPanel();changed();
   };
+  $(id).addEventListener('change',()=>{armed=true;});
 }
 Object.keys(EXPR_PRESETS).forEach(name=>{
   const b=document.createElement('button');b.textContent=EXPR_PRESETS[name].label;b.dataset.expr=name;
@@ -917,7 +1345,7 @@ Object.keys(EXPR_PRESETS).forEach(name=>{
 });
 $('bExprAudio').onclick=()=>{
   const sp=curF().sprites[sel];if(!sp){toast('Select a character piece with Move first.');return;}
-  const fr=selFaceRig(true),e=ensureExpr(fr);e.audio=!e.audio;fr.on=true;
+  const f0=curF(),snap0=snapSprites(f0);pushUndo(()=>{f0.sprites=snap0;});const fr=selFaceRig(true),e=ensureExpr(fr);e.audio=!e.audio;fr.on=true;
   if(e.audio){buildExprTimeline();toast(S.audio?'Expressions will follow the audio on Play and in the video.':'Turned on — pick a track in Audio and it will drive this face.',3400);}
   syncFaceRigPanel();changed();
 };
@@ -1203,17 +1631,19 @@ function makeZip(files){
 }
 const pad=n=>String(n).padStart(3,'0');
 const toPng=c=>new Promise(r=>c.toBlob(r,'image/png'));
+let exporting=false;
 async function exportOne(){
-  const ex=mkCanvas(W,H);drawFrame(ex.getContext('2d'),curF());
-  download(await toPng(ex),'frame_'+pad(S.cur+1)+'.png');toast('Saved frame '+(S.cur+1)+' to Downloads');
+  if(exporting)return;exporting=true;
+  try{const ex=mkCanvas(W,H);drawFrame(ex.getContext('2d'),curF());const b=await toPng(ex);if(!b)throw new Error('png');download(b,'frame_'+pad(S.cur+1)+'.png');toast('Saved frame '+(S.cur+1)+' to Downloads');}catch(e){toast('Could not save that frame on this device.',4000);}finally{exporting=false;}
 }
 async function exportZip(){
-  const ex=mkCanvas(W,H),g=ex.getContext('2d'),files=[];
+  if(exporting)return;exporting=true;
+  try{const ex=mkCanvas(W,H),g=ex.getContext('2d'),files=[];
   for(let i=0;i<S.frames.length;i++){
     toast('Packing frame '+(i+1)+' of '+S.frames.length,60000);drawFrame(g,S.frames[i]);
-    const b=await toPng(ex);files.push({name:'frame_'+pad(i+1)+'.png',data:new Uint8Array(await b.arrayBuffer())});
+    const b=await toPng(ex);if(!b)throw new Error('png');files.push({name:'frame_'+pad(i+1)+'.png',data:new Uint8Array(await b.arrayBuffer())});
   }
-  download(makeZip(files),'flip-frames.zip');toast('Saved flip-frames.zip to Downloads');
+  download(makeZip(files),'flip-frames.zip');toast('Saved flip-frames.zip to Downloads');}catch(e){toast('Could not pack the frames on this device.',4000);}finally{exporting=false;}
 }
 function dataUrlBytes(url){
   const comma=url.indexOf(','),b64=url.slice(comma+1),bin=atob(b64),u8=new Uint8Array(bin.length);
@@ -1221,6 +1651,9 @@ function dataUrlBytes(url){
   return u8.buffer;
 }
 async function exportVideo(){
+  if(exporting)return;exporting=true;try{await exportVideoInner();}finally{exporting=false;}
+}
+async function exportVideoInner(){
   if(!window.MediaRecorder){toast('This browser cannot make video. Use the ZIP of frames instead.',3500);return;}
   const ex=mkCanvas(W,H),g=ex.getContext('2d');drawFrame(g,S.frames[0]);
   const vStream=ex.captureStream(30);
@@ -1239,7 +1672,7 @@ async function exportVideo(){
       stream=new MediaStream(vStream.getVideoTracks().concat(dest.stream.getAudioTracks()));
       withAudio=true;
       const off=S.audio.offset||0;
-      asrc.start(actx.currentTime+Math.max(off,0)+0.05,Math.max(-off,0));
+      asrc._startAt=actx.currentTime+Math.max(off,0)+0.05;asrc._startOff=Math.max(-off,0);
     }catch(e){
       withAudio=false;stream=vStream;
       if(actx){try{actx.close();}catch(_){}actx=null;}
@@ -1254,7 +1687,7 @@ async function exportVideo(){
   try{rec=new MediaRecorder(stream,mt?{mimeType:mt,videoBitsPerSecond:4000000,audioBitsPerSecond:160000}:{});}
   catch(e){toast('This browser cannot record that video format. Use the ZIP of frames instead.',4000);if(actx)actx.close();return;}
   const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
-  const done=new Promise(r=>{rec.onstop=r;});rec.start();
+  const done=new Promise(r=>{rec.onstop=r;});rec.start();if(asrc&&asrc._startAt!=null){try{asrc.start(Math.max(asrc._startAt,actx.currentTime+0.02),asrc._startOff);}catch(e){}}
   toast(withAudio?'Recording video with sound...':'Recording video...',60000);
   const eoff=S.audio?(S.audio.offset||0):0;
   for(let k=0;k<S.frames.length;k++){
@@ -1281,10 +1714,10 @@ $('bSave').onclick=async()=>{
 $('bMore').onclick=async()=>{
   const v=await sheet('More',[{label:'How it works',value:'help'},{label:'New project',value:'new',danger:true}]);
   if(v==='help')sheet('How it works',[],'Got it',
-    '1. Scene: shoot or pick a photo of your set.\n2. Add: photograph a drawn or cut-out character. Trim wipes the paper away.\n3. Split: draw a loop around an arm, head, or leg. It becomes its own piece, still attached to the body.\n4. Joint: tap or drag the white dot to where that piece bends, like the shoulder.\n5. Move: drag any piece. Move the body and its pieces follow. The green dot resizes and turns.\n6. Tap + Copy frame, then nudge a piece a little. Repeat.\n7. Face adds expressions you can swap between frames. Face rig anchors eyes and mouth to the head: set head, eyes and mouth once, then Look X/Y and Mouth sliders animate them per frame, clamped inside the face so they never drift off. Expression presets (Calm, Surprised, Grumpy, Laughing, Side-eye, Sleepy) set brows, eyelids, smile and look per frame, with sliders to fine-tune. Expressions by audio makes the brows, eyelids, smile and mouth of a character follow the picked track on Play and in the exported video, blinking in the pauses. Anchors and expressions save in the rig library too.\n8. Library: select a character with Move and tap Save selected rig to store its whole rig — body, split pieces, joints, attached faces. Insert puts a working copy (instance) in the frame; hurting the copy never touches the library original. Save the same name again, or Save as new version on an instance, to update a rig: the new version is added and old versions stay insertable, so older episodes keep the rig they were made with.\n9. Audio: pick a voice line, song, or scene track. Use Offset to nudge sound against the cards — positive starts it later, negative skips into it. Play flips the cards with the sound, once through.\n10. Ghost shows the last frame in green. Play previews. Save exports PNGs, a ZIP, or a video with the sound baked in.\n\nYour project, audio included, saves itself on this phone. The rig library is saved separately and survives New Project. Export library downloads every rig and version as teu-rig-library.json; Import library merges such a file in without overwriting anything already here.');
+    '1. Scene: shoot or pick a photo of your set.\n2. Add: photograph a drawn or cut-out character. Trim wipes the paper away.\n3. Split: draw a loop around an arm, head, or leg. It becomes its own piece, still attached to the body.\n4. Joint: tap or drag the white dot to where that piece bends, like the shoulder.\n5. Move: drag any piece. Move the body and its pieces follow. The green dot resizes and turns.\n6. Tap + Copy frame, then nudge a piece a little. Repeat.\n7. Face adds expressions you can swap between frames. Face rig anchors eyes and mouth to the head: set head, eyes and mouth once, then Look X/Y and Mouth sliders animate them per frame, clamped inside the face so they never drift off. Expression presets (Calm, Surprised, Grumpy, Laughing, Side-eye, Sleepy) set brows, eyelids, smile and look per frame, with sliders to fine-tune. Expressions by audio makes the brows, eyelids, smile and mouth of a character follow the picked track on Play and in the exported video, blinking in the pauses. Anchors and expressions save in the rig library too.\n8. Library: select a character with Move and tap Save selected rig to store its whole rig — body, split pieces, joints, attached faces. Insert puts a working copy (instance) in the frame; hurting the copy never touches the library original. Save the same name again, or Save as new version on an instance, to update a rig: the new version is added and old versions stay insertable, so older episodes keep the rig they were made with.\n9. Audio: pick a voice line, song, or scene track. Use Offset to nudge sound against the cards — positive starts it later, negative skips into it. Play flips the cards with the sound, once through.\nMotion smoothing: Feather, Joint blend (real parent/child textures crossfaded across the seam at capped low opacity — no solid discs), Continuity, Contact shadow, Squash-stretch, Secondary lag (tag hair/strings with Tag lag), Motion blur, Joint mesh bend with falloff radius (artwork folds at joints instead of hinging), subtle warm Fold shadow, texture-clone Under-painting and Longer overlap blend the seams so pieces stop looking pasted together. Continuity samples the skin/clothing on both sides of each joint and gradients between them; repairs rebuild every frame as limbs move and are never baked in. Smoothing is render-only — turn it off and the exact original artwork renders again; rig exports keep the original pieces and the smoothing settings separately.\n10. Ghost shows the last frame in green. Play previews. Save exports PNGs, a ZIP, or a video with the sound baked in.\n\nYour project, audio included, saves itself on this phone. The rig library is saved separately and survives New Project. Export library downloads every rig and version as teu-rig-library.json; Import library merges such a file in without overwriting anything already here.');
   else if(v==='new'){
     const ok=await sheet('Start a new project?',[{label:'Yes, clear everything',value:'y',danger:true}],'Keep working','This removes all frames and audio from this phone. Your rig library is kept.');
-    if(ok==='y'){if(playing)stopPlay();S.bgs={};S.srcs={};S.frames=[mkFrame()];S.cur=0;sel=-1;undoStack.length=0;setAudio(null);buildStrip();syncPanel();changed();}
+    if(ok==='y'){if(playing)stopPlay();S.bgs={};S.srcs={};S.fx=null;S.frames=[mkFrame()];S.cur=0;sel=-1;undoStack.length=0;setAudio(null);buildStrip();syncPanel();changed();}
   }
 };
 /* ---------- autosave ---------- */
@@ -1302,7 +1735,7 @@ function serialize(){
     return {bg:f.bg,sprites:f.sprites,ink:f.ink?urlOf(f.ink):null};
   });
   const audio=S.audio?{name:S.audio.name,url:S.audio.url,duration:S.audio.duration,offset:S.audio.offset||0,volume:S.audio.volume==null?1:S.audio.volume,muted:!!S.audio.muted}:null;
-  return {v:2,fps:S.fps,nextId:S.nextId,cur:S.cur,bgs,srcs,frames,audio,fx:S.fx||null};
+  return {v:2,fps:S.fps,nextId:S.nextId,cur:S.cur,bgs,srcs,frames,audio,fx:S.fx||null,smooth:smoothSettings(S.smooth)};
 }
 let saveT=0;
 function scheduleSave(){$('saveState').textContent='Unsaved';clearTimeout(saveT);saveT=setTimeout(saveNow,1800);}
@@ -1316,19 +1749,19 @@ async function load(){
   let raw;try{raw=await idbGet();}catch(e){return false;}
   if(!raw)return false;
   try{
-    const d=JSON.parse(raw),ns={fps:d.fps||8,nextId:d.nextId||1,bgs:{},srcs:{},frames:[],cur:0,audio:null};
-    for(const id in d.bgs){const im=await imgFromUrl(d.bgs[id]),c=mkCanvas(W,H);c.getContext('2d').drawImage(im,0,0,W,H);c._url=d.bgs[id];ns.bgs[id]=c;}
-    for(const id in d.srcs){const im=await imgFromUrl(d.srcs[id]),c=mkCanvas(im.width,im.height,true);c.getContext('2d').drawImage(im,0,0);c._url=d.srcs[id];ns.srcs[id]=c;}
+    const d=JSON.parse(raw);if(!d||!Array.isArray(d.frames)||!d.frames.length||!d.frames.every(f=>f&&Array.isArray(f.sprites)))throw new Error('bad');const ns={fps:[1,2,4,6,8,10,12,15,24].indexOf(+d.fps)>=0?+d.fps:8,nextId:Math.max(1,Math.floor(+d.nextId)||1),bgs:{},srcs:{},frames:[],cur:0,audio:null};
+    for(const id in (d.bgs||{})){if(typeof d.bgs[id]!=='string'||d.bgs[id].indexOf('data:image/')!==0)continue;const im=await imgFromUrl(d.bgs[id]),c=mkCanvas(W,H);c.getContext('2d').drawImage(im,0,0,W,H);c._url=d.bgs[id];ns.bgs[id]=c;}
+    for(const id in (d.srcs||{})){if(typeof d.srcs[id]!=='string'||d.srcs[id].indexOf('data:image/')!==0)continue;const im=await imgFromUrl(d.srcs[id]),c=mkCanvas(im.width,im.height,true);c.getContext('2d').drawImage(im,0,0);c._url=d.srcs[id];ns.srcs[id]=c;}
     for(const f of d.frames){
-      let ink=null;if(f.ink){const im=await imgFromUrl(f.ink);ink=mkCanvas(W,H,true);ink.getContext('2d').drawImage(im,0,0);ink._url=f.ink;}
-      ns.frames.push({bg:f.bg,sprites:f.sprites,ink});
+      let ink=null;if(f.ink&&typeof f.ink==='string'&&f.ink.indexOf('data:image/')===0){const im=await imgFromUrl(f.ink);ink=mkCanvas(W,H,true);ink.getContext('2d').drawImage(im,0,0);ink._url=f.ink;}
+      ns.frames.push({bg:f.bg&&ns.bgs[f.bg]?f.bg:null,sprites:Array.isArray(f.sprites)?f.sprites.filter(sp=>sp&&ns.srcs[sp.src]&&[sp.x,sp.y,sp.s,sp.r].every(n=>Number.isFinite(+n))&&sp.s>0):[],ink});
     }
     if(!ns.frames.length)return false;
     ns.frames.forEach(fr=>fr.sprites.forEach(sp=>{if(!sp.id)sp.id='p'+(ns.nextId++);if(sp.parent===undefined)sp.parent=null;const c=ns.srcs[sp.src];if(c&&sp.px==null){sp.px=c.width/2;sp.py=c.height/2;}}));
     if(d.audio&&typeof d.audio.url==='string'&&d.audio.url.indexOf('data:')===0){
-      ns.audio={name:d.audio.name||'audio',url:d.audio.url,duration:d.audio.duration==null?null:d.audio.duration,offset:+d.audio.offset||0,volume:d.audio.volume==null?1:clamp(+d.audio.volume,0,1),muted:!!d.audio.muted};
+      ns.audio={name:d.audio.name||'audio',url:d.audio.url,duration:d.audio.duration==null?null:d.audio.duration,offset:clamp(+d.audio.offset||0,-5,5),volume:d.audio.volume==null?1:clamp(+d.audio.volume,0,1),muted:!!d.audio.muted};
     }
-    ns.fx=d.fx||null;ns.cur=clamp(d.cur||0,0,ns.frames.length-1);Object.assign(S,ns);return true;
+    ns.fx=null;if(d.fx&&typeof d.fx==='object'){ns.fx={};['vig','rain','fog','night','warm','flick'].forEach(k=>{ns.fx[k]=clamp(+d.fx[k]||0,0,1);});}ns.smooth=smoothSettings(d.smooth);ns.cur=clamp(Math.floor(+d.cur)||0,0,ns.frames.length-1);Object.keys(ns.bgs).concat(Object.keys(ns.srcs)).forEach(id=>{const m=/^(\d+)$/.exec(id);if(m)ns.nextId=Math.max(ns.nextId,+m[1]+1);});ns.frames.forEach(fr=>fr.sprites.forEach(sp=>{const m=/^p(\d+)$/.exec(sp.id||'');if(m)ns.nextId=Math.max(ns.nextId,+m[1]+1);}));Object.assign(S,ns);return true;
   }catch(e){return false;}
 }
 
@@ -1340,7 +1773,7 @@ async function load(){
    existing name adds version+1; old versions stay insertable. */
 function rootOf(sp){
   const f=curF();let cur=sp;
-  while(cur&&cur.parent){const up=f.sprites.find(x=>x.id===cur.parent);if(!up)break;cur=up;}
+  const seenR=new Set();while(cur&&cur.parent&&!seenR.has(cur.id)){seenR.add(cur.id);const up=f.sprites.find(x=>x.id===cur.parent);if(!up)break;cur=up;}
   return cur||null;
 }
 function subtreePieces(f,root){
@@ -1384,7 +1817,7 @@ async function loadLibrary(){
   try{
     const raw=await idbGetKey('rig-library');
     const d=raw?JSON.parse(raw):[];
-    LIB=Array.isArray(d)?d.filter(e=>e&&e.id&&e.name&&e.version&&Array.isArray(e.pieces)&&e.srcs):[];
+    LIB=Array.isArray(d)?d.filter(e=>validRigEntry(e)):[];
   }catch(e){LIB=[];toast('Rig library could not be read on this phone.',3500);}
   renderLibrary();syncLibraryPanel();
 }
@@ -1487,6 +1920,7 @@ async function saveRig(updateOnly){
   const entry={
     id:'rig-'+Date.now().toString(36)+'-'+Math.floor(Math.random()*1e6).toString(36),
     name,version,created:new Date().toISOString(),thumb:rigThumb(pieces),rootKey:root.id,
+    smooth:smoothSettings(S.smooth),
     pieces:pieces.map(piece=>({
       role:piece.role||null,key:piece.id,parentKey:piece.parent&&inSet.has(piece.parent)?piece.parent:null,srcKey:piece.src,
       px:pvx(piece),py:pvy(piece),x:piece.x,y:piece.y,s:piece.s,r:piece.r,flip:!!piece.flip,face:piece.face||null,faceRig:cloneFaceRig(piece.faceRig)||null
@@ -1557,11 +1991,24 @@ function validRigEntry(e){
   if(!e.srcs||typeof e.srcs!=='object')return false;
   for(const k in e.srcs){const v=e.srcs[k];
     if(!v||typeof v.url!=='string'||v.url.indexOf('data:image/')!==0)return false;}
+  if(e.pieces.length>200||Object.keys(e.srcs).length>200)return false;
+  if(e.thumb!=null&&(typeof e.thumb!=='string'||e.thumb.indexOf('data:image/')!==0))return false;
+  const keys=new Set();
   for(const pc of e.pieces){
-    if(!pc||!pc.key||!pc.srcKey||!e.srcs[pc.srcKey])return false;
+    if(!pc||!pc.key||typeof pc.key!=='string'||keys.has(pc.key)||!pc.srcKey||!e.srcs[pc.srcKey])return false;
+    keys.add(pc.key);
     if(![pc.px,pc.py,pc.x,pc.y,pc.s,pc.r].every(n=>Number.isFinite(+n)))return false;
+    if(!(pc.s>0.001&&pc.s<100)||Math.abs(pc.x)>4000||Math.abs(pc.y)>4000||Math.abs(pc.px)>4000||Math.abs(pc.py)>4000)return false;
     if(pc.faceRig!=null&&!validFaceRig(pc.faceRig))return false;
+    if(pc.role!=null&&typeof pc.role!=='string')return false;
   }
+  if(e.rootKey!=null&&!keys.has(e.rootKey))return false;
+  for(const pc of e.pieces){
+    if(pc.parentKey!=null&&!keys.has(pc.parentKey))return false;
+    let cur=pc;const seen=new Set();
+    while(cur&&cur.parentKey!=null){if(seen.has(cur.key))return false;seen.add(cur.key);cur=e.pieces.find(q=>q.key===cur.parentKey);}
+  }
+  if(e.smooth!=null&&(typeof e.smooth!=='object'||Array.isArray(e.smooth)))return false;
   return true;
 }
 async function importLibrary(file){
@@ -1611,13 +2058,21 @@ function insertFrames(list,after,label){
 }
 function tweenFrames(A,B,n,ease){
  const out=[];
+ const sm=SM();
  for(let i=1;i<=n;i++){
-  let t=i/(n+1);if(ease)t=t*t*(3-2*t);
+  const raw=i/(n+1);let t=ease?easeCurve(raw,sm.ease):raw;
   const nf=cloneFrame(A);nf.ink=null;
   nf.sprites.forEach(s=>{
    const b=B.sprites.find(x=>x.id===s.id);if(!b)return;
-   s.x=lerp(s.x,b.x,t);s.y=lerp(s.y,b.y,t);s.s=lerp(s.s,b.s,t);s.r=lerpAng(s.r,b.r,t);
-   if(t>=.5){s.flip=b.flip;if(b.src!==s.src){s.src=b.src;s.px=pvx(b);s.py=pvy(b);}}
+   let tt=t;
+   if(s.role==='lag')tt=clamp(t-Math.sin(Math.PI*raw)*sm.lag*.18,0,1);
+   const r0=s.r;
+   s.x=lerp(s.x,b.x,tt);s.y=lerp(s.y,b.y,tt);s.s=lerp(s.s,b.s,tt);s.r=lerpAng(s.r,b.r,tt);
+   if(s.role==='lag'){
+     const d=((b.r-r0+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+     s.r+=Math.sin(Math.PI*raw)*sm.lag*.1*(d<0?-1:1);
+   }
+   if(tt>=.5){s.flip=b.flip;if(b.src!==s.src){s.src=b.src;s.px=pvx(b);s.py=pvy(b);}}
    if(s.faceRig&&b.faceRig){
     const f1=s.faceRig,f2=b.faceRig,p1=f1.pupil||{x:0,y:0},p2=f2.pupil||{x:0,y:0};
     f1.pupil={x:lerp(p1.x,p2.x,t),y:lerp(p1.y,p2.y,t)};
@@ -1652,6 +2107,7 @@ function setRole(role){
 $('bTagLeg').onclick=()=>setRole('leg');
 $('bTagArm').onclick=()=>setRole('arm');
 $('bTagClr').onclick=()=>setRole(null);
+$('bTagLag').onclick=()=>setRole('lag');
 function walkRoles(f,root){
  const mine=new Set(descendants(f,root).map(p=>p.id));
  let legs=[],arms=[];
@@ -1685,20 +2141,31 @@ function makeWalk(dir){
  const root=rootOf(sp),info=walkRoles(base,root);
  if(!info.limbs.length){toast('No legs or arms found. Tag the leg pieces first (Tag leg).',4000);return;}
  const frames=+$('rWFrames').value,cycles=+$('rWCycles').value,stride=+$('rWStride').value;
- const A=(+$('rWSwing').value)*Math.PI/180,K=A*1.2,total=frames*cycles,out=[];
+ const A=(+$('rWSwing').value)*Math.PI/180,K=A*1.2,total=frames*cycles,out=[],sm=SM();
+ const lagIds=descendants(base,root).filter(p=>p.role==='lag').map(p=>p.id);
  for(let i=1;i<=total;i++){
   const ph=2*Math.PI*i/frames,nf=cloneFrame(base);nf.ink=null;
   const byId=id=>nf.sprites.find(p=>p.id===id);
+  const edge=clamp(Math.min(i,total-i+1)/Math.max(1,total*.18),0,1);
+  const env=easeOn?(.3+.7*easeCurve(edge,sm.ease)):1;
   info.limbs.forEach(o=>{
    const p=byId(o.id);if(!p)return;
-   const st=stateOf(p);p.r+=-dir*o.sign*A*o.amp*Math.sin(ph);carry(nf,p,st);
+   const st=stateOf(p);p.r+=-dir*o.sign*A*o.amp*env*Math.sin(ph);carry(nf,p,st);
   });
   info.lowers.forEach(o=>{
    const p=byId(o.id);if(!p)return;
-   const st=stateOf(p);p.r+=dir*K*Math.max(0,o.sign*Math.cos(ph));carry(nf,p,st);
+   const st=stateOf(p);p.r+=dir*K*env*Math.max(0,o.sign*Math.cos(ph));carry(nf,p,st);
   });
   const r2=byId(root.id),st2=stateOf(r2);
-  r2.x+=dir*stride*i;r2.y+=Math.abs(Math.sin(ph))*stride*.3;carry(nf,r2,st2);
+  const prog=easeOn?lerp(i/total,easeCurve(i/total,sm.ease),.5):i/total;
+  r2.x+=dir*stride*total*prog;r2.y+=Math.abs(Math.sin(ph))*stride*.3*env;carry(nf,r2,st2);
+  lagIds.forEach(id=>{
+   const p=byId(id);if(!p)return;
+   const st=stateOf(p);
+   p.r+=dir*sm.lag*.22*Math.sin(ph-1.15)*env;
+   p.y+=sm.lag*3*Math.sin(ph-1.15)*env;
+   carry(nf,p,st);
+  });
   out.push(nf);
  }
  insertFrames(out,S.cur,'Walk added: '+total+' frames. Press Play after going back to the first one.');
@@ -1806,10 +2273,10 @@ $('projfile').onchange=async e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
  try{
   const txt=await file.text(),d=JSON.parse(txt);
-  if(!d||!Array.isArray(d.frames)||!d.frames.length)throw new Error('bad');
+  if(!d||!Array.isArray(d.frames)||!d.frames.length||!d.frames.every(f=>f&&Array.isArray(f.sprites)))throw new Error('bad');
   const ok=await sheet('Replace this project?',[{label:'Yes, load the backup',value:'y',danger:true}],'Keep working','Your current project is saved as an auto-backup first.');
   if(ok!=='y')return;
-  await idbPutKey('project-bak',JSON.stringify(serialize()));
+  const prevBak=await idbGetKey('project-bak');if(prevBak)await idbPutKey('project-bak2',prevBak);await idbPutKey('project-bak',JSON.stringify(serialize()));
   await idbPut(txt);location.reload();
  }catch(err){toast('That file is not a project backup.',3500);}
 };
@@ -1822,6 +2289,7 @@ $('bProjRestore').onclick=async()=>{
   const raw=await idbGetKey(key);
   if(!raw){toast('No backup saved there yet.',3000);return;}
   const cur=JSON.stringify(serialize());
+  if(v==='bak2'){const nb=await idbGetKey('project-bak');if(nb)await idbPutKey('project-bak2',nb);}
   await idbPutKey('project-bak',cur);
   await idbPut(raw);location.reload();
  }catch(e){toast('Could not restore that backup.',3500);}
@@ -1834,6 +2302,33 @@ setInterval(async()=>{
   await idbPutKey('project-bak',JSON.stringify(serialize()));
  }catch(e){}
 },600000);
+
+/* ---------- v1.1 smoothing panel ---------- */
+const SMOOTH_SLIDERS={rSmFeather:['feather',1],rSmJoint:['joint',100],rSmContinuity:['continuity',100],rSmShadow:['shadow',100],
+ rSmSquash:['squash',100],rSmLag:['lag',100],rSmBlur:['blur',100],rSmMesh:['mesh',100],rSmMeshR:['meshRadius',1],rSmFold:['fold',100],rSmUnder:['underpaint',100],rSmOverlap:['overlap',100]};
+function syncSmoothPanel(){
+ const sm=SM();S.smooth=sm;
+ for(const id in SMOOTH_SLIDERS){const el=$(id);if(el)el.value=String(sm[SMOOTH_SLIDERS[id][0]]*SMOOTH_SLIDERS[id][1]);}
+ const sel=$('selEase');if(sel)sel.value=sm.ease;
+ const col=$('cJoint');if(col)col.value=sm.jointColor;
+ const on=$('bSmoothOn');
+ if(on){on.textContent='Smoothing: '+(sm.enabled?'on':'off');on.classList.toggle('on',sm.enabled);}
+ const auto=$('bJointAuto');
+ if(auto){auto.textContent='Joint color: '+(sm.jointAuto?'sampled':'picked');auto.classList.toggle('on',sm.jointAuto);}
+}
+for(const id in SMOOTH_SLIDERS){
+ const key=SMOOTH_SLIDERS[id][0],div=SMOOTH_SLIDERS[id][1];
+ $(id).oninput=e=>{S.smooth=SM();S.smooth[key]=(+e.target.value)/div;render();scheduleSave();};
+ $(id).onchange=()=>changed(true);
+}
+$('selEase').onchange=e=>{S.smooth=SM();S.smooth.ease=e.target.value;changed(true);};
+$('cJoint').oninput=e=>{S.smooth=SM();S.smooth.jointColor=e.target.value;S.smooth.jointAuto=false;syncSmoothPanel();render();scheduleSave();};
+$('cJoint').onchange=()=>changed(true);
+$('bJointAuto').onclick=()=>{S.smooth=SM();S.smooth.jointAuto=!S.smooth.jointAuto;syncSmoothPanel();changed(true);};
+$('bSmoothOn').onclick=()=>{S.smooth=SM();S.smooth.enabled=!S.smooth.enabled;syncSmoothPanel();changed(true);
+ toast(S.smooth.enabled?'Smoothing on — render-layer repairs, originals untouched.':'Smoothing off — exact original artwork.',3000);};
+const _syncPanelSmooth=syncPanel;
+syncPanel=function(){_syncPanelSmooth();syncSmoothPanel();};
 
 /* ---------- start ---------- */
 (async()=>{
