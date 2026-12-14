@@ -1,0 +1,623 @@
+{
+  "peeling-dead/barry": {
+    "sheet": "media-generation-clay-barry-sheet-0-6c4cfa62-00b4-4ad1-98a6-7115987ad4f8.webp",
+    "poses": [
+      {
+        "pose": "standing",
+        "file": "peeling-dead/barry/01-standing.png",
+        "size": [
+          321,
+          603
+        ]
+      },
+      {
+        "pose": "singing",
+        "file": "peeling-dead/barry/02-singing.png",
+        "size": [
+          373,
+          602
+        ]
+      },
+      {
+        "pose": "playing",
+        "file": "peeling-dead/barry/03-playing.png",
+        "size": [
+          421,
+          605
+        ]
+      },
+      {
+        "pose": "jumping",
+        "file": "peeling-dead/barry/04-jumping.png",
+        "size": [
+          422,
+          573
+        ]
+      },
+      {
+        "pose": "headbanging",
+        "file": "peeling-dead/barry/05-headbanging.png",
+        "size": [
+          468,
+          620
+        ]
+      },
+      {
+        "pose": "pointing",
+        "file": "peeling-dead/barry/06-pointing.png",
+        "size": [
+          406,
+          602
+        ]
+      },
+      {
+        "pose": "surprised",
+        "file": "peeling-dead/barry/07-surprised.png",
+        "size": [
+          319,
+          601
+        ]
+      },
+      {
+        "pose": "laughing",
+        "file": "peeling-dead/barry/08-laughing.png",
+        "size": [
+          342,
+          584
+        ]
+      }
+    ]
+  },
+  "peeling-dead/mango": {
+    "sheet": "media-generation-clay-mango-sheet-0-aa7995cf-9b1f-4ce5-859e-1748e34a5aa3.webp",
+    "poses": [
+      {
+        "pose": "standing",
+        "file": "peeling-dead/mango/01-standing.png",
+        "size": [
+          364,
+          531
+        ]
+      },
+      {
+        "pose": "singing",
+        "file": "peeling-dead/mango/02-singing.png",
+        "size": [
+          434,
+          544
+        ]
+      },
+      {
+        "pose": "playing",
+        "file": "peeling-dead/mango/03-playing.png",
+        "size": [
+          464,
+          539
+        ]
+      },
+      {
+        "pose": "jumping",
+        "file": "peeling-dead/mango/04-jumping.png",
+        "size": [
+          412,
+          533
+        ]
+      },
+      {
+        "pose": "headbanging",
+        "file": "peeling-dead/mango/05-headbanging.png",
+        "size": [
+          457,
+          513
+        ]
+      },
+      {
+        "pose": "pointing",
+        "file": "peeling-dead/mango/06-pointing.png",
+        "size": [
+          485,
+          531
+        ]
+      },
+      {
+        "pose": "surprised",
+        "file": "peeling-dead/mango/07-surprised.png",
+        "size": [
+          346,
+          526
+        ]
+      },
+      {
+        "pose": "laughing",
+        "file": "peeling-dead/mango/08-laughing.png",
+        "size": [
+          395,
+          508
+        ]
+      }
+    ]
+  },
+  "peeling-dead/big-steve": {
+    "sheet": "media-generation-clay-big-steve-sheet-0-a9903f4a-72a1-45f0-b1ce-8bacd5f723a0.webp",
+    "poses": [
+      {
+        "pose": "standing",
+        "file": "peeling-dead/big-steve/01-standing.png",
+        "size": [
+          447,
+          537
+        ]
+      },
+      {
+        "pose": "singing",
+        "file": "peeling-dead/big-steve/02-singing.png",
+        "size": [
+          433,
+          535
+        ]
+      },
+      {
+        "pose": "playing",
+        "file": "peeling-dead/big-steve/03-playing.png",
+        "size": [
+          465,
+          527
+        ]
+      },
+      {
+        "pose": "jumping",
+        "file": "peeling-dead/big-steve/04-jumping.png",
+        "size": [
+          480,
+          536
+        ]
+      },
+      {
+        "pose": "headbanging",
+        "file": "peeling-dead/big-steve/05-headbanging.png",
+        "size": [
+          516,
+          511
+        ]
+      },
+      {
+        "pose": "pointing",
+        "file": "peeling-dead/big-steve/06-pointing.png",
+        "size": [
+          527,
+          538
+        ]
+      },
+      {
+        "pose": "surprised",
+        "file": "peeling-dead/big-steve/07-surprised.png",
+        "size": [
+          509,
+          530
+        ]
+      },
+      {
+        "pose": "laughing",
+        "file": "peeling-dead/big-steve/08-laughing.png",
+        "size": [
+          395,
+          520
+        ]
+      }
+    ]
+  },
+  "peeling-dead/lil-kiwi": {
+    "sheet": "media-generation-clay-lil-kiwi-sheet-0-7affbd44-1cf9-47e6-b7b3-e13a1bed2305.webp",
+    "poses": [
+      {
+        "pose": "standing",
+        "file": "peeling-dead/lil-kiwi/01-standing.png",
+        "size": [
+          372,
+          528
+        ]
+      },
+      {
+        "pose": "singing",
+        "file": "peeling-dead/lil-kiwi/02-singing.png",
+        "size": [
+          445,
+          535
+        ]
+      },
+      {
+        "pose": "playing",
+        "file": "peeling-dead/lil-kiwi/03-playing.png",
+        "size": [
+          439,
+          540
+        ]
+      },
+      {
+        "pose": "jumping",
+        "file": "peeling-dead/lil-kiwi/04-jumping.png",
+        "size": [
+          458,
+          493
+        ]
+      },
+      {
+        "pose": "headbanging",
+        "file": "peeling-dead/lil-kiwi/05-headbanging.png",
+        "size": [
+          610,
+          620
+        ]
+      },
+      {
+        "pose": "pointing",
+        "file": "peeling-dead/lil-kiwi/06-pointing.png",
+        "size": [
+          482,
+          532
+        ]
+      },
+      {
+        "pose": "surprised",
+        "file": "peeling-dead/lil-kiwi/07-surprised.png",
+        "size": [
+          437,
+          523
+        ]
+      },
+      {
+        "pose": "laughing",
+        "file": "peeling-dead/lil-kiwi/08-laughing.png",
+        "size": [
+          400,
+          549
+        ]
+      }
+    ]
+  },
+  "peeling-dead/40-grapes": {
+    "sheet": "media-generation-clay-40-grapes-sheet-0-57dc9eb1-8bf6-42b3-9430-9a0632c630c2.webp",
+    "poses": [
+      {
+        "pose": "standing",
+        "file": "peeling-dead/40-grapes/01-standing.png",
+        "size": [
+          339,
+          542
+        ]
+      },
+      {
+        "pose": "singing",
+        "file": "peeling-dead/40-grapes/02-singing.png",
+        "size": [
+          389,
+          536
+        ]
+      },
+      {
+        "pose": "playing",
+        "file": "peeling-dead/40-grapes/03-playing.png",
+        "size": [
+          485,
+          539
+        ]
+      },
+      {
+        "pose": "jumping",
+        "file": "peeling-dead/40-grapes/04-jumping.png",
+        "size": [
+          432,
+          534
+        ]
+      },
+      {
+        "pose": "headbanging",
+        "file": "peeling-dead/40-grapes/05-headbanging.png",
+        "size": [
+          383,
+          620
+        ]
+      },
+      {
+        "pose": "pointing",
+        "file": "peeling-dead/40-grapes/06-pointing.png",
+        "size": [
+          490,
+          540
+        ]
+      },
+      {
+        "pose": "surprised",
+        "file": "peeling-dead/40-grapes/07-surprised.png",
+        "size": [
+          457,
+          535
+        ]
+      },
+      {
+        "pose": "laughing",
+        "file": "peeling-dead/40-grapes/08-laughing.png",
+        "size": [
+          385,
+          524
+        ]
+      }
+    ]
+  },
+  "raisin-royals/rex": {
+    "sheet": "media-generation-clay-rex-sheet-0-30dd9ddf-b581-46c0-ab6b-26bc3f75cb22.webp",
+    "poses": [
+      {
+        "pose": "standing",
+        "file": "raisin-royals/rex/01-standing.png",
+        "size": [
+          408,
+          544
+        ]
+      },
+      {
+        "pose": "singing",
+        "file": "raisin-royals/rex/02-singing.png",
+        "size": [
+          426,
+          542
+        ]
+      },
+      {
+        "pose": "playing",
+        "file": "raisin-royals/rex/03-playing.png",
+        "size": [
+          430,
+          545
+        ]
+      },
+      {
+        "pose": "jumping",
+        "file": "raisin-royals/rex/04-jumping.png",
+        "size": [
+          509,
+          534
+        ]
+      },
+      {
+        "pose": "headbanging",
+        "file": "raisin-royals/rex/05-headbanging.png",
+        "size": [
+          466,
+          523
+        ]
+      },
+      {
+        "pose": "pointing",
+        "file": "raisin-royals/rex/06-pointing.png",
+        "size": [
+          512,
+          544
+        ]
+      },
+      {
+        "pose": "surprised",
+        "file": "raisin-royals/rex/07-surprised.png",
+        "size": [
+          512,
+          538
+        ]
+      },
+      {
+        "pose": "laughing",
+        "file": "raisin-royals/rex/08-laughing.png",
+        "size": [
+          420,
+          514
+        ]
+      }
+    ]
+  },
+  "raisin-royals/crysta": {
+    "sheet": "media-generation-clay-crysta-sheet-0-ad8866a4-d78b-43eb-b837-d801d68107ce.webp",
+    "poses": [
+      {
+        "pose": "standing",
+        "file": "raisin-royals/crysta/01-standing.png",
+        "size": [
+          418,
+          547
+        ]
+      },
+      {
+        "pose": "singing",
+        "file": "raisin-royals/crysta/02-singing.png",
+        "size": [
+          458,
+          546
+        ]
+      },
+      {
+        "pose": "playing",
+        "file": "raisin-royals/crysta/03-playing.png",
+        "size": [
+          507,
+          538
+        ]
+      },
+      {
+        "pose": "jumping",
+        "file": "raisin-royals/crysta/04-jumping.png",
+        "size": [
+          486,
+          520
+        ]
+      },
+      {
+        "pose": "headbanging",
+        "file": "raisin-royals/crysta/05-headbanging.png",
+        "size": [
+          464,
+          529
+        ]
+      },
+      {
+        "pose": "pointing",
+        "file": "raisin-royals/crysta/06-pointing.png",
+        "size": [
+          515,
+          539
+        ]
+      },
+      {
+        "pose": "surprised",
+        "file": "raisin-royals/crysta/07-surprised.png",
+        "size": [
+          404,
+          536
+        ]
+      },
+      {
+        "pose": "laughing",
+        "file": "raisin-royals/crysta/08-laughing.png",
+        "size": [
+          440,
+          522
+        ]
+      }
+    ]
+  },
+  "raisin-royals/ronnie": {
+    "sheet": "media-generation-clay-ronnie-sheet-0-eee7d7af-3093-401c-ba94-1d390a9de51d.webp",
+    "poses": [
+      {
+        "pose": "standing",
+        "file": "raisin-royals/ronnie/01-standing.png",
+        "size": [
+          353,
+          567
+        ]
+      },
+      {
+        "pose": "singing",
+        "file": "raisin-royals/ronnie/02-singing.png",
+        "size": [
+          408,
+          569
+        ]
+      },
+      {
+        "pose": "playing",
+        "file": "raisin-royals/ronnie/03-playing.png",
+        "size": [
+          465,
+          571
+        ]
+      },
+      {
+        "pose": "jumping",
+        "file": "raisin-royals/ronnie/04-jumping.png",
+        "size": [
+          445,
+          579
+        ]
+      },
+      {
+        "pose": "headbanging",
+        "file": "raisin-royals/ronnie/05-headbanging.png",
+        "size": [
+          462,
+          567
+        ]
+      },
+      {
+        "pose": "pointing",
+        "file": "raisin-royals/ronnie/06-pointing.png",
+        "size": [
+          444,
+          566
+        ]
+      },
+      {
+        "pose": "surprised",
+        "file": "raisin-royals/ronnie/07-surprised.png",
+        "size": [
+          446,
+          563
+        ]
+      },
+      {
+        "pose": "laughing",
+        "file": "raisin-royals/ronnie/08-laughing.png",
+        "size": [
+          430,
+          541
+        ]
+      }
+    ]
+  },
+  "raisin-royals/grape-choir": {
+    "sheet": "media-generation-clay-grape-choir-sheet-0-cd4f31e4-4bc3-42e1-8705-55e6ce6d7135.webp",
+    "poses": [
+      {
+        "pose": "standing",
+        "file": "raisin-royals/grape-choir/01-standing.png",
+        "size": [
+          520,
+          413
+        ]
+      },
+      {
+        "pose": "singing",
+        "file": "raisin-royals/grape-choir/02-singing.png",
+        "size": [
+          543,
+          408
+        ]
+      },
+      {
+        "pose": "playing",
+        "file": "raisin-royals/grape-choir/03-playing.png",
+        "size": [
+          515,
+          402
+        ]
+      },
+      {
+        "pose": "jumping",
+        "file": "raisin-royals/grape-choir/04-jumping.png",
+        "size": [
+          543,
+          437
+        ]
+      },
+      {
+        "pose": "headbanging",
+        "file": "raisin-royals/grape-choir/05-headbanging.png",
+        "size": [
+          534,
+          378
+        ]
+      },
+      {
+        "pose": "pointing",
+        "file": "raisin-royals/grape-choir/06-pointing.png",
+        "size": [
+          540,
+          421
+        ]
+      },
+      {
+        "pose": "surprised",
+        "file": "raisin-royals/grape-choir/07-surprised.png",
+        "size": [
+          525,
+          416
+        ]
+      },
+      {
+        "pose": "laughing",
+        "file": "raisin-royals/grape-choir/08-laughing.png",
+        "size": [
+          538,
+          425
+        ]
+      }
+    ]
+  }
+}
