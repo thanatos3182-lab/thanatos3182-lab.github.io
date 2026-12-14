@@ -81,7 +81,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
 <body>
 <div id="app">
   <header>
-    <div class="brand"><b>TEU Flip Studio</b><small>Thanatos Entertainment Universe · v0.7</small></div>
+    <div class="brand"><b>TEU Flip Studio</b><small>Thanatos Entertainment Universe · v0.9</small></div>
     <span id="saveState">Saved</span>
     <button id="bUndo">Undo</button>
     <button id="bPlay">Play</button>
@@ -98,9 +98,11 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
       <button data-t="trim">Trim</button>
       <button data-t="split">Split</button>
       <button data-t="joint">Joint</button>
+<button data-t="motion">Motion</button>
       <button data-t="face">Face</button>
       <button data-t="draw">Draw</button>
-      <button data-t="audio">Audio</button>
+      <button data-t="look">Look</button>
+<button data-t="audio">Audio</button>
     </div>
     <div class="pan" data-for="move">
       <div class="row">
@@ -144,7 +146,29 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
       <div class="row"><button id="bPatch" class="on">Fill the gap</button></div>
       <p class="hint">Use Move to pick a character, then draw a loop around the arm, head, or anything you want to move on its own. It becomes a separate piece attached to the body. Start the loop on the character. The cut applies in every frame that uses this character.</p>
     </div>
-    <div class="pan" data-for="joint">
+    <div class="pan" data-for="motion">
+<div class="row">
+<button id="bTween" class="pri">Tween to next frame</button>
+<button id="bEase" class="on">Ease: on</button>
+</div>
+<label class="rg"><span>Steps</span><input type="range" id="rTweenN" min="1" max="24" value="6"></label>
+<p class="hint">Tween: pose this frame, + Copy frame, pose the next one, go back to the first and tap Tween. It adds in-between frames.</p>
+<div class="row">
+<button id="bTagLeg">Tag leg</button>
+<button id="bTagArm">Tag arm</button>
+<button id="bTagClr">Clear tag</button>
+</div>
+<div class="row">
+<button id="bWalkL" class="pri">Walk &#9664;</button>
+<button id="bWalkR" class="pri">Walk &#9654;</button>
+</div>
+<label class="rg"><span>Frames</span><input type="range" id="rWFrames" min="4" max="16" value="8"></label>
+<label class="rg"><span>Cycles</span><input type="range" id="rWCycles" min="1" max="8" value="2"></label>
+<label class="rg"><span>Stride</span><input type="range" id="rWStride" min="2" max="40" value="12"></label>
+<label class="rg"><span>Swing</span><input type="range" id="rWSwing" min="5" max="45" value="22"></label>
+<p class="hint">Walk: select the character with Move. Tag its leg and arm pieces (select a piece, tap Tag leg or Tag arm). With no tags it guesses by position. Walk adds the steps after this frame. Frames = per step cycle, Stride = pixels per frame.</p>
+</div>
+<div class="pan" data-for="joint">
       <p class="hint">Tap or drag to where the piece should bend, like a shoulder or neck. It turns around the white dot.</p>
     </div>
     <div class="pan" data-for="face">
@@ -159,7 +183,8 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
         <button data-anchor="mouth">Set mouth</button>
       </div>
       <div class="row">
-        <button id="bFaceRigOn">Face rig on/off</button>
+        <button id="bFaceAuto" class="pri">Auto face: tap the nose</button>
+<button id="bFaceRigOn">Face rig on/off</button>
         <button id="bFaceRigClear" class="danger">Clear rig</button>
       </div>
       <p class="hint"><b>Expressions:</b> tap a preset, then fine-tune with the sliders. The expression is stored per frame — copy the frame and change it to animate. Brows, eyelids and smile are parented to the head and clamped like the eyes and mouth.</p>
@@ -190,10 +215,26 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
         <button id="bLibImport">Import library</button>
       </div>
       <p class="hint">Export saves the whole library — every rig and version — as one file (teu-rig-library.json) you can send anywhere. Import merges a library file into this one; rigs already here are skipped, nothing is overwritten.</p>
-      <div class="riglist" id="rigList"></div>
+      <div class="row">
+<button id="bProjExport">Export project</button>
+<button id="bProjImport">Import project</button>
+<button id="bProjRestore">Auto-backups</button>
+</div>
+<p class="hint">Export project saves the whole animation (frames, scenes, audio) as teu-project-backup.json. Import replaces the current project. Auto-backups keeps two safety copies, refreshed every 10 minutes.</p>
+<div class="riglist" id="rigList"></div>
       <p class="hint">Insert makes a working copy (instance) in this frame. Punch it, split it, fly it through a window — the library original and older episodes never change. Saving the same name again makes a new version; old versions stay insertable. The library survives New Project.</p>
     </div>
-    <div class="pan" data-for="audio">
+    <div class="pan" data-for="look">
+<label class="rg"><span>Vign.</span><input type="range" id="rFxVig" min="0" max="100" value="0"></label>
+<label class="rg"><span>Rain</span><input type="range" id="rFxRain" min="0" max="100" value="0"></label>
+<label class="rg"><span>Fog</span><input type="range" id="rFxFog" min="0" max="100" value="0"></label>
+<label class="rg"><span>Night</span><input type="range" id="rFxNight" min="0" max="100" value="0"></label>
+<label class="rg"><span>Warm</span><input type="range" id="rFxWarm" min="0" max="100" value="0"></label>
+<label class="rg"><span>Flicker</span><input type="range" id="rFxFlick" min="0" max="100" value="0"></label>
+<div class="row"><button id="bFxReset" class="danger">Reset look</button></div>
+<p class="hint">Look is a mood layer over the whole project: it shows while you work, in Play, and in exports. Rain and fog drift frame by frame. Everything is 0 (off) until you slide it.</p>
+</div>
+<div class="pan" data-for="audio">
       <div class="row">
         <button id="bAudioPick" class="pri">Pick audio</button>
         <button id="bAudioRemove" class="danger">Remove</button>
@@ -227,6 +268,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
 <input type="file" id="gal" accept="image/*" hidden>
 <input type="file" id="libfile" accept=".json,application/json" hidden>
+<input type="file" id="projfile" accept=".json,application/json" hidden>
 <input type="file" id="aud" accept="audio/*,.mp3,.wav,.m4a,.ogg" hidden>
 <script>
 (()=>{
@@ -371,7 +413,7 @@ function drawFaceRig(c,sp){
   c.save();c.lineCap='round';c.lineJoin='round';
   const eyes=[{eye:fr.eyeL,side:-1},{eye:fr.eyeR,side:1}];
   for(const {eye,side} of eyes){
-    const ex=ox+fr.head.x+eye.dx,ey=oy+fr.head.y+eye.dy,r=Math.max(2,eye.r);
+    const ec=clampVec(eye.dx,eye.dy,fr.headR*.9);const ex=ox+fr.head.x+ec.x,ey=oy+fr.head.y+ec.y,r=Math.max(2,eye.r);
     const lidK=Math.max(.06,ex2.lid),ry=r*1.12*lidK;
     c.fillStyle='#ffffff';c.strokeStyle='rgba(20,16,12,.85)';c.lineWidth=Math.max(1.5,r*.14);
     c.beginPath();c.ellipse(ex,ey,r,ry,0,0,7);c.fill();c.stroke();
@@ -396,7 +438,7 @@ function drawFaceRig(c,sp){
     c.beginPath();c.moveTo(ix,by+innerDy);
     c.quadraticCurveTo(ex,by-r*.28-Math.max(0,ex2.brow)*r*.18,oxp,by-innerDy*.35);c.stroke();
   }
-  const mx=ox+fr.head.x+fr.mouth.dx+msh.x,my=oy+fr.head.y+fr.mouth.dy+msh.y;
+  const mc=clampVec(fr.mouth.dx+msh.x,fr.mouth.dy+msh.y,fr.headR*.9);const mx=ox+fr.head.x+mc.x,my=oy+fr.head.y+mc.y;
   const mw=Math.max(4,fr.mouth.w),open=ex2.open,smile=ex2.smile;
   const cornerY=-smile*mw*.14;
   if(open<.04){
@@ -427,7 +469,7 @@ function drawFrame(c,f){
   c.fillStyle=PAPER;c.fillRect(0,0,W,H);
   if(f.bg&&S.bgs[f.bg])c.drawImage(S.bgs[f.bg],0,0);
   for(const sp of f.sprites)drawSprite(c,sp);
-  if(f.ink)c.drawImage(f.ink,0,0);
+  if(f.ink)c.drawImage(f.ink,0,0);applyFx(c,f);
 }
 const gcv=mkCanvas(W,H);
 function ghost(f){
@@ -464,7 +506,7 @@ function paint(){
       ctx.font='24px "Avenir Next","Segoe UI",Roboto,sans-serif';ctx.fillText('then Add your characters',W/2,H/2+28);ctx.restore();
     }
     const sp=f.sprites[sel];
-    if(sp&&(tool==='move'||tool==='trim'||tool==='face'||tool==='split'||tool==='joint'))drawSel(sp);
+    if(sp&&(tool==='move'||tool==='trim'||tool==='face'||tool==='split'||tool==='joint'||tool==='motion'))drawSel(sp);
     if(lasso&&lasso.length>1){ctx.save();ctx.lineWidth=4;ctx.strokeStyle='#39ff6a';ctx.setLineDash([12,8]);ctx.beginPath();lasso.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.stroke();ctx.restore();}
     if(thumbsAll){thumbsAll=false;S.frames.forEach(drawThumb);}else drawThumb(f);
   }
@@ -718,7 +760,8 @@ cv.addEventListener('pointerdown',e=>{
   else if(tool==='trim')downTrim(p,e.pointerId);
   else if(tool==='split')downSplit(p,e.pointerId);
   else if(tool==='joint')downJoint(p,e.pointerId);
-  else if(tool==='face'&&anchorMode)downAnchor(p);
+  else if(tool==='face'&&autoFace)downAutoFace(p);
+else if(tool==='face'&&anchorMode)downAnchor(p);
   else if(tool==='audio')return;
   else downMove(p,e.pointerId);
 });
@@ -1259,7 +1302,7 @@ function serialize(){
     return {bg:f.bg,sprites:f.sprites,ink:f.ink?urlOf(f.ink):null};
   });
   const audio=S.audio?{name:S.audio.name,url:S.audio.url,duration:S.audio.duration,offset:S.audio.offset||0,volume:S.audio.volume==null?1:S.audio.volume,muted:!!S.audio.muted}:null;
-  return {v:2,fps:S.fps,nextId:S.nextId,cur:S.cur,bgs,srcs,frames,audio};
+  return {v:2,fps:S.fps,nextId:S.nextId,cur:S.cur,bgs,srcs,frames,audio,fx:S.fx||null};
 }
 let saveT=0;
 function scheduleSave(){$('saveState').textContent='Unsaved';clearTimeout(saveT);saveT=setTimeout(saveNow,1800);}
@@ -1285,7 +1328,7 @@ async function load(){
     if(d.audio&&typeof d.audio.url==='string'&&d.audio.url.indexOf('data:')===0){
       ns.audio={name:d.audio.name||'audio',url:d.audio.url,duration:d.audio.duration==null?null:d.audio.duration,offset:+d.audio.offset||0,volume:d.audio.volume==null?1:clamp(+d.audio.volume,0,1),muted:!!d.audio.muted};
     }
-    ns.cur=clamp(d.cur||0,0,ns.frames.length-1);Object.assign(S,ns);return true;
+    ns.fx=d.fx||null;ns.cur=clamp(d.cur||0,0,ns.frames.length-1);Object.assign(S,ns);return true;
   }catch(e){return false;}
 }
 
@@ -1445,7 +1488,7 @@ async function saveRig(updateOnly){
     id:'rig-'+Date.now().toString(36)+'-'+Math.floor(Math.random()*1e6).toString(36),
     name,version,created:new Date().toISOString(),thumb:rigThumb(pieces),rootKey:root.id,
     pieces:pieces.map(piece=>({
-      key:piece.id,parentKey:piece.parent&&inSet.has(piece.parent)?piece.parent:null,srcKey:piece.src,
+      role:piece.role||null,key:piece.id,parentKey:piece.parent&&inSet.has(piece.parent)?piece.parent:null,srcKey:piece.src,
       px:pvx(piece),py:pvy(piece),x:piece.x,y:piece.y,s:piece.s,r:piece.r,flip:!!piece.flip,face:piece.face||null,faceRig:cloneFaceRig(piece.faceRig)||null
     })),
     srcs
@@ -1478,7 +1521,7 @@ async function insertRig(entry){
         id:idMap[piece.key],src:newSrc[piece.srcKey],px:piece.px,py:piece.py,
         x:t.x,y:t.y,s:t.s,r:t.r,flip:t.flip,face:piece.face||undefined,
         parent:piece.parentKey?idMap[piece.parentKey]:null,faceRig:cloneFaceRig(piece.faceRig)||undefined,
-        rigId:entry.id,rigVersion:entry.version,rigName:entry.name
+        role:piece.role||undefined,rigId:entry.id,rigVersion:entry.version,rigName:entry.name
       };
     });
     const cb=rigBBox(created),dx=W/2-(cb.x0+cb.x1)/2,dy=H/2-(cb.y0+cb.y1)/2;
@@ -1554,6 +1597,243 @@ $('bLibImport').onclick=()=>{const i=$('libfile');i.value='';i.click();};
 $('libfile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importLibrary(f);};
 $('bRigSave').onclick=()=>saveRig(false);
 $('bRigUpdate').onclick=()=>saveRig(true);
+
+/* ---------- v0.8: tween + auto walk ---------- */
+let easeOn=true;
+const lerp=(a,b,t)=>a+(b-a)*t;
+function lerpAng(a,b,t){const d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*t;}
+function insertFrames(list,after,label){
+ if(!list.length)return;
+ const at=after+1,prev=S.cur;
+ S.frames.splice(at,0,...list);S.cur=at+list.length-1;
+ pushUndo(()=>{S.frames.splice(at,list.length);S.cur=Math.min(prev,S.frames.length-1);});
+ buildStrip();syncPanel();changed(true);toast(label,3200);
+}
+function tweenFrames(A,B,n,ease){
+ const out=[];
+ for(let i=1;i<=n;i++){
+  let t=i/(n+1);if(ease)t=t*t*(3-2*t);
+  const nf=cloneFrame(A);nf.ink=null;
+  nf.sprites.forEach(s=>{
+   const b=B.sprites.find(x=>x.id===s.id);if(!b)return;
+   s.x=lerp(s.x,b.x,t);s.y=lerp(s.y,b.y,t);s.s=lerp(s.s,b.s,t);s.r=lerpAng(s.r,b.r,t);
+   if(t>=.5){s.flip=b.flip;if(b.src!==s.src){s.src=b.src;s.px=pvx(b);s.py=pvy(b);}}
+   if(s.faceRig&&b.faceRig){
+    const f1=s.faceRig,f2=b.faceRig,p1=f1.pupil||{x:0,y:0},p2=f2.pupil||{x:0,y:0};
+    f1.pupil={x:lerp(p1.x,p2.x,t),y:lerp(p1.y,p2.y,t)};
+    f1.mouthOpen=lerp(f1.mouthOpen||0,f2.mouthOpen||0,t);
+    const e1=ensureExpr(f1),e2=ensureExpr(f2);
+    ['brow','browAngle','lid','smile'].forEach(k=>{e1[k]=lerp(e1[k],e2[k],t);});
+    e1.name='custom';
+   }
+  });
+  out.push(nf);
+ }
+ return out;
+}
+$('bEase').onclick=()=>{easeOn=!easeOn;$('bEase').textContent='Ease: '+(easeOn?'on':'off');$('bEase').classList.toggle('on',easeOn);};
+$('bTween').onclick=()=>{
+ if(playing)return;
+ const A=curF(),B=S.frames[S.cur+1];
+ if(!B){toast('Make a second pose first: + Copy frame, then move things.',3500);return;}
+ const n=+$('rTweenN').value;
+ insertFrames(tweenFrames(A,B,n,easeOn),S.cur,'Added '+n+' in-between frames.');
+};
+function setRole(role){
+ if(playing)return;
+ const f=curF(),sp=f.sprites[sel];
+ if(!sp||sp.face){toast('Select an arm or leg piece with Move first.',3000);return;}
+ if(!sp.parent){toast('Tag the arm/leg pieces, not the main body.',3000);return;}
+ const fsnap=S.frames.map(fr=>[fr,snapSprites(fr)]);
+ pushUndo(()=>{fsnap.forEach(([fr,sn])=>{fr.sprites=sn;});});
+ S.frames.forEach(fr=>fr.sprites.forEach(s=>{if(s.id===sp.id){if(role)s.role=role;else delete s.role;}}));
+ changed();toast(role?('Tagged as '+role):'Tag cleared',2000);
+}
+$('bTagLeg').onclick=()=>setRole('leg');
+$('bTagArm').onclick=()=>setRole('arm');
+$('bTagClr').onclick=()=>setRole(null);
+function walkRoles(f,root){
+ const mine=new Set(descendants(f,root).map(p=>p.id));
+ let legs=[],arms=[];
+ const tagged=f.sprites.filter(p=>mine.has(p.id)&&!p.face&&(p.role==='leg'||p.role==='arm'));
+ if(tagged.length){
+  const tids=new Set(tagged.map(p=>p.id));
+  const top=tagged.filter(p=>!tids.has(p.parent));
+  legs=top.filter(p=>p.role==='leg');arms=top.filter(p=>p.role==='arm');
+ }else{
+  const rs=S.srcs[root.src],c=localToCanvas(root,rs.width/2,rs.height/2),h=rs.height*root.s;
+  f.sprites.filter(p=>p.parent===root.id&&!p.face).forEach(p=>{
+   const dy=p.y-c.y;
+   if(dy>h*.04)legs.push(p);else if(dy>-h*.45)arms.push(p);
+  });
+ }
+ const byX=(a,b)=>a.x-b.x;legs.sort(byX);arms.sort(byX);
+ const L=legs.map((p,i)=>({id:p.id,sign:i%2?1:-1,amp:1}));
+ const Ar=arms.map((p,i)=>({id:p.id,sign:i%2?-1:1,amp:.8}));
+ const lowers=[];
+ f.sprites.forEach(p=>{
+  if(p.face)return;
+  const lg=L.find(o=>o.id===p.parent);
+  if(lg)lowers.push({id:p.id,sign:lg.sign});
+ });
+ return {limbs:L.concat(Ar),lowers};
+}
+function makeWalk(dir){
+ if(playing)return;
+ const base=curF(),sp=base.sprites[sel];
+ if(!sp){toast('Select the character with Move first.',3000);return;}
+ const root=rootOf(sp),info=walkRoles(base,root);
+ if(!info.limbs.length){toast('No legs or arms found. Tag the leg pieces first (Tag leg).',4000);return;}
+ const frames=+$('rWFrames').value,cycles=+$('rWCycles').value,stride=+$('rWStride').value;
+ const A=(+$('rWSwing').value)*Math.PI/180,K=A*1.2,total=frames*cycles,out=[];
+ for(let i=1;i<=total;i++){
+  const ph=2*Math.PI*i/frames,nf=cloneFrame(base);nf.ink=null;
+  const byId=id=>nf.sprites.find(p=>p.id===id);
+  info.limbs.forEach(o=>{
+   const p=byId(o.id);if(!p)return;
+   const st=stateOf(p);p.r+=-dir*o.sign*A*o.amp*Math.sin(ph);carry(nf,p,st);
+  });
+  info.lowers.forEach(o=>{
+   const p=byId(o.id);if(!p)return;
+   const st=stateOf(p);p.r+=dir*K*Math.max(0,o.sign*Math.cos(ph));carry(nf,p,st);
+  });
+  const r2=byId(root.id),st2=stateOf(r2);
+  r2.x+=dir*stride*i;r2.y+=Math.abs(Math.sin(ph))*stride*.3;carry(nf,r2,st2);
+  out.push(nf);
+ }
+ insertFrames(out,S.cur,'Walk added: '+total+' frames. Press Play after going back to the first one.');
+}
+$('bWalkL').onclick=()=>makeWalk(-1);
+$('bWalkR').onclick=()=>makeWalk(1);
+
+/* ---------- face lock: auto face ---------- */
+let autoFace=false;
+function setAutoFace(on){
+ autoFace=on;if(on)anchorMode=null;
+ $('bFaceAuto').classList.toggle('on',on);
+ if(on)toast('Tap the nose on the head piece.',3000);
+ syncFaceRigPanel();render();
+}
+function opaqueBox(c){
+ const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data;
+ let x0=w,y0=h,x1=-1,y1=-1;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  if(d[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+ }
+ return x1<0?{x:0,y:0,w:w,h:h}:{x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};
+}
+function downAutoFace(p){
+ const f=curF();let i=sel;
+ if(!f.sprites[i]||!hitSprite(f.sprites[i],p)){const j=selectAt(p);if(j>=0)i=j;}
+ const sp=f.sprites[i];
+ if(!sp||sp.face){toast('Tap on the head piece.',2500);return;}
+ sel=i;
+ const snap=snapSprites(f);pushUndo(()=>{f.sprites=snap;});
+ const bb=opaqueBox(S.srcs[sp.src]),l=toLocal(sp,p);
+ const hr=Math.max(12,Math.min(bb.w,bb.h)*(sp.parent?0.5:0.2));
+ const fr=selFaceRig(true);
+ fr.head={x:l.x,y:l.y-hr*.2};fr.headR=hr;
+ fr.eyeL={dx:-hr*.42,dy:-hr*.08,r:hr*.2};
+ fr.eyeR={dx:hr*.42,dy:-hr*.08,r:hr*.2};
+ fr.mouth={dx:0,dy:hr*.42,w:hr*.55};
+ fr.on=true;
+ setAutoFace(false);syncPanel();changed();
+ toast('Face placed. Fine-tune with Head, Eyes and M. width.',3500);
+}
+$('bFaceAuto').onclick=()=>{
+ if(playing)return;
+ if(!curF().sprites[sel]){toast('Select the head piece with Move first.',3000);return;}
+ setAutoFace(!autoFace);
+};
+
+/* ---------- v0.9: project backup + look ---------- */
+function hash01(n){const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+function applyFx(c,f){
+ try{
+  const fx=S.fx;if(!fx)return;
+  const idx=Math.max(0,S.frames.indexOf(f));
+  c.save();
+  if(fx.night>0){c.globalCompositeOperation='multiply';c.globalAlpha=fx.night;c.fillStyle='rgb(70,90,170)';c.fillRect(0,0,W,H);}
+  if(fx.warm>0){c.globalCompositeOperation='multiply';c.globalAlpha=fx.warm;c.fillStyle='rgb(255,185,115)';c.fillRect(0,0,W,H);}
+  c.globalCompositeOperation='source-over';
+  if(fx.fog>0){
+   for(let i=0;i<6;i++){
+    const x=((hash01(i+1)*W+idx*(3+hash01(i+9)*5))%(W+500))-250,y=H*(.45+hash01(i+20)*.5),r=260+hash01(i+30)*200;
+    const g=c.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,'rgba(215,222,235,'+(fx.fog*.5)+')');g.addColorStop(1,'rgba(215,222,235,0)');
+    c.globalAlpha=1;c.fillStyle=g;c.fillRect(0,0,W,H);
+   }
+  }
+  if(fx.rain>0){
+   const n=Math.round(40+150*fx.rain);
+   c.globalAlpha=1;c.strokeStyle='rgba(200,215,235,'+(.25+.3*fx.rain)+')';c.lineWidth=1.6;c.lineCap='round';
+   c.beginPath();
+   for(let i=0;i<n;i++){
+    const sp=.6+hash01(i+7)*.8,x=hash01(i+1)*(W+160)-80+idx*sp*5,y=((hash01(i+50)*H+idx*55*sp)%(H+80))-40,len=18+hash01(i+3)*26;
+    c.moveTo(x,y);c.lineTo(x-len*.22,y+len);
+   }
+   c.stroke();
+  }
+  if(fx.flick>0){c.globalAlpha=fx.flick*.28*hash01(idx*3.7+1);c.fillStyle='#000';c.fillRect(0,0,W,H);}
+  if(fx.vig>0){
+   const g=c.createRadialGradient(W/2,H/2,H*.32,W/2,H/2,W*.62);
+   g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,'+(fx.vig*.8)+')');
+   c.globalAlpha=1;c.fillStyle=g;c.fillRect(0,0,W,H);
+  }
+  c.restore();
+ }catch(e){try{c.restore();}catch(_){}}
+}
+const FXMAP={rFxVig:'vig',rFxRain:'rain',rFxFog:'fog',rFxNight:'night',rFxWarm:'warm',rFxFlick:'flick'};
+function syncFx(){
+ for(const id in FXMAP){const el=$(id);if(el)el.value=Math.round(((S.fx&&S.fx[FXMAP[id]])||0)*100);}
+}
+for(const id in FXMAP){
+ const key=FXMAP[id];
+ $(id).oninput=e=>{S.fx=S.fx||{};S.fx[key]=(+e.target.value)/100;render();scheduleSave();};
+ $(id).onchange=()=>{changed(true);};
+}
+$('bFxReset').onclick=()=>{S.fx=null;syncFx();changed(true);toast('Look reset.',2000);};
+const _syncPanel0=syncPanel;
+syncPanel=function(){_syncPanel0();syncFx();};
+$('bProjExport').onclick=()=>{
+ try{
+  download(new Blob([JSON.stringify(serialize())],{type:'application/json'}),'teu-project-backup.json');
+  toast('Project backup saved to Downloads.',3500);
+ }catch(e){toast('Could not export. The project may be too big for memory.',4500);}
+};
+$('bProjImport').onclick=()=>{const i=$('projfile');i.value='';i.click();};
+$('projfile').onchange=async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ try{
+  const txt=await file.text(),d=JSON.parse(txt);
+  if(!d||!Array.isArray(d.frames)||!d.frames.length)throw new Error('bad');
+  const ok=await sheet('Replace this project?',[{label:'Yes, load the backup',value:'y',danger:true}],'Keep working','Your current project is saved as an auto-backup first.');
+  if(ok!=='y')return;
+  await idbPutKey('project-bak',JSON.stringify(serialize()));
+  await idbPut(txt);location.reload();
+ }catch(err){toast('That file is not a project backup.',3500);}
+};
+$('bProjRestore').onclick=async()=>{
+ if(playing)return;
+ const v=await sheet('Auto-backups',[{label:'Restore newest backup',value:'bak',primary:true},{label:'Restore older backup',value:'bak2'}],'Cancel','The current project is kept as the newest backup first.');
+ if(!v)return;
+ const key=v==='bak'?'project-bak':'project-bak2';
+ try{
+  const raw=await idbGetKey(key);
+  if(!raw){toast('No backup saved there yet.',3000);return;}
+  const cur=JSON.stringify(serialize());
+  await idbPutKey('project-bak',cur);
+  await idbPut(raw);location.reload();
+ }catch(e){toast('Could not restore that backup.',3500);}
+};
+setInterval(async()=>{
+ if(playing)return;
+ try{
+  const prev=await idbGetKey('project-bak');
+  if(prev)await idbPutKey('project-bak2',prev);
+  await idbPutKey('project-bak',JSON.stringify(serialize()));
+ }catch(e){}
+},600000);
 
 /* ---------- start ---------- */
 (async()=>{
