@@ -11,6 +11,8 @@
   window.__thanatosRadio = true;
 
   var MUSIC = [
+    ["The Raisin Royals — Wrinkle in Time (I've Been Dehydrated All My Life)", "music/raisin-royals/01-wrinkle-in-time.mp3", "Music — The Raisin Royals"],
+    ["The Raisin Royals — Vive Les Raisins Secs", "music/raisin-royals/02-vive-les-raisins-secs.mp3", "Music — The Raisin Royals"],
     ["The Peeling Dead — Rot From The Inside (Take 2)", "radio/peeling-dead-rot-from-the-inside-take2.mp3", "Music — The Peeling Dead"],
     ["Shattered Cycle — Tectonic Heartbeat", "radio/shattered-cycle-tectonic-heartbeat.mp3", "Music — Shattered Cycle"],
     ["Shattered Cycle — Hold Me As We Burn", "radio/shattered-cycle-hold-me-as-we-burn.mp3", "Music — Shattered Cycle"],
