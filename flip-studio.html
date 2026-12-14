@@ -81,7 +81,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
 <body>
 <div id="app">
   <header>
-    <div class="brand"><b>TEU Flip Studio</b><small>Thanatos Entertainment Universe · v1.5</small></div>
+    <div class="brand"><b>TEU Flip Studio</b><small>Thanatos Entertainment Universe · v1.6</small></div>
     <span id="saveState">Saved</span>
     <button id="bUndo">Undo</button>
     <button id="bPlay">Play</button>
@@ -103,6 +103,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
       <button data-t="face">Face</button>
       <button data-t="draw">Draw</button>
       <button data-t="look">Look</button>
+      <button data-t="clay">Clay</button>
 <button data-t="audio">Audio</button>
     </div>
     <div class="pan" data-for="move">
@@ -269,6 +270,25 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
       <div class="riglist" id="sceneList"></div>
       <p class="hint">Inserting makes working copies in the frame — moving or trimming them never touches the saved scene. Saving the same name again adds a new version; old versions stay insertable. Scenes survive New Project, like the rig library.</p>
     </div>
+    <div class="pan" data-for="clay">
+      <div class="row"><button id="bClayOn" class="pri">Clay mode: off</button><button id="bClayShowAll" class="on">Show all poses (edit)</button></div>
+      <p class="hint"><b>Clay mode (v1.6):</b> digital claymation, render-layer only — originals untouched. Turning it on sets playback to 12fps stop-motion stepping; camera, life and pose changes step instead of gliding, with a handmade jitter. Boiling fingerprint texture and exposure flicker crawl over the frame. Depth makes 2.5D miniature layers: far pieces drift less and blur, foreground pieces sweep past soft.</p>
+      <label class="rg"><span>Hold steps</span><input type="range" id="rClayHold" min="1" max="4" step="1" value="2"><span id="clayHoldVal" style="width:64px;text-align:right">on twos</span></label>
+      <label class="rg"><span>Jitter</span><input type="range" id="rClayJitter" min="0" max="100" value="35"></label>
+      <label class="rg"><span>Boiling texture</span><input type="range" id="rClayBoil" min="0" max="100" value="45"></label>
+      <label class="rg"><span>Exposure flicker</span><input type="range" id="rClayFlicker" min="0" max="100" value="25"></label>
+      <label class="rg"><span>Parallax</span><input type="range" id="rClayParallax" min="0" max="100" value="55"></label>
+      <label class="rg"><span>Depth blur</span><input type="range" id="rClayDepthBlur" min="0" max="100" value="50"></label>
+      <div class="row"><b>Selected piece depth</b></div>
+      <label class="rg"><span>Depth</span><input type="range" id="rClayDepth" min="-100" max="100" value="0"><span id="clayDepthVal" style="width:76px;text-align:right">hero</span></label>
+      <label class="rg"><span>Piece blur</span><input type="range" id="rClayPieceBlur" min="0" max="100" value="0"></label>
+      <p class="hint">Depth: left = far wall, middle = hero, right = foreground. Set it on a whole character or layer piece (children follow their root piece). Camera pan/zoom then moves each depth at its own rate. Piece blur adds extra softness on top of depth blur.</p>
+      <div class="row"><b>Replacement poses</b></div>
+      <div class="row"><button id="bPoseTag">Tag selected as next pose</button><button id="bPoseClear" class="danger">Clear pose tags</button></div>
+      <label class="rg"><span>Pose hold</span><input type="range" id="rClayPoseHold" min="1" max="12" step="1" value="2"></label>
+      <label class="rg"><span>Pose cycle</span><select id="selClayPoseMode"><option value="cycle">Cycle</option><option value="pingpong">Ping-pong</option></select></label>
+      <p class="hint" id="clayPoseHint">Replacement helper: put whole poses overlapping in one frame, select each pose in turn and tap Tag. During Play/export only one pose shows at a time, swapping on the clay step — no puppet pieces, no seams. Editing can show all poses so you can line them up.</p>
+    </div>
     <div class="pan" data-for="look">
 <label class="rg"><span>Vign.</span><input type="range" id="rFxVig" min="0" max="100" value="0"></label>
 <label class="rg"><span>Rain</span><input type="range" id="rFxRain" min="0" max="100" value="0"></label>
@@ -321,7 +341,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
 'use strict';
 const $=id=>document.getElementById(id);
 const W=960,H=540,PAPER='#fbfaf5';
-const S={fps:8,nextId:1,bgs:{},srcs:{},frames:[],cur:0,audio:null,smooth:null};
+const S={fps:8,nextId:1,bgs:{},srcs:{},frames:[],cur:0,audio:null,smooth:null,clay:null};
 const featherCache=new Map(),jointColorCache=new Map();
 let thumbsAll=false,lasso=null,anchorMode=null,patchGap=true,tool='move',sel=-1,color='#1b1a2e',brush=6,ebrush=12,tol=40,trimMode='wand',onion=true,playing=false,playIdx=0,timer=0,drag=null;
 const undoStack=[];
@@ -747,6 +767,107 @@ function breathAt(t,seed){
   return Math.sin(t*2*Math.PI/3.8+lifeHash(seed)*6.283);
 }
 /* v1.4 pure:end */
+
+/* ---------- v1.6 clay mode: digital claymation render layer ----------
+   Non-destructive: settings live in S.clay, depth/blur/pose tags are
+   optional sprite fields, and every effect is computed at render time.
+   Originals are only read; Clay off returns the exact v1.5 render. */
+/* v1.6 pure:start */
+const CLAY_DEFAULTS={enabled:false,holdSteps:2,jitter:.35,boil:.45,flicker:.25,parallax:.55,depthBlur:.5,poseHold:2,poseMode:'cycle',showAllPoses:true,prevFps:8};
+function claySettings(raw){
+  const d=CLAY_DEFAULTS,o=(raw&&typeof raw==='object')?raw:{};
+  const num=(v,lo,hi,def)=>Number.isFinite(+v)?clamp(+v,lo,hi):def;
+  return {enabled:!!o.enabled,
+    holdSteps:Math.round(num(o.holdSteps,1,4,d.holdSteps)),
+    jitter:num(o.jitter,0,1,d.jitter),boil:num(o.boil,0,1,d.boil),
+    flicker:num(o.flicker,0,1,d.flicker),parallax:num(o.parallax,0,1,d.parallax),
+    depthBlur:num(o.depthBlur,0,1,d.depthBlur),
+    poseHold:Math.round(num(o.poseHold,1,12,d.poseHold)),
+    poseMode:o.poseMode==='pingpong'?'pingpong':'cycle',
+    showAllPoses:o.showAllPoses!==false,
+    prevFps:[1,2,4,6,8,10,12,15,24].indexOf(+o.prevFps)>=0?+o.prevFps:d.prevFps};
+}
+const CLAY=()=>claySettings(S.clay);
+/* Stop-motion stepping: time is quantized to 12 steps/sec, then held
+   for holdSteps steps (2 = classic "on twos"). */
+function clayStepAt(posUnits,fps,cl){
+  const t=Math.max(0,(+posUnits||0)/Math.max(1,+fps||12));
+  return Math.floor(t*12/Math.max(1,cl.holdSteps||1));
+}
+function clayQuantizePos(posUnits,fps,cl){
+  if(!cl.enabled)return posUnits;
+  const stepSec=Math.max(1,cl.holdSteps||1)/12;
+  const t=Math.max(0,(+posUnits||0)/Math.max(1,+fps||12));
+  return Math.floor(t/stepSec)*stepSec*Math.max(1,+fps||12);
+}
+function clayJitter(seed,step,amount){
+  if(!(amount>0))return {x:0,y:0,r:0};
+  const a=amount*2.2;
+  return {x:(lifeHash(seed+step*17.31)*2-1)*a,
+          y:(lifeHash(seed+step*29.73+5)*2-1)*a*.8,
+          r:(lifeHash(seed+step*43.17+9)*2-1)*amount*.006};
+}
+function sanitizeDepth(v){return Number.isFinite(+v)?clamp(+v,-1,1):0;}
+function sanitizePieceBlur(v){return Number.isFinite(+v)?clamp(+v,0,1):0;}
+/* Parallax: hero depth 0 stays registered with the camera; far (-1)
+   drifts against the pan, foreground (+1) sweeps with it. Zoom adds
+   a radial push from frame center by depth. */
+function parallaxOffset(cam,depth,strength,sp){
+  const d=sanitizeDepth(depth),k=clamp(+strength||0,0,1);
+  if(!k||!d)return {x:0,y:0,scale:1};
+  const zoomPush=d*k*((cam&&cam.z?cam.z:1)-1)*.55;
+  return {x:(cam?cam.x:0)*d*k*.85+((sp?sp.x:W/2)-W/2)*zoomPush,
+          y:(cam?cam.y:0)*d*k*.85+((sp?sp.y:H/2)-H/2)*zoomPush,
+          scale:1+zoomPush};
+}
+function depthBlurPx(depth,strength,pieceBlur){
+  return clamp(Math.abs(sanitizeDepth(depth))*clamp(+strength||0,0,1)*9+sanitizePieceBlur(pieceBlur)*10,0,14);
+}
+function poseIndexAt(step,count,mode,poseHold){
+  const n=Math.max(1,Math.floor(+count)||1);if(n===1)return 0;
+  const k=Math.floor(Math.max(0,+step||0)/Math.max(1,Math.floor(+poseHold)||1));
+  if(mode==='pingpong'){const period=(n-1)*2,m=k%period;return m<n?m:period-m;}
+  return k%n;
+}
+/* v1.6 pure:end */
+let clayBoilCanvas=null,clayBoilStep=-1;
+function drawClayBoil(c,step,cl){
+  if(!cl.enabled)return;
+  if(cl.flicker>0){
+    const f=(lifeHash(step*7.13+2)-.5)*2*cl.flicker*.09;
+    c.save();c.globalAlpha=Math.abs(f);c.fillStyle=f>0?'#fff6e8':'#100c08';c.fillRect(0,0,W,H);c.restore();
+  }
+  if(!(cl.boil>0))return;
+  if(!clayBoilCanvas){clayBoilCanvas=mkCanvas(320,180,true);}
+  if(clayBoilStep!==step){
+    clayBoilStep=step;
+    const g=clayBoilCanvas.getContext('2d');g.clearRect(0,0,320,180);
+    for(let i=0;i<900;i++){
+      const x=lifeHash(step*131+i*3.7)*320,y=lifeHash(step*197+i*5.3)*180;
+      const light=lifeHash(i+step)>.5;
+      g.fillStyle=light?'rgba(255,248,235,.16)':'rgba(20,14,10,.16)';
+      g.beginPath();g.ellipse(x,y,1+lifeHash(i*7+step)*2.4,.7+lifeHash(i*11+step)*1.4,lifeHash(i*13)*3,0,7);g.fill();
+    }
+    g.lineWidth=.8;
+    for(let i=0;i<90;i++){ /* fingerprint-ish short arcs */
+      const x=lifeHash(step*271+i*9.1)*320,y=lifeHash(step*337+i*4.9)*180,r=2+lifeHash(i*17+step)*5;
+      g.strokeStyle=lifeHash(i+step*3)>.5?'rgba(255,248,235,.13)':'rgba(20,14,10,.13)';
+      g.beginPath();g.arc(x,y,r,lifeHash(i*19)*6.28,lifeHash(i*19)*6.28+1.6);g.stroke();
+    }
+  }
+  c.save();c.globalAlpha=cl.boil;c.globalCompositeOperation='overlay';
+  c.imageSmoothingEnabled=true;c.drawImage(clayBoilCanvas,0,0,W,H);c.restore();
+}
+function clayRootDepth(f,sp){
+  let cur=sp;const seen=new Set();
+  while(cur&&cur.parent&&!seen.has(cur.id)){seen.add(cur.id);const up=f.sprites.find(x=>x.id===cur.parent);if(!up)break;cur=up;}
+  return sanitizeDepth(cur&&cur.depth);
+}
+function clayRootBlur(f,sp){
+  let cur=sp;const seen=new Set();
+  while(cur&&cur.parent&&!seen.has(cur.id)){seen.add(cur.id);const up=f.sprites.find(x=>x.id===cur.parent);if(!up)break;cur=up;}
+  return sanitizePieceBlur(cur&&cur.clayBlur);
+}
 function frameStartUnits(idx){return frameStarts(S.frames).starts[idx]||0;}
 function totalUnits(){return frameStarts(S.frames).total;}
 function applyCam(c,cam){
@@ -1003,7 +1124,8 @@ function drawOverlapExtension(c,f,sp,sm){
   c.beginPath();c.arc(sp.x,sp.y,r,0,7);c.clip();
   c.globalAlpha*=.78;
   c.translate(sp.x-jb.childAxis.x*shift,sp.y-jb.childAxis.y*shift);
-  c.rotate(sp.r);c.scale(sp.flip?-sp.s:sp.s,sp.s);
+  c.rotate(sp.r+jit.r);c.scale((sp.flip?-sp.s:sp.s)*par.scale,sp.s*par.scale);
+  if(opts.blurPx>0){try{c.filter='blur('+opts.blurPx.toFixed(1)+'px)';}catch(e){}}
   c.drawImage(fe.img,-pvx(sp)-fe.pad,-pvy(sp)-fe.pad);
   c.restore();
 }
@@ -1077,7 +1199,8 @@ function drawSprite(c,sp,opts){
   const sm=SM(),fe=featheredSrc(sp,opts.ghost||!sm.enabled?0:sm.feather);
   c.save();
   if(opts.alpha!=null)c.globalAlpha*=opts.alpha;
-  c.translate(sp.x,sp.y+(opts.offsetY||0));
+  const jit=opts.jitter||{x:0,y:0,r:0},par=opts.parallax||{x:0,y:0,scale:1};
+  c.translate(sp.x+par.x+jit.x,sp.y+(opts.offsetY||0)+par.y+jit.y);
   if(!opts.ghost&&sm.enabled&&sm.squash>0&&opts.motion){
     const k=squashAmount(opts.motion,sm);
     if(k>.002){
@@ -1095,16 +1218,27 @@ function drawSprite(c,sp,opts){
   else c.drawImage(fe.img,-pvx(sp)-fe.pad,-pvy(sp)-fe.pad);
   c.shadowColor='rgba(0,0,0,0)';c.shadowBlur=0;c.shadowOffsetX=0;c.shadowOffsetY=0;
   if(!opts.noFace)drawFaceRig(c,sp);
+  try{c.filter='none';}catch(e){}
   c.restore();
 }
 function drawFrame(c,f,opts){
   opts=opts||{};
-  const sm=SM(),idx=S.frames.indexOf(f);
-  const pos=opts.posUnits!=null?opts.posUnits:(idx>=0?frameStartUnits(idx):0);
+  const sm=SM(),idx=S.frames.indexOf(f),cl=CLAY();
+  const rawPos=opts.posUnits!=null?opts.posUnits:(idx>=0?frameStartUnits(idx):0);
+  const pos=cl.enabled&&opts.clayActive?clayQuantizePos(rawPos,S.fps,cl):rawPos;
+  const clayStep=clayStepAt(pos,S.fps,cl);
   const cam=camAt(S.frames,pos,sm.ease);
   c.fillStyle=PAPER;c.fillRect(0,0,W,H);
   c.save();applyCam(c,cam);
-  if(f.bg&&S.bgs[f.bg])c.drawImage(S.bgs[f.bg],0,0);
+  if(f.bg&&S.bgs[f.bg]){
+    if(cl.enabled&&(cl.parallax>0||cl.depthBlur>0)){
+      const bp=parallaxOffset(cam,-1,cl.parallax,{x:W/2,y:H/2}),bs=1.1*Math.max(1,bp.scale);
+      c.save();const bb=depthBlurPx(-1,cl.depthBlur,0);
+      if(bb>0){try{c.filter='blur('+bb.toFixed(1)+'px)';}catch(e){}}
+      c.drawImage(S.bgs[f.bg],W/2-(W*bs)/2+bp.x,H/2-(H*bs)/2+bp.y,W*bs,H*bs);
+      try{c.filter='none';}catch(e){}c.restore();
+    }else c.drawImage(S.bgs[f.bg],0,0);
+  }
   if(sm.enabled&&sm.blur>0&&idx>0){
     for(const back of [2,1]){
       const pf=S.frames[idx-back];if(!pf)continue;
@@ -1118,7 +1252,8 @@ function drawFrame(c,f,opts){
   }
   /* v1.4 idle breathing: the face rig's body subtree rises/falls a
      whisper during Play/export. Render offset only, never baked. */
-  const lifeT=opts.lifeT!=null?opts.lifeT:(lifeClock.active?lifeClock.t:null);
+  let lifeT=opts.lifeT!=null?opts.lifeT:(lifeClock.active?lifeClock.t:null);
+  if(cl.enabled&&opts.clayActive&&lifeT!=null)lifeT=Math.floor(lifeT*12/Math.max(1,cl.holdSteps))*Math.max(1,cl.holdSteps)/12;
   const breathOff={};
   if(lifeT!=null){
     for(const sp of f.sprites){
@@ -1131,11 +1266,31 @@ function drawFrame(c,f,opts){
       [target].concat(descendants(f,target)).forEach(p=>{breathOff[p.id]=dy;});
     }
   }
-  for(const sp of f.sprites){drawUnderpaint(c,f,sp,sm);drawOverlapExtension(c,f,sp,sm);drawSprite(c,sp,{motion:spriteMotion(f,sp),frame:f,offsetY:breathOff[sp.id]||0});}
-  for(const sp of f.sprites)drawJointDisc(c,f,sp,sm);
-  for(const sp of f.sprites)drawFoldShadow(c,f,sp,sm);
+  const poseGroups={};
+  if(cl.enabled&&opts.clayActive&&!opts.showAllPoses){
+    for(const sp of f.sprites)if(sp.poseGroup!=null&&Number.isFinite(+sp.poseIndex)){
+      const g=String(sp.poseGroup);poseGroups[g]=Math.max(poseGroups[g]||0,Math.floor(+sp.poseIndex)+1);
+    }
+  }
+  const poseVisible=sp=>{
+    if(!Object.keys(poseGroups).length||sp.poseGroup==null||!Number.isFinite(+sp.poseIndex))return true;
+    const n=poseGroups[String(sp.poseGroup)]||1;
+    return Math.floor(+sp.poseIndex)===poseIndexAt(clayStep,n,cl.poseMode,cl.poseHold);
+  };
+  for(const sp of f.sprites){
+    if(!poseVisible(sp))continue;
+    drawUnderpaint(c,f,sp,sm);drawOverlapExtension(c,f,sp,sm);
+    const dep=cl.enabled?clayRootDepth(f,sp):0;
+    drawSprite(c,sp,{motion:spriteMotion(f,sp),frame:f,offsetY:breathOff[sp.id]||0,
+      parallax:cl.enabled?parallaxOffset(cam,dep,cl.parallax,sp):null,
+      blurPx:cl.enabled?depthBlurPx(dep,cl.depthBlur,clayRootBlur(f,sp)):0,
+      jitter:cl.enabled&&opts.clayActive?clayJitter(seedOf(sp.id),clayStep,cl.jitter):null});
+  }
+  for(const sp of f.sprites)if(poseVisible(sp))drawJointDisc(c,f,sp,sm);
+  for(const sp of f.sprites)if(poseVisible(sp))drawFoldShadow(c,f,sp,sm);
   if(f.ink)c.drawImage(f.ink,0,0);
   c.restore();
+  if(cl.enabled)drawClayBoil(c,clayStep,cl);
   applyFx(c,f);
 }
 const gcv=mkCanvas(W,H);
@@ -1168,7 +1323,7 @@ function paint(){
   const idx=playing?playIdx:S.cur,f=S.frames[idx];if(!f)return;
   const pos=playing?playPosUnits:frameStartUnits(idx);
   const cam=camAt(S.frames,pos,SM().ease);
-  drawFrame(ctx,f,{posUnits:pos});
+  drawFrame(ctx,f,{posUnits:pos,clayActive:playing,showAllPoses:!playing&&CLAY().showAllPoses});
   if(!playing){
     if(onion&&idx>0)ghost(S.frames[idx-1],cam);
     if(!f.bg&&!f.sprites.length&&!f.ink){
@@ -1897,7 +2052,7 @@ function playLoop(ts){
   }else{
     posSec=elapsed%totalSec;
   }
-  playPosUnits=posSec*S.fps;
+  playPosUnits=clayQuantizePos(posSec*S.fps,S.fps,CLAY());
   playIdx=frameAtPosIn(S.frames,playPosUnits);
   lifeClock.active=true;lifeClock.t=elapsed;
   if(audioMode){
@@ -1956,13 +2111,13 @@ const toPng=c=>new Promise(r=>c.toBlob(r,'image/png'));
 let exporting=false;
 async function exportOne(){
   if(exporting)return;exporting=true;
-  try{const ex=mkCanvas(W,H);drawFrame(ex.getContext('2d'),curF());const b=await toPng(ex);if(!b)throw new Error('png');download(b,'frame_'+pad(S.cur+1)+'.png');toast('Saved frame '+(S.cur+1)+' to Downloads');}catch(e){toast('Could not save that frame on this device.',4000);}finally{exporting=false;}
+  try{const ex=mkCanvas(W,H);drawFrame(ex.getContext('2d'),curF(),{clayActive:true});const b=await toPng(ex);if(!b)throw new Error('png');download(b,'frame_'+pad(S.cur+1)+'.png');toast('Saved frame '+(S.cur+1)+' to Downloads');}catch(e){toast('Could not save that frame on this device.',4000);}finally{exporting=false;}
 }
 async function exportZip(){
   if(exporting)return;exporting=true;
   try{const ex=mkCanvas(W,H),g=ex.getContext('2d'),files=[];
   for(let i=0;i<S.frames.length;i++){
-    toast('Packing frame '+(i+1)+' of '+S.frames.length,60000);drawFrame(g,S.frames[i]);
+    toast('Packing frame '+(i+1)+' of '+S.frames.length,60000);drawFrame(g,S.frames[i],{posUnits:frameStartUnits(i),clayActive:true});
     const b=await toPng(ex);if(!b)throw new Error('png');files.push({name:'frame_'+pad(i+1)+'.png',data:new Uint8Array(await b.arrayBuffer())});
   }
   download(makeZip(files),'flip-frames.zip');toast('Saved flip-frames.zip to Downloads');}catch(e){toast('Could not pack the frames on this device.',4000);}finally{exporting=false;}
@@ -1977,7 +2132,7 @@ async function exportVideo(){
 }
 async function exportVideoInner(){
   if(!window.MediaRecorder){toast('This browser cannot make video. Use the ZIP of frames instead.',3500);return;}
-  const ex=mkCanvas(W,H),g=ex.getContext('2d');drawFrame(g,S.frames[0],{posUnits:0,lifeT:0});
+  const ex=mkCanvas(W,H),g=ex.getContext('2d');drawFrame(g,S.frames[0],{posUnits:0,lifeT:0,clayActive:true});
   const vStream=ex.captureStream(30);
   let stream=vStream,actx=null,asrc=null,withAudio=false;
   if(S.audio){
@@ -2019,12 +2174,12 @@ async function exportVideoInner(){
   const totalSec=Math.max(.001,totalUnits()/S.fps),steps=Math.max(1,Math.ceil(totalSec*30));
   const t0=performance.now();
   for(let k=0;k<steps;k++){
-    const t=k/30,pos=Math.min(t*S.fps,Math.max(0,totalUnits()-1e-6));
+    const t=k/30,pos=clayQuantizePos(Math.min(t*S.fps,Math.max(0,totalUnits()-1e-6)),S.fps,CLAY());
     const idx=frameAtPosIn(S.frames,pos);
     lifeClock.active=true;lifeClock.t=t;
     if(exprTimeline)sampleAudioFace(t-Math.max(eoff,0)+Math.max(-eoff,0));
     else audioFace.active=false;
-    drawFrame(g,S.frames[idx],{posUnits:pos,lifeT:t});
+    drawFrame(g,S.frames[idx],{posUnits:pos,lifeT:t,clayActive:true});
     await sleep(Math.max(0,t0+(k+1)*1000/30-performance.now()));
   }
   audioFace.active=false;lifeClock.active=false;render();
@@ -2067,7 +2222,7 @@ function serialize(){
     return {bg:f.bg,sprites:f.sprites,ink:f.ink?urlOf(f.ink):null,cam:sanitizeCam(f.cam),hold:holdOf(f)};
   });
   const audio=S.audio?{name:S.audio.name,url:S.audio.url,duration:S.audio.duration,offset:S.audio.offset||0,volume:S.audio.volume==null?1:S.audio.volume,muted:!!S.audio.muted}:null;
-  return {v:2,fps:S.fps,nextId:S.nextId,cur:S.cur,bgs,srcs,frames,audio,fx:S.fx||null,smooth:smoothSettings(S.smooth)};
+  return {v:2,fps:S.fps,nextId:S.nextId,cur:S.cur,bgs,srcs,frames,audio,fx:S.fx||null,smooth:smoothSettings(S.smooth),clay:claySettings(S.clay)};
 }
 let saveT=0;
 function scheduleSave(){$('saveState').textContent='Unsaved';clearTimeout(saveT);saveT=setTimeout(saveNow,1800);}
@@ -2089,11 +2244,11 @@ async function load(){
       ns.frames.push({bg:f.bg&&ns.bgs[f.bg]?f.bg:null,sprites:Array.isArray(f.sprites)?f.sprites.filter(sp=>sp&&ns.srcs[sp.src]&&[sp.x,sp.y,sp.s,sp.r].every(n=>Number.isFinite(+n))&&sp.s>0):[],ink,cam:sanitizeCam(f.cam),hold:sanitizeHold(f.hold)});
     }
     if(!ns.frames.length)return false;
-    ns.frames.forEach(fr=>fr.sprites.forEach(sp=>{if(!sp.id)sp.id='p'+(ns.nextId++);if(sp.parent===undefined)sp.parent=null;const c=ns.srcs[sp.src];if(c&&sp.px==null){sp.px=c.width/2;sp.py=c.height/2;}}));
+    ns.frames.forEach(fr=>fr.sprites.forEach(sp=>{sp.depth=sanitizeDepth(sp.depth);sp.clayBlur=sanitizePieceBlur(sp.clayBlur);if(sp.poseGroup!=null&&(typeof sp.poseGroup!=='string'||!Number.isFinite(+sp.poseIndex))){delete sp.poseGroup;delete sp.poseIndex;}if(!sp.id)sp.id='p'+(ns.nextId++);if(sp.parent===undefined)sp.parent=null;const c=ns.srcs[sp.src];if(c&&sp.px==null){sp.px=c.width/2;sp.py=c.height/2;}}));
     if(d.audio&&typeof d.audio.url==='string'&&d.audio.url.indexOf('data:')===0){
       ns.audio={name:d.audio.name||'audio',url:d.audio.url,duration:d.audio.duration==null?null:d.audio.duration,offset:clamp(+d.audio.offset||0,-5,5),volume:d.audio.volume==null?1:clamp(+d.audio.volume,0,1),muted:!!d.audio.muted};
     }
-    ns.fx=null;if(d.fx&&typeof d.fx==='object'){ns.fx={};['vig','rain','fog','night','warm','flick'].forEach(k=>{ns.fx[k]=clamp(+d.fx[k]||0,0,1);});}ns.smooth=smoothSettings(d.smooth);ns.cur=clamp(Math.floor(+d.cur)||0,0,ns.frames.length-1);Object.keys(ns.bgs).concat(Object.keys(ns.srcs)).forEach(id=>{const m=/^(\d+)$/.exec(id);if(m)ns.nextId=Math.max(ns.nextId,+m[1]+1);});ns.frames.forEach(fr=>fr.sprites.forEach(sp=>{const m=/^p(\d+)$/.exec(sp.id||'');if(m)ns.nextId=Math.max(ns.nextId,+m[1]+1);}));Object.assign(S,ns);return true;
+    ns.fx=null;if(d.fx&&typeof d.fx==='object'){ns.fx={};['vig','rain','fog','night','warm','flick'].forEach(k=>{ns.fx[k]=clamp(+d.fx[k]||0,0,1);});}ns.smooth=smoothSettings(d.smooth);ns.clay=claySettings(d.clay);ns.cur=clamp(Math.floor(+d.cur)||0,0,ns.frames.length-1);Object.keys(ns.bgs).concat(Object.keys(ns.srcs)).forEach(id=>{const m=/^(\d+)$/.exec(id);if(m)ns.nextId=Math.max(ns.nextId,+m[1]+1);});ns.frames.forEach(fr=>fr.sprites.forEach(sp=>{const m=/^p(\d+)$/.exec(sp.id||'');if(m)ns.nextId=Math.max(ns.nextId,+m[1]+1);}));Object.assign(S,ns);return true;
   }catch(e){return false;}
 }
 
@@ -3030,6 +3185,85 @@ $('selMouthShape').onchange=e=>{
 });
 const _syncPanelV14=syncPanel;
 syncPanel=function(){_syncPanelV14();syncV14Panel();};
+
+
+/* ---------- v1.6 clay panel ---------- */
+const CLAY_SLIDERS={rClayJitter:'jitter',rClayBoil:'boil',rClayFlicker:'flicker',rClayParallax:'parallax',rClayDepthBlur:'depthBlur'};
+function syncClayPanel(){
+  const cl=CLAY();S.clay=cl;
+  const on=$('bClayOn');if(on){on.textContent='Clay mode: '+(cl.enabled?'on · 12fps':'off');on.classList.toggle('on',cl.enabled);}
+  const sa=$('bClayShowAll');if(sa){sa.textContent='Show all poses (edit): '+(cl.showAllPoses?'on':'off');sa.classList.toggle('on',cl.showAllPoses);}
+  for(const id in CLAY_SLIDERS){const el=$(id);if(el)el.value=Math.round(cl[CLAY_SLIDERS[id]]*100);}
+  if($('rClayHold'))$('rClayHold').value=cl.holdSteps;
+  if($('clayHoldVal'))$('clayHoldVal').textContent=cl.holdSteps===1?'every step':cl.holdSteps===2?'on twos':'hold ×'+cl.holdSteps;
+  if($('rClayPoseHold'))$('rClayPoseHold').value=cl.poseHold;
+  if($('selClayPoseMode'))$('selClayPoseMode').value=cl.poseMode;
+  const f=curF(),sp=f&&f.sprites[sel];
+  const dep=sp?clayRootDepth(f,sp):0;
+  if($('rClayDepth'))$('rClayDepth').value=Math.round(dep*100);
+  if($('clayDepthVal'))$('clayDepthVal').textContent=!sp?'no piece':dep<-.33?'far':dep>.33?'foreground':'hero';
+  if($('rClayPieceBlur'))$('rClayPieceBlur').value=Math.round((sp?clayRootBlur(f,sp):0)*100);
+  const tagged=f?f.sprites.filter(x=>x.poseGroup!=null):[];
+  const poses=new Set(tagged.map(x=>String(x.poseGroup)+':'+x.poseIndex)).size;
+  if($('clayPoseHint'))$('clayPoseHint').textContent=poses
+    ?('Replacement poses tagged in this frame: '+poses+' pose(s). Play/export shows one at a time, swapping every '+cl.poseHold+' clay step(s). Editing '+(cl.showAllPoses?'shows all poses for lining up.':'shows the active pose.'))
+    :'Replacement helper: put whole poses overlapping in one frame, select each pose in turn and tap Tag. During Play/export only one pose shows at a time, swapping on the clay step — no puppet pieces, no seams.';
+}
+$('bClayOn').onclick=()=>{
+  S.clay=CLAY();
+  if(!S.clay.enabled){S.clay.prevFps=S.fps;S.clay.enabled=true;S.fps=12;if($('fps'))$('fps').value='12';}
+  else{S.clay.enabled=false;S.fps=S.clay.prevFps||8;if($('fps'))$('fps').value=String(S.fps);}
+  syncClayPanel();changed(true);
+  toast(S.clay.enabled?'Clay mode on — 12fps stop-motion stepping, boiling texture, 2.5D depth.':'Clay mode off — exact original render.',3500);
+};
+$('bClayShowAll').onclick=()=>{S.clay=CLAY();S.clay.showAllPoses=!S.clay.showAllPoses;syncClayPanel();changed(true);};
+for(const id in CLAY_SLIDERS){
+  const key=CLAY_SLIDERS[id];
+  $(id).oninput=e=>{S.clay=CLAY();S.clay[key]=(+e.target.value)/100;render();scheduleSave();};
+  $(id).onchange=()=>changed(true);
+}
+$('rClayHold').oninput=e=>{S.clay=CLAY();S.clay.holdSteps=Math.round(+e.target.value);syncClayPanel();render();scheduleSave();};
+$('rClayHold').onchange=()=>changed(true);
+$('rClayPoseHold').oninput=e=>{S.clay=CLAY();S.clay.poseHold=Math.round(+e.target.value);syncClayPanel();render();scheduleSave();};
+$('rClayPoseHold').onchange=()=>changed(true);
+$('selClayPoseMode').onchange=e=>{S.clay=CLAY();S.clay.poseMode=e.target.value;syncClayPanel();changed(true);};
+function clayRootSprite(){
+  const f=curF(),sp=f&&f.sprites[sel];if(!sp)return null;
+  let cur=sp;const seen=new Set();
+  while(cur.parent&&!seen.has(cur.id)){seen.add(cur.id);const up=f.sprites.find(x=>x.id===cur.parent);if(!up)break;cur=up;}
+  return cur;
+}
+$('rClayDepth').oninput=e=>{
+  const root=clayRootSprite();if(!root){toast('Select a piece with Move first.');return;}
+  root.depth=sanitizeDepth((+e.target.value)/100);syncClayPanel();render();scheduleSave();
+};
+$('rClayDepth').onchange=()=>changed(true);
+$('rClayPieceBlur').oninput=e=>{
+  const root=clayRootSprite();if(!root){toast('Select a piece with Move first.');return;}
+  root.clayBlur=sanitizePieceBlur((+e.target.value)/100);render();scheduleSave();
+};
+$('rClayPieceBlur').onchange=()=>changed(true);
+$('bPoseTag').onclick=()=>{
+  const f=curF(),root=clayRootSprite();
+  if(!root){toast('Select a whole pose with Move first.');return;}
+  if(root.poseGroup!=null){toast('That pose is already tagged as pose '+(Math.floor(+root.poseIndex)+1)+'.');return;}
+  const snap=snapSprites(f);pushUndo(()=>{f.sprites=snap;});
+  const group='pose-main';
+  const existing=f.sprites.filter(x=>x.poseGroup===group&&Number.isFinite(+x.poseIndex));
+  const next=existing.length?Math.max.apply(null,existing.map(x=>Math.floor(+x.poseIndex)))+1:0;
+  [root].concat(descendants(f,root)).forEach(p=>{p.poseGroup=group;p.poseIndex=next;});
+  if(!CLAY().enabled){S.clay=CLAY();S.clay.enabled=true;S.clay.prevFps=S.fps;S.fps=12;if($('fps'))$('fps').value='12';}
+  syncClayPanel();changed(true);
+  toast('Tagged as pose '+(next+1)+'. Select the next whole pose and tag it too.',3500);
+};
+$('bPoseClear').onclick=()=>{
+  const f=curF();if(!f)return;
+  const snap=snapSprites(f);pushUndo(()=>{f.sprites=snap;});
+  f.sprites.forEach(p=>{delete p.poseGroup;delete p.poseIndex;});
+  syncClayPanel();changed(true);toast('Pose tags cleared in this frame.',2500);
+};
+const _syncPanelClay=syncPanel;
+syncPanel=function(){_syncPanelClay();syncClayPanel();};
 
 /* ---------- start ---------- */
 (async()=>{
