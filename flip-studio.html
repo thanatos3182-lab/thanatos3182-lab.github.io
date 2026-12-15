@@ -76,12 +76,16 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
   header{padding-top:4px;padding-bottom:4px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.pan input[type=text],.pan input[type=number]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px;min-width:0}
+.pan select{min-width:0}
+#pipeShotList,#pipeTrackList,#pipeClipList,#pipeAssetList,#pipeQueueList{max-height:38dvh}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <div class="brand"><b>TEU Flip Studio</b><small>Thanatos Entertainment Universe · v1.7 Smooth Clay + Little Fred</small></div>
+    <div class="brand"><b>TEU Flip Studio</b><small>Thanatos Entertainment Universe · v1.8.1 Production Pipeline · Talk, Beats + Smooth Clay</small></div>
     <span id="saveState">Saved</span>
     <button id="bUndo">Undo</button>
     <button id="bPlay">Play</button>
@@ -105,6 +109,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
       <button data-t="look">Look</button>
       <button data-t="clay">Clay</button>
 <button data-t="audio">Audio</button>
+<button data-t="film">Film</button>
     </div>
     <div class="pan" data-for="move">
       <div class="row">
@@ -272,7 +277,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
     </div>
     <div class="pan" data-for="clay">
       <div class="row"><button id="bClayOn" class="pri">Clay mode: off</button><button id="bClayShowAll" class="on">Show all poses (edit)</button></div>
-      <p class="hint"><b>Clay mode (v1.7 Smooth Clay + Little Fred):</b> one-tap Add Little Fred (13 tagged poses) below, plus auto in-betweens morph between tagged poses with feet/head registration, easing and landing squash — any character, same poses. Plus: digital claymation, render-layer only — originals untouched. Turning it on sets playback to 12fps stop-motion stepping; camera, life and pose changes step instead of gliding, with a handmade jitter. Boiling fingerprint texture and exposure flicker crawl over the frame. Depth makes 2.5D miniature layers: far pieces drift less and blur, foreground pieces sweep past soft.</p>
+      <p class="hint"><b>Clay mode (v1.8.1 Production Pipeline · Talk, Beats + Smooth Clay):</b> one-tap Add Little Fred (13 tagged poses) below, plus auto in-betweens morph between tagged poses with feet/head registration, easing and landing squash — any character, same poses. Plus: digital claymation, render-layer only — originals untouched. Turning it on sets playback to 12fps stop-motion stepping; camera, life and pose changes step instead of gliding, with a handmade jitter. Boiling fingerprint texture and exposure flicker crawl over the frame. Depth makes 2.5D miniature layers: far pieces drift less and blur, foreground pieces sweep past soft.</p>
       <label class="rg"><span>Hold steps</span><input type="range" id="rClayHold" min="1" max="4" step="1" value="2"><span id="clayHoldVal" style="width:64px;text-align:right">on twos</span></label>
       <label class="rg"><span>Jitter</span><input type="range" id="rClayJitter" min="0" max="100" value="35"></label>
       <label class="rg"><span>Boiling texture</span><input type="range" id="rClayBoil" min="0" max="100" value="45"></label>
@@ -295,6 +300,19 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
       <label class="rg"><span>Morph</span><input type="range" id="rSmoothMorph" min="0" max="100" value="55"></label>
       <label class="rg"><span>Landing squash</span><input type="range" id="rSmoothSquash" min="0" max="100" value="45"></label>
       <p class="hint">Smooth Clay auto-generates in-between frames between tagged poses: eased crossfade + strip morph, feet/head anchors registered so the character stays planted, squash on landing, cycle wrap smoothed too. In-betweens 0 = old hard swap. Works for any tagged character — little Fred, cast, bands.</p>
+      <div class="row"><b>Talk &amp; beats (v1.8.1)</b><button id="bClayTalk" class="on">Lip sync: on</button></div>
+      <p class="hint">Mark each pose once: select it, tap a Mark button, then tap that spot on the character. Anchors are saved with the pose in the project and in Library/Scene exports. The original baked mouth is warped in place from the audio — no mouth drawn over the mouth, so it cannot drift. Mark eyes for blink zones, feet/head for registration, and an instrument zone (drum, guitar, mic) for beat hits.</p>
+      <div class="row"><button data-claymark="mouth">Mark mouth</button><button data-claymark="eyeL">Mark left eye</button><button data-claymark="eyeR">Mark right eye</button></div>
+      <div class="row"><button data-claymark="feet">Mark feet</button><button data-claymark="head">Mark head</button><button data-claymark="instrument">Mark instrument</button></div>
+      <div class="row"><select id="selInstrumentKind" aria-label="Instrument kind"><option value="drum">Drum hit</option><option value="guitar">Guitar strum</option><option value="mic">Mic sway</option><option value="keys">Keys bounce</option></select><button id="bClayAnchorClear" class="danger">Clear marks</button></div>
+      <p class="hint" id="clayAnchorHint">No clay marks on the selected pose yet.</p>
+      <div class="row"><button id="bClayBlink" class="on">Blink zones: on</button><button id="bClayBeatAct" class="on">Beat actions: on</button></div>
+      <label class="rg"><span>Mouth strength</span><input type="range" id="rMouthStrength" min="0" max="150" value="85"></label>
+      <label class="rg"><span>Mouth size</span><input type="range" id="rMouthSize" min="40" max="220" value="100"></label>
+      <label class="rg"><span>Pose warp</span><input type="range" id="rPoseWarp" min="0" max="150" value="80"></label>
+      <label class="rg"><span>Beat sensitivity</span><input type="range" id="rBeatSens" min="0" max="100" value="55"></label>
+      <div class="row"><button id="bLayerKey">Set layer key</button><button id="bLayerKeyClear">Clear layer key</button><button id="bExport12" class="on">Export 12fps: on</button></div>
+      <p class="hint">Layer keys save this piece's depth + blur on this frame and ease to the next layer key during Play/export (camera keys live in Motion). Export 12fps records clay video at a true 12 frames a second, on twos with Hold steps 2.</p>
       <p class="hint" id="clayPoseHint">Replacement helper: put whole poses overlapping in one frame, select each pose in turn and tap Tag. During Play/export only one pose shows at a time, swapping on the clay step — no puppet pieces, no seams. Editing can show all poses so you can line them up.</p>
     </div>
     <div class="pan" data-for="look">
@@ -307,13 +325,130 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
 <div class="row"><button id="bFxReset" class="danger">Reset look</button></div>
 <p class="hint">Look is a mood layer over the whole project: it shows while you work, in Play, and in exports. Rain and fog drift frame by frame. Everything is 0 (off) until you slide it.</p>
 </div>
+    <div class="pan" data-for="film">
+      <div class="row"><b>Production pipeline (v1.8.1)</b><span id="pipeSaveState" class="hint"></span></div>
+      <p class="hint">Project → scenes → shots → frames. Characters, sets and props stay versioned in the library; dialogue tracks drive only their own character's mouth. Build shots once, assemble the film here.</p>
+      <label class="rg"><span>Project</span><input type="text" id="pipeProjectTitle" maxlength="80" style="flex:1"></label>
+      <label class="rg"><span>Episode</span><input type="text" id="pipeEpisode" maxlength="80" style="flex:1"></label>
+      <p class="hint" id="pipeSummary"></p>
+
+      <div class="row"><b>Scenes &amp; shots</b></div>
+      <div class="riglist" id="pipeShotList"></div>
+      <div class="row">
+        <button id="pipeAddScene">Add scene</button>
+        <button id="pipeSplitShot" class="pri">Split shot here</button>
+        <button id="pipeMergeShot">Merge next</button>
+      </div>
+      <div class="row">
+        <button id="pipeRenameShot">Rename shot</button>
+        <button id="pipeShotUp">Shot ↑</button>
+        <button id="pipeShotDown">Shot ↓</button>
+        <button id="pipeDupShot">Duplicate shot</button>
+        <button id="pipeDelShot" class="danger">Delete shot</button>
+      </div>
+      <label class="rg"><span>Status</span><select id="pipeShotStatus" style="flex:1"><option value="storyboard">Storyboard</option><option value="animating">Animating</option><option value="review">Review</option><option value="approved">Approved</option><option value="final">Final</option></select></label>
+      <label class="rg"><span>Scene</span><select id="pipeShotScene" style="flex:1"></select></label>
+      <label class="rg"><span>Transition</span><select id="pipeTransition" style="flex:1"><option value="cut">Cut</option><option value="fade">Fade to black</option><option value="dip">Dip / dissolve</option><option value="white">Flash white</option></select></label>
+      <label class="rg"><span>Trans. sec</span><input type="range" id="pipeTransitionSec" min="0" max="2" step="0.1" value="0.4"></label>
+      <div class="row"><button id="pipeAddMarker">Add marker here</button><button id="pipeShotNote">Shot note</button></div>
+      <p class="hint" id="pipeMarkerInfo"></p>
+
+      <div class="row"><b>Dialogue &amp; audio tracks</b></div>
+      <div class="riglist" id="pipeTrackList"></div>
+      <div class="row">
+        <button id="pipeAddDialogue" class="pri">Add dialogue track</button>
+        <button id="pipeAddMusic">Music</button>
+        <button id="pipeAddSfx">SFX</button>
+        <button id="pipeAddAmbience">Ambience</button>
+      </div>
+      <div class="row">
+        <button id="pipeAssignCharacter">Assign selected character</button>
+        <button id="pipeImportClip" class="pri">Import clip to track</button>
+        <button id="pipeDeleteTrack" class="danger">Delete track</button>
+      </div>
+      <div class="riglist" id="pipeClipList"></div>
+      <label class="rg"><span>Clip start</span><input type="number" id="pipeClipStart" min="0" step="0.1" style="flex:1"></label>
+      <label class="rg"><span>Trim in</span><input type="number" id="pipeClipTrimIn" min="0" step="0.1" style="flex:1"></label>
+      <label class="rg"><span>Trim out</span><input type="number" id="pipeClipTrimOut" min="0" step="0.1" style="flex:1"></label>
+      <label class="rg"><span>Clip vol</span><input type="range" id="pipeClipVol" min="0" max="150" value="100"></label>
+      <label class="rg"><span>Fade in</span><input type="range" id="pipeClipFadeIn" min="0" max="3" step="0.1" value="0"></label>
+      <label class="rg"><span>Fade out</span><input type="range" id="pipeClipFadeOut" min="0" max="3" step="0.1" value="0"></label>
+      <div class="row">
+        <button id="pipeClipEarlier">Clip −0.5s</button>
+        <button id="pipeClipLater">Clip +0.5s</button>
+        <button id="pipeClipCaption">Caption text</button>
+        <button id="pipeSplitClip">Split clip here</button>
+        <button id="pipeDupClip">Duplicate clip</button>
+        <button id="pipeDelClip" class="danger">Delete clip</button>
+      </div>
+      <p class="hint">Dialogue is measured from the actual clip. Only sprites assigned to that character warp their original mouth; music/SFX can still drive beat actions. Legacy single Audio track remains available and can be included in the film mix.</p>
+
+      <div class="row"><b>Asset library</b></div>
+      <label class="rg"><span>Show</span><select id="pipeAssetFilter" style="flex:1"><option value="all">All assets</option><option value="character">Characters</option><option value="set">Sets</option><option value="prop">Props</option><option value="approved">Approved only</option></select></label>
+      <div class="riglist" id="pipeAssetList"></div>
+      <div class="row">
+        <button id="pipeSaveCharacter">Save selected character</button>
+        <button id="pipeSaveProp">Save selected prop</button>
+        <button id="pipeSaveSet">Save frame as set</button>
+      </div>
+      <p class="hint">Every save is a new version; old versions stay insertable and episodes keep the version they used. Approve/tag/pin exact versions to shots for production lock.</p>
+
+      <div class="row"><b>Film assembly</b></div>
+      <label class="rg"><span>Title</span><input type="text" id="pipeFilmTitle" maxlength="90" style="flex:1"></label>
+      <label class="rg"><span>Subtitle</span><input type="text" id="pipeFilmSubtitle" maxlength="120" style="flex:1"></label>
+      <label class="rg"><span>Credits</span><input type="text" id="pipeFilmCredits" maxlength="240" style="flex:1"></label>
+      <label class="rg"><span>Title sec</span><input type="range" id="pipeTitleSec" min="0" max="6" step="0.5" value="2"></label>
+      <label class="rg"><span>Credit sec</span><input type="range" id="pipeCreditsSec" min="0" max="8" step="0.5" value="3"></label>
+      <div class="row">
+        <button id="pipeCaptions" class="on">Captions: on</button>
+        <button id="pipeLegacyAudio" class="on">Legacy audio: on</button>
+        <button id="pipeNormalize" class="on">Normalize mix: on</button>
+      </div>
+      <div class="row">
+        <button id="pipePlayFilm" class="pri">Play film</button>
+        <button id="pipePlayShot">Play shot</button>
+        <button id="pipeStopFilm">Stop</button>
+      </div>
+
+      <div class="row"><b>Render queue &amp; presets</b></div>
+      <label class="rg"><span>Preset</span><select id="pipePreset" style="flex:1">
+        <option value="hub960">Hub 960×540 · 12fps</option>
+        <option value="phone720">Phone 1280×720 · 12fps</option>
+        <option value="master1080">Master 1920×1080 · 24fps container</option>
+        <option value="review480">Review 854×480 · 12fps</option>
+        <option value="frames">PNG frames ZIP</option>
+      </select></label>
+      <label class="rg"><span>Scope</span><select id="pipeScope" style="flex:1"><option value="film">Whole film</option><option value="scene">Current scene</option><option value="shot">Current shot</option></select></label>
+      <div class="row">
+        <button id="pipeQueueAdd" class="pri">Add render job</button>
+        <button id="pipeQueueRun">Run queue</button>
+        <button id="pipeQueueCancel" class="danger">Cancel queue</button>
+        <button id="pipeQueueClear">Clear done</button>
+      </div>
+      <div class="riglist" id="pipeQueueList"></div>
+      <p class="hint" id="pipeRenderInfo">Renders run one at a time on this device and download when finished. Keep the tab awake for long films.</p>
+
+      <div class="row"><b>Packages, backup &amp; autosave</b></div>
+      <div class="row">
+        <button id="pipeExportPackage" class="pri">Export production package</button>
+        <button id="pipeImportPackage">Import package</button>
+      </div>
+      <div class="row">
+        <button id="pipeSnapshot">Snapshot now</button>
+        <button id="pipeRestoreSnapshot">Restore snapshot</button>
+        <button id="pipeDownloadBackup">Download backup</button>
+      </div>
+      <label class="rg"><span>Autosave</span><select id="pipeAutosaveMin" style="flex:1"><option value="0">Off (project autosave still on)</option><option value="2">Snapshot every 2 min</option><option value="5">Snapshot every 5 min</option><option value="10">Snapshot every 10 min</option><option value="20">Snapshot every 20 min</option></select></label>
+      <label class="rg"><span>Snapshots</span><select id="pipeSnapshotSlots" style="flex:1"><option value="3">Keep 3</option><option value="5">Keep 5</option><option value="10">Keep 10</option></select></label>
+      <p class="hint" id="pipeBackupInfo"></p>
+    </div>
 <div class="pan" data-for="audio">
       <div class="row">
         <button id="bAudioPick" class="pri">Pick audio</button>
         <button id="bAudioRemove" class="danger">Remove</button>
         <button id="bAudioMute">Mute</button>
       </div>
-      <p class="hint" id="audioInfo">No audio yet. Pick a voice line, song, or scene track (mp3, wav, m4a, ogg).</p>
+      <canvas id="waveCv" width="880" height="120" style="width:100%;height:64px;background:#07130b;border:1px solid #245c35;border-radius:8px"></canvas><p class="hint" id="beatInfo">Waveform + beat markers appear after audio is picked and measured.</p><p class="hint" id="audioInfo">No audio yet. Pick a voice line, song, or scene track (mp3, wav, m4a, ogg).</p>
       <label class="rg"><span>Volume</span><input type="range" id="rAudioVol" min="0" max="100" value="100"></label>
       <label class="rg"><span>Offset</span><input type="range" id="rAudioOff" min="-5" max="5" step="0.1" value="0"><span id="audioOffVal" style="width:52px;text-align:right">0.0s</span></label>
       <p class="hint">Offset nudges sound against the cards. Positive = audio starts later. Negative = skips into the audio. Press Play to hear it with the flip; Save &gt; Animation video bakes the sound in.</p>
@@ -344,6 +479,8 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
 <input type="file" id="scenefile" accept=".json,application/json" hidden>
 <input type="file" id="projfile" accept=".json,application/json" hidden>
 <input type="file" id="aud" accept="audio/*,.mp3,.wav,.m4a,.ogg" hidden>
+<input type="file" id="pipeClipFile" accept="audio/*,.mp3,.wav,.m4a,.ogg" hidden>
+<input type="file" id="pipePackageFile" accept=".json,application/json" hidden>
 <script>
 (()=>{
 'use strict';
@@ -351,7 +488,7 @@ const $=id=>document.getElementById(id);
 const W=960,H=540,PAPER='#fbfaf5';
 const S={fps:8,nextId:1,bgs:{},srcs:{},frames:[],cur:0,audio:null,smooth:null,clay:null};
 const featherCache=new Map(),jointColorCache=new Map();
-let thumbsAll=false,lasso=null,anchorMode=null,patchGap=true,tool='move',sel=-1,color='#1b1a2e',brush=6,ebrush=12,tol=40,trimMode='wand',onion=true,playing=false,playIdx=0,timer=0,drag=null;
+let thumbsAll=false,lasso=null,anchorMode=null,clayMarkMode=null,patchGap=true,tool='move',sel=-1,color='#1b1a2e',brush=6,ebrush=12,tol=40,trimMode='wand',onion=true,playing=false,playIdx=0,timer=0,drag=null;
 const undoStack=[];
 let LIB=[];const libExpanded=new Set();
 const cv=$('cv'),ctx=cv.getContext('2d');
@@ -362,7 +499,7 @@ const touch=c=>{c._url=null;featherCache.clear();jointColorCache.clear();};
 const curF=()=>S.frames[S.cur];
 const mkFrame=bg=>({bg:bg||null,sprites:[],ink:null,cam:null,hold:1});
 const cloneFaceRig=fr=>fr?JSON.parse(JSON.stringify(fr)):fr;
-const snapSprites=f=>f.sprites.map(s=>({...s,faceRig:cloneFaceRig(s.faceRig)}));
+const snapSprites=f=>f.sprites.map(s=>({...s,faceRig:cloneFaceRig(s.faceRig),clayAnchors:s.clayAnchors?JSON.parse(JSON.stringify(s.clayAnchors)):s.clayAnchors}));
 const newSid=()=>'p'+(S.nextId++);
 const pvx=sp=>sp.px!=null?sp.px:S.srcs[sp.src].width/2;
 const pvy=sp=>sp.py!=null?sp.py:S.srcs[sp.src].height/2;
@@ -389,7 +526,7 @@ function toast(msg,ms){const t=$('toast');t.textContent=msg;t.hidden=false;clear
 function addSrc(c){const id='s'+(S.nextId++);S.srcs[id]=c;return id;}
 function addBg(c){const id='b'+(S.nextId++);S.bgs[id]=c;return id;}
 function cloneCanvas(c){const n=mkCanvas(c.width,c.height,true);n.getContext('2d').drawImage(c,0,0);return n;}
-function cloneFrame(f){return {bg:f.bg,sprites:snapSprites(f),ink:f.ink?cloneCanvas(f.ink):null,cam:f.cam?{...f.cam}:null,hold:holdOf(f)};}
+function cloneFrame(f){return {bg:f.bg,sprites:snapSprites(f),ink:f.ink?cloneCanvas(f.ink):null,cam:f.cam?{...f.cam}:null,hold:holdOf(f),layerKeys:f.layerKeys?JSON.parse(JSON.stringify(f.layerKeys)):undefined};}
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},5000);}
 function sheet(title,opts,cancelLabel,msg){
   return new Promise(res=>{
@@ -455,7 +592,7 @@ function applyExprPreset(fr,name){
 }
 /* audioFace is the live voice reading: level 0..1, pitch 0..1 (brightness
    proxy), blink 0..1. Only set while playing or exporting video. */
-const audioFace={active:false,level:0,pitch:.5,blink:0,mouthShape:'closed',mouthParams:{open:0,width:1,round:0,teeth:0}};
+const audioFace={active:false,level:0,pitch:.5,blink:0,beatPulse:0,beatIndex:-1,mouthShape:'closed',mouthParams:{open:0,width:1,round:0,teeth:0}};
 /* v1.4 life clock: only active during Play / video export, so editing
    stays still and old projects render exactly as before when paused. */
 const lifeClock={active:false,t:0};
@@ -781,7 +918,7 @@ function breathAt(t,seed){
    optional sprite fields, and every effect is computed at render time.
    Originals are only read; Clay off returns the exact v1.5 render. */
 /* v1.6 pure:start */
-const CLAY_DEFAULTS={enabled:false,holdSteps:2,jitter:.35,boil:.45,flicker:.25,parallax:.55,depthBlur:.5,poseHold:2,poseMode:'cycle',showAllPoses:true,prevFps:8,smooth:true,smoothInbetweens:2,smoothRegister:.85,smoothMorph:.55,smoothSquash:.45};
+const CLAY_DEFAULTS={enabled:false,holdSteps:2,jitter:.35,boil:.45,flicker:.25,parallax:.55,depthBlur:.5,poseHold:2,poseMode:'cycle',showAllPoses:true,prevFps:8,smooth:true,smoothInbetweens:2,smoothRegister:.85,smoothMorph:.55,smoothSquash:.45,talk:true,blinkZones:true,beatActions:true,mouthStrength:.85,mouthSize:1,poseWarp:.8,beatSensitivity:.55,export12:true};
 function claySettings(raw){
   const d=CLAY_DEFAULTS,o=(raw&&typeof raw==='object')?raw:{};
   const num=(v,lo,hi,def)=>Number.isFinite(+v)?clamp(+v,lo,hi):def;
@@ -797,7 +934,7 @@ function claySettings(raw){
     smoothInbetweens:Math.round(num(o.smoothInbetweens,0,4,d.smoothInbetweens)),
     smoothRegister:num(o.smoothRegister,0,1,d.smoothRegister),
     smoothMorph:num(o.smoothMorph,0,1,d.smoothMorph),
-    smoothSquash:num(o.smoothSquash,0,1,d.smoothSquash),
+    smoothSquash:num(o.smoothSquash,0,1,d.smoothSquash),talk:o.talk!==false,blinkZones:o.blinkZones!==false,beatActions:o.beatActions!==false,mouthStrength:num(o.mouthStrength,0,1.5,d.mouthStrength),mouthSize:num(o.mouthSize,.4,2.2,d.mouthSize),poseWarp:num(o.poseWarp,0,1.5,d.poseWarp),beatSensitivity:num(o.beatSensitivity,0,1,d.beatSensitivity),export12:o.export12!==false,
     prevFps:[1,2,4,6,8,10,12,15,24].indexOf(+o.prevFps)>=0?+o.prevFps:d.prevFps};
 }
 const CLAY=()=>claySettings(S.clay);
@@ -933,6 +1070,109 @@ function poseAnchors(src){
     }
   }catch(e){}
   anchorCache.set(src,out);return out;
+}
+
+/* ---------- v1.8: clay anchors, original-mouth warp, zones ---------- */
+function sanitizeClayAnchors(a){
+  if(!a||typeof a!=='object')return undefined;
+  const out={},pt=v=>(v&&Number.isFinite(+v.x)&&Number.isFinite(+v.y))?{x:clamp(+v.x,0,1),y:clamp(+v.y,0,1)}:null;
+  for(const k of ['mouth','eyeL','eyeR','feet','head']){const q=pt(a[k]);if(q)out[k]=q;}
+  if(out.mouth){out.mouth.w=clamp(+a.mouth.w||.16,.03,.6);out.mouth.h=clamp(+a.mouth.h||.08,.02,.4);}
+  const ins=pt(a.instrument);
+  if(ins)out.instrument={...ins,w:clamp(+a.instrument.w||.34,.05,.9),h:clamp(+a.instrument.h||.3,.05,.9),
+    kind:['drum','guitar','mic','keys'].includes(a.instrument.kind)?a.instrument.kind:'drum'};
+  return Object.keys(out).length?out:undefined;
+}
+function clayAnchorsOf(sp){return sanitizeClayAnchors(sp&&sp.clayAnchors)||null;}
+function poseAnchorsFor(sp){
+  const src=S.srcs[sp.src],auto=poseAnchors(src),a=clayAnchorsOf(sp);
+  if(!a||!src)return auto;
+  return {feetX:a.feet?a.feet.x*src.width:auto.feetX,feetY:a.feet?a.feet.y*src.height:auto.feetY,
+    headX:a.head?a.head.x*src.width:auto.headX,headY:a.head?a.head.y*src.height:auto.headY,
+    mouthX:a.mouth?a.mouth.x*src.width:null,mouthY:a.mouth?a.mouth.y*src.height:null};
+}
+const clayWarpCache=new Map();
+function clayWarpedSrc(sp,v){
+  const src=S.srcs[sp.src],a=clayAnchorsOf(sp);
+  if(!src||!a||!v)return null;
+  const q=n=>Math.round(n*20)/20;
+  const key=[sp.src,q(v.open),q(v.width),q(v.blink),q(v.beat),v.kind||'',JSON.stringify(a),q(v.mouthSize)].join('|');
+  const hit=clayWarpCache.get(key);if(hit&&hit.src===src)return hit.img;
+  if(clayWarpCache.size>240)clayWarpCache.clear();
+  const out=mkCanvas(src.width,src.height,true),g=out.getContext('2d');
+  g.drawImage(src,0,0);
+  const stripWarp=(cx,cy,w,h,open,width,shadow)=>{
+    const x0=cx-w/2,y0=cy-h/2,rows=Math.max(6,Math.round(h/3)),rh=h/rows;
+    for(let j=0;j<rows;j++){
+      const dy=(j+.5)*rh-h/2,vv=dy/(h/2),fall=Math.max(0,1-vv*vv);
+      const jaw=dy>0?1:.45,scaleY=1+open*fall*jaw;
+      const srcDy=dy/Math.max(.35,scaleY),srcY=cy+srcDy-rh/2;
+      const dw=w*(1+width*fall),alpha=.25+.75*fall;
+      g.save();g.globalAlpha=alpha;
+      g.beginPath();g.ellipse(cx,cy,w/2,h/2,0,0,7);g.clip();
+      g.drawImage(src,x0,srcY,w,rh,cx-dw/2,y0+j*rh,dw,rh+1);
+      g.restore();
+    }
+    if(shadow>0){g.save();g.globalAlpha=clamp(shadow,0,.42);g.fillStyle='#2a0d0d';
+      g.beginPath();g.ellipse(cx,cy+h*.08,w*.3,h*.2,0,0,7);g.fill();g.restore();}
+  };
+  if(a.mouth&&(Math.abs(v.open)>.02||Math.abs(v.width)>.02)){
+    const w=a.mouth.w*src.width*v.mouthSize,h=a.mouth.h*src.height*v.mouthSize;
+    stripWarp(a.mouth.x*src.width,a.mouth.y*src.height,w,h,v.open,v.width,v.open*.4);
+  }
+  if(v.blink>.03)for(const k of ['eyeL','eyeR'])if(a[k]){
+    const w=src.width*.11,h=src.height*.07;
+    stripWarp(a[k].x*src.width,a[k].y*src.height,w,h,-v.blink*.82,0,0);
+  }
+  if(a.instrument&&v.beat>.03){
+    const cx=a.instrument.x*src.width,cy=a.instrument.y*src.height;
+    const w=a.instrument.w*src.width,h=a.instrument.h*src.height,p=v.beat;
+    const dx=(v.kind==='guitar'?Math.sin(p*Math.PI)*w*.05:v.kind==='mic'?Math.sin(p*Math.PI)*w*.03:0);
+    const dy=(v.kind==='drum'||v.kind==='keys'?p*h*.045:Math.sin(p*Math.PI)*h*.02);
+    g.save();g.globalAlpha=.35+.65*p;g.beginPath();g.ellipse(cx,cy,w/2,h/2,0,0,7);g.clip();
+    g.drawImage(src,cx-w/2,cy-h/2,w,h,cx-w/2+dx,cy-h/2+dy,w,h);g.restore();
+  }
+  clayWarpCache.set(key,{src,img:out});return out;
+}
+function clayV18For(sp,lifeT){
+  const cl=CLAY(),a=clayAnchorsOf(sp);
+  if(!cl.enabled||!a)return null;
+  let open=0,width=0,blink=0,beat=0;
+  if(cl.talk&&a.mouth&&audioFace.active&&audioFace.mouthParams){
+    const mp=audioFace.mouthParams,shape=audioFace.mouthShape||'open';
+    const table={closed:[-.5,0],O:[.55,-.38],E:[.14,.38],smile:[.32,.3],open:[.95,.08]};
+    const t=table[shape]||table.open,amp=clamp(mp.open==null?audioFace.level:mp.open,0,1);
+    open=t[0]*(shape==='closed'?1:Math.max(.25,amp))*cl.mouthStrength;
+    width=t[1]*cl.mouthStrength;
+  }
+  if(cl.blinkZones&&(a.eyeL||a.eyeR)){
+    blink=audioFace.active?clamp(audioFace.blink||0,0,1):0;
+    if(lifeT!=null)blink=Math.max(blink,blinkAmountAt(lifeT,seedOf(sp.id)));
+  }
+  if(cl.beatActions&&a.instrument&&audioFace.active)beat=clamp(audioFace.beatPulse||0,0,1);
+  if(Math.abs(open)<.02&&Math.abs(width)<.02&&blink<.03&&beat<.03)return null;
+  return {open,width,blink,beat,kind:a.instrument?a.instrument.kind:null,mouthSize:cl.mouthSize};
+}
+function layerAt(id,pos){
+  const st=frameStarts(S.frames),keys=[];
+  S.frames.forEach((f,i)=>{const k=f.layerKeys&&f.layerKeys[id];
+    if(k&&Number.isFinite(+k.depth))keys.push({u:st.starts[i],depth:sanitizeDepth(k.depth),blur:sanitizePieceBlur(k.blur)});});
+  if(!keys.length)return null;
+  if(pos<=keys[0].u)return keys[0];
+  const last=keys[keys.length-1];if(pos>=last.u)return last;
+  for(let i=0;i<keys.length-1;i++){const a=keys[i],b=keys[i+1];
+    if(pos>=a.u&&pos<=b.u){const e=smoothEase(b.u>a.u?(pos-a.u)/(b.u-a.u):0);
+      return {depth:a.depth+(b.depth-a.depth)*e,blur:a.blur+(b.blur-a.blur)*e};}}
+  return last;
+}
+function drawClayMarkers(c,sp){
+  const a=clayAnchorsOf(sp),src=S.srcs[sp.src];if(!a||!src)return;
+  const cols={mouth:'#ff4d6d',eyeL:'#4dd2ff',eyeR:'#4dd2ff',feet:'#39ff6a',head:'#ffd24d',instrument:'#c77dff'};
+  c.save();c.lineWidth=3;c.font='700 20px sans-serif';c.textAlign='center';
+  for(const k in a){const q=localToCanvas(sp,a[k].x*src.width,a[k].y*src.height);
+    c.strokeStyle=cols[k]||'#fff';c.beginPath();c.arc(q.x,q.y,k==='instrument'?34:16,0,7);c.stroke();
+    c.fillStyle=cols[k]||'#fff';c.fillText(k,q.x,q.y-(k==='instrument'?42:24));}
+  c.restore();
 }
 function frameStartUnits(idx){return frameStarts(S.frames).starts[idx]||0;}
 function totalUnits(){return frameStarts(S.frames).total;}
@@ -1262,7 +1502,8 @@ function squashAmount(motion,sm){
 }
 function drawSprite(c,sp,opts){
   opts=opts||{};const src=S.srcs[sp.src];if(!src)return;
-  const sm=SM(),fe=featheredSrc(sp,opts.ghost||!sm.enabled?0:sm.feather);
+  const sm=SM();let fe=featheredSrc(sp,opts.ghost||!sm.enabled?0:sm.feather);
+  if(opts.v18&&!opts.ghost){const wimg=clayWarpedSrc(sp,opts.v18);if(wimg)fe={img:wimg,pad:0};}
   c.save();
   if(opts.alpha!=null)c.globalAlpha*=opts.alpha;
   const jit=opts.jitter||{x:0,y:0,r:0},par=opts.parallax||{x:0,y:0,scale:1};
@@ -1292,15 +1533,22 @@ function drawSprite(c,sp,opts){
   else if(smo&&smo.stripShift){
     /* v1.7 strip morph: horizontal slices slide toward the other
        pose, most at mid-height, feet/head stay registered */
-    const img=fe.img,ox=-pvx(sp)-fe.pad,oy=-pvy(sp)-fe.pad,rows=26,rh=img.height/rows;
-    for(let j=0;j<rows;j++){
-      const v=(j+.5)/rows,fall=Math.sin(v*Math.PI);
-      const off=smo.stripShift*fall;
-      c.drawImage(img,0,j*rh,img.width,rh+1,ox+off,oy+j*rh,img.width,rh+1);
+    const img=fe.img,ox=-pvx(sp)-fe.pad,oy=-pvy(sp)-fe.pad,rows=22,cols=16,rh=img.height/rows,cw=img.width/cols;
+    for(let j=0;j<rows;j++)for(let i2=0;i2<cols;i2++){
+      const v=(j+.5)/rows,u=(i2+.5)/cols;
+      const offX=smo.stripShift*Math.sin(v*Math.PI)*(.45+.55*Math.sin(u*Math.PI));
+      const offY=smo.stripShift*.32*Math.sin(u*Math.PI)*(v-.5)*(smo.stripShift>0?1:-1);
+      c.drawImage(img,i2*cw,j*rh,cw+1,rh+1,ox+i2*cw+offX,oy+j*rh+offY,cw+1,rh+1);
     }
   }
   else c.drawImage(fe.img,-pvx(sp)-fe.pad,-pvy(sp)-fe.pad);
   c.shadowColor='rgba(0,0,0,0)';c.shadowBlur=0;c.shadowOffsetX=0;c.shadowOffsetY=0;
+  if(opts.v18&&opts.v18.beat>.05&&clayAnchorsOf(sp)&&clayAnchorsOf(sp).instrument){
+    const a=clayAnchorsOf(sp).instrument,src2=S.srcs[sp.src];
+    c.save();c.globalAlpha=opts.v18.beat*.55;c.strokeStyle='#ffe66d';c.lineWidth=3/Math.max(.2,sp.s);
+    c.beginPath();c.ellipse((a.x*src2.width-pvx(sp)),(a.y*src2.height-pvy(sp)),
+      a.w*src2.width*(.55+opts.v18.beat*.25),a.h*src2.height*(.55+opts.v18.beat*.25),0,0,7);c.stroke();c.restore();
+  }
   if(!opts.noFace)drawFaceRig(c,sp);
   try{c.filter='none';}catch(e){}
   c.restore();
@@ -1386,7 +1634,7 @@ function drawFrame(c,f,opts){
       rot=dr*w;scaleMul=1+((partner.s/Math.max(.001,sp.s))-1)*w;
       /* feet/head registration: align anchors, weighted */
       if(cl.smoothRegister>0&&!sp.parent){
-        const aa=poseAnchors(S.srcs[sp.src]),ab=poseAnchors(S.srcs[partner.src]);
+        const aa=poseAnchorsFor(sp),ab=poseAnchorsFor(partner);
         if(aa&&ab){
           const reg=cl.smoothRegister*w;
           const feetDx=((ab.feetX-pvx(partner))*partner.s-(aa.feetX-pvx(sp))*sp.s);
@@ -1398,21 +1646,23 @@ function drawFrame(c,f,opts){
       }
     }
     const src=S.srcs[sp.src];
-    const feetDy=src?((poseAnchors(src).feetY-pvy(sp))*sp.s):0;
+    const feetDy=src?((poseAnchorsFor(sp).feetY-pvy(sp))*sp.s):0;
     const squash=landingSquash(isA?bl.frac:bl.frac,cl.smoothSquash)*(isA?1-bl.e:bl.e>0?1:0);
-    const stripShift=cl.smoothMorph>0?Math.sin(bl.e*Math.PI)*14*cl.smoothMorph*(isA?1:-1):0;
+    const stripShift=cl.smoothMorph>0?Math.sin(bl.e*Math.PI)*30*cl.smoothMorph*cl.poseWarp*(isA?1:-1):0;
     return {dx,dy,rot,scaleMul,squash,feetDy,stripShift,
-      alpha:isA?1-bl.e:bl.e};
+      alpha:(()=>{const t=clamp((bl.e-.22)/.56,0,1),sharpened=t*t*(3-2*t);return isA?1-sharpened:sharpened;})()};
   };
   for(const sp of f.sprites){
     if(!poseVisible(sp))continue;
     drawUnderpaint(c,f,sp,sm);drawOverlapExtension(c,f,sp,sm);
-    const dep=cl.enabled?clayRootDepth(f,sp):0;
+    const lk=cl.enabled?layerAt(sp.id,pos):null;
+    const dep=cl.enabled?(lk?lk.depth:clayRootDepth(f,sp)):0;
     const smo=smoothOptsFor(sp);
     drawSprite(c,sp,{motion:spriteMotion(f,sp),frame:f,offsetY:breathOff[sp.id]||0,
       alpha:smo?smo.alpha:null,smooth:smo,
       parallax:cl.enabled?parallaxOffset(cam,dep,cl.parallax,sp):null,
-      blurPx:cl.enabled?depthBlurPx(dep,cl.depthBlur,clayRootBlur(f,sp)):0,
+      blurPx:cl.enabled?depthBlurPx(dep,cl.depthBlur,lk?lk.blur:clayRootBlur(f,sp)):0,
+      v18:(cl.enabled&&opts.clayActive&&!opts.ghost)?clayV18For(sp,lifeT):null,
       jitter:cl.enabled&&opts.clayActive?clayJitter(seedOf(sp.id),clayStep,cl.jitter):null});
   }
   for(const sp of f.sprites)if(poseVisible(sp))drawJointDisc(c,f,sp,sm);
@@ -1463,6 +1713,7 @@ function paint(){
     const sp=f.sprites[sel];
     ctx.save();applyCam(ctx,cam);
     if(sp&&(tool==='move'||tool==='trim'||tool==='face'||tool==='split'||tool==='joint'||tool==='motion'))drawSel(sp);
+    if(sp&&tool==='clay'&&typeof drawClayMarkers==='function')drawClayMarkers(ctx,sp);
     if(lasso&&lasso.length>1){ctx.save();ctx.lineWidth=4;ctx.strokeStyle='#39ff6a';ctx.setLineDash([12,8]);ctx.beginPath();lasso.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.stroke();ctx.restore();}
     ctx.restore();
     if(thumbsAll){thumbsAll=false;S.frames.forEach(drawThumb);}else drawThumb(f);
@@ -1725,6 +1976,7 @@ cv.addEventListener('pointerdown',e=>{
   else if(tool==='joint')downJoint(p,e.pointerId);
   else if(tool==='face'&&autoFace)downAutoFace(p);
 else if(tool==='face'&&anchorMode)downAnchor(p);
+  else if(tool==='clay'&&clayMarkMode)downClayMark(p);
   else if(tool==='audio')return;
   else downMove(p,e.pointerId);
 });
@@ -1768,6 +2020,7 @@ function undo(){
 }
 /* ---------- tools and panels ---------- */
 function setTool(t){
+  if(t!=='clay')clayMarkMode=null;
   if(t!=='face'){anchorMode=null;if(typeof autoFace!=='undefined'&&autoFace)setAutoFace(false);}
   tool=t;
   document.querySelectorAll('#tools button').forEach(b=>{if(!b.classList.contains('act'))b.classList.toggle('on',b.dataset.t===(t==='erase'?'draw':t));});
@@ -2031,7 +2284,7 @@ function setAudio(a){
   S.audio=a;exprTimeline=null;exprTimelineFor=null;audioFace.active=false;
   if(a){audioEl.src=a.url;applyAudioSettings();}
   else{stopAudioPlayback();audioEl.removeAttribute('src');audioEl.load();}
-  syncAudioPanel();scheduleSave();
+  syncAudioPanel();scheduleSave();if(a)buildExprTimeline();else drawWaveform(null);
 }
 function stopAudioPlayback(){
   clearTimeout(audioDelayT);audioDelayT=0;
@@ -2118,9 +2371,11 @@ function computeExprTimeline(buf){
     if(level[i-2]>.42&&level[i]<.13&&i/rate-lastBlink>.9){addBlink(i/rate+.05);lastBlink=i/rate;}
   }
   const mouth=buildMouthArrays(level,pitch,lowR,highR);
+  const onset=new Float32Array(n);
+  for(let i=1;i<n;i++)onset[i]=Math.max(0,level[i]-level[i-1])*(0.65+lowR[i]) + Math.max(0,lowR[i]-lowR[i-1])*.12;
   return {rate,level,pitch,blink,lowR,highR,
     mShape:mouth.shape,mOpen:mouth.open,mWidth:mouth.width,
-    mRound:mouth.round,mTeeth:mouth.teeth,duration:dur};
+    mRound:mouth.round,mTeeth:mouth.teeth,onset,duration:dur};
 }
 async function buildExprTimeline(buf){
   if(!S.audio)return null;
@@ -2137,22 +2392,53 @@ async function buildExprTimeline(buf){
         try{b=await actx.decodeAudioData(dataUrlBytes(url));}finally{try{actx.close();}catch(e){}}
       }
       if(!S.audio||S.audio.url!==url)return null;
-      exprTimeline=computeExprTimeline(b);exprTimelineFor=url;
+      exprTimeline=computeExprTimeline(b);exprTimelineFor=url;drawWaveform(null);
       return exprTimeline;
     }catch(e){return null;}
     finally{exprBuilding=null;}
   })();
   return exprBuilding;
 }
+function detectBeats(tl,sensitivity){
+  if(!tl||!tl.onset)return [];
+  const sens=clamp(sensitivity==null?.55:sensitivity,0,1);
+  const sorted=Array.from(tl.onset).sort((a,b)=>a-b);
+  const q=sorted[Math.min(sorted.length-1,Math.floor(sorted.length*(.82-sens*.28)))]||0;
+  const thresh=Math.max(.035,q*(1.25-sens*.55)),beats=[];let last=-9;
+  for(let i=2;i<tl.onset.length-2;i++){
+    const v=tl.onset[i],t=i/tl.rate;
+    if(v>thresh&&v>=tl.onset[i-1]&&v>=tl.onset[i+1]&&t-last>=.22){beats.push(t);last=t;}
+  }
+  return beats;
+}
+function drawWaveform(playT){
+  const cv2=$('waveCv');if(!cv2)return;const g=cv2.getContext('2d'),W2=cv2.width,H2=cv2.height;
+  g.fillStyle='#07130b';g.fillRect(0,0,W2,H2);
+  if(!exprTimeline){g.fillStyle='#7fae8b';g.font='28px sans-serif';g.fillText('Pick audio to measure waveform + beats',24,H2/2+10);return;}
+  const tl=exprTimeline,n=tl.level.length;
+  g.strokeStyle='#39ff6a';g.lineWidth=2;g.beginPath();
+  for(let x=0;x<W2;x++){const i=Math.min(n-1,Math.floor(x/W2*n)),v=tl.level[i];
+    g.moveTo(x,H2/2-v*H2*.46);g.lineTo(x,H2/2+v*H2*.46);}
+  g.stroke();
+  const beats=detectBeats(tl,CLAY().beatSensitivity);
+  g.strokeStyle='#ffe66d';g.lineWidth=2;
+  beats.forEach(t=>{const x=t/tl.duration*W2;g.beginPath();g.moveTo(x,4);g.lineTo(x,26);g.stroke();});
+  if(playT!=null&&tl.duration>0){const x=clamp(playT/tl.duration,0,1)*W2;
+    g.strokeStyle='#ff4d6d';g.lineWidth=3;g.beginPath();g.moveTo(x,0);g.lineTo(x,H2);g.stroke();}
+  const bi=$('beatInfo');if(bi)bi.textContent='Measured '+beats.length+' beat marker(s) from the actual track. Yellow ticks drive instrument zones; pink line is playback.';
+}
 function sampleAudioFace(t){
   const tl=exprTimeline;
   if(!tl||t<0||t>tl.duration){
-    audioFace.active=false;audioFace.level=0;audioFace.blink=0;
+    audioFace.active=false;audioFace.level=0;audioFace.blink=0;audioFace.beatPulse=0;audioFace.beatIndex=-1;
     audioFace.mouthShape='closed';audioFace.mouthParams={open:0,width:.92,round:0,teeth:0};
     return;
   }
   const i=clamp(Math.floor(t*tl.rate),0,tl.level.length-1);
   audioFace.active=true;audioFace.level=tl.level[i];audioFace.pitch=tl.pitch[i];audioFace.blink=tl.blink[i];
+  const beats=detectBeats(tl,CLAY().beatSensitivity);let bp=0,bidx=-1;
+  beats.forEach((bt,bi)=>{const dt=t-bt;if(dt>=-.03&&dt<.28){const v=Math.exp(-Math.max(0,dt)*9);if(v>bp){bp=v;bidx=bi;}}});
+  audioFace.beatPulse=bp;audioFace.beatIndex=bidx;
   if(tl.mShape){
     audioFace.mouthShape=MOUTH_SHAPE_NAMES[tl.mShape[i]]||'open';
     audioFace.mouthParams={open:tl.mOpen[i],width:tl.mWidth[i],round:tl.mRound[i],teeth:tl.mTeeth[i]};
@@ -2185,7 +2471,7 @@ function playLoop(ts){
   playIdx=frameAtPosIn(S.frames,playPosUnits);
   lifeClock.active=true;lifeClock.t=elapsed;
   if(audioMode){
-    if(!audioEl.paused)sampleAudioFace(audioEl.currentTime);
+    if(!audioEl.paused){sampleAudioFace(audioEl.currentTime);drawWaveform(audioEl.currentTime);}
     else{
       audioFace.level*=.8;audioFace.blink=0;
       if(audioFace.mouthParams)audioFace.mouthParams.open*=.8;
@@ -2262,7 +2548,8 @@ async function exportVideo(){
 async function exportVideoInner(){
   if(!window.MediaRecorder){toast('This browser cannot make video. Use the ZIP of frames instead.',3500);return;}
   const ex=mkCanvas(W,H),g=ex.getContext('2d');drawFrame(g,S.frames[0],{posUnits:0,lifeT:0,clayActive:true});
-  const vStream=ex.captureStream(30);
+  const exportFps=(CLAY().enabled&&CLAY().export12)?12:30;
+  const vStream=ex.captureStream(exportFps);
   let stream=vStream,actx=null,asrc=null,withAudio=false;
   if(S.audio){
     try{
@@ -2296,20 +2583,20 @@ async function exportVideoInner(){
   catch(e){toast('This browser cannot record that video format. Use the ZIP of frames instead.',4000);if(actx)actx.close();return;}
   const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
   const done=new Promise(r=>{rec.onstop=r;});rec.start();if(asrc&&asrc._startAt!=null){try{asrc.start(Math.max(asrc._startAt,actx.currentTime+0.02),asrc._startOff);}catch(e){}}
-  toast(withAudio?'Recording video with sound...':'Recording video...',60000);
+  toast('Recording video at '+exportFps+'fps'+(withAudio?' with sound':'')+'...',60000);
   /* v1.4: render the timeline at 30fps so holds, camera moves,
      mouth shapes and life all land in the exported video. */
   const eoff=S.audio?(S.audio.offset||0):0;
-  const totalSec=Math.max(.001,totalUnits()/S.fps),steps=Math.max(1,Math.ceil(totalSec*30));
+  const totalSec=Math.max(.001,totalUnits()/S.fps),steps=Math.max(1,Math.ceil(totalSec*exportFps));
   const t0=performance.now();
   for(let k=0;k<steps;k++){
-    const t=k/30,pos=clayQuantizePos(Math.min(t*S.fps,Math.max(0,totalUnits()-1e-6)),S.fps,CLAY());
+    const t=k/exportFps,pos=clayQuantizePos(Math.min(t*S.fps,Math.max(0,totalUnits()-1e-6)),S.fps,CLAY());
     const idx=frameAtPosIn(S.frames,pos);
     lifeClock.active=true;lifeClock.t=t;
     if(exprTimeline)sampleAudioFace(t-Math.max(eoff,0)+Math.max(-eoff,0));
     else audioFace.active=false;
     drawFrame(g,S.frames[idx],{posUnits:pos,lifeT:t,clayActive:true});
-    await sleep(Math.max(0,t0+(k+1)*1000/30-performance.now()));
+    await sleep(Math.max(0,t0+(k+1)*1000/exportFps-performance.now()));
   }
   audioFace.active=false;lifeClock.active=false;render();
   await sleep(250);rec.stop();await done;
@@ -2348,7 +2635,7 @@ function serialize(){
   const frames=S.frames.map(f=>{
     if(f.bg&&S.bgs[f.bg])bgs[f.bg]=urlOf(S.bgs[f.bg],true);
     f.sprites.forEach(s=>{if(S.srcs[s.src])srcs[s.src]=urlOf(S.srcs[s.src]);});
-    return {bg:f.bg,sprites:f.sprites,ink:f.ink?urlOf(f.ink):null,cam:sanitizeCam(f.cam),hold:holdOf(f)};
+    return {bg:f.bg,sprites:f.sprites,ink:f.ink?urlOf(f.ink):null,cam:sanitizeCam(f.cam),hold:holdOf(f),layerKeys:f.layerKeys||undefined};
   });
   const audio=S.audio?{name:S.audio.name,url:S.audio.url,duration:S.audio.duration,offset:S.audio.offset||0,volume:S.audio.volume==null?1:S.audio.volume,muted:!!S.audio.muted}:null;
   return {v:2,fps:S.fps,nextId:S.nextId,cur:S.cur,bgs,srcs,frames,audio,fx:S.fx||null,smooth:smoothSettings(S.smooth),clay:claySettings(S.clay)};
@@ -2370,10 +2657,10 @@ async function load(){
     for(const id in (d.srcs||{})){if(typeof d.srcs[id]!=='string'||d.srcs[id].indexOf('data:image/')!==0)continue;const im=await imgFromUrl(d.srcs[id]),c=mkCanvas(im.width,im.height,true);c.getContext('2d').drawImage(im,0,0);c._url=d.srcs[id];ns.srcs[id]=c;}
     for(const f of d.frames){
       let ink=null;if(f.ink&&typeof f.ink==='string'&&f.ink.indexOf('data:image/')===0){const im=await imgFromUrl(f.ink);ink=mkCanvas(W,H,true);ink.getContext('2d').drawImage(im,0,0);ink._url=f.ink;}
-      ns.frames.push({bg:f.bg&&ns.bgs[f.bg]?f.bg:null,sprites:Array.isArray(f.sprites)?f.sprites.filter(sp=>sp&&ns.srcs[sp.src]&&[sp.x,sp.y,sp.s,sp.r].every(n=>Number.isFinite(+n))&&sp.s>0):[],ink,cam:sanitizeCam(f.cam),hold:sanitizeHold(f.hold)});
+      ns.frames.push({bg:f.bg&&ns.bgs[f.bg]?f.bg:null,sprites:Array.isArray(f.sprites)?f.sprites.filter(sp=>sp&&ns.srcs[sp.src]&&[sp.x,sp.y,sp.s,sp.r].every(n=>Number.isFinite(+n))&&sp.s>0):[],ink,cam:sanitizeCam(f.cam),hold:sanitizeHold(f.hold),layerKeys:(f.layerKeys&&typeof f.layerKeys==='object')?f.layerKeys:undefined});
     }
     if(!ns.frames.length)return false;
-    ns.frames.forEach(fr=>fr.sprites.forEach(sp=>{sp.depth=sanitizeDepth(sp.depth);sp.clayBlur=sanitizePieceBlur(sp.clayBlur);if(sp.poseGroup!=null&&(typeof sp.poseGroup!=='string'||!Number.isFinite(+sp.poseIndex))){delete sp.poseGroup;delete sp.poseIndex;}if(!sp.id)sp.id='p'+(ns.nextId++);if(sp.parent===undefined)sp.parent=null;const c=ns.srcs[sp.src];if(c&&sp.px==null){sp.px=c.width/2;sp.py=c.height/2;}}));
+    ns.frames.forEach(fr=>fr.sprites.forEach(sp=>{sp.depth=sanitizeDepth(sp.depth);sp.clayBlur=sanitizePieceBlur(sp.clayBlur);sp.clayAnchors=sanitizeClayAnchors(sp.clayAnchors);if(sp.poseGroup!=null&&(typeof sp.poseGroup!=='string'||!Number.isFinite(+sp.poseIndex))){delete sp.poseGroup;delete sp.poseIndex;}if(!sp.id)sp.id='p'+(ns.nextId++);if(sp.parent===undefined)sp.parent=null;const c=ns.srcs[sp.src];if(c&&sp.px==null){sp.px=c.width/2;sp.py=c.height/2;}}));
     if(d.audio&&typeof d.audio.url==='string'&&d.audio.url.indexOf('data:')===0){
       ns.audio={name:d.audio.name||'audio',url:d.audio.url,duration:d.audio.duration==null?null:d.audio.duration,offset:clamp(+d.audio.offset||0,-5,5),volume:d.audio.volume==null?1:clamp(+d.audio.volume,0,1),muted:!!d.audio.muted};
     }
@@ -2539,7 +2826,7 @@ async function saveRig(updateOnly){
     smooth:smoothSettings(S.smooth),
     pieces:pieces.map(piece=>({
       role:piece.role||null,key:piece.id,parentKey:piece.parent&&inSet.has(piece.parent)?piece.parent:null,srcKey:piece.src,
-      px:pvx(piece),py:pvy(piece),x:piece.x,y:piece.y,s:piece.s,r:piece.r,flip:!!piece.flip,face:piece.face||null,faceRig:cloneFaceRig(piece.faceRig)||null
+      px:pvx(piece),py:pvy(piece),x:piece.x,y:piece.y,s:piece.s,r:piece.r,flip:!!piece.flip,face:piece.face||null,faceRig:cloneFaceRig(piece.faceRig)||null,clayAnchors:sanitizeClayAnchors(piece.clayAnchors)||null,depth:sanitizeDepth(piece.depth),clayBlur:sanitizePieceBlur(piece.clayBlur),poseGroup:piece.poseGroup||null,poseIndex:Number.isFinite(+piece.poseIndex)?+piece.poseIndex:null
     })),
     srcs
   };
@@ -2570,7 +2857,7 @@ async function insertRig(entry){
       return {
         id:idMap[piece.key],src:newSrc[piece.srcKey],px:piece.px,py:piece.py,
         x:t.x,y:t.y,s:t.s,r:t.r,flip:t.flip,face:piece.face||undefined,
-        parent:piece.parentKey?idMap[piece.parentKey]:null,faceRig:cloneFaceRig(piece.faceRig)||undefined,
+        parent:piece.parentKey?idMap[piece.parentKey]:null,faceRig:cloneFaceRig(piece.faceRig)||undefined,clayAnchors:sanitizeClayAnchors(piece.clayAnchors),depth:sanitizeDepth(piece.depth),clayBlur:sanitizePieceBlur(piece.clayBlur),poseGroup:piece.poseGroup||undefined,poseIndex:piece.poseIndex==null?undefined:piece.poseIndex,
         role:piece.role||undefined,rigId:entry.id,rigVersion:entry.version,rigName:entry.name
       };
     });
@@ -2594,7 +2881,7 @@ async function deleteRig(entry){
 }
 function exportLibrary(){
   if(!LIB.length){toast('Library is empty — save a rig first, then export.',3500);return;}
-  const payload={app:'TEU Flip Studio',format:'teu-rig-library',formatVersion:1,
+  const payload={app:'TEU Flip Studio',format:'teu-rig-library',formatVersion:2,
     exported:new Date().toISOString(),rigCount:LIB.length,rigs:LIB};
   download(new Blob([JSON.stringify(payload)],{type:'application/json'}),'teu-rig-library.json');
   toast('Exported '+LIB.length+(LIB.length===1?' rig version':' rig versions')+' to teu-rig-library.json in Downloads.',4000);
@@ -2825,7 +3112,7 @@ async function saveScene(){
       key:piece.id,parentKey:piece.parent&&inSet.has(piece.parent)?piece.parent:null,srcKey:piece.src,
       label:piece.sceneLayer||null,role:piece.role||null,
       px:pvx(piece),py:pvy(piece),x:piece.x,y:piece.y,s:piece.s,r:piece.r,flip:!!piece.flip,
-      face:piece.face||null,faceRig:cloneFaceRig(piece.faceRig)||null,
+      face:piece.face||null,faceRig:cloneFaceRig(piece.faceRig)||null,clayAnchors:sanitizeClayAnchors(piece.clayAnchors)||null,depth:sanitizeDepth(piece.depth),clayBlur:sanitizePieceBlur(piece.clayBlur),poseGroup:piece.poseGroup||null,poseIndex:Number.isFinite(+piece.poseIndex)?+piece.poseIndex:null,
       rigId:piece.rigId||null,rigVersion:piece.rigVersion||null,rigName:piece.rigName||null
     })),
     srcs
@@ -2867,7 +3154,7 @@ async function insertScene(entry){
         id:idMap[piece.key],src:newSrc[piece.srcKey],px:piece.px,py:piece.py,
         x:piece.x,y:piece.y,s:piece.s,r:piece.r,flip:!!piece.flip,
         face:piece.face||undefined,parent:piece.parentKey?idMap[piece.parentKey]:null,
-        faceRig:cloneFaceRig(piece.faceRig)||undefined,role:piece.role||undefined,
+        faceRig:cloneFaceRig(piece.faceRig)||undefined,clayAnchors:sanitizeClayAnchors(piece.clayAnchors),depth:sanitizeDepth(piece.depth),clayBlur:sanitizePieceBlur(piece.clayBlur),poseGroup:piece.poseGroup||undefined,poseIndex:piece.poseIndex==null?undefined:piece.poseIndex,role:piece.role||undefined,
         sceneLayer:piece.label||undefined,
         rigId:piece.rigId||undefined,rigVersion:piece.rigVersion||undefined,rigName:piece.rigName||undefined
       }));
@@ -2896,7 +3183,7 @@ async function deleteScene(entry){
 }
 function exportScenes(){
   if(!SCENES.length){toast('No saved scenes yet — save a scene first, then export. (The built-in Studio Set travels with the app.)',4000);return;}
-  const payload={app:'TEU Flip Studio',format:'teu-scene-library',formatVersion:1,
+  const payload={app:'TEU Flip Studio',format:'teu-scene-library',formatVersion:2,
     exported:new Date().toISOString(),sceneCount:SCENES.length,scenes:SCENES};
   download(new Blob([JSON.stringify(payload)],{type:'application/json'}),'teu-scene-library.json');
   toast('Exported '+SCENES.length+(SCENES.length===1?' scene version':' scene versions')+' to teu-scene-library.json in Downloads.',4000);
@@ -3415,6 +3702,23 @@ $('bPoseClear').onclick=()=>{
    so Clay Play/export cycles one pose at a time. All 13 are fetched
    before anything is inserted: a failed fetch adds nothing. Each tap
    adds one new group instance. Pose artwork is never altered. */
+/* v1.8.1: per-pose marks measured on the actual Little Fred faces
+   (mouth/eyes/feet/head per pose, not one guess for all 13) */
+const LITTLE_FRED_ANCHORS=[
+  {mouth:{x:0.472,y:0.237,w:0.11,h:0.05},eyeL:{x:0.438,y:0.183},eyeR:{x:0.501,y:0.183},feet:{x:0.506,y:0.953},head:{x:0.472,y:0.16}},
+  {mouth:{x:0.477,y:0.237,w:0.11,h:0.05},eyeL:{x:0.443,y:0.183},eyeR:{x:0.506,y:0.183},feet:{x:0.506,y:0.95},head:{x:0.477,y:0.16}},
+  {mouth:{x:0.482,y:0.232,w:0.11,h:0.05},eyeL:{x:0.453,y:0.178},eyeR:{x:0.511,y:0.178},feet:{x:0.522,y:0.947},head:{x:0.482,y:0.155}},
+  {mouth:{x:0.453,y:0.237,w:0.11,h:0.05},eyeL:{x:0.453,y:0.183},eyeR:{x:0.493,y:0.183},feet:{x:0.506,y:0.944},head:{x:0.453,y:0.16}},
+  {mouth:{x:0.54,y:0.237,w:0.11,h:0.05},eyeL:{x:0.508,y:0.183},eyeR:{x:0.568,y:0.183},feet:{x:0.565,y:0.95},head:{x:0.54,y:0.16}},
+  {mouth:{x:0.458,y:0.242,w:0.11,h:0.05},eyeL:{x:0.466,y:0.188},eyeR:{x:0.506,y:0.188},feet:{x:0.543,y:0.947},head:{x:0.458,y:0.165}},
+  {mouth:{x:0.477,y:0.237,w:0.11,h:0.05},eyeL:{x:0.448,y:0.183},eyeR:{x:0.511,y:0.183},feet:{x:0.507,y:0.947},head:{x:0.477,y:0.16}},
+  {mouth:{x:0.44,y:0.237,w:0.11,h:0.05},eyeL:{x:0.421,y:0.183},eyeR:{x:0.48,y:0.183},feet:{x:0.46,y:0.925},head:{x:0.44,y:0.16}},
+  {mouth:{x:0.438,y:0.242,w:0.11,h:0.05},eyeL:{x:0.413,y:0.188},eyeR:{x:0.475,y:0.188},feet:{x:0.454,y:0.931},head:{x:0.438,y:0.165}},
+  {mouth:{x:0.488,y:0.247,w:0.11,h:0.05},eyeL:{x:0.463,y:0.193},eyeR:{x:0.525,y:0.193},feet:{x:0.496,y:0.95},head:{x:0.488,y:0.17}},
+  {mouth:{x:0.422,y:0.242,w:0.11,h:0.05},eyeL:{x:0.411,y:0.183},eyeR:{x:0.458,y:0.183},feet:{x:0.496,y:0.939},head:{x:0.422,y:0.16}},
+  {mouth:{x:0.437,y:0.247,w:0.11,h:0.05},eyeL:{x:0.418,y:0.193},eyeR:{x:0.478,y:0.193},feet:{x:0.478,y:0.933},head:{x:0.437,y:0.17}},
+  {mouth:{x:0.475,y:0.25,w:0.11,h:0.05},eyeL:{x:0.445,y:0.183},eyeR:{x:0.505,y:0.183},feet:{x:0.5,y:0.978},head:{x:0.475,y:0.16}},
+];
 const LITTLE_FRED_POSES=['01-standing.png','02-standing-shift.png','03-step.png','04-wide-step.png','05-walk.png','06-walk-b.png','07-bounce.png','08-bounce-b.png','09-sway.png','10-groove.png','11-turn.png','12-hop-step.png','13-hero-standing.png'];
 let littleFredBusy=false;
 async function fetchLittleFredPose(name){
@@ -3456,7 +3760,7 @@ $('bAddLittleFred').onclick=async()=>{
     const base=f.sprites.length;
     canvases.forEach((c,i)=>{
       const id=addSrc(c);
-      f.sprites.push({id:newSid(),src:id,px:c.width/2,py:c.height/2,x:W/2,y:H/2,s:s,r:0,flip:false,parent:null,poseGroup:group,poseIndex:i});
+      f.sprites.push({id:newSid(),src:id,px:c.width/2,py:c.height/2,x:W/2,y:H/2,s:s,r:0,flip:false,parent:null,poseGroup:group,poseIndex:i,clayAnchors:JSON.parse(JSON.stringify(LITTLE_FRED_ANCHORS[i]))});
     });
     sel=base;
     if(!CLAY().enabled){S.clay=CLAY();S.clay.enabled=true;S.clay.prevFps=S.fps;S.fps=12;if($('fps'))$('fps').value='12';}
@@ -3470,6 +3774,963 @@ $('bAddLittleFred').onclick=async()=>{
 };
 const _syncPanelClay=syncPanel;
 syncPanel=function(){_syncPanelClay();syncClayPanel();};
+
+
+/* ---------- v1.8 controls ---------- */
+function syncClayV18(){
+  const cl=CLAY(),f=curF(),sp=f&&f.sprites[sel],a=sp?clayAnchorsOf(sp):null;
+  const set=(id,on,label)=>{const el=$(id);if(el){el.textContent=label+': '+(on?'on':'off');el.classList.toggle('on',!!on);}};
+  set('bClayTalk',cl.talk,'Lip sync');set('bClayBlink',cl.blinkZones,'Blink zones');
+  set('bClayBeatAct',cl.beatActions,'Beat actions');set('bExport12',cl.export12,'Export 12fps');
+  if($('rMouthStrength'))$('rMouthStrength').value=Math.round(cl.mouthStrength*100);
+  if($('rMouthSize'))$('rMouthSize').value=Math.round(cl.mouthSize*100);
+  if($('rPoseWarp'))$('rPoseWarp').value=Math.round(cl.poseWarp*100);
+  if($('rBeatSens'))$('rBeatSens').value=Math.round(cl.beatSensitivity*100);
+  document.querySelectorAll('[data-claymark]').forEach(b=>b.classList.toggle('on',b.dataset.claymark===clayMarkMode));
+  const hint=$('clayAnchorHint');
+  if(hint)hint.textContent=!sp?'Select a pose with Move, then mark its mouth, eyes, feet, head or instrument here.'
+    :clayMarkMode?('Tap the '+clayMarkMode+' spot on the selected pose.')
+    :a?('Marks saved on this pose: '+Object.keys(a).join(', ')+'. They travel with Library/Scene exports.')
+    :'No clay marks on the selected pose yet. Start with Mark mouth.';
+}
+function downClayMark(p){
+  const f=curF();let i=sel;
+  if(!f.sprites[i]||!hitSprite(f.sprites[i],p)){const j=selectAt(p);if(j>=0)i=j;}
+  if(i<0||!f.sprites[i]){toast('Tap on the pose first.');return;}
+  sel=i;const sp=f.sprites[i],src=S.srcs[sp.src];if(!src)return;
+  const snap=snapSprites(f);pushUndo(()=>{f.sprites=snap;});
+  const l=toLocal(sp,p),a=sanitizeClayAnchors(sp.clayAnchors)||{};
+  const q={x:clamp(l.x/src.width,0,1),y:clamp(l.y/src.height,0,1)};
+  if(clayMarkMode==='mouth')a.mouth={...q,w:.16,h:.08};
+  else if(clayMarkMode==='instrument')a.instrument={...q,w:.36,h:.32,kind:$('selInstrumentKind')?$('selInstrumentKind').value:'drum'};
+  else a[clayMarkMode]=q;
+  sp.clayAnchors=sanitizeClayAnchors(a);
+  const done=clayMarkMode;clayMarkMode=null;clayWarpCache.clear();
+  syncPanel();changed(true);
+  toast(done+' marked and saved on this pose. Original artwork untouched.',3200);
+}
+document.querySelectorAll('[data-claymark]').forEach(b=>{
+  b.onclick=()=>{
+    if(!curF().sprites[sel]){toast('Select a pose with Move first.');return;}
+    clayMarkMode=clayMarkMode===b.dataset.claymark?null:b.dataset.claymark;
+    syncClayV18();render();
+    if(clayMarkMode)toast('Tap the '+clayMarkMode+' spot on the pose.',3000);
+  };
+});
+$('bClayAnchorClear').onclick=()=>{
+  const f=curF(),sp=f&&f.sprites[sel];if(!sp||!sp.clayAnchors)return;
+  const snap=snapSprites(f);pushUndo(()=>{f.sprites=snap;});
+  delete sp.clayAnchors;clayMarkMode=null;clayWarpCache.clear();syncPanel();changed(true);
+  toast('Clay marks cleared from this pose.');
+};
+for(const [id,key,label] of [['bClayTalk','talk','Lip sync'],['bClayBlink','blinkZones','Blink zones'],
+  ['bClayBeatAct','beatActions','Beat actions'],['bExport12','export12','Export 12fps']]){
+  $(id).onclick=()=>{S.clay=CLAY();S.clay[key]=!S.clay[key];syncClayV18();changed(true);
+    toast(label+': '+(S.clay[key]?'on':'off')+'.',2400);};
+}
+for(const [id,key,div] of [['rMouthStrength','mouthStrength',100],['rMouthSize','mouthSize',100],
+  ['rPoseWarp','poseWarp',100],['rBeatSens','beatSensitivity',100]]){
+  $(id).oninput=e=>{S.clay=CLAY();S.clay[key]=(+e.target.value)/div;clayWarpCache.clear();
+    if(key==='beatSensitivity')drawWaveform(null);render();scheduleSave();};
+  $(id).onchange=()=>changed(true);
+}
+$('bLayerKey').onclick=()=>{
+  const f=curF(),root=clayRootSprite();if(!root){toast('Select a piece with Move first.');return;}
+  if(!f.layerKeys)f.layerKeys={};
+  f.layerKeys[root.id]={depth:sanitizeDepth(root.depth),blur:sanitizePieceBlur(root.clayBlur)};
+  changed(true);toast('Layer key set on this frame — depth/blur ease to the next layer key.',3500);
+};
+$('bLayerKeyClear').onclick=()=>{
+  const f=curF(),root=clayRootSprite();if(!f||!root||!f.layerKeys)return;
+  delete f.layerKeys[root.id];changed(true);toast('Layer key cleared on this frame.');
+};
+const _syncPanelV18=syncPanel;
+syncPanel=function(){_syncPanelV18();syncClayV18();};
+
+
+/* ---------- v1.8 production pipeline ----------
+   Long-term film layer over the v1.8 editor. The frame editor remains
+   the source of animation; this layer adds project/scene/shot structure,
+   versioned asset metadata, per-character dialogue, timeline editing,
+   packages, render jobs, snapshots and film assembly. Old projects load
+   unchanged and gain a one-scene/one-shot pipeline automatically. */
+/* pipeline pure:start */
+const pipeClamp=(v,a,b)=>Math.max(a,Math.min(b,Number.isFinite(+v)?+v:a));
+const pipeStr=(v,fallback,max)=>{const s=typeof v==='string'?v.trim():'';return (s||fallback||'').slice(0,max||120);};
+const pipeId=(prefix,seed)=>prefix+'-'+(seed||Date.now().toString(36))+'-'+Math.floor(Math.random()*1e9).toString(36);
+function pipeDefault(frameCount,title){
+  const n=Math.max(1,Math.floor(+frameCount)||1),sceneId=pipeId('scene'),shotId=pipeId('shot');
+  const now=new Date().toISOString();
+  return {version:1,
+    project:{id:pipeId('project'),title:pipeStr(title,'Untitled film',80),episode:'',created:now,modified:now,format:'16:9',targetFps:12},
+    scenes:[{id:sceneId,name:'Scene 1',notes:''}],
+    shots:[{id:shotId,sceneId,name:'Shot 1',start:0,end:n,status:'animating',transition:'cut',transitionSec:.4,notes:'',assetPins:[]}],
+    tracks:[],markers:[],
+    selected:{sceneId,shotId,trackId:null,clipId:null,assetKey:null},
+    assembly:{title:pipeStr(title,'Untitled film',90),subtitle:'Thanatos Entertainment Universe',credits:'Created with TEU Flip Studio',titleSec:2,creditsSec:3,captions:true,legacyAudio:true,normalize:true},
+    render:{preset:'hub960',scope:'film',queue:[]},
+    autosave:{intervalMin:5,slots:5,lastSnapshot:null},
+    assetFilter:'all'};
+}
+function pipeNormalizeShots(p,frameCount){
+  const n=Math.max(1,Math.floor(+frameCount)||1);
+  if(!p.scenes.length)p.scenes=[{id:pipeId('scene'),name:'Scene 1',notes:''}];
+  const sceneIds=new Set(p.scenes.map(s=>s.id));
+  let shots=(Array.isArray(p.shots)?p.shots:[]).filter(s=>s&&typeof s==='object')
+    .map((s,i)=>({id:pipeStr(s.id,pipeId('shot'),80),sceneId:sceneIds.has(s.sceneId)?s.sceneId:p.scenes[0].id,
+      name:pipeStr(s.name,'Shot '+(i+1),80),start:Math.floor(+s.start)||0,end:Math.floor(+s.end)||0,
+      status:['storyboard','animating','review','approved','final'].includes(s.status)?s.status:'animating',
+      transition:['cut','fade','dip','white'].includes(s.transition)?s.transition:'cut',
+      transitionSec:pipeClamp(s.transitionSec,0,2),notes:pipeStr(s.notes,'',500),
+      assetPins:Array.isArray(s.assetPins)?s.assetPins.filter(x=>x&&x.id).slice(0,100):[]}))
+    .sort((a,b)=>a.start-b.start);
+  if(!shots.length)shots=[{id:pipeId('shot'),sceneId:p.scenes[0].id,name:'Shot 1',start:0,end:n,status:'animating',transition:'cut',transitionSec:.4,notes:'',assetPins:[]}];
+  let cursor=0;const out=[];
+  for(const s of shots){
+    if(cursor>=n)break;
+    s.start=cursor;
+    s.end=pipeClamp(Math.max(s.end,s.start+1),s.start+1,n);
+    if(s.end<=s.start)s.end=s.start+1;
+    out.push(s);cursor=s.end;
+  }
+  if(cursor<n)out[out.length-1].end=n;
+  p.shots=out;
+  if(!out.some(s=>s.id===p.selected.shotId))p.selected.shotId=out[0].id;
+  const active=out.find(s=>s.id===p.selected.shotId);
+  p.selected.sceneId=active?active.sceneId:p.scenes[0].id;
+  return p;
+}
+function pipeSanitize(raw,frameCount){
+  const d=pipeDefault(frameCount),o=(raw&&typeof raw==='object'&&!Array.isArray(raw))?raw:{};
+  const p={...d,...o};
+  p.version=1;
+  p.project={...d.project,...(o.project||{})};
+  p.project.title=pipeStr(p.project.title,'Untitled film',80);
+  p.project.episode=pipeStr(p.project.episode,'',80);
+  p.scenes=(Array.isArray(o.scenes)?o.scenes:d.scenes).filter(s=>s&&s.id)
+    .map((s,i)=>({id:pipeStr(s.id,pipeId('scene'),80),name:pipeStr(s.name,'Scene '+(i+1),80),notes:pipeStr(s.notes,'',500)}));
+  p.selected={...d.selected,...(o.selected||{})};
+  p.shots=Array.isArray(o.shots)?o.shots:d.shots;
+  p.tracks=(Array.isArray(o.tracks)?o.tracks:[]).filter(t=>t&&t.id).map(t=>({
+    id:pipeStr(t.id,pipeId('track'),80),
+    kind:['dialogue','music','sfx','ambience'].includes(t.kind)?t.kind:'dialogue',
+    character:pipeStr(t.character,'',80),name:pipeStr(t.name,t.character||t.kind||'Track',80),
+    muted:!!t.muted,solo:!!t.solo,volume:pipeClamp(t.volume==null?1:t.volume,0,1.5),
+    clips:(Array.isArray(t.clips)?t.clips:[]).filter(c=>c&&c.id&&typeof c.url==='string'&&c.url.indexOf('data:')===0).map(c=>({
+      id:pipeStr(c.id,pipeId('clip'),80),name:pipeStr(c.name,'Clip',100),url:c.url,
+      duration:Math.max(0,+c.duration||0),start:Math.max(0,+c.start||0),
+      trimStart:Math.max(0,+c.trimStart||0),trimEnd:Math.max(0,+c.trimEnd||0),
+      volume:pipeClamp(c.volume==null?1:c.volume,0,1.5),muted:!!c.muted,
+      fadeIn:pipeClamp(c.fadeIn,0,3),fadeOut:pipeClamp(c.fadeOut,0,3),text:pipeStr(c.text,'',300)}))
+  }));
+  p.markers=(Array.isArray(o.markers)?o.markers:[]).filter(m=>m&&Number.isFinite(+m.time))
+    .map(m=>({id:pipeStr(m.id,pipeId('marker'),80),time:Math.max(0,+m.time),label:pipeStr(m.label,'Marker',80)}))
+    .sort((a,b)=>a.time-b.time);
+  p.assembly={...d.assembly,...(o.assembly||{})};
+  p.assembly.title=pipeStr(p.assembly.title,p.project.title,90);
+  p.assembly.subtitle=pipeStr(p.assembly.subtitle,'',120);
+  p.assembly.credits=pipeStr(p.assembly.credits,'',240);
+  p.assembly.titleSec=pipeClamp(p.assembly.titleSec,0,6);
+  p.assembly.creditsSec=pipeClamp(p.assembly.creditsSec,0,8);
+  p.assembly.captions=p.assembly.captions!==false;
+  p.assembly.legacyAudio=p.assembly.legacyAudio!==false;
+  p.assembly.normalize=p.assembly.normalize!==false;
+  p.render={...d.render,...(o.render||{})};
+  p.render.queue=(Array.isArray(p.render.queue)?p.render.queue:[]).filter(j=>j&&j.id).map(j=>({
+    id:pipeStr(j.id,pipeId('job'),80),name:pipeStr(j.name,'Render',100),
+    preset:pipeStr(j.preset,'hub960',40),scope:['film','scene','shot'].includes(j.scope)?j.scope:'film',
+    shotId:j.shotId||null,sceneId:j.sceneId||null,
+    status:['queued','rendering','done','failed','cancelled'].includes(j.status)?j.status:'queued',
+    progress:pipeClamp(j.progress,0,1),created:j.created||new Date().toISOString(),output:pipeStr(j.output,'',160),error:pipeStr(j.error,'',240)}));
+  p.autosave={...d.autosave,...(o.autosave||{})};
+  p.autosave.intervalMin=[0,2,5,10,20].includes(+p.autosave.intervalMin)?+p.autosave.intervalMin:5;
+  p.autosave.slots=[3,5,10].includes(+p.autosave.slots)?+p.autosave.slots:5;
+  p.assetFilter=['all','character','set','prop','approved'].includes(o.assetFilter)?o.assetFilter:'all';
+  return pipeNormalizeShots(p,frameCount);
+}
+function pipeClipLength(c){
+  const dur=Math.max(0,+c.duration||0),end=c.trimEnd>0?Math.min(dur,c.trimEnd):dur;
+  return Math.max(0,end-Math.max(0,+c.trimStart||0));
+}
+function pipeClipAt(track,t){
+  if(!track||track.muted)return null;
+  return track.clips.find(c=>!c.muted&&t>=c.start&&t<c.start+pipeClipLength(c))||null;
+}
+function pipeChecksum(text){
+  let h=0x811c9dc5;
+  for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}
+  return h.toString(16).padStart(8,'0');
+}
+/* pipeline pure:end */
+
+let PIPE=pipeDefault(1);
+let pipeTime=null,pipePlaying=false,pipeStopFlag=false,pipeQueueRunning=false,pipeQueueCancel=false;
+let pipeAudioCtx=null,pipeAudioSources=[],pipeRaf=0,pipeLastSnapshotHash='';
+const pipeTimelineCache=new Map(),pipeBufferCache=new Map(),pipeCharacterBySprite=new Map();
+const PIPE_PRESETS={
+  hub960:{label:'Hub 960×540 · 12fps',w:960,h:540,fps:12,bits:3500000},
+  phone720:{label:'Phone 1280×720 · 12fps',w:1280,h:720,fps:12,bits:5500000},
+  master1080:{label:'Master 1920×1080 · 24fps container',w:1920,h:1080,fps:24,bits:12000000},
+  review480:{label:'Review 854×480 · 12fps',w:854,h:480,fps:12,bits:1800000},
+  frames:{label:'PNG frames ZIP',w:960,h:540,fps:12,bits:0}
+};
+function pipeEnsure(){
+  const n=Math.max(1,S.frames.length);
+  if(!PIPE||PIPE.version!==1||PIPE._normalizedFrames!==n){
+    PIPE=pipeSanitize(PIPE,n);PIPE._normalizedFrames=n;
+  }
+  S.pipeline=PIPE;
+  return PIPE;
+}
+function pipeChanged(all){
+  pipeEnsure();PIPE.project.modified=new Date().toISOString();
+  syncPipelinePanel();changed(!!all);
+}
+function pipeShot(){pipeEnsure();return PIPE.shots.find(s=>s.id===PIPE.selected.shotId)||PIPE.shots[0];}
+function pipeScene(){const sh=pipeShot();return PIPE.scenes.find(s=>s.id===(sh&&sh.sceneId))||PIPE.scenes[0];}
+function pipeShotAtFrame(i){pipeEnsure();return PIPE.shots.find(s=>i>=s.start&&i<s.end)||PIPE.shots[PIPE.shots.length-1];}
+function pipeFrameTime(i){return frameStartUnits(clamp(i,0,S.frames.length-1))/Math.max(1,S.fps);}
+function pipeRangeSeconds(startFrame,endFrame){
+  const st=frameStarts(S.frames);
+  const a=(st.starts[clamp(startFrame,0,S.frames.length-1)]||0)/S.fps;
+  const b=(endFrame>=S.frames.length?st.total:(st.starts[endFrame]||st.total))/S.fps;
+  return {start:a,end:Math.max(a+.001,b),duration:Math.max(.001,b-a)};
+}
+function pipeScopeRange(scope,shotId,sceneId){
+  pipeEnsure();
+  if(scope==='shot'){
+    const sh=PIPE.shots.find(s=>s.id===shotId)||pipeShot();
+    return {...pipeRangeSeconds(sh.start,sh.end),startFrame:sh.start,endFrame:sh.end,label:sh.name,shot:sh};
+  }
+  if(scope==='scene'){
+    const sc=PIPE.scenes.find(s=>s.id===sceneId)||pipeScene();
+    const shots=PIPE.shots.filter(s=>s.sceneId===sc.id);
+    const a=shots.length?Math.min(...shots.map(s=>s.start)):0,b=shots.length?Math.max(...shots.map(s=>s.end)):S.frames.length;
+    return {...pipeRangeSeconds(a,b),startFrame:a,endFrame:b,label:sc.name,scene:sc};
+  }
+  const r=pipeRangeSeconds(0,S.frames.length);
+  return {...r,startFrame:0,endFrame:S.frames.length,label:PIPE.project.title};
+}
+function pipeRefreshCharacterMap(){
+  pipeCharacterBySprite.clear();
+  S.frames.forEach(f=>f.sprites.forEach(sp=>{
+    const name=sp.characterName||sp.rigName||null;
+    if(name)pipeCharacterBySprite.set(sp.id,String(name).toLowerCase());
+  }));
+}
+function pipeTrack(){pipeEnsure();return PIPE.tracks.find(t=>t.id===PIPE.selected.trackId)||PIPE.tracks[0]||null;}
+function pipeClip(){const t=pipeTrack();return t?t.clips.find(c=>c.id===PIPE.selected.clipId)||t.clips[0]||null:null;}
+function pipeEl(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
+function pipeRow(title,sub,buttons){
+  const row=pipeEl('div',null,'rigrow'),meta=pipeEl('div',null,'rigmeta');
+  meta.appendChild(pipeEl('b',title));meta.appendChild(pipeEl('small',sub));row.appendChild(meta);
+  const btns=pipeEl('div',null,'rigbtns');
+  (buttons||[]).forEach(([label,fn,cls])=>{const b=pipeEl('button',label,cls);b.onclick=fn;btns.appendChild(b);});
+  row.appendChild(btns);return row;
+}
+function pipeSetInput(id,value){
+  const el=$(id);if(el&&document.activeElement!==el)el.value=value==null?'':value;
+}
+function syncPipelinePanel(){
+  if(!$('pipeSummary'))return;
+  pipeEnsure();pipeRefreshCharacterMap();
+  const sh=pipeShot(),sc=pipeScene(),dur=totalUnits()/Math.max(1,S.fps);
+  pipeSetInput('pipeProjectTitle',PIPE.project.title);
+  pipeSetInput('pipeEpisode',PIPE.project.episode);
+  $('pipeSummary').textContent=PIPE.scenes.length+' scene(s) · '+PIPE.shots.length+' shot(s) · '+S.frames.length+' frame(s) · '+dur.toFixed(1)+'s · '+
+    PIPE.tracks.length+' audio track(s) · '+PIPE.tracks.reduce((a,t)=>a+t.clips.length,0)+' clip(s)';
+  $('pipeSaveState').textContent='Modified '+new Date(PIPE.project.modified).toLocaleTimeString();
+  const shotList=$('pipeShotList');shotList.innerHTML='';
+  PIPE.shots.forEach((s,i)=>{
+    const scene=PIPE.scenes.find(x=>x.id===s.sceneId),r=pipeRangeSeconds(s.start,s.end);
+    const row=pipeRow((i+1)+'. '+s.name,(scene?scene.name:'Scene')+' · frames '+(s.start+1)+'–'+s.end+' · '+r.duration.toFixed(1)+'s · '+s.status+(s.assetPins.length?' · '+s.assetPins.length+' pinned asset(s)':''),
+      [[s.id===sh.id?'Selected':'Select',()=>{PIPE.selected.shotId=s.id;PIPE.selected.sceneId=s.sceneId;goFrame(s.start);syncPipelinePanel();},s.id===sh.id?'on':'']]);
+    shotList.appendChild(row);
+  });
+  const sceneSel=$('pipeShotScene');sceneSel.innerHTML='';
+  PIPE.scenes.forEach(s=>{const o=pipeEl('option',s.name);o.value=s.id;sceneSel.appendChild(o);});
+  sceneSel.value=sh.sceneId;
+  pipeSetInput('pipeShotStatus',sh.status);pipeSetInput('pipeTransition',sh.transition);
+  pipeSetInput('pipeTransitionSec',sh.transitionSec);
+  $('pipeMarkerInfo').textContent=PIPE.markers.length?('Markers: '+PIPE.markers.map(m=>m.time.toFixed(1)+'s '+m.label).join(' · ')):'No timeline markers yet.';
+  const trackList=$('pipeTrackList');trackList.innerHTML='';
+  if(!PIPE.tracks.length)trackList.appendChild(pipeEl('p','No tracks yet. Add a dialogue track per character, then import their lines.','hint'));
+  PIPE.tracks.forEach(t=>{
+    const row=pipeRow(t.name,t.kind+(t.character?' · '+t.character:'')+' · '+t.clips.length+' clip(s)'+(t.muted?' · muted':'')+(t.solo?' · solo':''),
+      [[t.id===(pipeTrack()&&pipeTrack().id)?'Selected':'Select',()=>{PIPE.selected.trackId=t.id;PIPE.selected.clipId=t.clips[0]?t.clips[0].id:null;syncPipelinePanel();scheduleSave();},t.id===(pipeTrack()&&pipeTrack().id)?'on':''],
+       [t.muted?'Unmute':'Mute',()=>{t.muted=!t.muted;pipeChanged();}],
+       [t.solo?'Unsolo':'Solo',()=>{t.solo=!t.solo;pipeChanged();}]]);
+    trackList.appendChild(row);
+  });
+  const clipList=$('pipeClipList');clipList.innerHTML='';
+  const tr=pipeTrack(),cl=pipeClip();
+  if(tr&&!tr.clips.length)clipList.appendChild(pipeEl('p','Selected track has no clips. Import a line/song at the current frame.','hint'));
+  if(tr)tr.clips.slice().sort((a,b)=>a.start-b.start).forEach(c=>{
+    clipList.appendChild(pipeRow(c.name,'starts '+c.start.toFixed(1)+'s · length '+pipeClipLength(c).toFixed(1)+'s'+(c.text?' · “'+c.text+'”':''),
+      [[cl&&c.id===cl.id?'Selected':'Select',()=>{PIPE.selected.clipId=c.id;syncPipelinePanel();scheduleSave();},cl&&c.id===cl.id?'on':'']]));
+  });
+  pipeSetInput('pipeClipStart',cl?cl.start:0);pipeSetInput('pipeClipTrimIn',cl?cl.trimStart:0);
+  pipeSetInput('pipeClipTrimOut',cl?cl.trimEnd:0);pipeSetInput('pipeClipVol',cl?Math.round(cl.volume*100):100);
+  pipeSetInput('pipeClipFadeIn',cl?cl.fadeIn:0);pipeSetInput('pipeClipFadeOut',cl?cl.fadeOut:0);
+  pipeRenderAssets();
+  pipeSetInput('pipeFilmTitle',PIPE.assembly.title);pipeSetInput('pipeFilmSubtitle',PIPE.assembly.subtitle);
+  pipeSetInput('pipeFilmCredits',PIPE.assembly.credits);pipeSetInput('pipeTitleSec',PIPE.assembly.titleSec);
+  pipeSetInput('pipeCreditsSec',PIPE.assembly.creditsSec);
+  [['pipeCaptions',PIPE.assembly.captions,'Captions'],['pipeLegacyAudio',PIPE.assembly.legacyAudio,'Legacy audio'],
+   ['pipeNormalize',PIPE.assembly.normalize,'Normalize mix']].forEach(([id,on,label])=>{
+     const el=$(id);el.textContent=label+': '+(on?'on':'off');el.classList.toggle('on',!!on);});
+  pipeSetInput('pipePreset',PIPE.render.preset);pipeSetInput('pipeScope',PIPE.render.scope);
+  const q=$('pipeQueueList');q.innerHTML='';
+  if(!PIPE.render.queue.length)q.appendChild(pipeEl('p','Render queue is empty.','hint'));
+  PIPE.render.queue.forEach(j=>{
+    q.appendChild(pipeRow(j.name,(PIPE_PRESETS[j.preset]?PIPE_PRESETS[j.preset].label:j.preset)+' · '+j.scope+' · '+j.status+
+      (j.status==='rendering'?' '+Math.round(j.progress*100)+'%':'')+(j.output?' · '+j.output:'')+(j.error?' · '+j.error:''),[]));
+  });
+  pipeSetInput('pipeAutosaveMin',PIPE.autosave.intervalMin);pipeSetInput('pipeSnapshotSlots',PIPE.autosave.slots);
+  pipeSetInput('pipeAssetFilter',PIPE.assetFilter);
+  $('pipeBackupInfo').textContent='Project autosaves to this device; snapshots keep the last '+PIPE.autosave.slots+
+    ' production states'+(PIPE.autosave.lastSnapshot?' · last '+new Date(PIPE.autosave.lastSnapshot).toLocaleString():'')+'. Export a package before moving devices.';
+}
+function pipeAssetEntries(){
+  const chars=(typeof LIB!=='undefined'?LIB:[]).map(e=>({entry:e,kind:e.assetKind||'character',source:'library'}));
+  const sets=(typeof SCENES!=='undefined'?SCENES:[]).map(e=>({entry:e,kind:e.assetKind||'set',source:'scenes'}));
+  return chars.concat(sets).filter(a=>{
+    if(PIPE.assetFilter==='all')return true;
+    if(PIPE.assetFilter==='approved')return a.entry.assetStatus==='approved';
+    return a.kind===PIPE.assetFilter;
+  }).sort((a,b)=>String(a.entry.name).localeCompare(String(b.entry.name))||b.entry.version-a.entry.version);
+}
+function pipeRenderAssets(){
+  const el=$('pipeAssetList');if(!el)return;el.innerHTML='';
+  const assets=pipeAssetEntries();
+  if(!assets.length){el.appendChild(pipeEl('p','No assets in this view. Save a character/prop or a set; versions accumulate here.','hint'));return;}
+  assets.slice(0,80).forEach(a=>{
+    const e=a.entry,key=a.source+':'+e.id+'@'+e.version;
+    const row=pipeRow(e.name+' v'+e.version,a.kind+' · '+(e.assetStatus||'draft')+(e.assetTags&&e.assetTags.length?' · '+e.assetTags.join(', '):'')+' · '+fmtDate(e.created),
+      [['Insert',()=>{if(!playing){if(a.source==='library')insertRig(e);else insertScene(e);}},'pri'],
+       [e.assetStatus==='approved'?'Unapprove':'Approve',async()=>{e.assetStatus=e.assetStatus==='approved'?'draft':'approved';
+         if(a.source==='library')await persistLibrary();else await persistScenes();pipeChanged();}],
+       ['Tag',async()=>{const v=await sheetText('Tag '+e.name+' v'+e.version,(e.assetTags||[]).join(', '),'Comma-separated production tags, e.g. hero, clay, approved-look.','Save tags','tags');
+         if(v==null)return;e.assetTags=v.split(',').map(x=>x.trim()).filter(Boolean).slice(0,20);
+         if(a.source==='library')await persistLibrary();else await persistScenes();pipeChanged();}],
+       ['New version',async()=>{
+         const copy=JSON.parse(JSON.stringify(e));copy.id=pipeId(a.kind);copy.version=Math.max(...(a.source==='library'?LIB:SCENES)
+           .filter(x=>String(x.name).toLowerCase()===String(e.name).toLowerCase()).map(x=>x.version))+1;
+         copy.created=new Date().toISOString();copy.assetStatus='draft';
+         if(a.source==='library'){LIB.push(copy);await persistLibrary();renderLibrary();}
+         else{SCENES.push(copy);await persistScenes();renderScenes();}
+         pipeChanged();toast('Duplicated as '+e.name+' v'+copy.version+'. Old version remains locked.',3500);}],
+       ['Pin to shot',()=>{const sh=pipeShot();sh.assetPins=sh.assetPins.filter(x=>!(x.id===e.id&&x.version===e.version));
+         sh.assetPins.push({id:e.id,name:e.name,version:e.version,kind:a.kind,source:a.source});pipeChanged();
+         toast('Pinned '+e.name+' v'+e.version+' to '+sh.name+'.',3000);}]]);
+    if(e.thumb){const im=document.createElement('img');im.src=e.thumb;im.alt=e.name;row.insertBefore(im,row.firstChild);}
+    el.appendChild(row);
+  });
+}
+
+/* ----- shot / timeline operations ----- */
+function pipeSnapshotFrames(){return {frames:S.frames.slice(),cur:S.cur,pipe:JSON.stringify(PIPE)};}
+function pipeRestoreFrames(s){S.frames=s.frames;S.cur=clamp(s.cur,0,S.frames.length-1);PIPE=pipeSanitize(JSON.parse(s.pipe),S.frames.length);S.pipeline=PIPE;sel=-1;buildStrip();syncPanel();}
+function pipeUndoable(fn){
+  const before=pipeSnapshotFrames();fn();pipeEnsure();
+  pushUndo(()=>pipeRestoreFrames(before),60000);
+  buildStrip();syncPanel();pipeChanged(true);
+}
+function pipeReindexShots(lengths){
+  let cursor=0;PIPE.shots.forEach((s,i)=>{s.start=cursor;s.end=cursor+lengths[i];cursor=s.end;});
+}
+$('pipeAddScene').onclick=async()=>{
+  const name=await sheetText('Add scene','Scene '+(PIPE.scenes.length+1),'The current shot moves into the new scene. Split shots to build the scene sequence.','Add scene','Scene name');
+  if(!name||!name.trim())return;
+  pipeUndoable(()=>{const sc={id:pipeId('scene'),name:name.trim().slice(0,80),notes:''};PIPE.scenes.push(sc);pipeShot().sceneId=sc.id;PIPE.selected.sceneId=sc.id;});
+};
+$('pipeSplitShot').onclick=()=>{
+  const sh=pipeShotAtFrame(S.cur);
+  if(S.cur<=sh.start||S.cur>=sh.end){toast('Move to a frame inside the shot, not its first frame, then split.',3500);return;}
+  pipeUndoable(()=>{
+    const idx=PIPE.shots.indexOf(sh),right={...sh,id:pipeId('shot'),name:sh.name+' B',start:S.cur,end:sh.end,assetPins:sh.assetPins.slice()};
+    sh.end=S.cur;sh.name=sh.name.replace(/ B$/,'')+' A';
+    PIPE.shots.splice(idx+1,0,right);PIPE.selected.shotId=right.id;PIPE.selected.sceneId=right.sceneId;
+  });
+  toast('Shot split at frame '+(S.cur+1)+'.',2500);
+};
+$('pipeMergeShot').onclick=()=>{
+  const sh=pipeShot(),idx=PIPE.shots.indexOf(sh),next=PIPE.shots[idx+1];
+  if(!next){toast('No next shot to merge.');return;}
+  pipeUndoable(()=>{sh.end=next.end;PIPE.shots.splice(idx+1,1);});
+};
+$('pipeRenameShot').onclick=async()=>{
+  const sh=pipeShot(),name=await sheetText('Rename shot',sh.name,'','Rename','Shot name');
+  if(name&&name.trim())pipeUndoable(()=>{sh.name=name.trim().slice(0,80);});
+};
+function pipeMoveShot(dir){
+  const sh=pipeShot(),idx=PIPE.shots.indexOf(sh),to=idx+dir;
+  if(to<0||to>=PIPE.shots.length){toast('Shot is already at the '+(dir<0?'start':'end')+'.');return;}
+  pipeUndoable(()=>{
+    const blocks=PIPE.shots.map(s=>S.frames.slice(s.start,s.end));
+    const lens=PIPE.shots.map(s=>s.end-s.start);
+    [PIPE.shots[idx],PIPE.shots[to]]=[PIPE.shots[to],PIPE.shots[idx]];
+    [blocks[idx],blocks[to]]=[blocks[to],blocks[idx]];[lens[idx],lens[to]]=[lens[to],lens[idx]];
+    S.frames=[].concat(...blocks);pipeReindexShots(lens);S.cur=pipeShot().start;
+  });
+}
+$('pipeShotUp').onclick=()=>pipeMoveShot(-1);
+$('pipeShotDown').onclick=()=>pipeMoveShot(1);
+$('pipeDupShot').onclick=()=>{
+  const sh=pipeShot();
+  pipeUndoable(()=>{
+    const idx=PIPE.shots.indexOf(sh),copies=S.frames.slice(sh.start,sh.end).map(cloneFrame);
+    S.frames.splice(sh.end,0,...copies);
+    const copy={...sh,id:pipeId('shot'),name:sh.name+' copy',start:sh.end,end:sh.end+copies.length,assetPins:sh.assetPins.slice()};
+    PIPE.shots.splice(idx+1,0,copy);
+    for(let i=idx+2;i<PIPE.shots.length;i++){PIPE.shots[i].start+=copies.length;PIPE.shots[i].end+=copies.length;}
+    PIPE.selected.shotId=copy.id;S.cur=copy.start;
+  });
+};
+$('pipeDelShot').onclick=async()=>{
+  if(PIPE.shots.length<2){toast('A film needs at least one shot.');return;}
+  const sh=pipeShot(),ok=await sheet('Delete '+sh.name+'?',[{label:'Delete shot frames',value:'y',danger:true}],'Keep shot','Undo can bring it back during this session.');
+  if(ok!=='y')return;
+  pipeUndoable(()=>{
+    const idx=PIPE.shots.indexOf(sh),len=sh.end-sh.start;
+    S.frames.splice(sh.start,len);PIPE.shots.splice(idx,1);
+    for(let i=idx;i<PIPE.shots.length;i++){PIPE.shots[i].start-=len;PIPE.shots[i].end-=len;}
+    const next=PIPE.shots[Math.min(idx,PIPE.shots.length-1)];PIPE.selected.shotId=next.id;S.cur=next.start;
+  });
+};
+$('pipeShotStatus').onchange=e=>{pipeShot().status=e.target.value;pipeChanged();};
+$('pipeShotScene').onchange=e=>{pipeShot().sceneId=e.target.value;PIPE.selected.sceneId=e.target.value;pipeChanged();};
+$('pipeTransition').onchange=e=>{pipeShot().transition=e.target.value;pipeChanged();};
+$('pipeTransitionSec').oninput=e=>{pipeShot().transitionSec=+e.target.value;scheduleSave();};
+$('pipeTransitionSec').onchange=()=>pipeChanged();
+$('pipeAddMarker').onclick=async()=>{
+  const t=pipeFrameTime(S.cur),label=await sheetText('Add marker','Beat / line / cue','Marker at '+t.toFixed(2)+'s (frame '+(S.cur+1)+').','Add marker','Marker label');
+  if(!label||!label.trim())return;
+  PIPE.markers.push({id:pipeId('marker'),time:t,label:label.trim().slice(0,80)});
+  PIPE.markers.sort((a,b)=>a.time-b.time);pipeChanged();
+};
+$('pipeShotNote').onclick=async()=>{
+  const sh=pipeShot(),v=await sheetText('Shot note',sh.notes,'Production note for '+sh.name+'.','Save note','Note');
+  if(v!=null){sh.notes=v.slice(0,500);pipeChanged();}
+};
+for(const [id,fn] of [['pipeProjectTitle',v=>{PIPE.project.title=v;if(!PIPE.assembly.title)PIPE.assembly.title=v;}],
+  ['pipeEpisode',v=>PIPE.project.episode=v],['pipeFilmTitle',v=>PIPE.assembly.title=v],
+  ['pipeFilmSubtitle',v=>PIPE.assembly.subtitle=v],['pipeFilmCredits',v=>PIPE.assembly.credits=v]]){
+  $(id).oninput=e=>{fn(e.target.value);PIPE.project.modified=new Date().toISOString();scheduleSave();};
+  $(id).onchange=()=>pipeChanged();
+}
+$('pipeTitleSec').oninput=e=>{PIPE.assembly.titleSec=+e.target.value;scheduleSave();};
+$('pipeCreditsSec').oninput=e=>{PIPE.assembly.creditsSec=+e.target.value;scheduleSave();};
+for(const [id,key] of [['pipeCaptions','captions'],['pipeLegacyAudio','legacyAudio'],['pipeNormalize','normalize']]){
+  $(id).onclick=()=>{PIPE.assembly[key]=!PIPE.assembly[key];pipeChanged();};
+}
+
+/* ----- tracks / dialogue ----- */
+async function pipeAddTrack(kind){
+  let character='',name=kind[0].toUpperCase()+kind.slice(1);
+  if(kind==='dialogue'){
+    character=await sheetText('Dialogue character','','One track per speaking character. Assign their sprites to this name for lip sync.','Add track','Character name, e.g. Maximus');
+    if(!character||!character.trim())return;
+    character=character.trim().slice(0,80);name=character+' dialogue';
+  }else{
+    const v=await sheetText('Add '+kind+' track',name,'','Add track','Track name');
+    if(v==null)return;name=(v.trim()||name).slice(0,80);
+  }
+  const t={id:pipeId('track'),kind,character,name,muted:false,solo:false,volume:1,clips:[]};
+  PIPE.tracks.push(t);PIPE.selected.trackId=t.id;PIPE.selected.clipId=null;pipeChanged();
+}
+$('pipeAddDialogue').onclick=()=>pipeAddTrack('dialogue');
+$('pipeAddMusic').onclick=()=>pipeAddTrack('music');
+$('pipeAddSfx').onclick=()=>pipeAddTrack('sfx');
+$('pipeAddAmbience').onclick=()=>pipeAddTrack('ambience');
+$('pipeDeleteTrack').onclick=async()=>{
+  const t=pipeTrack();if(!t)return;
+  const ok=await sheet('Delete track '+t.name+'?',[{label:'Delete track and clips',value:'y',danger:true}],'Keep track','');
+  if(ok!=='y')return;
+  PIPE.tracks=PIPE.tracks.filter(x=>x!==t);PIPE.selected.trackId=PIPE.tracks[0]?PIPE.tracks[0].id:null;pipeChanged();
+};
+$('pipeAssignCharacter').onclick=async()=>{
+  const f=curF(),sp=f&&f.sprites[sel];
+  if(!sp){toast('Select the character with Move first.');return;}
+  const root=rootOf(sp)||sp;
+  const existing=pipeTrack()&&pipeTrack().kind==='dialogue'?pipeTrack().character:'';
+  const name=await sheetText('Assign character',root.characterName||root.rigName||existing,'Sprites with this name lip-sync only to their dialogue track. Applies across frames to this rig/pose group.','Assign','Character name');
+  if(!name||!name.trim())return;
+  const clean=name.trim().slice(0,80);
+  const group=root.poseGroup,rig=root.rigName,ids=new Set(subtreePieces(f,root).map(x=>x.id));
+  S.frames.forEach(fr=>fr.sprites.forEach(x=>{
+    if(ids.has(x.id)||(group&&x.poseGroup===group)||(rig&&x.rigName===rig))x.characterName=clean;
+  }));
+  let t=PIPE.tracks.find(x=>x.kind==='dialogue'&&x.character.toLowerCase()===clean.toLowerCase());
+  if(!t){t={id:pipeId('track'),kind:'dialogue',character:clean,name:clean+' dialogue',muted:false,solo:false,volume:1,clips:[]};PIPE.tracks.push(t);}
+  PIPE.selected.trackId=t.id;pipeChanged(true);
+  toast(clean+' assigned. Import dialogue clips to their track.',3500);
+};
+$('pipeImportClip').onclick=()=>{
+  const t=pipeTrack();if(!t){toast('Add/select a track first.');return;}
+  const inp=$('pipeClipFile');inp.value='';inp.click();
+};
+$('pipeClipFile').onchange=e=>{
+  const file=e.target.files&&e.target.files[0],t=pipeTrack();if(!file||!t)return;
+  if(file.size>40*1024*1024){toast('That clip is over 40 MB — too big for a phone project package.',4500);return;}
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const url=rd.result,probe=new Audio();probe.preload='metadata';
+    probe.onloadedmetadata=async()=>{
+      const start=pipeFrameTime(S.cur);
+      const text=t.kind==='dialogue'?await sheetText('Caption / line text','','Optional, burned in when Captions are on.','Add clip','Line text'):'' ;
+      const clip={id:pipeId('clip'),name:file.name,url,duration:isFinite(probe.duration)?probe.duration:0,
+        start,trimStart:0,trimEnd:0,volume:1,muted:false,fadeIn:0,fadeOut:0,text:(text||'').slice(0,300)};
+      t.clips.push(clip);PIPE.selected.clipId=clip.id;pipeChanged();
+      toast('Clip added to '+t.name+' at '+start.toFixed(1)+'s.',3500);
+    };
+    probe.onerror=()=>toast('Could not open that audio clip.',3500);probe.src=url;
+  };
+  rd.readAsDataURL(file);
+};
+function pipeClipEdit(fn){const c=pipeClip();if(!c){toast('Select a clip first.');return;}fn(c);pipeChanged();}
+$('pipeClipStart').onchange=e=>pipeClipEdit(c=>c.start=Math.max(0,+e.target.value||0));
+$('pipeClipTrimIn').onchange=e=>pipeClipEdit(c=>c.trimStart=Math.max(0,+e.target.value||0));
+$('pipeClipTrimOut').onchange=e=>pipeClipEdit(c=>c.trimEnd=Math.max(0,+e.target.value||0));
+$('pipeClipVol').oninput=e=>{const c=pipeClip();if(c){c.volume=+e.target.value/100;scheduleSave();}};
+$('pipeClipFadeIn').oninput=e=>{const c=pipeClip();if(c){c.fadeIn=+e.target.value;scheduleSave();}};
+$('pipeClipFadeOut').oninput=e=>{const c=pipeClip();if(c){c.fadeOut=+e.target.value;scheduleSave();}};
+$('pipeClipEarlier').onclick=()=>pipeClipEdit(c=>c.start=Math.max(0,c.start-.5));
+$('pipeClipLater').onclick=()=>pipeClipEdit(c=>c.start+=.5);
+$('pipeClipCaption').onclick=async()=>{const c=pipeClip();if(!c)return;
+  const v=await sheetText('Caption text',c.text,'','Save caption','Line text');if(v!=null){c.text=v.slice(0,300);pipeChanged();}};
+$('pipeSplitClip').onclick=()=>{
+  const t=pipeTrack(),c=pipeClip(),at=pipeFrameTime(S.cur);
+  if(!t||!c||at<=c.start||at>=c.start+pipeClipLength(c)){toast('Move to a frame inside the selected clip, then split.',3500);return;}
+  const offset=at-c.start,leftEnd=c.trimStart+offset;
+  const right={...c,id:pipeId('clip'),name:c.name+' B',start:at,trimStart:leftEnd,text:''};
+  c.trimEnd=leftEnd;c.name=c.name.replace(/ B$/,'')+' A';
+  t.clips.push(right);PIPE.selected.clipId=right.id;pipeTimelineCache.delete(c.id);pipeChanged();
+};
+$('pipeDupClip').onclick=()=>{const t=pipeTrack(),c=pipeClip();if(!t||!c)return;
+  const copy={...c,id:pipeId('clip'),name:c.name+' copy',start:c.start+pipeClipLength(c)};t.clips.push(copy);PIPE.selected.clipId=copy.id;pipeChanged();};
+$('pipeDelClip').onclick=()=>{const t=pipeTrack(),c=pipeClip();if(!t||!c)return;
+  t.clips=t.clips.filter(x=>x!==c);PIPE.selected.clipId=t.clips[0]?t.clips[0].id:null;pipeChanged();};
+
+/* ----- asset save shortcuts ----- */
+async function pipeAnnotateNewest(source,kind){
+  const list=source==='library'?LIB:SCENES;if(!list.length)return;
+  const e=list[list.length-1];e.assetKind=kind;e.assetStatus=e.assetStatus||'draft';e.assetTags=e.assetTags||[];
+  if(source==='library'){await persistLibrary();renderLibrary();}else{await persistScenes();renderScenes();}
+  pipeChanged();
+}
+$('pipeSaveCharacter').onclick=async()=>{const n=LIB.length;await saveRig(false);if(LIB.length>n)await pipeAnnotateNewest('library','character');};
+$('pipeSaveProp').onclick=async()=>{const n=LIB.length;await saveRig(false);if(LIB.length>n)await pipeAnnotateNewest('library','prop');};
+$('pipeSaveSet').onclick=async()=>{const n=SCENES.length;await saveScene();if(SCENES.length>n)await pipeAnnotateNewest('scenes','set');};
+$('pipeAssetFilter').onchange=e=>{PIPE.assetFilter=e.target.value;pipeChanged();};
+
+/* ----- per-character audio analysis + lip sync ----- */
+async function pipeDecodeClip(clip,actx){
+  if(pipeBufferCache.has(clip.id))return pipeBufferCache.get(clip.id);
+  const own=!actx;actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  try{
+    const buf=await actx.decodeAudioData(dataUrlBytes(clip.url));
+    pipeBufferCache.set(clip.id,buf);
+    if(!pipeTimelineCache.has(clip.id))pipeTimelineCache.set(clip.id,computeExprTimeline(buf));
+    return buf;
+  }finally{if(own){try{await actx.close();}catch(e){}}}
+}
+async function pipePrepareAudio(actx){
+  const jobs=[];
+  PIPE.tracks.forEach(t=>t.clips.forEach(c=>jobs.push(pipeDecodeClip(c,actx).catch(()=>null))));
+  await Promise.all(jobs);
+}
+function pipeSampleTimeline(tl,t){
+  if(!tl||t<0||t>tl.duration)return null;
+  const i=clamp(Math.floor(t*tl.rate),0,tl.level.length-1);
+  const beats=detectBeats(tl,CLAY().beatSensitivity);let bp=0;
+  beats.forEach(bt=>{const dt=t-bt;if(dt>=-.03&&dt<.28)bp=Math.max(bp,Math.exp(-Math.max(0,dt)*9));});
+  return {active:true,level:tl.level[i],pitch:tl.pitch[i],blink:tl.blink[i],beatPulse:bp,
+    mouthShape:MOUTH_SHAPE_NAMES[tl.mShape[i]]||'open',
+    mouthParams:{open:tl.mOpen[i],width:tl.mWidth[i],round:tl.mRound[i],teeth:tl.mTeeth[i]}};
+}
+function pipeActiveSamples(t){
+  const out=new Map();let music=null;
+  const solo=PIPE.tracks.some(x=>x.solo);
+  for(const track of PIPE.tracks){
+    if(track.muted||(solo&&!track.solo))continue;
+    const clip=pipeClipAt(track,t);if(!clip)continue;
+    const tl=pipeTimelineCache.get(clip.id);if(!tl)continue;
+    const local=clip.trimStart+(t-clip.start),sample=pipeSampleTimeline(tl,local);
+    if(!sample)continue;
+    if(track.kind==='dialogue'&&track.character)out.set(track.character.toLowerCase(),sample);
+    else if(!music||sample.beatPulse>music.beatPulse)music=sample;
+  }
+  out._music=music;return out;
+}
+let pipeSamples=new Map();
+const _clayV18ForPipeline=clayV18For;
+clayV18For=function(sp,lifeT){
+  if(pipeTime==null)return _clayV18ForPipeline(sp,lifeT);
+  const name=(sp.characterName||sp.rigName||pipeCharacterBySprite.get(sp.id)||'').toLowerCase();
+  const sample=(name&&pipeSamples.get(name))||pipeSamples._music||null;
+  if(!sample){
+    const saved={...audioFace};audioFace.active=false;audioFace.level=0;audioFace.blink=0;audioFace.beatPulse=0;
+    const out=_clayV18ForPipeline(sp,lifeT);Object.assign(audioFace,saved);return out;
+  }
+  const saved={...audioFace,mouthParams:audioFace.mouthParams?{...audioFace.mouthParams}:null};
+  Object.assign(audioFace,sample);
+  const out=_clayV18ForPipeline(sp,lifeT);
+  Object.assign(audioFace,saved);return out;
+};
+function pipeCaptionAt(t){
+  if(!PIPE.assembly.captions)return '';
+  const solo=PIPE.tracks.some(x=>x.solo);
+  for(const track of PIPE.tracks){
+    if(track.kind!=='dialogue'||track.muted||(solo&&!track.solo))continue;
+    const c=pipeClipAt(track,t);
+    if(c&&c.text)return (track.character?track.character+': ':'')+c.text;
+  }
+  return '';
+}
+function pipeDrawOverlay(g,t,range,film){
+  const titleSec=film?PIPE.assembly.titleSec:0,creditsSec=film?PIPE.assembly.creditsSec:0;
+  const bodyDur=range.duration,total=titleSec+bodyDur+creditsSec;
+  g.save();
+  if(film&&t<titleSec){
+    g.fillStyle='#020502';g.fillRect(0,0,W,H);
+    g.fillStyle='#39ff6a';g.textAlign='center';g.font='700 54px Georgia,serif';
+    g.fillText(PIPE.assembly.title||PIPE.project.title,W/2,H/2-12,W-100);
+    g.fillStyle='#8dffa8';g.font='26px sans-serif';g.fillText(PIPE.assembly.subtitle||'',W/2,H/2+42,W-120);
+    g.restore();return;
+  }
+  if(film&&t>=titleSec+bodyDur){
+    g.fillStyle='#020502';g.fillRect(0,0,W,H);g.textAlign='center';
+    g.fillStyle='#39ff6a';g.font='700 38px Georgia,serif';g.fillText(PIPE.assembly.title||PIPE.project.title,W/2,H/2-34,W-100);
+    g.fillStyle='#d8ffe0';g.font='25px sans-serif';
+    const words=String(PIPE.assembly.credits||'').split(/\s+/);let line='',y=H/2+22;
+    words.forEach(w=>{if((line+' '+w).length>58){g.fillText(line,W/2,y,W-100);y+=34;line=w;}else line=line?line+' '+w:w;});
+    if(line)g.fillText(line,W/2,y,W-100);
+    g.restore();return;
+  }
+  const bodyT=range.start+Math.max(0,t-titleSec);
+  /* transition into each shot, based on shot start time */
+  for(const sh of PIPE.shots){
+    if(sh.transition==='cut'||!(sh.transitionSec>0))continue;
+    const st=pipeRangeSeconds(sh.start,sh.end).start,dt=bodyT-st;
+    if(dt>=0&&dt<sh.transitionSec){
+      const a=1-dt/sh.transitionSec;
+      g.globalAlpha=clamp(a,0,1);
+      g.fillStyle=sh.transition==='white'?'#ffffff':'#000000';g.fillRect(0,0,W,H);
+      g.globalAlpha=1;
+    }
+  }
+  const cap=pipeCaptionAt(bodyT);
+  if(cap){
+    g.font='600 27px sans-serif';g.textAlign='center';
+    const w=Math.min(W-70,g.measureText(cap).width+42);
+    g.fillStyle='rgba(0,0,0,.72)';g.beginPath();if(g.roundRect)g.roundRect((W-w)/2,H-78,w,50,12);else g.rect((W-w)/2,H-78,w,50);g.fill();
+    g.fillStyle='#ffffff';g.fillText(cap,W/2,H-44,W-100);
+  }
+  g.restore();
+}
+function pipeDrawAt(g,t,range,film){
+  const titleSec=film?PIPE.assembly.titleSec:0;
+  const bodyT=range.start+clamp(t-titleSec,0,Math.max(0,range.duration-.001));
+  const pos=clayQuantizePos(bodyT*S.fps,S.fps,CLAY());
+  const idx=frameAtPosIn(S.frames,pos);
+  pipeTime=bodyT;pipeSamples=pipeActiveSamples(bodyT);
+  const first=[...pipeSamples.values()][0]||pipeSamples._music;
+  if(first)Object.assign(audioFace,first);else audioFace.active=false;
+  lifeClock.active=true;lifeClock.t=t;
+  drawFrame(g,S.frames[idx],{posUnits:pos,lifeT:t,clayActive:true});
+  pipeDrawOverlay(g,t,range,film);
+  return idx;
+}
+async function pipeStartAudio(range,film,actx,destination){
+  const titleSec=film?PIPE.assembly.titleSec:0,sources=[];
+  const solo=PIPE.tracks.some(x=>x.solo);
+  let peakTracks=0;
+  PIPE.tracks.forEach(t=>{if(!t.muted&&(!solo||t.solo))peakTracks++;});
+  const master=actx.createGain();
+  master.gain.value=PIPE.assembly.normalize?clamp(1/Math.sqrt(Math.max(1,peakTracks)),.45,1):1;
+  master.connect(destination);
+  const schedule=async(url,startAt,trimStart,length,volume,fadeIn,fadeOut)=>{
+    if(length<=0)return;
+    let buf;try{buf=await actx.decodeAudioData(dataUrlBytes(url));}catch(e){return;}
+    const src=actx.createBufferSource();src.buffer=buf;
+    const gain=actx.createGain(),t0=actx.currentTime+.06+startAt;
+    const v=clamp(volume,0,1.5);
+    gain.gain.setValueAtTime(fadeIn>0?0:v,t0);
+    if(fadeIn>0)gain.gain.linearRampToValueAtTime(v,t0+Math.min(fadeIn,length));
+    if(fadeOut>0){gain.gain.setValueAtTime(v,t0+Math.max(0,length-fadeOut));gain.gain.linearRampToValueAtTime(0,t0+length);}
+    src.connect(gain);gain.connect(master);
+    src.start(t0,trimStart,length);sources.push(src);
+  };
+  for(const track of PIPE.tracks){
+    if(track.muted||(solo&&!track.solo))continue;
+    for(const clip of track.clips){
+      if(clip.muted)continue;
+      const clipStart=clip.start,clipEnd=clip.start+pipeClipLength(clip);
+      const overlapStart=Math.max(clipStart,range.start),overlapEnd=Math.min(clipEnd,range.end);
+      if(overlapEnd<=overlapStart)continue;
+      const trim=clip.trimStart+(overlapStart-clipStart);
+      await schedule(clip.url,titleSec+(overlapStart-range.start),trim,overlapEnd-overlapStart,
+        track.volume*clip.volume,clip.fadeIn,clip.fadeOut);
+    }
+  }
+  if(film&&PIPE.assembly.legacyAudio&&S.audio&&!S.audio.muted){
+    const off=S.audio.offset||0;
+    await schedule(S.audio.url,titleSec+Math.max(off,0),Math.max(-off,0),
+      Math.min(range.duration,S.audio.duration||range.duration),S.audio.volume==null?1:S.audio.volume,0,0).catch(()=>{});
+  }
+  return sources;
+}
+function pipeStopPlayback(){
+  pipeStopFlag=true;pipePlaying=false;pipeTime=null;pipeSamples=new Map();
+  cancelAnimationFrame(pipeRaf);pipeRaf=0;
+  pipeAudioSources.forEach(s=>{try{s.stop();}catch(e){}});pipeAudioSources=[];
+  if(pipeAudioCtx){try{pipeAudioCtx.close();}catch(e){}pipeAudioCtx=null;}
+  if(playing)stopPlay();audioFace.active=false;lifeClock.active=false;render();
+}
+async function pipePlay(scope){
+  if(pipePlaying){pipeStopPlayback();return;}
+  if(playing)stopPlay();
+  pipeEnsure();await pipePrepareAudio();
+  const range=pipeScopeRange(scope),film=scope==='film';
+  const total=(film?PIPE.assembly.titleSec+PIPE.assembly.creditsSec:0)+range.duration;
+  pipeStopFlag=false;pipePlaying=true;playing=true;audioMode=false;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(AC){pipeAudioCtx=new AC();await pipeAudioCtx.resume();
+    pipeAudioSources=await pipeStartAudio(range,film,pipeAudioCtx,pipeAudioCtx.destination);}
+  const t0=performance.now();
+  const loop=()=>{
+    if(pipeStopFlag)return;
+    const t=(performance.now()-t0)/1000;
+    if(t>=total){pipeStopPlayback();toast('Film playback finished.');return;}
+    playIdx=pipeDrawAt(ctx,t,range,film);
+    playPosUnits=clayQuantizePos((range.start+clamp(t-(film?PIPE.assembly.titleSec:0),0,range.duration))*S.fps,S.fps,CLAY());
+    pipeRaf=requestAnimationFrame(loop);
+  };
+  loop();
+}
+$('pipePlayFilm').onclick=()=>pipePlay('film');
+$('pipePlayShot').onclick=()=>pipePlay('shot');
+$('pipeStopFilm').onclick=()=>pipeStopPlayback();
+
+/* ----- render queue / export presets ----- */
+async function pipeExportFrames(range,preset,onProgress){
+  const ex=mkCanvas(preset.w,preset.h),g=ex.getContext('2d'),files=[];
+  const frames=S.frames.slice(range.startFrame,range.endFrame);
+  for(let i=0;i<frames.length;i++){
+    if(pipeQueueCancel)throw new Error('cancelled');
+    const src=mkCanvas(W,H),sg=src.getContext('2d');
+    const t=pipeRangeSeconds(range.startFrame+i,range.startFrame+i+1).start-range.start;
+    pipeDrawAt(sg,t,range,false);
+    g.fillStyle='#000';g.fillRect(0,0,preset.w,preset.h);g.drawImage(src,0,0,preset.w,preset.h);
+    const b=await toPng(ex);if(!b)throw new Error('PNG failed');
+    files.push({name:'frame_'+String(i+1).padStart(4,'0')+'.png',data:new Uint8Array(await b.arrayBuffer())});
+    if(onProgress)onProgress((i+1)/frames.length);
+  }
+  pipeTime=null;
+  const name=pipeFileName(range.label)+'-frames.zip';
+  download(makeZip(files),name);return name;
+}
+function pipeFileName(s){return String(s||'film').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'film';}
+async function pipeExportVideo(range,preset,film,onProgress){
+  if(!window.MediaRecorder)throw new Error('MediaRecorder unavailable');
+  await pipePrepareAudio();
+  const ex=mkCanvas(preset.w,preset.h),g=ex.getContext('2d');
+  const src=mkCanvas(W,H),sg=src.getContext('2d');
+  pipeDrawAt(sg,0,range,film);g.drawImage(src,0,0,preset.w,preset.h);
+  const vStream=ex.captureStream(preset.fps);
+  let stream=vStream,actx=null,sources=[];
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(AC){
+    actx=new AC();await actx.resume();
+    const dest=actx.createMediaStreamDestination();
+    sources=await pipeStartAudio(range,film,actx,dest);
+    stream=new MediaStream(vStream.getVideoTracks().concat(dest.stream.getAudioTracks()));
+  }
+  const types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
+  const mt=types.find(t=>MediaRecorder.isTypeSupported(t));
+  const rec=new MediaRecorder(stream,mt?{mimeType:mt,videoBitsPerSecond:preset.bits,audioBitsPerSecond:160000}:{});
+  const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  const done=new Promise(r=>rec.onstop=r);rec.start();
+  const total=(film?PIPE.assembly.titleSec+PIPE.assembly.creditsSec:0)+range.duration;
+  const steps=Math.max(1,Math.ceil(total*preset.fps)),t0=performance.now();
+  try{
+    for(let k=0;k<steps;k++){
+      if(pipeQueueCancel)throw new Error('cancelled');
+      const t=k/preset.fps;
+      pipeDrawAt(sg,t,range,film);
+      g.fillStyle='#000';g.fillRect(0,0,preset.w,preset.h);g.drawImage(src,0,0,preset.w,preset.h);
+      if(onProgress)onProgress((k+1)/steps);
+      await sleep(Math.max(0,t0+(k+1)*1000/preset.fps-performance.now()));
+    }
+    await sleep(250);
+  }finally{
+    pipeTime=null;audioFace.active=false;lifeClock.active=false;
+    try{rec.stop();}catch(e){}
+    await done;sources.forEach(s=>{try{s.stop();}catch(e){}});
+    if(actx){try{await actx.close();}catch(e){}}
+    render();
+  }
+  if(pipeQueueCancel)throw new Error('cancelled');
+  const type=rec.mimeType||'video/webm';
+  const name=pipeFileName(film?PIPE.assembly.title:range.label)+'-'+preset.w+'x'+preset.h+'.'+(type.indexOf('mp4')>=0?'mp4':'webm');
+  download(new Blob(chunks,{type}),name);return name;
+}
+$('pipePreset').onchange=e=>{PIPE.render.preset=e.target.value;pipeChanged();};
+$('pipeScope').onchange=e=>{PIPE.render.scope=e.target.value;pipeChanged();};
+$('pipeQueueAdd').onclick=()=>{
+  const preset=PIPE.render.preset,scope=PIPE.render.scope,range=pipeScopeRange(scope);
+  PIPE.render.queue.push({id:pipeId('job'),name:range.label+' · '+PIPE_PRESETS[preset].label,preset,scope,
+    shotId:scope==='shot'?pipeShot().id:null,sceneId:scope==='scene'?pipeScene().id:null,
+    status:'queued',progress:0,created:new Date().toISOString(),output:'',error:''});
+  pipeChanged();toast('Render job queued.',2500);
+};
+$('pipeQueueClear').onclick=()=>{PIPE.render.queue=PIPE.render.queue.filter(j=>j.status==='queued'||j.status==='rendering');pipeChanged();};
+$('pipeQueueCancel').onclick=()=>{pipeQueueCancel=true;toast('Cancelling after the current frame/step…',3000);};
+$('pipeQueueRun').onclick=async()=>{
+  if(pipeQueueRunning)return;
+  if(pipePlaying)pipeStopPlayback();
+  pipeQueueRunning=true;pipeQueueCancel=false;
+  try{
+    for(const job of PIPE.render.queue){
+      if(job.status!=='queued')continue;
+      if(pipeQueueCancel){job.status='cancelled';continue;}
+      job.status='rendering';job.progress=0;job.error='';syncPipelinePanel();scheduleSave();
+      try{
+        const range=pipeScopeRange(job.scope,job.shotId,job.sceneId),preset=PIPE_PRESETS[job.preset]||PIPE_PRESETS.hub960;
+        job.output=job.preset==='frames'
+          ?await pipeExportFrames(range,preset,p=>{job.progress=p;syncPipelinePanel();})
+          :await pipeExportVideo(range,preset,job.scope==='film',p=>{job.progress=p;if(Math.round(p*100)%5===0)syncPipelinePanel();});
+        job.status='done';job.progress=1;
+      }catch(e){
+        job.status=pipeQueueCancel||String(e.message)==='cancelled'?'cancelled':'failed';
+        job.error=job.status==='failed'?String(e.message||e):'';
+      }
+      syncPipelinePanel();scheduleSave();
+    }
+    toast(pipeQueueCancel?'Render queue cancelled.':'Render queue finished.',3500);
+  }finally{pipeQueueRunning=false;pipeQueueCancel=false;syncPipelinePanel();scheduleSave();}
+};
+
+/* ----- production packages ----- */
+function pipePackageObject(){
+  pipeEnsure();
+  const project=serialize(),library=LIB,scenes=SCENES;
+  const core=JSON.stringify({project,library,scenes});
+  return {app:'TEU Flip Studio',format:'teu-production-package',formatVersion:1,
+    exported:new Date().toISOString(),
+    manifest:{title:PIPE.project.title,episode:PIPE.project.episode,
+      scenes:PIPE.scenes.length,shots:PIPE.shots.length,frames:S.frames.length,
+      tracks:PIPE.tracks.length,clips:PIPE.tracks.reduce((a,t)=>a+t.clips.length,0),
+      rigVersions:LIB.length,sceneVersions:SCENES.length,checksum:pipeChecksum(core)},
+    project,library,scenes};
+}
+$('pipeExportPackage').onclick=()=>{
+  try{
+    const pkg=pipePackageObject();
+    download(new Blob([JSON.stringify(pkg)],{type:'application/json'}),pipeFileName(PIPE.project.title)+'.teu-package.json');
+    toast('Production package exported with project, library, sets, tracks and checksum.',4500);
+  }catch(e){toast('Package export failed — project may be too large for memory.',4500);}
+};
+$('pipeImportPackage').onclick=()=>{const i=$('pipePackageFile');i.value='';i.click();};
+$('pipePackageFile').onchange=async e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  let data;try{data=JSON.parse(await file.text());}catch(err){toast('That is not a production package.',4000);return;}
+  if(!data||data.format!=='teu-production-package'||!data.project){toast('That is not a TEU production package.',4000);return;}
+  const core=JSON.stringify({project:data.project,library:data.library||[],scenes:data.scenes||[]});
+  const checksumOk=!data.manifest||data.manifest.checksum===pipeChecksum(core);
+  const choice=await sheet('Import production package',[
+    {label:'Merge assets only',value:'assets',primary:true},
+    {label:'Load package project',value:'project',danger:true}],'Cancel',
+    (data.manifest?data.manifest.title+' · '+data.manifest.shots+' shot(s) · '+data.manifest.rigVersions+' rig version(s)\n':'')+
+    (checksumOk?'Checksum verified.':'WARNING: checksum does not match — file may be damaged or edited.'));
+  if(!choice)return;
+  let addedLib=0,addedScenes=0;
+  const libSeen=new Set(LIB.map(x=>x.id+'@'+x.version));
+  (Array.isArray(data.library)?data.library:[]).forEach(entry=>{
+    if(validRigEntry(entry)&&!libSeen.has(entry.id+'@'+entry.version)){LIB.push(entry);libSeen.add(entry.id+'@'+entry.version);addedLib++;}
+  });
+  const plan=sceneImportPlan(BUILTIN_SCENES.concat(SCENES),Array.isArray(data.scenes)?data.scenes:[]);
+  SCENES=SCENES.concat(plan.fresh.map(x=>{const c={...x};delete c.builtin;return c;}));addedScenes=plan.fresh.length;
+  await persistLibrary();await persistScenes();renderLibrary();renderScenes();
+  if(choice==='project'){
+    const prev=await idbGetKey('project-bak');if(prev)await idbPutKey('project-bak2',prev);
+    await idbPutKey('project-bak',JSON.stringify(serialize()));
+    await idbPut(JSON.stringify(data.project));location.reload();return;
+  }
+  pipeChanged(true);
+  toast('Package assets merged: '+addedLib+' rig version(s), '+addedScenes+' set version(s). Nothing overwritten.',5000);
+};
+
+/* ----- snapshots / autosave ----- */
+async function pipeSnapshots(){
+  try{const raw=await idbGetKey('pipeline-snapshots');const d=raw?JSON.parse(raw):[];return Array.isArray(d)?d:[];}
+  catch(e){return [];}
+}
+async function pipeSnapshotNow(manual){
+  try{
+    const project=JSON.stringify(serialize()),hash=pipeChecksum(project);
+    if(!manual&&hash===pipeLastSnapshotHash)return false;
+    const snaps=await pipeSnapshots();
+    snaps.unshift({id:pipeId('snapshot'),name:PIPE.project.title+' · '+new Date().toLocaleString(),
+      created:new Date().toISOString(),hash,project});
+    const kept=snaps.slice(0,PIPE.autosave.slots);
+    await idbPutKey('pipeline-snapshots',JSON.stringify(kept));
+    PIPE.autosave.lastSnapshot=new Date().toISOString();pipeLastSnapshotHash=hash;
+    syncPipelinePanel();scheduleSave();
+    if(manual)toast('Production snapshot saved ('+kept.length+' kept).',3500);
+    return true;
+  }catch(e){if(manual)toast('Snapshot failed — device storage may be full.',4500);return false;}
+}
+$('pipeSnapshot').onclick=()=>pipeSnapshotNow(true);
+$('pipeRestoreSnapshot').onclick=async()=>{
+  const snaps=await pipeSnapshots();
+  if(!snaps.length){toast('No production snapshots yet.');return;}
+  const opts=snaps.map((s,i)=>({label:(i===0?'Newest: ':'')+s.name,value:String(i),primary:i===0}));
+  const v=await sheet('Restore snapshot',opts,'Cancel','Current project is snapshotted first.');
+  if(v==null)return;
+  await pipeSnapshotNow(false);
+  await idbPut(snaps[+v].project);location.reload();
+};
+$('pipeDownloadBackup').onclick=()=>{
+  download(new Blob([JSON.stringify(pipePackageObject())],{type:'application/json'}),
+    pipeFileName(PIPE.project.title)+'-backup.teu-package.json');
+  toast('Full production backup downloaded.',3500);
+};
+$('pipeAutosaveMin').onchange=e=>{PIPE.autosave.intervalMin=+e.target.value;pipeChanged();};
+$('pipeSnapshotSlots').onchange=e=>{PIPE.autosave.slots=+e.target.value;pipeChanged();};
+let pipeAutosaveCounter=0;
+setInterval(()=>{pipeAutosaveCounter++;
+  if(PIPE.autosave.intervalMin>0&&pipeAutosaveCounter>=PIPE.autosave.intervalMin){pipeAutosaveCounter=0;if(!playing&&!pipePlaying)pipeSnapshotNow(false);}
+},60*1000);
+
+/* ----- persistence + panel integration ----- */
+const _serializePipeline=serialize;
+serialize=function(){
+  const out=_serializePipeline();pipeEnsure();
+  out.v=3;out.pipeline=JSON.parse(JSON.stringify(PIPE));delete out.pipeline._normalizedFrames;
+  return out;
+};
+const _loadPipeline=load;
+load=async function(){
+  const ok=await _loadPipeline();
+  try{
+    const raw=await idbGet();
+    if(raw){const d=JSON.parse(raw);if(d&&d.pipeline)PIPE=pipeSanitize(d.pipeline,S.frames.length);}
+  }catch(e){}
+  pipeEnsure();syncPipelinePanel();
+  return ok;
+};
+const _syncPanelPipeline=syncPanel;
+syncPanel=function(){_syncPanelPipeline();syncPipelinePanel();};
+const _changedPipeline=changed;
+changed=function(all){
+  pipeEnsure();
+  /* Frame insert/delete outside Film panel: keep shot partition valid. */
+  pipeEnsure();
+  _changedPipeline(all);
+};
+pipeEnsure();
 
 /* ---------- start ---------- */
 (async()=>{
