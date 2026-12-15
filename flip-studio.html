@@ -81,7 +81,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
 <body>
 <div id="app">
   <header>
-    <div class="brand"><b>TEU Flip Studio</b><small>Thanatos Entertainment Universe · v1.6</small></div>
+    <div class="brand"><b>TEU Flip Studio</b><small>Thanatos Entertainment Universe · v1.7 Smooth Clay + Little Fred</small></div>
     <span id="saveState">Saved</span>
     <button id="bUndo">Undo</button>
     <button id="bPlay">Play</button>
@@ -272,7 +272,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
     </div>
     <div class="pan" data-for="clay">
       <div class="row"><button id="bClayOn" class="pri">Clay mode: off</button><button id="bClayShowAll" class="on">Show all poses (edit)</button></div>
-      <p class="hint"><b>Clay mode (v1.6):</b> digital claymation, render-layer only — originals untouched. Turning it on sets playback to 12fps stop-motion stepping; camera, life and pose changes step instead of gliding, with a handmade jitter. Boiling fingerprint texture and exposure flicker crawl over the frame. Depth makes 2.5D miniature layers: far pieces drift less and blur, foreground pieces sweep past soft.</p>
+      <p class="hint"><b>Clay mode (v1.7 Smooth Clay + Little Fred):</b> one-tap Add Little Fred (13 tagged poses) below, plus auto in-betweens morph between tagged poses with feet/head registration, easing and landing squash — any character, same poses. Plus: digital claymation, render-layer only — originals untouched. Turning it on sets playback to 12fps stop-motion stepping; camera, life and pose changes step instead of gliding, with a handmade jitter. Boiling fingerprint texture and exposure flicker crawl over the frame. Depth makes 2.5D miniature layers: far pieces drift less and blur, foreground pieces sweep past soft.</p>
       <label class="rg"><span>Hold steps</span><input type="range" id="rClayHold" min="1" max="4" step="1" value="2"><span id="clayHoldVal" style="width:64px;text-align:right">on twos</span></label>
       <label class="rg"><span>Jitter</span><input type="range" id="rClayJitter" min="0" max="100" value="35"></label>
       <label class="rg"><span>Boiling texture</span><input type="range" id="rClayBoil" min="0" max="100" value="45"></label>
@@ -284,9 +284,17 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
       <label class="rg"><span>Piece blur</span><input type="range" id="rClayPieceBlur" min="0" max="100" value="0"></label>
       <p class="hint">Depth: left = far wall, middle = hero, right = foreground. Set it on a whole character or layer piece (children follow their root piece). Camera pan/zoom then moves each depth at its own rate. Piece blur adds extra softness on top of depth blur.</p>
       <div class="row"><b>Replacement poses</b></div>
-      <div class="row"><button id="bPoseTag">Tag selected as next pose</button><button id="bPoseClear" class="danger">Clear pose tags</button></div>
+      <div class="row"><button id="bAddLittleFred" class="pri">Add Little Fred (13 poses)</button></div>
+      <p class="hint">New in v1.7: Little Fred, built in — one tap drops all 13 clay poses into this frame, already tagged, so Play cycles his walk/groove. The first tap needs internet to fetch the poses; after that they save with your project.</p>
+            <div class="row"><button id="bPoseTag">Tag selected as next pose</button><button id="bPoseClear" class="danger">Clear pose tags</button></div>
       <label class="rg"><span>Pose hold</span><input type="range" id="rClayPoseHold" min="1" max="12" step="1" value="2"></label>
       <label class="rg"><span>Pose cycle</span><select id="selClayPoseMode"><option value="cycle">Cycle</option><option value="pingpong">Ping-pong</option></select></label>
+      <div class="row"><b>Smooth Clay (v1.7)</b><button id="bSmoothClay" class="on">Smooth: on</button></div>
+      <label class="rg"><span>In-betweens</span><input type="range" id="rSmoothInbetweens" min="0" max="4" step="1" value="2"></label>
+      <label class="rg"><span>Registration</span><input type="range" id="rSmoothRegister" min="0" max="100" value="85"></label>
+      <label class="rg"><span>Morph</span><input type="range" id="rSmoothMorph" min="0" max="100" value="55"></label>
+      <label class="rg"><span>Landing squash</span><input type="range" id="rSmoothSquash" min="0" max="100" value="45"></label>
+      <p class="hint">Smooth Clay auto-generates in-between frames between tagged poses: eased crossfade + strip morph, feet/head anchors registered so the character stays planted, squash on landing, cycle wrap smoothed too. In-betweens 0 = old hard swap. Works for any tagged character — little Fred, cast, bands.</p>
       <p class="hint" id="clayPoseHint">Replacement helper: put whole poses overlapping in one frame, select each pose in turn and tap Tag. During Play/export only one pose shows at a time, swapping on the clay step — no puppet pieces, no seams. Editing can show all poses so you can line them up.</p>
     </div>
     <div class="pan" data-for="look">
@@ -773,7 +781,7 @@ function breathAt(t,seed){
    optional sprite fields, and every effect is computed at render time.
    Originals are only read; Clay off returns the exact v1.5 render. */
 /* v1.6 pure:start */
-const CLAY_DEFAULTS={enabled:false,holdSteps:2,jitter:.35,boil:.45,flicker:.25,parallax:.55,depthBlur:.5,poseHold:2,poseMode:'cycle',showAllPoses:true,prevFps:8};
+const CLAY_DEFAULTS={enabled:false,holdSteps:2,jitter:.35,boil:.45,flicker:.25,parallax:.55,depthBlur:.5,poseHold:2,poseMode:'cycle',showAllPoses:true,prevFps:8,smooth:true,smoothInbetweens:2,smoothRegister:.85,smoothMorph:.55,smoothSquash:.45};
 function claySettings(raw){
   const d=CLAY_DEFAULTS,o=(raw&&typeof raw==='object')?raw:{};
   const num=(v,lo,hi,def)=>Number.isFinite(+v)?clamp(+v,lo,hi):def;
@@ -785,6 +793,11 @@ function claySettings(raw){
     poseHold:Math.round(num(o.poseHold,1,12,d.poseHold)),
     poseMode:o.poseMode==='pingpong'?'pingpong':'cycle',
     showAllPoses:o.showAllPoses!==false,
+    smooth:o.smooth!==false,
+    smoothInbetweens:Math.round(num(o.smoothInbetweens,0,4,d.smoothInbetweens)),
+    smoothRegister:num(o.smoothRegister,0,1,d.smoothRegister),
+    smoothMorph:num(o.smoothMorph,0,1,d.smoothMorph),
+    smoothSquash:num(o.smoothSquash,0,1,d.smoothSquash),
     prevFps:[1,2,4,6,8,10,12,15,24].indexOf(+o.prevFps)>=0?+o.prevFps:d.prevFps};
 }
 const CLAY=()=>claySettings(S.clay);
@@ -829,6 +842,30 @@ function poseIndexAt(step,count,mode,poseHold){
   if(mode==='pingpong'){const period=(n-1)*2,m=k%period;return m<n?m:period-m;}
   return k%n;
 }
+/* v1.7 Smooth Clay pure helpers */
+function smoothEase(t){t=clamp(t,0,1);return t*t*(3-2*t);}
+function smoothPoseBlend(tick,count,mode,poseHold,holdSteps,inbetweens){
+  const n=Math.max(1,Math.floor(+count)||1);
+  if(n===1||!(inbetweens>0))return {a:poseIndexAt(Math.floor(tick/Math.max(1,holdSteps||1)),n,mode,poseHold),b:-1,e:0,frac:0};
+  const dur=Math.max(1,(+poseHold||1))*Math.max(1,+holdSteps||1);
+  const u=Math.max(0,+tick||0)/dur, k=Math.floor(u), frac=u-k;
+  /* transition occupies the whole pose slot, quantized into
+     inbetweens+1 clay sub-steps so it still steps like clay */
+  const levels=Math.floor(inbetweens)+1;
+  const q=Math.min(levels,Math.floor(frac*levels))/levels;
+  const e=smoothEase(q);
+  let a,b;
+  if(mode==='pingpong'){const period=(n-1)*2,ka=((k%period)+period)%period,kb=(ka+1)%period;
+    a=ka<n?ka:period-ka;b=kb<n?kb:period-kb;}
+  else{a=((k%n)+n)%n;b=(a+1)%n;}
+  return {a,b,e,frac};
+}
+function landingSquash(frac,amount){
+  if(!(amount>0))return 0;
+  /* pulse right after a pose lands (frac near 0), gone by 30% */
+  const t=clamp(frac/.3,0,1);
+  return Math.sin(t*Math.PI)*.09*clamp(amount,0,1);
+}
 /* v1.6 pure:end */
 let clayBoilCanvas=null,clayBoilStep=-1;
 function drawClayBoil(c,step,cl){
@@ -867,6 +904,35 @@ function clayRootBlur(f,sp){
   let cur=sp;const seen=new Set();
   while(cur&&cur.parent&&!seen.has(cur.id)){seen.add(cur.id);const up=f.sprites.find(x=>x.id===cur.parent);if(!up)break;cur=up;}
   return sanitizePieceBlur(cur&&cur.clayBlur);
+}
+/* v1.7 registration anchors: feet (bottom-centre of opaque pixels)
+   and head (centroid of top band), cached per source canvas. */
+const anchorCache=new WeakMap();
+function poseAnchors(src){
+  if(!src)return null;
+  const hit=anchorCache.get(src);if(hit)return hit;
+  let out={feetX:src.width/2,feetY:src.height,headX:src.width/2,headY:0};
+  try{
+    const sc=Math.min(1,160/Math.max(src.width,src.height));
+    const w=Math.max(1,Math.round(src.width*sc)),h=Math.max(1,Math.round(src.height*sc));
+    const cv=mkCanvas(w,h,true),g=cv.getContext('2d');g.drawImage(src,0,0,w,h);
+    const d=g.getImageData(0,0,w,h).data;
+    let minX=w,maxX=-1,minY=h,maxY=-1,headSum=0,headN=0,feetSum=0,feetN=0;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      if(d[(y*w+x)*4+3]>12){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}
+    }
+    if(maxX>=0){
+      const headBand=minY+(maxY-minY)*.18,feetBand=maxY-(maxY-minY)*.08;
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+        if(d[(y*w+x)*4+3]<=12)continue;
+        if(y<=headBand){headSum+=x;headN++;}
+        if(y>=feetBand){feetSum+=x;feetN++;}
+      }
+      out={feetX:(feetN?feetSum/feetN:(minX+maxX)/2)/sc,feetY:(maxY+1)/sc,
+           headX:(headN?headSum/headN:(minX+maxX)/2)/sc,headY:minY/sc};
+    }
+  }catch(e){}
+  anchorCache.set(src,out);return out;
 }
 function frameStartUnits(idx){return frameStarts(S.frames).starts[idx]||0;}
 function totalUnits(){return frameStarts(S.frames).total;}
@@ -1200,7 +1266,15 @@ function drawSprite(c,sp,opts){
   c.save();
   if(opts.alpha!=null)c.globalAlpha*=opts.alpha;
   const jit=opts.jitter||{x:0,y:0,r:0},par=opts.parallax||{x:0,y:0,scale:1};
-  c.translate(sp.x+par.x+jit.x,sp.y+(opts.offsetY||0)+par.y+jit.y);
+  const smo=opts.smooth||null;
+  c.translate(sp.x+par.x+jit.x+(smo?smo.dx||0:0),sp.y+(opts.offsetY||0)+par.y+jit.y+(smo?smo.dy||0:0));
+  if(smo&&(smo.squash||smo.rot||smo.scaleMul)){
+    /* squash anchored at feet: shift down by feet offset, scale, back */
+    const fy=smo.feetDy||0;
+    c.translate(0,fy);if(smo.rot)c.rotate(smo.rot);
+    c.scale((smo.scaleMul||1)*(1+(smo.squash||0)*.7),(smo.scaleMul||1)*(1-(smo.squash||0)));
+    c.translate(0,-fy);
+  }
   if(!opts.ghost&&sm.enabled&&sm.squash>0&&opts.motion){
     const k=squashAmount(opts.motion,sm);
     if(k>.002){
@@ -1215,6 +1289,16 @@ function drawSprite(c,sp,opts){
   }
   const jb=(!opts.ghost&&sm.enabled&&sm.mesh>0&&opts.frame&&sp.parent)?jointBend(opts.frame,sp):null;
   if(jb&&Math.abs(jb.bend)>.03)drawMeshWarped(c,fe,sp,jb.bend,sm);
+  else if(smo&&smo.stripShift){
+    /* v1.7 strip morph: horizontal slices slide toward the other
+       pose, most at mid-height, feet/head stay registered */
+    const img=fe.img,ox=-pvx(sp)-fe.pad,oy=-pvy(sp)-fe.pad,rows=26,rh=img.height/rows;
+    for(let j=0;j<rows;j++){
+      const v=(j+.5)/rows,fall=Math.sin(v*Math.PI);
+      const off=smo.stripShift*fall;
+      c.drawImage(img,0,j*rh,img.width,rh+1,ox+off,oy+j*rh,img.width,rh+1);
+    }
+  }
   else c.drawImage(fe.img,-pvx(sp)-fe.pad,-pvy(sp)-fe.pad);
   c.shadowColor='rgba(0,0,0,0)';c.shadowBlur=0;c.shadowOffsetX=0;c.shadowOffsetY=0;
   if(!opts.noFace)drawFaceRig(c,sp);
@@ -1272,16 +1356,61 @@ function drawFrame(c,f,opts){
       const g=String(sp.poseGroup);poseGroups[g]=Math.max(poseGroups[g]||0,Math.floor(+sp.poseIndex)+1);
     }
   }
+  /* v1.7 Smooth Clay: blend info per pose group */
+  const smoothOn=cl.enabled&&opts.clayActive&&!opts.showAllPoses&&cl.smooth&&cl.smoothInbetweens>0;
+  const tick12=Math.max(0,rawPos/Math.max(1,S.fps))*12;
+  const blends={};
+  if(smoothOn)for(const g in poseGroups)
+    blends[g]=smoothPoseBlend(tick12,poseGroups[g],cl.poseMode,cl.poseHold,cl.holdSteps,cl.smoothInbetweens);
   const poseVisible=sp=>{
     if(!Object.keys(poseGroups).length||sp.poseGroup==null||!Number.isFinite(+sp.poseIndex))return true;
-    const n=poseGroups[String(sp.poseGroup)]||1;
-    return Math.floor(+sp.poseIndex)===poseIndexAt(clayStep,n,cl.poseMode,cl.poseHold);
+    const n=poseGroups[String(sp.poseGroup)]||1,pi=Math.floor(+sp.poseIndex);
+    const bl=blends[String(sp.poseGroup)];
+    if(bl)return pi===bl.a||(bl.e>0&&pi===bl.b);
+    return pi===poseIndexAt(clayStep,n,cl.poseMode,cl.poseHold);
+  };
+  /* registration offset for a blending pose toward its partner */
+  const smoothOptsFor=sp=>{
+    const bl=sp.poseGroup!=null?blends[String(sp.poseGroup)]:null;
+    if(!bl)return null;
+    const pi=Math.floor(+sp.poseIndex),isA=pi===bl.a;
+    if(!isA&&pi!==bl.b)return null;
+    const partnerIdx=isA?bl.b:bl.a;
+    const partner=f.sprites.find(x=>String(x.poseGroup)===String(sp.poseGroup)&&Math.floor(+x.poseIndex)===partnerIdx&&!x.parent)
+      ||f.sprites.find(x=>String(x.poseGroup)===String(sp.poseGroup)&&Math.floor(+x.poseIndex)===partnerIdx);
+    const w=isA?bl.e:1-bl.e; /* how far this pose travels toward partner */
+    let dx=0,dy=0,rot=0,scaleMul=1;
+    if(partner&&partner!==sp){
+      dx=(partner.x-sp.x)*w;dy=(partner.y-sp.y)*w;
+      let dr=partner.r-sp.r;dr=((dr+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+      rot=dr*w;scaleMul=1+((partner.s/Math.max(.001,sp.s))-1)*w;
+      /* feet/head registration: align anchors, weighted */
+      if(cl.smoothRegister>0&&!sp.parent){
+        const aa=poseAnchors(S.srcs[sp.src]),ab=poseAnchors(S.srcs[partner.src]);
+        if(aa&&ab){
+          const reg=cl.smoothRegister*w;
+          const feetDx=((ab.feetX-pvx(partner))*partner.s-(aa.feetX-pvx(sp))*sp.s);
+          const headDx=((ab.headX-pvx(partner))*partner.s-(aa.headX-pvx(sp))*sp.s);
+          const feetDy=((ab.feetY-pvy(partner))*partner.s-(aa.feetY-pvy(sp))*sp.s);
+          dx+=(feetDx*.65+headDx*.35)*reg*.5;
+          dy+=feetDy*reg*.5;
+        }
+      }
+    }
+    const src=S.srcs[sp.src];
+    const feetDy=src?((poseAnchors(src).feetY-pvy(sp))*sp.s):0;
+    const squash=landingSquash(isA?bl.frac:bl.frac,cl.smoothSquash)*(isA?1-bl.e:bl.e>0?1:0);
+    const stripShift=cl.smoothMorph>0?Math.sin(bl.e*Math.PI)*14*cl.smoothMorph*(isA?1:-1):0;
+    return {dx,dy,rot,scaleMul,squash,feetDy,stripShift,
+      alpha:isA?1-bl.e:bl.e};
   };
   for(const sp of f.sprites){
     if(!poseVisible(sp))continue;
     drawUnderpaint(c,f,sp,sm);drawOverlapExtension(c,f,sp,sm);
     const dep=cl.enabled?clayRootDepth(f,sp):0;
+    const smo=smoothOptsFor(sp);
     drawSprite(c,sp,{motion:spriteMotion(f,sp),frame:f,offsetY:breathOff[sp.id]||0,
+      alpha:smo?smo.alpha:null,smooth:smo,
       parallax:cl.enabled?parallaxOffset(cam,dep,cl.parallax,sp):null,
       blurPx:cl.enabled?depthBlurPx(dep,cl.depthBlur,clayRootBlur(f,sp)):0,
       jitter:cl.enabled&&opts.clayActive?clayJitter(seedOf(sp.id),clayStep,cl.jitter):null});
@@ -3198,6 +3327,11 @@ function syncClayPanel(){
   if($('clayHoldVal'))$('clayHoldVal').textContent=cl.holdSteps===1?'every step':cl.holdSteps===2?'on twos':'hold ×'+cl.holdSteps;
   if($('rClayPoseHold'))$('rClayPoseHold').value=cl.poseHold;
   if($('selClayPoseMode'))$('selClayPoseMode').value=cl.poseMode;
+  const sb=$('bSmoothClay');if(sb){sb.textContent='Smooth: '+(cl.smooth?'on':'off');sb.classList.toggle('on',cl.smooth);}
+  if($('rSmoothInbetweens'))$('rSmoothInbetweens').value=cl.smoothInbetweens;
+  if($('rSmoothRegister'))$('rSmoothRegister').value=Math.round(cl.smoothRegister*100);
+  if($('rSmoothMorph'))$('rSmoothMorph').value=Math.round(cl.smoothMorph*100);
+  if($('rSmoothSquash'))$('rSmoothSquash').value=Math.round(cl.smoothSquash*100);
   const f=curF(),sp=f&&f.sprites[sel];
   const dep=sp?clayRootDepth(f,sp):0;
   if($('rClayDepth'))$('rClayDepth').value=Math.round(dep*100);
@@ -3227,6 +3361,15 @@ $('rClayHold').onchange=()=>changed(true);
 $('rClayPoseHold').oninput=e=>{S.clay=CLAY();S.clay.poseHold=Math.round(+e.target.value);syncClayPanel();render();scheduleSave();};
 $('rClayPoseHold').onchange=()=>changed(true);
 $('selClayPoseMode').onchange=e=>{S.clay=CLAY();S.clay.poseMode=e.target.value;syncClayPanel();changed(true);};
+/* v1.7 Smooth Clay controls */
+$('bSmoothClay').onclick=()=>{S.clay=CLAY();S.clay.smooth=!S.clay.smooth;syncClayPanel();changed(true);
+  toast(S.clay.smooth?'Smooth Clay on — auto in-betweens between poses.':'Smooth Clay off — hard pose swaps.',3000);};
+$('rSmoothInbetweens').oninput=e=>{S.clay=CLAY();S.clay.smoothInbetweens=Math.round(+e.target.value);render();scheduleSave();};
+$('rSmoothInbetweens').onchange=()=>changed(true);
+for(const [id,key] of [['rSmoothRegister','smoothRegister'],['rSmoothMorph','smoothMorph'],['rSmoothSquash','smoothSquash']]){
+  $(id).oninput=e=>{S.clay=CLAY();S.clay[key]=(+e.target.value)/100;render();scheduleSave();};
+  $(id).onchange=()=>changed(true);
+}
 function clayRootSprite(){
   const f=curF(),sp=f&&f.sprites[sel];if(!sp)return null;
   let cur=sp;const seen=new Set();
@@ -3261,6 +3404,69 @@ $('bPoseClear').onclick=()=>{
   const snap=snapSprites(f);pushUndo(()=>{f.sprites=snap;});
   f.sprites.forEach(p=>{delete p.poseGroup;delete p.poseIndex;});
   syncClayPanel();changed(true);toast('Pose tags cleared in this frame.',2500);
+};
+/* ---------- v1.7: Little Fred, built-in clay character ----------
+   One tap fetches his 13 registered transparent poses from the hub
+   (relative path first, so it works served from the hub root; absolute
+   hub URL as fallback for a local copy), registers each pose exactly
+   like an uploaded character (spriteCanvas -> addSrc), stacks them
+   overlapping in the current frame and auto-tags them as one poseGroup
+   with poseIndex 0-12 — the same end state as tagging 13 poses by hand,
+   so Clay Play/export cycles one pose at a time. All 13 are fetched
+   before anything is inserted: a failed fetch adds nothing. Each tap
+   adds one new group instance. Pose artwork is never altered. */
+const LITTLE_FRED_POSES=['01-standing.png','02-standing-shift.png','03-step.png','04-wide-step.png','05-walk.png','06-walk-b.png','07-bounce.png','08-bounce-b.png','09-sway.png','10-groove.png','11-turn.png','12-hop-step.png','13-hero-standing.png'];
+let littleFredBusy=false;
+async function fetchLittleFredPose(name){
+  const rel='clay-little-fred/little-fred-library/poses/'+name;
+  const urls=[rel,'https://thanatos3182-lab.github.io/'+rel];
+  let lastErr=null;
+  for(const url of urls){
+    try{
+      const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+      const timer=ctl?setTimeout(()=>ctl.abort(),20000):0;
+      let r;
+      try{r=await fetch(url,ctl?{signal:ctl.signal}:undefined);}
+      finally{if(timer)clearTimeout(timer);}
+      if(!r||!r.ok)throw new Error('HTTP '+(r?r.status:'no response'));
+      const blob=await r.blob();
+      if(!blob||!blob.size)throw new Error('empty pose file');
+      const im=await readImage(blob);
+      if(!im.width||!im.height)throw new Error('bad pose image');
+      return spriteCanvas(im);
+    }catch(e){lastErr=e;}
+  }
+  throw lastErr||new Error('pose fetch failed');
+}
+$('bAddLittleFred').onclick=async()=>{
+  if(littleFredBusy)return;
+  if(playing){toast('Stop Play first, then add Little Fred.');return;}
+  const btn=$('bAddLittleFred'),label=btn.textContent;
+  littleFredBusy=true;btn.disabled=true;btn.textContent='Loading Little Fred…';
+  toast('Loading Little Fred (13 poses)…',8000);
+  try{
+    /* Fetch every pose first: nothing touches the frame until all 13
+       are in hand, so a failure can never leave half a group behind. */
+    const canvases=await Promise.all(LITTLE_FRED_POSES.map(fetchLittleFredPose));
+    const f=curF();if(!f)throw new Error('no current frame');
+    const snap=snapSprites(f);pushUndo(()=>{f.sprites=snap;});
+    const group='little-fred-'+S.nextId+'-'+Date.now().toString(36);
+    const c0=canvases[0];
+    const s=Math.min(H*.5/c0.height,W*.5/c0.width);
+    const base=f.sprites.length;
+    canvases.forEach((c,i)=>{
+      const id=addSrc(c);
+      f.sprites.push({id:newSid(),src:id,px:c.width/2,py:c.height/2,x:W/2,y:H/2,s:s,r:0,flip:false,parent:null,poseGroup:group,poseIndex:i});
+    });
+    sel=base;
+    if(!CLAY().enabled){S.clay=CLAY();S.clay.enabled=true;S.clay.prevFps=S.fps;S.fps=12;if($('fps'))$('fps').value='12';}
+    syncPanel();changed(true);
+    toast('Little Fred is in — 13 poses tagged, Clay mode on. Press Play to see him move.',4500);
+  }catch(e){
+    toast('Could not load Little Fred — check your internet and tap again. Nothing was added.',5000);
+  }finally{
+    littleFredBusy=false;btn.disabled=false;btn.textContent=label;
+  }
 };
 const _syncPanelClay=syncPanel;
 syncPanel=function(){_syncPanelClay();syncClayPanel();};
