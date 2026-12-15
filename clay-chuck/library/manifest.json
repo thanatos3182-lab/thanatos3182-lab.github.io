@@ -1,0 +1,408 @@
+{
+ "character": "Chuck",
+ "identity": "clay pigeon, blue-green-purple neck, orange beak, yellow tracksuit black stripes, yellow CHAMP headband",
+ "canvas": [
+  480,
+  640
+ ],
+ "feet_baseline_y": 612,
+ "alpha": "binary, zero semi-transparent pixels",
+ "anchors": {
+  "01-standing-a": {
+   "mouth": [
+    246,
+    128
+   ],
+   "eye_l": [
+    217,
+    100
+   ],
+   "eye_r": [
+    267,
+    100
+   ],
+   "head": [
+    242,
+    90
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "02-standing-b": {
+   "mouth": [
+    246,
+    128
+   ],
+   "eye_l": [
+    217,
+    100
+   ],
+   "eye_r": [
+    267,
+    100
+   ],
+   "head": [
+    242,
+    90
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "03-kung-fu-kick": {
+   "mouth": [
+    265,
+    140
+   ],
+   "eye_l": [
+    228,
+    105
+   ],
+   "eye_r": [
+    272,
+    105
+   ],
+   "head": [
+    250,
+    90
+   ],
+   "feet": [
+    210,
+    612
+   ]
+  },
+  "04-walking": {
+   "mouth": [
+    285,
+    128
+   ],
+   "eye_l": [
+    255,
+    100
+   ],
+   "eye_r": [
+    275,
+    100
+   ],
+   "head": [
+    265,
+    90
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "05-wing-wave": {
+   "mouth": [
+    215,
+    140
+   ],
+   "eye_l": [
+    195,
+    100
+   ],
+   "eye_r": [
+    235,
+    100
+   ],
+   "head": [
+    256,
+    90
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "06-surprised": {
+   "mouth": [
+    235,
+    140
+   ],
+   "eye_l": [
+    210,
+    100
+   ],
+   "eye_r": [
+    260,
+    100
+   ],
+   "head": [
+    253,
+    90
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "07-face-plant": {
+   "mouth": [
+    372,
+    575
+   ],
+   "eye_l": [
+    340,
+    540
+   ],
+   "eye_r": [
+    340,
+    540
+   ],
+   "head": [
+    335,
+    545
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "08-running": {
+   "mouth": [
+    280,
+    140
+   ],
+   "eye_l": [
+    245,
+    108
+   ],
+   "eye_r": [
+    272,
+    108
+   ],
+   "head": [
+    258,
+    90
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "09-laughing": {
+   "mouth": [
+    255,
+    135
+   ],
+   "eye_l": [
+    225,
+    95
+   ],
+   "eye_r": [
+    265,
+    95
+   ],
+   "head": [
+    241,
+    90
+   ],
+   "feet": [
+    240,
+    568
+   ]
+  },
+  "10-turn-front": {
+   "mouth": [
+    252,
+    128
+   ],
+   "eye_l": [
+    224,
+    100
+   ],
+   "eye_r": [
+    272,
+    100
+   ],
+   "head": [
+    248,
+    90
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "11-turn-three-quarter": {
+   "mouth": [
+    285,
+    128
+   ],
+   "eye_l": [
+    245,
+    102
+   ],
+   "eye_r": [
+    292,
+    102
+   ],
+   "head": [
+    268,
+    90
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "12-side-walk-a": {
+   "mouth": [
+    315,
+    128
+   ],
+   "eye_l": [
+    295,
+    102
+   ],
+   "eye_r": [
+    295,
+    102
+   ],
+   "head": [
+    295,
+    90
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "13-side-walk-b": {
+   "mouth": [
+    265,
+    140
+   ],
+   "eye_l": [
+    232,
+    108
+   ],
+   "eye_r": [
+    232,
+    108
+   ],
+   "head": [
+    232,
+    90
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "14-side-walk-c": {
+   "mouth": [
+    280,
+    132
+   ],
+   "eye_l": [
+    245,
+    105
+   ],
+   "eye_r": [
+    245,
+    105
+   ],
+   "head": [
+    245,
+    90
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "15-side-kung-fu": {
+   "mouth": [
+    240,
+    142
+   ],
+   "eye_l": [
+    210,
+    112
+   ],
+   "eye_r": [
+    232,
+    112
+   ],
+   "head": [
+    221,
+    90
+   ],
+   "feet": [
+    185,
+    612
+   ]
+  },
+  "16-turn-back-three-quarter": {
+   "mouth": [
+    275,
+    145
+   ],
+   "eye_l": [
+    240,
+    105
+   ],
+   "eye_r": [
+    285,
+    105
+   ],
+   "head": [
+    254,
+    90
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "17-front-laughing-wings": {
+   "mouth": [
+    257,
+    140
+   ],
+   "eye_l": [
+    227,
+    105
+   ],
+   "eye_r": [
+    278,
+    105
+   ],
+   "head": [
+    252,
+    90
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  }
+ },
+ "poses": [
+  "01-standing-a",
+  "02-standing-b",
+  "03-kung-fu-kick",
+  "04-walking",
+  "05-wing-wave",
+  "06-surprised",
+  "07-face-plant",
+  "08-running",
+  "09-laughing",
+  "10-turn-front",
+  "11-turn-three-quarter",
+  "12-side-walk-a",
+  "13-side-walk-b",
+  "14-side-walk-c",
+  "15-side-kung-fu",
+  "16-turn-back-three-quarter",
+  "17-front-laughing-wings"
+ ],
+ "voice": "Affable Sled (locked)",
+ "lip_sync": "original baked beak warp at measured mouth anchor, audio envelope driven",
+ "arm_fix_2026_12_15": "Poses 05,06,09,16 regenerated wings-only, no tracksuit arms; anchors re-measured."
+}
