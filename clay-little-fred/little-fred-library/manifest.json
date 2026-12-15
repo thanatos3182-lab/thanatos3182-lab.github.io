@@ -1,0 +1,26 @@
+{
+  "character": "Little Fred (clay)",
+  "poses": [
+    "poses/01-standing.png",
+    "poses/02-standing-shift.png",
+    "poses/03-step.png",
+    "poses/04-wide-step.png",
+    "poses/05-walk.png",
+    "poses/06-walk-b.png",
+    "poses/07-bounce.png",
+    "poses/08-bounce-b.png",
+    "poses/09-sway.png",
+    "poses/10-groove.png",
+    "poses/11-turn.png",
+    "poses/12-hop-step.png",
+    "poses/13-hero-standing.png"
+  ],
+  "canvas": "360x360 registered, feet baseline preserved from sheet",
+  "fps": "12 on twos, crossfade in-betweens",
+  "quirks": [
+    "black pants, not blue jeans",
+    "red shoe accents",
+    "plain black cap, no Superman S visible",
+    "green bat logo preserved (interior green not keyed)"
+  ]
+}
