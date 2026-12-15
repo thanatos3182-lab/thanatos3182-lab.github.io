@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clockwork Manor</title>
+<style>
+:root{
+  --bg:#12292B; --panel:#1A3A3B; --line:#2F5655; --brass:#C9A24F;
+  --green:#6FB39C; --blood:#B5424F; --ink:#EAE3CF; --mute:#96AFA8;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  font-size:17px; line-height:1.55;
+  display:flex; flex-direction:column; height:100dvh; overflow:hidden;
+}
+button{
+  font:inherit; color:var(--ink); background:var(--panel);
+  border:1px solid var(--line); border-radius:6px; padding:11px 14px;
+  text-align:left; cursor:pointer; touch-action:manipulation;
+}
+button:hover{border-color:var(--brass)}
+button:focus-visible{outline:2px solid var(--brass); outline-offset:2px}
+button:disabled{opacity:.45}
+
+#top{
+  display:flex; gap:14px; align-items:center;
+  padding:12px 16px; border-bottom:1px solid var(--line);
+  padding-top:max(12px,env(safe-area-inset-top));
+}
+#clock{width:92px;height:92px;flex:none}
+#clock .face{fill:#0E2022;stroke:var(--brass);stroke-width:2.5}
+#clock .tick{stroke:var(--mute);stroke-width:1.2}
+#clock .tick.big{stroke:var(--brass);stroke-width:2.2}
+#clock .hh{stroke:var(--ink);stroke-width:3.4;stroke-linecap:round}
+#clock .mh{stroke:var(--brass);stroke-width:2.2;stroke-linecap:round}
+#clock .pin{fill:var(--brass)}
+#clock .hand{transition:transform .5s cubic-bezier(.3,1.4,.5,1);transform-origin:50px 50px}
+#clock.warn .face{stroke:var(--blood)}
+#clock.warn .mh{stroke:var(--blood)}
+@media (prefers-reduced-motion:reduce){#clock .hand{transition:none}}
+#time{font-size:26px;line-height:1.1;color:var(--brass)}
+#left{color:var(--ink)}
+#left.warn{color:var(--blood)}
+#loopno{color:var(--mute);font-size:15px}
+#cost{color:var(--green);font-size:14px;margin-top:2px}
+
+#story{flex:1;overflow-y:auto;padding:14px 16px;-webkit-overflow-scrolling:touch}
+#story p{margin:0 0 12px;max-width:62ch}
+#story p.room{color:var(--brass);font-size:19px;margin-top:6px}
+#story p.note{color:var(--green);font-size:15.5px}
+#story p.shard{color:var(--ink);background:#243F3A;border-left:3px solid var(--green);padding:8px 12px;border-radius:0 6px 6px 0}
+#story p.bad{color:var(--mute);font-style:italic}
+
+#inv{padding:6px 16px;color:var(--mute);font-size:14.5px;border-top:1px solid var(--line)}
+#acts{
+  display:grid; gap:7px; padding:8px 16px;
+  max-height:40dvh; overflow-y:auto;
+}
+#foot{
+  display:flex; gap:8px; padding:8px 16px;
+  padding-bottom:max(10px,env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);
+}
+#foot button{flex:1;text-align:center;padding:9px}
+
+#ov{position:fixed;inset:0;background:rgba(8,20,22,.92);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+#ov[hidden]{display:none}
+.box{background:var(--panel);border:1px solid var(--brass);border-radius:10px;padding:18px;max-width:460px;width:100%;max-height:92dvh;overflow-y:auto}
+.box h2{margin:0 0 10px;color:var(--brass);font-size:24px;font-weight:normal}
+.box p{margin:0 0 12px}
+.box .row{display:grid;gap:8px;margin-top:14px}
+.box ul{margin:0 0 12px;padding-left:20px}
+.box li{margin-bottom:4px}
+.disp{font-size:30px;letter-spacing:.1em;text-align:center;color:var(--brass);margin:6px 0 12px;min-height:44px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{text-align:center;font-size:20px;padding:13px 0}
+.stack{display:grid;gap:8px}
+.dim{color:var(--mute)}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <svg id="clock" viewBox="0 0 100 100" aria-label="Clock">
+    <circle class="face" cx="50" cy="50" r="46"/>
+    <g id="ticks"></g>
+    <line id="hh" class="hand hh" x1="50" y1="50" x2="50" y2="27"/>
+    <line id="mh" class="hand mh" x1="50" y1="50" x2="50" y2="15"/>
+    <circle class="pin" cx="50" cy="50" r="3.2"/>
+  </svg>
+  <div>
+    <div id="time">11:00 PM</div>
+    <div id="left">60 minutes until midnight</div>
+    <div id="loopno">Loop 1</div>
+    <div id="cost">Time only passes when you act.</div>
+  </div>
+</header>
+
+<main id="story" aria-live="polite"></main>
+<div id="inv"></div>
+<nav id="acts"></nav>
+<footer id="foot">
+  <button id="bk">Notebook</button>
+  <button id="hn">Hint</button>
+</footer>
+
+<div id="ov" hidden></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+
+/* ---------- state ---------- */
+const START = 23 * 60;   // 11:00 PM
+const LIMIT = 60;        // minutes per loop
+const S = {};
+const seenEndings = new Set();
+
+function freshGame(){
+  S.loop = 1; S.know = new Set(); S.shards = new Set();
+  S.over = false;
+  freshLoop();
+}
+function freshLoop(){
+  S.used = 0; S.room = 'hall';
+  S.inv = new Set(); S.flags = new Set();
+}
+const has = k => S.inv.has(k);
+const fl  = k => S.flags.has(k);
+const kn  = k => S.know.has(k);
+
+const ITEMS = {
+  gear:'brass gear wheel', weight:'pendulum weight',
+  blade:'key blade', bow:'key bow', heartKey:'Heart Key'
+};
+const KNOW = {
+  fire:'The fire reached the nursery at 11:47.',
+  books:'Library books go in the order of the sun: Dawn, Noon, Dusk, Midnight.',
+  music:'The music box plays 4, 1, 7.',
+  moon:'The Moonvine in the conservatory hides the key blade.',
+  diary:'Wren\u2019s diary: the third wine bottle from the left opens the cellar stair.',
+  weight:'The pendulum weight hangs in the cellar and turns the hands back fifteen minutes.',
+  keyparts:'The Heart Key is two halves: a blade (conservatory) and a bow (cellar alcove).',
+  tower:'The tower stairs are locked by a heart-shaped gear key.'
+};
+const SHARDS = {
+  portrait:'In the portrait, Wren\u2019s eyes follow you. Scratched into the frame: "She counts the hours so Papa doesn\u2019t have to." A memory that isn\u2019t yours flickers: a nursery, a lit candle.',
+  music:'As the tune plays, you remember a girl humming it while her father winds a clock far too large for the room.',
+  diary:'The last diary page: "Papa says if the clock never reaches midnight, nothing bad can happen. I think he is wrong."',
+  cellar:'With the pendulum swinging, you remember a stair under the garden. It was the one way out the fire never reached.'
+};
+
+/* ---------- clock ---------- */
+(function buildTicks(){
+  let h = '';
+  for(let i=0;i<12;i++){
+    const big = i%3===0;
+    h += `<line class="tick${big?' big':''}" x1="50" y1="${big?8:10}" x2="50" y2="${big?16:14}" transform="rotate(${i*30} 50 50)"/>`;
+  }
+  $('#ticks').innerHTML = h;
+})();
+
+function fmt(m){
+  const h = Math.floor(m/60)%24, mm = String(m%60).padStart(2,'0');
+  return `${h%12||12}:${mm} ${h>=12?'PM':'AM'}`;
+}
+function update(){
+  const t = START + S.used;
+  const h = Math.floor(t/60)%12, m = t%60;
+  $('#hh').style.transform = `rotate(${(h + m/60)*30}deg)`;
+  $('#mh').style.transform = `rotate(${m*6}deg)`;
+  const left = Math.max(0, LIMIT - S.used);
+  $('#time').textContent = fmt(t);
+  $('#left').textContent = `${left} minute${left===1?'':'s'} until midnight`;
+  const warn = left <= 10;
+  $('#left').classList.toggle('warn', warn);
+  $('#clock').classList.toggle('warn', warn);
+  $('#loopno').textContent = `Loop ${S.loop}`;
+  $('#inv').textContent = S.inv.size
+    ? 'Carrying: ' + [...S.inv].map(k=>ITEMS[k]).join(', ')
+    : 'Carrying nothing';
+}
+
+/* ---------- story output ---------- */
+function say(text, cls){
+  const p = document.createElement('p');
+  if(cls) p.className = cls;
+  p.textContent = text;
+  const st = $('#story');
+  st.appendChild(p);
+  while(st.children.length > 14) st.removeChild(st.firstChild);
+  st.scrollTop = st.scrollHeight;
+}
+function learn(id){
+  if(!S.know.has(id)){
+    S.know.add(id);
+    say('Added to your notebook: ' + KNOW[id], 'note');
+  }
+}
+function shard(id){
+  if(!S.shards.has(id)){
+    S.shards.add(id);
+    say(`Memory shard ${S.shards.size} of 4. ${SHARDS[id]}`, 'shard');
+  }
+}
+function spend(n){
+  S.used += n;
+  $('#cost').textContent = `That took ${n} minute${n===1?'':'s'}. Time only passes when you act.`;
+  update();
+  if(S.used >= LIMIT && !S.over) midnight();
+}
+
+/* ---------- overlays ---------- */
+function overlay(title, body, btns){
+  const ov = $('#ov');
+  ov.hidden = false; ov.innerHTML = '';
+  const box = document.createElement('div'); box.className = 'box';
+  if(title){ const h = document.createElement('h2'); h.textContent = title; box.appendChild(h); }
+  if(typeof body === 'string'){ const d = document.createElement('div'); d.innerHTML = body; box.appendChild(d); }
+  else if(body) box.appendChild(body);
+  const row = document.createElement('div'); row.className = 'row';
+  (btns||[]).forEach(([t,fn])=>{
+    const b = document.createElement('button'); b.textContent = t; b.onclick = fn; row.appendChild(b);
+  });
+  box.appendChild(row); ov.appendChild(box);
+}
+function closeOv(){ const ov = $('#ov'); ov.hidden = true; ov.innerHTML = ''; }
+
+function keypad(title, prompt, len, check){
+  let v = '';
+  const body = document.createElement('div');
+  const p = document.createElement('p'); p.textContent = prompt;
+  const d = document.createElement('div'); d.className = 'disp';
+  const pad = document.createElement('div'); pad.className = 'pad';
+  const upd = () => { d.textContent = (v + '_'.repeat(len - v.length)).split('').join(' '); };
+  const add = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; pad.appendChild(b); };
+  for(let i=1;i<=9;i++) add(String(i), ()=>{ if(v.length<len){ v += i; upd(); } });
+  add('Clear', ()=>{ v=''; upd(); });
+  add('0', ()=>{ if(v.length<len){ v += '0'; upd(); } });
+  add('Enter', ()=>{ if(v.length===len){ closeOv(); check(v); } });
+  body.append(p, d, pad); upd();
+  overlay(title, body, [['Step back', closeOv]]);
+}
+
+function sequence(title, prompt, opts, check){
+  let seq = [];
+  const body = document.createElement('div');
+  const p = document.createElement('p'); p.textContent = prompt;
+  const d = document.createElement('p'); d.className = 'dim';
+  const list = document.createElement('div'); list.className = 'stack';
+  const draw = () => {
+    d.textContent = seq.length ? 'Order so far: ' + seq.join(', then ') : 'Nothing placed yet.';
+    list.innerHTML = '';
+    opts.filter(o => !seq.includes(o)).forEach(o=>{
+      const b = document.createElement('button'); b.textContent = o;
+      b.onclick = ()=>{ seq.push(o); draw(); }; list.appendChild(b);
+    });
+    if(seq.length){
+      const u = document.createElement('button'); u.textContent = 'Undo last'; u.onclick = ()=>{ seq.pop(); draw(); }; list.appendChild(u);
+    }
+    if(seq.length === opts.length){
+      const g = document.createElement('button'); g.textContent = 'Shelve them in this order';
+      g.onclick = ()=>{ closeOv(); check(seq.slice()); }; list.appendChild(g);
+    }
+  };
+  body.append(p, d, list); draw();
+  overlay(title, body, [['Step back', closeOv]]);
+}
+
+function choose(title, prompt, opts, cb){
+  const body = document.createElement('div');
+  const p = document.createElement('p'); p.textContent = prompt;
+  const list = document.createElement('div'); list.className = 'stack';
+  opts.forEach(o=>{
+    const b = document.createElement('button'); b.textContent = o;
+    b.onclick = ()=>{ closeOv(); cb(o); }; list.appendChild(b);
+  });
+  body.append(p, list);
+  overlay(title, body, [['Step back', closeOv]]);
+}
+
+/* ---------- loop flow ---------- */
+const WHISPERS = [
+  'Somewhere in the walls, a child hums a tune you almost recognise.',
+  'The dust on the floor holds your old footprints, as if you had never left.',
+  'Every clock in the house ticks a half-beat behind your heart.',
+  'You hear a small voice say: "Again, please."'
+];
+function loopIntro(){
+  if(S.loop === 1){
+    say('Ashgrove Manor. You came to appraise the estate of the clockmaker Lucian Ashgrove. At eleven o\u2019clock sharp the front door slammed behind you, and every clock in the house began to tick together. You have one hour.');
+  } else {
+    say(`Eleven o\u2019clock. Again. ${WHISPERS[(S.loop-2)%WHISPERS.length]}`);
+    say(`The house has reset, but you haven\u2019t. Your notebook holds ${S.know.size} fact${S.know.size===1?'':'s'}, and you carry ${S.shards.size} of 4 memory shards.`, 'note');
+  }
+  enter('hall', 0);
+}
+function midnight(){
+  S.over = true;
+  if(navigator.vibrate) navigator.vibrate(250);
+  overlay('Midnight',
+    '<p>The tower bell strikes twelve. The walls fold like wet paper and the floor lets go of you.</p>' +
+    `<p class="dim">Everything in the house resets. What you learned stays with you.</p>`,
+    [['Wake up at 11:00 PM', ()=>{ S.over=false; S.loop++; freshLoop(); closeOv(); loopIntro(); }]]);
+}
+function theEnd(id, title, text){
+  S.over = true; seenEndings.add(id);
+  overlay(title,
+    text.map(t=>`<p>${t}</p>`).join('') +
+    `<p class="dim">Endings found: ${seenEndings.size} of 4. Loops used: ${S.loop}.</p>`,
+    [['Play again', ()=>{ freshGame(); closeOv(); $('#story').innerHTML=''; loopIntro(); }]]);
+}
+
+/* ---------- rooms ---------- */
+function enter(r, cost = 1){
+  S.room = r;
+  const R = ROOMS[r];
+  say(R.name, 'room');
+  say(R.desc());
+  render();
+  if(cost) spend(cost); else update();
+}
+function say2(t){ say(t); }
+
+function checkKey(){
+  if(has('blade') && has('bow')){
+    S.inv.delete('blade'); S.inv.delete('bow'); S.inv.add('heartKey');
+    learn('keyparts');
+    say('The two halves meet with a click. In your palm sits a heart-shaped gear key, warm as a living thing.');
+  }
+}
+
+const ROOMS = {
+  hall:{
+    name:'The Great Hall',
+    desc:()=>`A tall grandfather clock stands against the east wall, its hands frozen. Portraits climb the stairs. Doors lead to the library and the dining room. An iron spiral staircase rises into the clock tower behind a gear-shaped lock.`,
+    acts:()=>{
+      const a = [];
+      a.push({t:'Examine the grandfather clock', f:()=>{
+        if(fl('clock')){ say('The case hangs open. Nothing else inside.'); return; }
+        say('The hands are frozen at ten past three. Under the face, a four-digit dial waits to be set (hour, then minute).');
+        keypad('Set the clock', 'Enter a time as four digits: hhmm.', 4, v=>{
+          if(v === '1147'){
+            S.flags.add('clock'); S.inv.add('weight');
+            say('The dial clicks. The case swings open on a heavy brass pendulum weight, still faintly warm.');
+            spend(kn('fire') ? 1 : 2);
+          } else if(v === '0310'){
+            say('The clock shudders. That is the time it lies about. Nothing opens.', 'bad'); spend(1);
+          } else {
+            say(`The gears grind and settle. ${v.slice(0,2)}:${v.slice(2)} is not the hour this clock is waiting for.`, 'bad'); spend(1);
+          }
+        });
+      }});
+      a.push({t:'Study the family portraits', f:()=>{
+        if(S.shards.has('portrait')){ say('Lucian, his late wife, and a small girl holding a pocket watch. Her painted eyes are still on you.'); spend(1); return; }
+        say('Lucian Ashgrove and his wife stand stiffly above a small girl in a nightdress, a pocket watch in her hands. Her eyes seem to follow you along the stairs.');
+        shard('portrait'); spend(2);
+      }});
+      a.push({t:'Read the letter on the mail table', f:()=>{
+        say('A solicitor\u2019s note: "Please appraise the clocks only. Do not wind any of them, and do not stay past dark. The house keeps its own hours." It is signed with a trembling hand.');
+        spend(1);
+      }});
+      if(has('heartKey')){
+        a.push({t:'Use the Heart Key on the front door', f:()=>{
+          choose('Front door', 'The Heart Key fits the lock. Once you leave, the house stays as it is, and so does whoever is still inside.', ['Leave Ashgrove Manor','Not yet'], o=>{
+            if(o==='Leave Ashgrove Manor') theEnd('door','Out the front door',[
+              'The key turns, and cold, real night rushes in. You stand on wet gravel with a lungful of rain and no more ticking in your ears.',
+              'You walk to the gate without looking back. When you finally do, every window is dark except the highest one, where a small face watches you go.',
+              'The tower bell begins to strike eleven. You got out. The house did not.'
+            ]);
+          });
+        }});
+      } else {
+        a.push({t:'Try the front door', f:()=>{ say('Locked. The keyhole is shaped like a gear with a heart cut into it. No ordinary key will fit.'); spend(1); }});
+      }
+      a.push({t:'Climb the tower stairs', f:()=>{
+        if(has('heartKey')){ say('The gear lock accepts the Heart Key. Stairs spiral up into the sound of enormous ticking.'); enter('tower', 2); }
+        else { say('The lock on the iron door is the same heart-and-gear shape as the front door. It will not budge.'); learn('tower'); spend(1); }
+      }});
+      a.push({t:'Go to the library', f:()=>enter('library')});
+      a.push({t:'Go to the dining room', f:()=>enter('dining')});
+      return a;
+    }
+  },
+
+  library:{
+    name:'The Library',
+    desc:()=>`Shelves reach the ceiling. A rolling ladder, a desk with a green lamp, and on the east wall four books that stand proud of the rest: DAWN, NOON, DUSK, MIDNIGHT. A glass door leads to the conservatory, held shut by a three-digit padlock.`,
+    acts:()=>{
+      const a = [];
+      a.push({t:'Search the desk', f:()=>{
+        say('Under the lamp lies an unfinished letter in Lucian\u2019s hand: "The fire reached the nursery at 11:47. I stopped every clock I could, but one will not stop, and I no longer want it to." Below it, a note: "The books are shelved as the sun walks."');
+        learn('fire'); spend(kn('fire') ? 1 : 3);
+      }});
+      a.push({t:'Rearrange the four books', f:()=>{
+        if(fl('niche')){ say('The shelf stands open and empty.'); return; }
+        sequence('The sun\u2019s shelf', 'Pull the books out in the order the sun travels through the day.', ['Midnight','Dawn','Dusk','Noon'], seq=>{
+          if(seq.join() === 'Dawn,Noon,Dusk,Midnight'){
+            S.flags.add('niche'); S.inv.add('gear');
+            say('The shelf groans, and a hidden niche opens. Inside lies a small brass gear wheel wrapped in a child\u2019s ribbon.');
+            learn('books'); spend(kn('books') ? 1 : 3);
+          } else {
+            say('The books slide back into place with a dull knock.', 'bad'); spend(1);
+          }
+        });
+      }});
+      if(fl('conOpen')){
+        a.push({t:'Go to the conservatory', f:()=>enter('conservatory')});
+      } else {
+        a.push({t:'Try the conservatory padlock', f:()=>{
+          keypad('Padlock', 'Three digits.', 3, v=>{
+            if(v === '417'){ S.flags.add('conOpen'); say('The padlock drops open. Warm, damp air drifts out of the glass door.'); spend(1); }
+            else { say('The padlock holds.', 'bad'); spend(1); }
+          });
+        }});
+      }
+      a.push({t:'Back to the Great Hall', f:()=>enter('hall')});
+      return a;
+    }
+  },
+
+  dining:{
+    name:'The Dining Room',
+    desc:()=>`A long table is laid for seven under a blanket of dust. A wine rack covers one wall. On the sideboard sits a music box with a missing gear. One of the chairs is child-sized.`,
+    acts:()=>{
+      const a = [];
+      a.push({t:'Examine the music box', f:()=>{
+        if(fl('musicFixed')){ say('It plays the little tune again. The notes glow faintly: 4, 1, 7.'); spend(1); return; }
+        if(!has('gear')){ say('The winding drum is missing a gear. The box stays silent.'); spend(1); return; }
+        S.inv.delete('gear'); S.flags.add('musicFixed');
+        say('The gear fits. The box plays a halting lullaby, and three numerals light up under the lid: 4, 1, 7. Scratched inside, in a child\u2019s hand: "My way into the garden."');
+        learn('music'); shard('music'); spend(3);
+      }});
+      a.push({t:'Look at the wine rack', f:()=>{
+        if(fl('cellarOpen')){ say('The rack stands aside. Stone steps lead down into the cold.'); return; }
+        if(kn('diary')){
+          S.flags.add('cellarOpen');
+          say('You pull the third bottle from the left, as the diary said. The whole rack swings away with a groan, revealing a stair down.');
+          spend(2);
+        } else {
+          say('Dusty vintages. A scraped arc on the floor shows this rack has moved before. You tug a couple of bottles, but nothing happens.', 'bad');
+          spend(1);
+        }
+      }});
+      a.push({t:'Look at the child\u2019s chair', f:()=>{ say('A tiny chair with a cushion worn flat. Someone sat here waiting for a very long time.'); spend(1); }});
+      if(fl('cellarOpen')) a.push({t:'Go down to the cellar', f:()=>enter('cellar')});
+      a.push({t:'Back to the Great Hall', f:()=>enter('hall')});
+      return a;
+    }
+  },
+
+  conservatory:{
+    name:'The Conservatory',
+    desc:()=>`Glass walls, black with grime. Three potted plants look oddly alive: a Dawn-lily, a Sun-rose, and a Moonvine. There is a cracked bench and a tin watering can. A brass plaque reads: "Water only what blooms when the house sleeps."`,
+    acts:()=>{
+      const a = [];
+      a.push({t:'Water a plant', f:()=>{
+        if(fl('bud')){ say('The Moonvine has already given up its secret.'); return; }
+        choose('Which plant?', 'Choose one to water.', ['Dawn-lily','Sun-rose','Moonvine'], o=>{
+          if(o === 'Moonvine'){
+            S.flags.add('bud'); S.inv.add('blade');
+            say('The Moonvine unfurls pale flowers, and in the heart of one lies a brass key blade, cold and damp.');
+            learn('moon'); checkKey(); spend(kn('moon') ? 1 : 3);
+          } else {
+            say(`The ${o} drinks the water without a sound. Nothing else happens.`, 'bad'); spend(1);
+          }
+        });
+      }});
+      a.push({t:'Check the bench', f:()=>{
+        say('A child\u2019s diary lies under a fern. Its last entries: "Papa won\u2019t let me go down to the cellar, but the third bottle from the left in the dining room opens the stair. The pendulum down there stopped when Papa took its weight upstairs. He put it in the clock by the front door. I think he hid it from the house."');
+        learn('diary'); shard('diary'); spend(kn('diary') ? 1 : 2);
+      }});
+      a.push({t:'Back to the library', f:()=>enter('library')});
+      return a;
+    }
+  },
+
+  cellar:{
+    name:'The Cellar',
+    desc:()=>`Cold brick and the smell of oil. A giant pendulum hangs motionless from a beam, its iron cradle empty. Behind it, a shallow alcove sits in the dark.`,
+    acts:()=>{
+      const a = [];
+      a.push({t:'Hang the pendulum weight', f:()=>{
+        if(fl('pendulum')){ say('The pendulum swings in slow, steady arcs.'); return; }
+        if(!has('weight')){ say('The cradle waits for something heavy and brass.', 'bad'); spend(1); return; }
+        S.inv.delete('weight'); S.flags.add('pendulum');
+        S.used = Math.max(0, S.used - 15);
+        say('The weight drops into the cradle. The pendulum swings, and the whole house exhales. Upstairs, every clock runs backwards for a moment. You have fifteen minutes back.');
+        learn('weight'); shard('cellar'); spend(2);
+      }});
+      a.push({t:'Reach into the alcove', f:()=>{
+        if(!fl('pendulum')){ say('The still pendulum blocks the way, and you cannot see into the dark.', 'bad'); spend(1); return; }
+        if(fl('bow')){ say('The alcove is empty now.'); return; }
+        S.flags.add('bow'); S.inv.add('bow');
+        say('Behind the swinging pendulum, your fingers find a ring-shaped brass key bow.');
+        checkKey(); spend(2);
+      }});
+      a.push({t:'Climb back up to the dining room', f:()=>enter('dining')});
+      return a;
+    }
+  },
+
+  tower:{
+    name:'The Clock Tower',
+    desc:()=>`The Heart Clock fills the room, a brass movement with gears the size of cartwheels turning slowly backwards. In front of it stands a girl of about nine in a nightdress, watching the hands. She does not look surprised to see you.`,
+    acts:()=>{
+      const a = [];
+      a.push({t:'Talk to Wren', f:()=>{
+        const n = S.shards.size;
+        if(n === 0) say('"You\u2019ve been here before," Wren says, "but you don\u2019t remember. Look closely at what the house keeps. Find the pieces of me."');
+        else if(n < 4) say(`"You\u2019re getting closer," says Wren. "You have ${n} of my 4 memories. Look for the ones you\u2019re missing."`);
+        else say('"You have all four," Wren whispers. "You could turn the hands back, past the fire, past Papa\u2019s mistake. Please, would you?"');
+        spend(1);
+      }});
+      a.push({t:'Stop the Heart Clock', f:()=>{
+        choose('Stop the clock?', 'The hands freeze at 11:47, and time begins again. Everything the loop has held back comes due.', ['Stop it','Not yet'], o=>{
+          if(o==='Stop it') theEnd('stop','Silence',[
+            'You jam the great escapement. The ticking stops, and for the first time in a hundred years the house is quiet.',
+            'Then the fire that has waited all that time finally arrives. Wren takes your hand, small and weightless. "It\u2019s quieter than I thought," she says. You run for the stairs together.',
+            'On the gravel, you turn to share your breath, but her hand is already gone. The manor burns behind you. Somewhere in the heat a clock chimes twelve, and then no more.'
+          ]);
+        });
+      }});
+      a.push({t:'Wind the Heart Clock', f:()=>{
+        choose('Wind the clock?', 'Winding it keeps the house alive, and you with it.', ['Wind it','Not yet'], o=>{
+          if(o==='Wind it') theEnd('keeper','The Keeper',[
+            'You take the great winding key in both hands and turn. The movement shudders awake, and the house settles around you like a cat.',
+            'Wren smiles for the first time. She will have company now, and Lucian\u2019s workshop will have someone to oil the gears.',
+            'In spring, a young appraiser arrives at the door. You open it yourself and tell them to mind the hour.'
+          ]);
+        });
+      }});
+      a.push({t:'Turn the hands back to 11:30', f:()=>{
+        if(S.shards.size < 4){
+          say(`The hands won\u2019t move. Some part of the story is still missing. You hold ${S.shards.size} of 4 memory shards.`, 'bad'); spend(1); return;
+        }
+        choose('Turn the hands back?', 'You hold all four memories. Turning the hands back will undo the night itself.', ['Turn them back','Not yet'], o=>{
+          if(o==='Turn them back') theEnd('true','Eleven thirty',[
+            'The four shards fit together in your mind, and the great hands turn easily under yours. The house rewinds around you, from soot to flame to candle.',
+            'Eleven thirty. You run to the nursery and find Wren awake, as she always was. You take her hand, down the stairs, to the dining room, to the third bottle from the left. The rack swings away, and the cellar stair under the garden has always been the way out.',
+            'At 11:47, the fire burns an empty house. In the morning, Lucian sits on the lawn with his daughter, and the Heart Clock stands silent behind them.',
+            'Years later, a letter reaches you, written in a clockmaker\u2019s precise hand. It is signed "Wren Ashgrove," and it says only: "Thank you for the extra hour."'
+          ]);
+        });
+      }});
+      a.push({t:'Go back down to the Great Hall', f:()=>enter('hall')});
+      return a;
+    }
+  }
+};
+
+/* ---------- hints & notebook ---------- */
+function hint(){
+  if(has('heartKey')) return 'You hold the Heart Key. The front door is one way out. The tower is another, and Wren is waiting there.';
+  if(!fl('clock') && !has('weight') && !fl('pendulum')){
+    return kn('fire')
+      ? 'The grandfather clock has a four-digit dial. Try the hour in Lucian\u2019s letter.'
+      : 'Lucian left a letter on the library desk. The hour in it matters.';
+  }
+  if(!fl('conOpen')){
+    if(kn('music')) return 'You remember the music box\u2019s numbers. Try them on the library padlock.';
+    if(!fl('musicFixed')) return has('gear')
+      ? 'The dining room music box is missing a gear, and you are carrying one.'
+      : 'The library shelf hides something. Pull the four books out in the order the sun travels.';
+    return 'The music box gave you a three-digit number. The padlock is in the library.';
+  }
+  if(!has('blade') && !has('heartKey') && !fl('bud')) return 'The conservatory plaque tells you what to water: what blooms when the house sleeps.';
+  if(!fl('cellarOpen')) return kn('diary')
+    ? 'The diary said which bottle to pull in the dining room.'
+    : 'A diary lies on the conservatory bench. A girl wrote down how to reach the cellar.';
+  if(!fl('pendulum')) return has('weight')
+    ? 'Hang the pendulum weight in the cellar.'
+    : 'The pendulum weight is hidden in the grandfather clock. Set it to the hour of the fire.';
+  if(!fl('bow')) return 'Reach into the cellar alcove behind the swinging pendulum.';
+  if(!has('heartKey')) return 'You need both halves of the key together: blade and bow.';
+  return 'Try the tower or the front door.';
+}
+function notebook(){
+  const body = document.createElement('div');
+  const inv = [...S.inv].map(k=>ITEMS[k]);
+  let html = `<p><strong>Carrying:</strong> ${inv.length ? inv.join(', ') : 'nothing'}</p>`;
+  html += '<p><strong>You remember:</strong></p>';
+  html += S.know.size ? '<ul>' + [...S.know].map(k=>`<li>${KNOW[k]}</li>`).join('') + '</ul>' : '<p class="dim">Nothing yet. Search the house.</p>';
+  html += `<p><strong>Memory shards (${S.shards.size} of 4):</strong></p>`;
+  html += S.shards.size ? '<ul>' + [...S.shards].map(k=>`<li>${SHARDS[k]}</li>`).join('') + '</ul>' : '<p class="dim">None found yet.</p>';
+  body.innerHTML = html;
+  overlay('Notebook', body, [['Close', closeOv]]);
+}
+
+/* ---------- render ---------- */
+function render(){
+  const nav = $('#acts'); nav.innerHTML = '';
+  ROOMS[S.room].acts().forEach(a=>{
+    const b = document.createElement('button');
+    b.textContent = a.t;
+    b.onclick = ()=>{ if(S.over) return; a.f(); render(); update(); };
+    nav.appendChild(b);
+  });
+  update();
+}
+
+$('#bk').onclick = notebook;
+$('#hn').onclick = ()=>{ say('Hint: ' + hint(), 'note'); };
+
+/* ---------- start ---------- */
+freshGame();
+update();
+overlay('Clockwork Manor',
+  '<p>You came to appraise a dead clockmaker\u2019s house. Now it is eleven o\u2019clock, the door will not open, and midnight is an hour away.</p>' +
+  '<p>When the bell strikes twelve, the house resets. Items vanish, but what you learn stays with you. Piece together what happened here, and find a way out.</p>' +
+  '<p><strong>The clock is not real time.</strong> It only moves when you act: entering a room, reading something or solving a puzzle each cost minutes. Stop and think as long as you like.</p>',
+  [['Begin', ()=>{ closeOv(); loopIntro(); }]]);
+</script>
+</body>
+</html>
