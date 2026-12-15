@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#021004">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flip Studio">
+<link rel="manifest" href="flip-studio.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="flip-studio-icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="flip-studio-icon-192.png">
 <title>TEU Flip Studio</title>
 <style>
 :root{--bg:#020502;--panel:#07100a;--panel2:#0f2214;--line:#1c5a2c;--ink:#8dffa8;--mute:#3fa05c;--gold:#39ff6a;--teal:#9dffb4;--danger:#ff7a8a;--mono:ui-monospace,'SF Mono','Roboto Mono',Menlo,Consolas,monospace}
@@ -85,7 +92,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
 <body>
 <div id="app">
   <header>
-    <div class="brand"><b>TEU Flip Studio</b><small>Thanatos Entertainment Universe · v1.8.1 Production Pipeline · Talk, Beats + Smooth Clay</small></div>
+    <div class="brand"><b>TEU Flip Studio</b><small>Thanatos Entertainment Universe · v1.9 Production Pipeline · Offline, Stylus, Fill, GIF + Share</small></div>
     <span id="saveState">Saved</span>
     <button id="bUndo">Undo</button>
     <button id="bPlay">Play</button>
@@ -136,10 +143,13 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
       </div>
       <p class="hint">Drag a piece to move it. Drag the green dot to resize and turn it. Hold an arrow for small steps. Pieces made with Split stay attached to the body, so moving the body carries them along.</p>
     </div>
-    <div class="pan" data-for="draw erase">
-      <div class="row"><button id="bPen" class="on">Pen</button><button id="bInkErase">Rub out</button></div>
+    <div class="pan" data-for="draw erase fill">
+      <div class="row"><button id="bPen" class="on">Pen</button><button id="bFill">Paint bucket</button><button id="bInkErase">Rub out</button></div>
       <div class="sw" id="swDraw"></div>
       <label class="rg"><span>Size</span><input type="range" id="rBrush" min="2" max="36" value="6"></label>
+      <label class="rg"><span>Fill match</span><input type="range" id="rFillTol" min="0" max="160" value="32"></label>
+      <div class="row"><button id="bPalmGuard" class="on">Palm guard: on</button><button id="bPressure" class="on">Pen pressure: on</button></div>
+      <p class="hint" id="pointerInfo">Pen pressure changes line width. Palm guard ignores touch while a pen is down or just lifted. Paint bucket fills the ink layer inside drawn outlines; tolerance controls how far colour matching spreads.</p>
       <p class="hint">Ink stays on this frame only.</p>
     </div>
     <div class="pan" data-for="trim">
@@ -326,7 +336,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
 <p class="hint">Look is a mood layer over the whole project: it shows while you work, in Play, and in exports. Rain and fog drift frame by frame. Everything is 0 (off) until you slide it.</p>
 </div>
     <div class="pan" data-for="film">
-      <div class="row"><b>Production pipeline (v1.8.1)</b><span id="pipeSaveState" class="hint"></span></div>
+      <div class="row"><b>Production pipeline (v1.9)</b><span id="pipeSaveState" class="hint"></span></div>
       <p class="hint">Project → scenes → shots → frames. Characters, sets and props stay versioned in the library; dialogue tracks drive only their own character's mouth. Build shots once, assemble the film here.</p>
       <label class="rg"><span>Project</span><input type="text" id="pipeProjectTitle" maxlength="80" style="flex:1"></label>
       <label class="rg"><span>Episode</span><input type="text" id="pipeEpisode" maxlength="80" style="flex:1"></label>
@@ -417,6 +427,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
         <option value="master1080">Master 1920×1080 · 24fps container</option>
         <option value="review480">Review 854×480 · 12fps</option>
         <option value="frames">PNG frames ZIP</option>
+        <option value="gif480">Animated GIF 480×270 · silent</option>
       </select></label>
       <label class="rg"><span>Scope</span><select id="pipeScope" style="flex:1"><option value="film">Whole film</option><option value="scene">Current scene</option><option value="shot">Current shot</option></select></label>
       <div class="row">
@@ -426,7 +437,9 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
         <button id="pipeQueueClear">Clear done</button>
       </div>
       <div class="riglist" id="pipeQueueList"></div>
-      <p class="hint" id="pipeRenderInfo">Renders run one at a time on this device and download when finished. Keep the tab awake for long films.</p>
+      <p class="hint" id="pipeRenderInfo">Renders run one at a time on this device and download when finished. Video uses MP4 when this browser truly supports recording it, otherwise WebM; the finished filename tells the truth. GIF is silent. Screen wake lock is requested during playback and renders where supported.</p>
+      <div class="row"><button id="bShareLast">Share last export</button><button id="bInstallApp">Install / offline</button><button id="bOfflinePack">Download offline pack</button></div>
+      <p class="hint" id="offlineInfo">Checking offline/install support…</p>
 
       <div class="row"><b>Packages, backup &amp; autosave</b></div>
       <div class="row">
@@ -474,7 +487,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px
 <div id="sheet" hidden><div id="sheetBody"></div></div>
 <div id="toast" hidden></div>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
-<input type="file" id="gal" accept="image/*" hidden>
+<input type="file" id="gal" accept="image/*" multiple hidden>
 <input type="file" id="libfile" accept=".json,application/json" hidden>
 <input type="file" id="scenefile" accept=".json,application/json" hidden>
 <input type="file" id="projfile" accept=".json,application/json" hidden>
@@ -527,7 +540,7 @@ function addSrc(c){const id='s'+(S.nextId++);S.srcs[id]=c;return id;}
 function addBg(c){const id='b'+(S.nextId++);S.bgs[id]=c;return id;}
 function cloneCanvas(c){const n=mkCanvas(c.width,c.height,true);n.getContext('2d').drawImage(c,0,0);return n;}
 function cloneFrame(f){return {bg:f.bg,sprites:snapSprites(f),ink:f.ink?cloneCanvas(f.ink):null,cam:f.cam?{...f.cam}:null,hold:holdOf(f),layerKeys:f.layerKeys?JSON.parse(JSON.stringify(f.layerKeys)):undefined};}
-function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},5000);}
+function download(blob,name){try{lastExport={blob,name};updateShareButton();}catch(e){}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},5000);}
 function sheet(title,opts,cancelLabel,msg){
   return new Promise(res=>{
     const s=$('sheet'),b=$('sheetBody');b.innerHTML='';
@@ -1699,6 +1712,7 @@ function drawThumb(f){
 let raf=0;
 function render(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;paint();});}
 function paint(){
+  ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
   const idx=playing?playIdx:S.cur,f=S.frames[idx];if(!f)return;
   const pos=playing?playPosUnits:frameStartUnits(idx);
   const cam=camAt(S.frames,pos,SM().ease);
@@ -1743,12 +1757,25 @@ function hitSprite(sp,p){
 }
 function selectAt(p){const f=curF();for(let i=f.sprites.length-1;i>=0;i--)if(hitSprite(f.sprites[i],p))return i;return -1;}
 /* ---------- photos ---------- */
-function readImage(file){
+async function readImage(file){
+  if(window.createImageBitmap){
+    try{return await createImageBitmap(file,{imageOrientation:'from-image'});}catch(e){}
+    try{return await createImageBitmap(file);}catch(e){}
+  }
   return new Promise((res,rej)=>{
     const u=URL.createObjectURL(file),im=new Image();
     im.onload=()=>{res(im);setTimeout(()=>URL.revokeObjectURL(u),4000);};
     im.onerror=()=>rej(new Error('bad image'));im.src=u;
   });
+}
+async function pickPhotoFiles(title,multiple){
+  const inp=$('gal');inp.multiple=!!multiple;
+  const files=await new Promise(res=>{inp.value='';inp.onchange=()=>res(Array.from(inp.files||[]));inp.oncancel=()=>res([]);inp.click();});
+  inp.multiple=true;
+  const out=[];
+  for(const file of files){try{out.push(await readImage(file));}catch(e){}}
+  if(files.length&&!out.length)toast('Could not open those photos');
+  return out;
 }
 async function pickPhoto(title){
   const v=await sheet(title||'Photo',[{label:'Take a photo',value:'cam',primary:true},{label:'Choose from gallery',value:'gal'}]);
@@ -1768,6 +1795,18 @@ function spriteCanvas(im){
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c;
 }
 async function setScene(){
+  const mode=await sheet('Scene photo',[
+    {label:'Take / choose one photo',value:'one',primary:true},
+    {label:'Photo-a-scene series (camera, frame by frame)',value:'series'},
+    {label:'Choose several gallery photos as frames',value:'multi'}
+  ],'Cancel','Series is for claymation: shoot, nudge the clay, shoot again. Each photo becomes the next frame background.');
+  if(!mode)return;
+  if(mode==='series')return photoSceneSeries();
+  if(mode==='multi'){
+    const images=await pickPhotoFiles('Scene photos',true);
+    if(images.length)return importPhotoFrames(images);
+    return;
+  }
   const im=await pickPhoto('Scene photo');if(!im)return;
   let fit=false;
   if(im.height>im.width){const v=await sheet('Tall photo',[{label:'Fill the frame (crop)',value:'fill',primary:true},{label:'Fit whole photo (side bars)',value:'fit'}],'Cancel','Frames are wide. Turning your phone sideways when you shoot gives the best fit.');if(!v)return;fit=v==='fit';}
@@ -1862,7 +1901,7 @@ function downTrim(p,id){
   const l=toLocal(sp,p),rad=Math.max(2,ebrush/sp.s);
   g.save();g.globalCompositeOperation='destination-out';g.lineCap=g.lineJoin='round';g.lineWidth=rad*2;
   g.beginPath();g.arc(l.x,l.y,rad,0,7);g.fill();
-  drag={id,type:'erase',sp,src,g,last:l};render();
+  drag={id,type:'erase',sp,src,g,last:l,baseRad:rad,pointerType:window._lastPointerType||'touch'};render();
 }
 /* ---------- split and joints ---------- */
 function downSplit(p,id){
@@ -1956,21 +1995,41 @@ function downMove(p,id){
   if(i>=0){const sp=f.sprites[i];begin(sp,{type:'drag',ox:p.x-sp.x,oy:p.y-sp.y});}
   render();
 }
-function downInk(p,id){
+function downInk(p,id,ev){
   const f=curF();let snap=null;
   if(!f.ink)f.ink=mkCanvas(W,H,true);else snap=f.ink.getContext('2d').getImageData(0,0,W,H);
   const ink=f.ink;
   pushUndo(()=>{if(snap){ink.getContext('2d').putImageData(snap,0,0);touch(ink);}else{f.ink=null;}},snap?W*H*4:0);
   const g=ink.getContext('2d'),er=tool==='erase';
-  g.save();g.globalCompositeOperation=er?'destination-out':'source-over';g.strokeStyle=g.fillStyle=color;g.lineCap=g.lineJoin='round';g.lineWidth=er?brush*3:brush;
+  const baseWidth=er?brush*3:brush,width=pressureWidth(baseWidth,ev);
+  g.save();g.globalCompositeOperation=er?'destination-out':'source-over';g.strokeStyle=g.fillStyle=color;g.lineCap=g.lineJoin='round';g.lineWidth=width;
   g.beginPath();g.arc(p.x,p.y,g.lineWidth/2,0,7);g.fill();
-  drag={id,type:'ink',g,ink,last:p,mid:p};render();
+  drag={id,type:'ink',g,ink,last:p,mid:p,baseWidth,pointerType:ev?ev.pointerType:'touch'};render();
+}
+function downFill(p){
+  const f=curF();let snap=null;
+  if(!f.ink)f.ink=mkCanvas(W,H,true);else snap=f.ink.getContext('2d').getImageData(0,0,W,H);
+  const ink=f.ink,g=ink.getContext('2d');
+  const im=g.getImageData(0,0,W,H),rgba=hexToRgba(color);
+  const n=floodFillRgba(im.data,W,H,Math.floor(p.x),Math.floor(p.y),rgba,fillTol);
+  if(!n){if(!snap)f.ink=null;toast('Nothing to fill there — same colour already.');return;}
+  pushUndo(()=>{if(snap){ink.getContext('2d').putImageData(snap,0,0);touch(ink);}else{f.ink=null;}},snap?W*H*4:0);
+  g.putImageData(im,0,0);touch(ink);changed();
+  toast('Filled '+n.toLocaleString()+' pixels on the ink layer.',2200);
 }
 cv.addEventListener('pointerdown',e=>{
-  if(playing||drag)return;e.preventDefault();
+  if(playing)return;
+  if(!pointerGateDown(e))return;
+  if(drag){
+    if(e.pointerType==='pen'&&drag.pointerType==='touch'){up({pointerId:drag.id});}
+    else return;
+  }
+  e.preventDefault();
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  window._lastPointerType=e.pointerType;notePointer(e);
   const p=pt(e);
-  if(tool==='draw'||tool==='erase')downInk(p,e.pointerId);
+  if(tool==='fill')downFill(p);
+  else if(tool==='draw'||tool==='erase')downInk(p,e.pointerId,e);
   else if(tool==='trim')downTrim(p,e.pointerId);
   else if(tool==='split')downSplit(p,e.pointerId);
   else if(tool==='joint')downJoint(p,e.pointerId);
@@ -1981,12 +2040,17 @@ else if(tool==='face'&&anchorMode)downAnchor(p);
   else downMove(p,e.pointerId);
 });
 cv.addEventListener('pointermove',e=>{
-  const d=drag;if(!d||e.pointerId!==d.id)return;e.preventDefault();const p=pt(e);
+  const d=drag;if(!d||e.pointerId!==d.id)return;e.preventDefault();notePointer(e);
+  const events=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];
+  for(const ev of events){
+  const p=pt(ev);
   if(d.type==='ink'){
     const m={x:(d.last.x+p.x)/2,y:(d.last.y+p.y)/2},g=d.g;
+    g.lineWidth=pressureWidth(d.baseWidth||brush,ev);
     g.beginPath();g.moveTo(d.mid.x,d.mid.y);g.quadraticCurveTo(d.last.x,d.last.y,m.x,m.y);g.stroke();d.last=p;d.mid=m;render();
   }else if(d.type==='erase'){
-    const l=toLocal(d.sp,p);d.g.beginPath();d.g.moveTo(d.last.x,d.last.y);d.g.lineTo(l.x,l.y);d.g.stroke();d.last=l;render();
+    const l=toLocal(d.sp,p);d.g.lineWidth=pressureWidth((d.baseRad||ebrush/d.sp.s)*2,ev);
+    d.g.beginPath();d.g.moveTo(d.last.x,d.last.y);d.g.lineTo(l.x,l.y);d.g.stroke();d.last=l;render();
   }else if(d.type==='drag'){
     const nx=clamp(p.x-d.ox,-100,W+100),ny=clamp(p.y-d.oy,-100,H+100);
     if(Math.abs(nx-d.sp.x)+Math.abs(ny-d.sp.y)>1)d.moved=true;d.sp.x=nx;d.sp.y=ny;carryDrag(d);render();
@@ -1998,8 +2062,10 @@ cv.addEventListener('pointermove',e=>{
   }else if(d.type==='lasso'){
     const l=lasso[lasso.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)>4){lasso.push(p);render();}
   }
+  }
 });
 function up(e){
+  pointerGateUp(e);
   const d=drag;if(!d||e.pointerId!==d.id)return;drag=null;
   if(d.type==='ink'){const g=d.g;g.beginPath();g.moveTo(d.mid.x,d.mid.y);g.lineTo(d.last.x,d.last.y);g.stroke();g.restore();touch(d.ink);changed();}
   else if(d.type==='erase'){d.g.restore();touch(d.src);changed(true);}
@@ -2023,8 +2089,8 @@ function setTool(t){
   if(t!=='clay')clayMarkMode=null;
   if(t!=='face'){anchorMode=null;if(typeof autoFace!=='undefined'&&autoFace)setAutoFace(false);}
   tool=t;
-  document.querySelectorAll('#tools button').forEach(b=>{if(!b.classList.contains('act'))b.classList.toggle('on',b.dataset.t===(t==='erase'?'draw':t));});
-  $('bPen').classList.toggle('on',t!=='erase');$('bInkErase').classList.toggle('on',t==='erase');
+  document.querySelectorAll('#tools button').forEach(b=>{if(!b.classList.contains('act'))b.classList.toggle('on',b.dataset.t===((t==='erase'||t==='fill')?'draw':t));});
+  $('bPen').classList.toggle('on',t==='draw');$('bFill').classList.toggle('on',t==='fill');$('bInkErase').classList.toggle('on',t==='erase');
   document.querySelectorAll('.pan').forEach(p=>{p.hidden=p.dataset.for.split(' ').indexOf(t)<0;});
   syncPanel();render();
 }
@@ -2160,7 +2226,11 @@ $('rBrush').oninput=e=>{brush=+e.target.value;};
 $('rTol').oninput=e=>{tol=+e.target.value;};
 $('rEB').oninput=e=>{ebrush=+e.target.value;};
 $('bPen').onclick=()=>setTool('draw');
+$('bFill').onclick=()=>setTool('fill');
 $('bInkErase').onclick=()=>setTool('erase');
+$('rFillTol').oninput=e=>{fillTol=+e.target.value;};
+$('bPalmGuard').onclick=()=>{palmGuard=!palmGuard;$('bPalmGuard').textContent='Palm guard: '+(palmGuard?'on':'off');$('bPalmGuard').classList.toggle('on',palmGuard);};
+$('bPressure').onclick=()=>{pressureOn=!pressureOn;$('bPressure').textContent='Pen pressure: '+(pressureOn?'on':'off');$('bPressure').classList.toggle('on',pressureOn);};
 $('bPatch').onclick=()=>{patchGap=!patchGap;$('bPatch').classList.toggle('on',patchGap);};
 $('bWand').onclick=()=>{trimMode='wand';syncPanel();};
 $('bRub').onclick=()=>{trimMode='erase';syncPanel();};
@@ -2412,7 +2482,7 @@ function detectBeats(tl,sensitivity){
   return beats;
 }
 function drawWaveform(playT){
-  const cv2=$('waveCv');if(!cv2)return;const g=cv2.getContext('2d'),W2=cv2.width,H2=cv2.height;
+  const cv2=$('waveCv');if(!cv2)return;fitWaveCanvas(cv2);const g=cv2.getContext('2d'),W2=cv2.width,H2=cv2.height;
   g.fillStyle='#07130b';g.fillRect(0,0,W2,H2);
   if(!exprTimeline){g.fillStyle='#7fae8b';g.font='28px sans-serif';g.fillText('Pick audio to measure waveform + beats',24,H2/2+10);return;}
   const tl=exprTimeline,n=tl.level.length;
@@ -2481,6 +2551,7 @@ function playLoop(ts){
   playRaf=requestAnimationFrame(playLoop);
 }
 function stopPlay(){
+  releaseWakeLock('play');
   clearInterval(timer);cancelAnimationFrame(playRaf);playRaf=0;
   playing=false;audioMode=false;audioFace.active=false;
   lifeClock.active=false;stopAudioPlayback();
@@ -2489,7 +2560,7 @@ function stopPlay(){
 function togglePlay(){
   if(playing){stopPlay();return;}
   if(S.frames.length<2&&!S.audio){toast('Add a second frame to play it back.');return;}
-  playing=true;audioMode=!!S.audio;
+  playing=true;audioMode=!!S.audio;acquireWakeLock('play');
   const startUnits=audioMode?0:frameStartUnits(S.cur);
   playPosUnits=startUnits;playIdx=frameAtPosIn(S.frames,startUnits);
   playStartTs=performance.now()-startUnits/S.fps*1000;
@@ -2543,7 +2614,7 @@ function dataUrlBytes(url){
   return u8.buffer;
 }
 async function exportVideo(){
-  if(exporting)return;exporting=true;try{await exportVideoInner();}finally{exporting=false;}
+  if(exporting)return;exporting=true;acquireWakeLock('export');try{await exportVideoInner();}finally{exporting=false;releaseWakeLock('export');}
 }
 async function exportVideoInner(){
   if(!window.MediaRecorder){toast('This browser cannot make video. Use the ZIP of frames instead.',3500);return;}
@@ -2574,16 +2645,12 @@ async function exportVideoInner(){
       if(!S.audio.muted)toast('Audio could not be baked in on this device — exporting silent video instead.',4500);
     }
   }
-  const types=withAudio
-    ?['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4']
-    :['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'];
-  const mt=types.find(t=>MediaRecorder.isTypeSupported(t));
   let rec;
-  try{rec=new MediaRecorder(stream,mt?{mimeType:mt,videoBitsPerSecond:4000000,audioBitsPerSecond:160000}:{});}
-  catch(e){toast('This browser cannot record that video format. Use the ZIP of frames instead.',4000);if(actx)actx.close();return;}
+  try{rec=createVideoRecorder(stream,4000000,withAudio);}
+  catch(e){toast('This browser cannot record video. Use GIF or the ZIP of frames instead.',4000);if(actx)actx.close();return;}
   const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
   const done=new Promise(r=>{rec.onstop=r;});rec.start();if(asrc&&asrc._startAt!=null){try{asrc.start(Math.max(asrc._startAt,actx.currentTime+0.02),asrc._startOff);}catch(e){}}
-  toast('Recording video at '+exportFps+'fps'+(withAudio?' with sound':'')+'...',60000);
+  toast('Recording '+(rec.mimeType&&rec.mimeType.indexOf('mp4')>=0?'MP4':'WebM')+' video at '+exportFps+'fps'+(withAudio?' with sound':'')+'...',60000);
   /* v1.4: render the timeline at 30fps so holds, camera moves,
      mouth shapes and life all land in the exported video. */
   const eoff=S.audio?(S.audio.offset||0):0;
@@ -2603,21 +2670,29 @@ async function exportVideoInner(){
   if(asrc){try{asrc.stop();}catch(e){}}
   if(actx){try{await actx.close();}catch(e){}}
   const type=rec.mimeType||'video/webm';download(new Blob(chunks,{type}),'flip-animation.'+(type.indexOf('mp4')>=0?'mp4':'webm'));
-  toast(withAudio?'Saved video with sound to Downloads':'Saved video to Downloads');
+  toast('Saved '+(type.indexOf('mp4')>=0?'MP4':'WebM')+' video'+(withAudio?' with sound':'')+' to Downloads');
 }
 $('bSave').onclick=async()=>{
   if(playing)togglePlay();
-  const v=await sheet('Save',[
+  const fmt=preferredVideoFormat(!!(S.audio&&!S.audio.muted));
+  const v=await sheet('Save / share',[
     {label:'This frame (PNG)',value:'one'},
     {label:'All frames (ZIP of PNGs)',value:'zip',primary:true},
-    {label:S.audio&&!S.audio.muted?'Animation video (with sound)':'Animation video',value:'vid'}
-  ],'Cancel','Files go to your Downloads folder.');
+    {label:'Animation video ('+fmt+(S.audio&&!S.audio.muted?', with sound':'')+')',value:'vid'},
+    {label:'Animated GIF (480×270, silent)',value:'gif'},
+    {label:'Share this frame',value:'shareFrame'},
+    {label:lastExport?'Share last export ('+lastExport.name+')':'Share last export (none yet)',value:'shareLast'}
+  ],'Cancel','Files go to Downloads. Video is MP4 only when this browser can record MP4; otherwise it is honestly WebM. GIF has no sound.');
   if(v==='one')exportOne();else if(v==='zip')exportZip();else if(v==='vid')exportVideo();
+  else if(v==='gif')exportGif();else if(v==='shareFrame')shareCurrentFrame();else if(v==='shareLast')shareLastExport();
 };
 $('bMore').onclick=async()=>{
-  const v=await sheet('More',[{label:'How it works',value:'help'},{label:'New project',value:'new',danger:true}]);
+  const v=await sheet('More',[{label:'How it works',value:'help'},{label:'Install / offline status',value:'install'},{label:'Download offline companion pack',value:'offlinePack'},{label:'Share last export',value:'shareLast'},{label:'New project',value:'new',danger:true}]);
   if(v==='help')sheet('How it works',[],'Got it',
     '1. Scene: shoot or pick a photo of your set.\n2. Add: photograph a drawn or cut-out character. Trim wipes the paper away.\n3. Split: draw a loop around an arm, head, or leg. It becomes its own piece, still attached to the body.\n4. Joint: tap or drag the white dot to where that piece bends, like the shoulder.\n5. Move: drag any piece. Move the body and its pieces follow. The green dot resizes and turns.\n6. Tap + Copy frame, then nudge a piece a little. Repeat.\n7. Face adds expressions you can swap between frames. Face rig anchors eyes and mouth to the head: set head, eyes and mouth once, then Look X/Y and Mouth sliders animate them per frame, clamped inside the face so they never drift off. Expression presets (Calm, Surprised, Grumpy, Laughing, Side-eye, Sleepy) set brows, eyelids, smile and look per frame, with sliders to fine-tune. Expressions by audio makes the brows, eyelids, smile and mouth of a character follow the picked track on Play and in the exported video, blinking in the pauses. Anchors and expressions save in the rig library too.\n8. Library: select a character with Move and tap Save selected rig to store its whole rig — body, split pieces, joints, attached faces. Insert puts a working copy (instance) in the frame; hurting the copy never touches the library original. Save the same name again, or Save as new version on an instance, to update a rig: the new version is added and old versions stay insertable, so older episodes keep the rig they were made with.\n9. Audio: pick a voice line, song, or scene track. Use Offset to nudge sound against the cards — positive starts it later, negative skips into it. Play flips the cards with the sound, once through.\nMotion smoothing: Feather, Joint blend (real parent/child textures crossfaded across the seam at capped low opacity — no solid discs), Continuity, Contact shadow, Squash-stretch, Secondary lag (tag hair/strings with Tag lag), Motion blur, Joint mesh bend with falloff radius (artwork folds at joints instead of hinging), subtle warm Fold shadow, texture-clone Under-painting and Longer overlap blend the seams so pieces stop looking pasted together. Continuity samples the skin/clothing on both sides of each joint and gradients between them; repairs rebuild every frame as limbs move and are never baked in. Smoothing is render-only — turn it off and the exact original artwork renders again; rig exports keep the original pieces and the smoothing settings separately.\nScene library (v1.5): Scenes saves the current frame as a reusable layered set — background, layer pieces, depth order and positions — and inserts it into any frame or project. The TEU Studio Set is built in. Use Forward 1 / Back 1 in Move to slip a character between layers, like behind the desk. Export/import scene packs as teu-scene-library.json.\nCamera, holds and life (v1.4): in Motion, Pan/Zoom sliders set a camera key on this frame; set another key on a later frame and Play/video ease between them. Hold keeps a frame on screen longer. In Face, mouth shapes follow the sound (closed M/B/P, O, E wide, open, smile) or pose one yourself; Blink, Breathing and Eye darts make characters feel alive on Play and in video.\n10. Ghost shows the last frame in green. Play previews. Save exports PNGs, a ZIP, or a video with the sound baked in.\n\nYour project, audio included, saves itself on this phone. The rig and scene libraries are saved separately and survive New Project. Export library downloads every rig and version as teu-rig-library.json; Import library merges such a file in without overwriting anything already here.');
+  else if(v==='install')installOrExplain();
+  else if(v==='offlinePack')downloadOfflinePack();
+  else if(v==='shareLast')shareLastExport();
   else if(v==='new'){
     const ok=await sheet('Start a new project?',[{label:'Yes, clear everything',value:'y',danger:true}],'Keep working','This removes all frames and audio from this phone. Your rig and scene libraries are kept.');
     if(ok==='y'){if(playing)stopPlay();S.bgs={};S.srcs={};S.fx=null;S.frames=[mkFrame()];S.cur=0;sel=-1;undoStack.length=0;setAudio(null);buildStrip();syncPanel();changed();}
@@ -2640,13 +2715,22 @@ function serialize(){
   const audio=S.audio?{name:S.audio.name,url:S.audio.url,duration:S.audio.duration,offset:S.audio.offset||0,volume:S.audio.volume==null?1:S.audio.volume,muted:!!S.audio.muted}:null;
   return {v:2,fps:S.fps,nextId:S.nextId,cur:S.cur,bgs,srcs,frames,audio,fx:S.fx||null,smooth:smoothSettings(S.smooth),clay:claySettings(S.clay)};
 }
-let saveT=0;
-function scheduleSave(){$('saveState').textContent='Unsaved';clearTimeout(saveT);saveT=setTimeout(saveNow,1800);}
+let saveT=0,saveDirty=false,saveGen=0,saveInFlight=false;
+function scheduleSave(){saveDirty=true;saveGen++;$('saveState').textContent='Unsaved';clearTimeout(saveT);saveT=setTimeout(saveNow,900);}
 async function saveNow(){
-  try{await idbPut(JSON.stringify(serialize()));$('saveState').textContent='Saved';}
-  catch(e){$('saveState').textContent='Not saved';}
+  if(saveInFlight)return;
+  const gen=saveGen;saveInFlight=true;
+  try{await idbPut(JSON.stringify(serialize()));if(gen===saveGen){saveDirty=false;$('saveState').textContent='Saved';}else{$('saveState').textContent='Unsaved';clearTimeout(saveT);saveT=setTimeout(saveNow,250);}}
+  catch(e){saveDirty=true;$('saveState').textContent='Not saved';}
+  finally{saveInFlight=false;}
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(saveT);saveNow();}});
+function flushSave(){clearTimeout(saveT);if(saveDirty)saveNow();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave();});
+window.addEventListener('pagehide',flushSave);
+window.addEventListener('beforeunload',e=>{
+  const busy=saveDirty||saveInFlight||!!drag||exporting||pipeQueueRunning||pipePlaying;
+  if(busy){flushSave();e.preventDefault();e.returnValue='';}
+});
 const imgFromUrl=u=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u;});
 async function load(){
   let raw;try{raw=await idbGet();}catch(e){return false;}
@@ -3972,7 +4056,8 @@ const PIPE_PRESETS={
   phone720:{label:'Phone 1280×720 · 12fps',w:1280,h:720,fps:12,bits:5500000},
   master1080:{label:'Master 1920×1080 · 24fps container',w:1920,h:1080,fps:24,bits:12000000},
   review480:{label:'Review 854×480 · 12fps',w:854,h:480,fps:12,bits:1800000},
-  frames:{label:'PNG frames ZIP',w:960,h:540,fps:12,bits:0}
+  frames:{label:'PNG frames ZIP',w:960,h:540,fps:12,bits:0},
+  gif480:{label:'Animated GIF 480×270 · silent',w:480,h:270,fps:12,bits:0}
 };
 function pipeEnsure(){
   const n=Math.max(1,S.frames.length);
@@ -4482,6 +4567,7 @@ async function pipeStartAudio(range,film,actx,destination){
   return sources;
 }
 function pipeStopPlayback(){
+  releaseWakeLock('film');
   pipeStopFlag=true;pipePlaying=false;pipeTime=null;pipeSamples=new Map();
   cancelAnimationFrame(pipeRaf);pipeRaf=0;
   pipeAudioSources.forEach(s=>{try{s.stop();}catch(e){}});pipeAudioSources=[];
@@ -4494,7 +4580,7 @@ async function pipePlay(scope){
   pipeEnsure();await pipePrepareAudio();
   const range=pipeScopeRange(scope),film=scope==='film';
   const total=(film?PIPE.assembly.titleSec+PIPE.assembly.creditsSec:0)+range.duration;
-  pipeStopFlag=false;pipePlaying=true;playing=true;audioMode=false;
+  pipeStopFlag=false;pipePlaying=true;playing=true;audioMode=false;acquireWakeLock('film');
   const AC=window.AudioContext||window.webkitAudioContext;
   if(AC){pipeAudioCtx=new AC();await pipeAudioCtx.resume();
     pipeAudioSources=await pipeStartAudio(range,film,pipeAudioCtx,pipeAudioCtx.destination);}
@@ -4547,9 +4633,7 @@ async function pipeExportVideo(range,preset,film,onProgress){
     sources=await pipeStartAudio(range,film,actx,dest);
     stream=new MediaStream(vStream.getVideoTracks().concat(dest.stream.getAudioTracks()));
   }
-  const types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
-  const mt=types.find(t=>MediaRecorder.isTypeSupported(t));
-  const rec=new MediaRecorder(stream,mt?{mimeType:mt,videoBitsPerSecond:preset.bits,audioBitsPerSecond:160000}:{});
+  const rec=createVideoRecorder(stream,preset.bits,true);
   const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
   const done=new Promise(r=>rec.onstop=r);rec.start();
   const total=(film?PIPE.assembly.titleSec+PIPE.assembly.creditsSec:0)+range.duration;
@@ -4590,7 +4674,7 @@ $('pipeQueueCancel').onclick=()=>{pipeQueueCancel=true;toast('Cancelling after t
 $('pipeQueueRun').onclick=async()=>{
   if(pipeQueueRunning)return;
   if(pipePlaying)pipeStopPlayback();
-  pipeQueueRunning=true;pipeQueueCancel=false;
+  pipeQueueRunning=true;pipeQueueCancel=false;acquireWakeLock('render');
   try{
     for(const job of PIPE.render.queue){
       if(job.status!=='queued')continue;
@@ -4600,7 +4684,9 @@ $('pipeQueueRun').onclick=async()=>{
         const range=pipeScopeRange(job.scope,job.shotId,job.sceneId),preset=PIPE_PRESETS[job.preset]||PIPE_PRESETS.hub960;
         job.output=job.preset==='frames'
           ?await pipeExportFrames(range,preset,p=>{job.progress=p;syncPipelinePanel();})
-          :await pipeExportVideo(range,preset,job.scope==='film',p=>{job.progress=p;if(Math.round(p*100)%5===0)syncPipelinePanel();});
+          :job.preset==='gif480'
+            ?await pipeExportGif(range,preset,job.scope==='film',p=>{job.progress=p;syncPipelinePanel();})
+            :await pipeExportVideo(range,preset,job.scope==='film',p=>{job.progress=p;if(Math.round(p*100)%5===0)syncPipelinePanel();});
         job.status='done';job.progress=1;
       }catch(e){
         job.status=pipeQueueCancel||String(e.message)==='cancelled'?'cancelled':'failed';
@@ -4609,7 +4695,7 @@ $('pipeQueueRun').onclick=async()=>{
       syncPipelinePanel();scheduleSave();
     }
     toast(pipeQueueCancel?'Render queue cancelled.':'Render queue finished.',3500);
-  }finally{pipeQueueRunning=false;pipeQueueCancel=false;syncPipelinePanel();scheduleSave();}
+  }finally{pipeQueueRunning=false;pipeQueueCancel=false;releaseWakeLock('render');syncPipelinePanel();scheduleSave();}
 };
 
 /* ----- production packages ----- */
@@ -4731,6 +4817,425 @@ changed=function(all){
   _changedPipeline(all);
 };
 pipeEnsure();
+
+
+/* ---------- v1.9: offline/install, stylus, fill, share, wake lock, GIF ---------- */
+var lastExport=null,fillTol=32,palmGuard=true,pressureOn=true;
+var deferredInstallPrompt=null,offlineStatus='checking',wakeLockSentinel=null;
+const wakeReasons=new Set(),activePointers=new Map();
+let lastPenAt=0,pointerStatusAt=0;
+
+function fitStageCanvas(){
+  const r=cv.getBoundingClientRect();
+  const dpr=Math.min(2,Math.max(1,window.devicePixelRatio||1));
+  const targetW=Math.max(W,Math.min(1920,Math.round((r.width||W)*dpr)));
+  const targetH=Math.round(targetW*H/W);
+  if(cv.width!==targetW||cv.height!==targetH){cv.width=targetW;cv.height=targetH;render();}
+}
+function fitWaveCanvas(c){
+  const r=c.getBoundingClientRect(),dpr=Math.min(2,Math.max(1,window.devicePixelRatio||1));
+  const w=Math.max(440,Math.min(1760,Math.round((r.width||880)*dpr))),h=Math.round(w*64/Math.max(1,r.width||880));
+  if(c.width!==w||c.height!==h){c.width=w;c.height=Math.max(64,h);}
+}
+window.addEventListener('resize',()=>{fitStageCanvas();drawWaveform(null);});
+if(window.ResizeObserver)new ResizeObserver(()=>fitStageCanvas()).observe(cv);
+
+function notePointer(e){
+  if(e.pointerType==='pen')lastPenAt=performance.now();
+  const now=performance.now();
+  if(now-pointerStatusAt<180)return;pointerStatusAt=now;
+  const el=$('pointerInfo');if(!el)return;
+  const pressure=e.pointerType==='pen'&&e.pressure?Math.round(e.pressure*100)+'%':'—';
+  el.textContent='Pointer: '+e.pointerType+' · pressure '+pressure+' · tilt '+(e.tiltX||0)+'/'+(e.tiltY||0)+
+    '. Palm guard '+(palmGuard?'on':'off')+'; pressure '+(pressureOn?'on':'off')+'. Paint bucket fills the ink layer.';
+}
+function pointerGateDown(e){
+  activePointers.set(e.pointerId,e.pointerType);
+  if(e.pointerType==='pen'){lastPenAt=performance.now();return true;}
+  if(palmGuard&&e.pointerType==='touch'){
+    const penActive=[...activePointers.values()].includes('pen');
+    if(penActive||performance.now()-lastPenAt<1500){
+      activePointers.delete(e.pointerId);
+      const el=$('pointerInfo');if(el)el.textContent='Palm guard ignored a touch while the pen is active.';
+      return false;
+    }
+  }
+  return true;
+}
+function pointerGateUp(e){
+  if(e&&e.pointerId!=null)activePointers.delete(e.pointerId);
+  if(e&&e.pointerType==='pen')lastPenAt=performance.now();
+}
+function pressureWidth(base,e){
+  if(!pressureOn||!e||e.pointerType!=='pen')return base;
+  const p=e.pressure>0?clamp(e.pressure,0,1):.5;
+  return Math.max(1,base*(.35+1.3*p));
+}
+function hexToRgba(hex){
+  const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||''));
+  if(!m)return [27,26,46,255];
+  const n=parseInt(m[1],16);return [(n>>16)&255,(n>>8)&255,n&255,255];
+}
+/* v19-pure:start */
+function floodFillRgba(data,w,h,sx,sy,rgba,tolerance){
+  if(sx<0||sy<0||sx>=w||sy>=h)return 0;
+  const start=(sy*w+sx)*4,target=[data[start],data[start+1],data[start+2],data[start+3]];
+  if(target[0]===rgba[0]&&target[1]===rgba[1]&&target[2]===rgba[2]&&target[3]===rgba[3])return 0;
+  const tol2=Math.max(0,tolerance)*Math.max(0,tolerance)*4;
+  const matches=i=>{
+    const dr=data[i]-target[0],dg=data[i+1]-target[1],db=data[i+2]-target[2],da=data[i+3]-target[3];
+    return dr*dr+dg*dg+db*db+da*da<=tol2;
+  };
+  const seen=new Uint8Array(w*h),stack=[sy*w+sx];seen[sy*w+sx]=1;let count=0;
+  while(stack.length){
+    const p=stack.pop(),x=p%w,y=(p/w)|0,i=p*4;
+    if(!matches(i))continue;
+    data[i]=rgba[0];data[i+1]=rgba[1];data[i+2]=rgba[2];data[i+3]=rgba[3];count++;
+    if(x>0&&!seen[p-1]){seen[p-1]=1;stack.push(p-1);}
+    if(x<w-1&&!seen[p+1]){seen[p+1]=1;stack.push(p+1);}
+    if(y>0&&!seen[p-w]){seen[p-w]=1;stack.push(p-w);}
+    if(y<h-1&&!seen[p+w]){seen[p+w]=1;stack.push(p+w);}
+  }
+  return count;
+}
+function gifPalette(){
+  const p=[];
+  for(let i=0;i<256;i++){
+    const r=(i>>5)&7,g=(i>>2)&7,b=i&3;
+    p.push(Math.round(r*255/7),Math.round(g*255/7),Math.round(b*255/3));
+  }
+  return p;
+}
+function gifLzw(indices){
+  const CLEAR=256,EOI=257,bytes=[];let bitBuffer=0,bitCount=0;
+  let dict,nextCode,codeSize;
+  const reset=()=>{dict=new Map();nextCode=258;codeSize=9;};
+  const emit=code=>{
+    bitBuffer|=code<<bitCount;bitCount+=codeSize;
+    while(bitCount>=8){bytes.push(bitBuffer&255);bitBuffer>>=8;bitCount-=8;}
+  };
+  reset();emit(CLEAR);
+  let prefix=indices[0];
+  for(let i=1;i<indices.length;i++){
+    const k=indices[i],key=(prefix<<8)|k,existing=dict.get(key);
+    if(existing!==undefined){prefix=existing;continue;}
+    emit(prefix);
+    if(nextCode<4096){
+      dict.set(key,nextCode++);
+      if(nextCode>(1<<codeSize)&&codeSize<12)codeSize++;
+    }else{
+      emit(CLEAR);reset();
+    }
+    prefix=k;
+  }
+  emit(prefix);emit(EOI);
+  if(bitCount>0)bytes.push(bitBuffer&255);
+  return bytes;
+}
+function createGifEncoder(w,h,delayCs){
+  const out=[];const pushStr=s=>{for(let i=0;i<s.length;i++)out.push(s.charCodeAt(i));};
+  const push16=v=>{out.push(v&255,(v>>8)&255);};
+  pushStr('GIF89a');push16(w);push16(h);out.push(0xF7,0,0);
+  gifPalette().forEach(v=>out.push(v));
+  out.push(0x21,0xFF,11);pushStr('NETSCAPE2.0');out.push(3,1,0,0,0);
+  const delay=Math.max(2,Math.round(delayCs||8));
+  return {
+    addFrame(rgba){
+      out.push(0x21,0xF9,4,0);push16(delay);out.push(0,0);
+      out.push(0x2C);push16(0);push16(0);push16(w);push16(h);out.push(0);
+      const indices=new Uint8Array(w*h);
+      for(let i=0,p=0;i<indices.length;i++,p+=4){
+        indices[i]=((rgba[p]>>5)<<5)|((rgba[p+1]>>5)<<2)|(rgba[p+2]>>6);
+      }
+      out.push(8);
+      const compressed=gifLzw(indices);
+      for(let i=0;i<compressed.length;i+=255){
+        const block=compressed.slice(i,i+255);out.push(block.length,...block);
+      }
+      out.push(0);
+    },
+    finish(){out.push(0x3B);return new Uint8Array(out);}
+  };
+}
+function gifEncode(frames,w,h,delayCs){
+  const enc=createGifEncoder(w,h,delayCs);
+  for(const rgba of frames)enc.addFrame(rgba);
+  return enc.finish();
+}
+/* v19-pure:end */
+
+async function acquireWakeLock(reason){
+  wakeReasons.add(reason);
+  if(!navigator.wakeLock||wakeLockSentinel)return;
+  try{
+    wakeLockSentinel=await navigator.wakeLock.request('screen');
+    wakeLockSentinel.addEventListener('release',()=>{wakeLockSentinel=null;});
+  }catch(e){wakeLockSentinel=null;}
+}
+async function releaseWakeLock(reason){
+  wakeReasons.delete(reason);
+  if(wakeReasons.size||!wakeLockSentinel)return;
+  try{await wakeLockSentinel.release();}catch(e){}
+  wakeLockSentinel=null;
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&wakeReasons.size)acquireWakeLock([...wakeReasons][0]);
+});
+
+function videoTypes(withAudio){
+  return withAudio?[
+    'video/mp4;codecs="avc1.42E01E,mp4a.40.2"','video/mp4;codecs=avc1,mp4a.40.2','video/mp4',
+    'video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'
+  ]:[
+    'video/mp4;codecs="avc1.42E01E"','video/mp4;codecs=avc1','video/mp4',
+    'video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'
+  ];
+}
+function preferredVideoFormat(withAudio){
+  if(!window.MediaRecorder)return 'unavailable';
+  const mt=videoTypes(withAudio).find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}});
+  return mt&&mt.indexOf('mp4')>=0?'MP4':'WebM';
+}
+function createVideoRecorder(stream,bits,withAudio){
+  let lastError=null;
+  for(const mt of videoTypes(withAudio)){
+    try{
+      if(!MediaRecorder.isTypeSupported(mt))continue;
+      return new MediaRecorder(stream,{mimeType:mt,videoBitsPerSecond:bits,audioBitsPerSecond:160000});
+    }catch(e){lastError=e;}
+  }
+  try{return new MediaRecorder(stream,{videoBitsPerSecond:bits,audioBitsPerSecond:160000});}
+  catch(e){throw lastError||e;}
+}
+
+function updateShareButton(){
+  const b=$('bShareLast');if(!b)return;
+  b.textContent=lastExport?'Share last export':'Share last export (none yet)';
+}
+async function shareBlob(blob,name,title){
+  let file=null;try{file=new File([blob],name,{type:blob.type||'application/octet-stream'});}catch(e){}
+  if(file&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
+    try{await navigator.share({files:[file],title:title||name,text:'Made with TEU Flip Studio'});return true;}
+    catch(e){if(e&&e.name==='AbortError')return false;}
+  }
+  download(blob,name);
+  toast('Share sheet unavailable here — downloaded '+name+' instead.',4000);
+  return false;
+}
+async function shareLastExport(){
+  if(!lastExport){toast('Export something first, then share it.',3500);return;}
+  await shareBlob(lastExport.blob,lastExport.name,'TEU Flip Studio export');
+}
+async function shareCurrentFrame(){
+  const ex=mkCanvas(W,H);drawFrame(ex.getContext('2d'),curF(),{clayActive:true});
+  const b=await toPng(ex);if(!b){toast('Could not make that frame.');return;}
+  lastExport={blob:b,name:'frame_'+pad(S.cur+1)+'.png'};updateShareButton();
+  await shareBlob(b,lastExport.name,'TEU Flip Studio frame');
+}
+
+async function exportGif(){
+  if(exporting)return;exporting=true;acquireWakeLock('export');
+  try{
+    const fps=Math.min(12,Math.max(1,CLAY().enabled?12:S.fps));
+    const totalSec=Math.max(.001,totalUnits()/S.fps);
+    const steps=Math.min(240,Math.max(1,Math.ceil(totalSec*fps)));
+    if(totalSec*fps>240)toast('GIF capped at 240 frames for phone memory; use video for the full film.',4500);
+    const ex=mkCanvas(480,270),g=ex.getContext('2d'),src=mkCanvas(W,H),sg=src.getContext('2d'),gif=createGifEncoder(480,270,Math.round(100/fps));
+    for(let k=0;k<steps;k++){
+      const t=k/fps,pos=clayQuantizePos(Math.min(t*S.fps,Math.max(0,totalUnits()-1e-6)),S.fps,CLAY());
+      lifeClock.active=true;lifeClock.t=t;
+      drawFrame(sg,S.frames[frameAtPosIn(S.frames,pos)],{posUnits:pos,lifeT:t,clayActive:true});
+      g.fillStyle=PAPER;g.fillRect(0,0,480,270);g.drawImage(src,0,0,480,270);
+      gif.addFrame(g.getImageData(0,0,480,270).data);
+      if(k%12===0){toast('Making GIF frame '+(k+1)+' of '+steps,60000);await sleep(0);}
+    }
+    lifeClock.active=false;render();
+    const bytes=gif.finish();
+    download(new Blob([bytes],{type:'image/gif'}),'flip-animation.gif');
+    toast('Saved silent animated GIF to Downloads');
+  }catch(e){toast('Could not make GIF on this device. Use video or PNG ZIP.',4500);}
+  finally{exporting=false;releaseWakeLock('export');}
+}
+async function pipeExportGif(range,preset,film,onProgress){
+  await pipePrepareAudio();
+  const fps=12,total=(film?PIPE.assembly.titleSec+PIPE.assembly.creditsSec:0)+range.duration;
+  const steps=Math.min(360,Math.max(1,Math.ceil(total*fps)));
+  if(total*fps>360)toast('GIF render capped at 360 frames; use video for longer films.',4500);
+  const ex=mkCanvas(preset.w,preset.h),g=ex.getContext('2d'),src=mkCanvas(W,H),sg=src.getContext('2d'),gif=createGifEncoder(preset.w,preset.h,Math.round(100/fps));
+  try{
+    for(let k=0;k<steps;k++){
+      if(pipeQueueCancel)throw new Error('cancelled');
+      pipeDrawAt(sg,k/fps,range,film);
+      g.fillStyle='#000';g.fillRect(0,0,preset.w,preset.h);g.drawImage(src,0,0,preset.w,preset.h);
+      gif.addFrame(g.getImageData(0,0,preset.w,preset.h).data);
+      if(onProgress)onProgress((k+1)/steps);
+      if(k%12===0)await sleep(0);
+    }
+  }finally{pipeTime=null;audioFace.active=false;lifeClock.active=false;render();}
+  const bytes=gif.finish();
+  const name=pipeFileName(film?PIPE.assembly.title:range.label)+'-480x270.gif';
+  download(new Blob([bytes],{type:'image/gif'}),name);return name;
+}
+
+async function importPhotoFrames(images){
+  if(!images.length)return;
+  const fitChoice=images.some(im=>im.height>im.width)
+    ?await sheet('Tall photos',[{label:'Fill frame (crop)',value:'fill',primary:true},{label:'Fit whole photo (side bars)',value:'fit'}],'Cancel')
+    : 'fill';
+  if(!fitChoice)return;
+  const copyChoice=await sheet('Photo frames',[
+    {label:'Backgrounds only',value:'bg',primary:true},
+    {label:'Copy current characters onto each',value:'copy'}
+  ],'Cancel','First photo replaces this frame background; the rest become following frames.');
+  if(!copyChoice)return;
+  const oldFrames=S.frames.slice(),oldCur=S.cur,template=curF();
+  pushUndo(()=>{S.frames=oldFrames;S.cur=oldCur;});
+  images.forEach((im,i)=>{
+    const bg=addBg(bgFromImage(im,fitChoice==='fit'));
+    if(i===0){template.bg=bg;return;}
+    const f=mkFrame(bg);
+    if(copyChoice==='copy'){f.sprites=snapSprites(template);f.cam=template.cam?{...template.cam}:null;f.hold=holdOf(template);}
+    S.frames.splice(oldCur+i,0,f);
+  });
+  S.cur=oldCur+images.length-1;sel=-1;buildStrip();syncPanel();changed(true);
+  toast(images.length+' photo frame(s) added. Nudge, shoot, repeat.',4000);
+}
+async function photoSceneSeries(){
+  const copyChoice=await sheet('Photo-a-scene series',[
+    {label:'Backgrounds only',value:'bg',primary:true},
+    {label:'Copy current characters onto each',value:'copy'}
+  ],'Cancel','Shoot one frame, nudge the clay, then tap Take next. Turn the phone sideways for best fit.');
+  if(!copyChoice)return;
+  const oldFrames=S.frames.slice(),oldCur=S.cur,template=curF();
+  let fit=null,count=0,insertAt=oldCur;
+  pushUndo(()=>{S.frames=oldFrames;S.cur=oldCur;});
+  while(true){
+    const inp=$('cam');
+    const file=await new Promise(res=>{inp.value='';inp.onchange=()=>res(inp.files[0]||null);inp.oncancel=()=>res(null);inp.click();});
+    if(!file)break;
+    let im;try{im=await readImage(file);}catch(e){toast('Could not open that photo');break;}
+    if(fit===null&&im.height>im.width){
+      const v=await sheet('Tall photo',[{label:'Fill frame (crop)',value:'fill',primary:true},{label:'Fit whole photo',value:'fit'}],'Cancel');
+      if(!v)break;fit=v==='fit';
+    }
+    const bg=addBg(bgFromImage(im,!!fit));
+    if(count===0)template.bg=bg;
+    else{
+      const f=mkFrame(bg);
+      if(copyChoice==='copy'){f.sprites=snapSprites(template);f.cam=template.cam?{...template.cam}:null;f.hold=holdOf(template);}
+      S.frames.splice(insertAt,0,f);
+    }
+    count++;insertAt++;S.cur=insertAt-1;sel=-1;buildStrip();syncPanel();changed(true);
+    const next=await sheet('Frame '+count+' captured',[
+      {label:'Take next photo',value:'next',primary:true},{label:'Done',value:'done'}
+    ],'','Nudge the clay, then shoot the next frame.');
+    if(next!=='next')break;
+  }
+  if(!count){undoStack.pop();}
+  else toast(count+' scene photo frame(s) captured.',4000);
+}
+
+const OFFLINE_SW_SOURCE=`const CACHE='teu-flip-studio-v1.9.0';
+const CORE=['./flip-studio.html','./flip-studio.webmanifest','./flip-studio-icon-192.png','./flip-studio-icon-512.png'];
+self.addEventListener('install',event=>{
+  event.waitUntil(caches.open(CACHE).then(cache=>Promise.allSettled(CORE.map(url=>cache.add(url)))).then(()=>self.skipWaiting()));
+});
+self.addEventListener('activate',event=>{
+  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+});
+self.addEventListener('fetch',event=>{
+  const req=event.request;
+  if(req.method!=='GET')return;
+  const url=new URL(req.url);
+  if(url.origin!==self.location.origin)return;
+  if(req.mode==='navigate'){
+    event.respondWith(fetch(req).then(res=>{
+      const copy=res.clone();caches.open(CACHE).then(cache=>cache.put('./flip-studio.html',copy));return res;
+    }).catch(()=>caches.match('./flip-studio.html')));
+    return;
+  }
+  event.respondWith(caches.match(req).then(hit=>hit||fetch(req).then(res=>{
+    if(res.ok){const copy=res.clone();caches.open(CACHE).then(cache=>cache.put(req,copy));}
+    return res;
+  })));
+});`;
+const OFFLINE_MANIFEST={
+  name:'TEU Flip Studio',short_name:'Flip Studio',
+  description:'Thanatos Entertainment Universe claymation and flip animation studio',
+  start_url:'./flip-studio.html',scope:'./',display:'standalone',orientation:'any',
+  background_color:'#021004',theme_color:'#021004',
+  icons:[
+    {src:'./flip-studio-icon-192.png',sizes:'192x192',type:'image/png',purpose:'any maskable'},
+    {src:'./flip-studio-icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}
+  ]
+};
+function setOfflineInfo(msg){
+  offlineStatus=msg;const el=$('offlineInfo');if(el)el.textContent=msg;
+  const b=$('bInstallApp');if(b)b.textContent=deferredInstallPrompt?'Install Flip Studio':'Install / offline';
+}
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredInstallPrompt=e;
+  setOfflineInfo('Ready to install. Tap Install Flip Studio. Offline cache: '+offlineStatus);
+});
+window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;setOfflineInfo('Installed. Offline cache is managed by the companion service worker when present.');});
+async function setupOffline(){
+  const standalone=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches;
+  if(location.protocol==='file:'){
+    setOfflineInfo('Single downloaded file: project data still saves on-device, but browsers do not allow a lone HTML file to register a service worker. Put the offline companion pack beside flip-studio.html on the hub for install/offline.');
+    return;
+  }
+  if(!('serviceWorker' in navigator)){
+    setOfflineInfo('This browser has no service-worker support, so install/offline shell caching is unavailable. Projects still save on-device.');
+    return;
+  }
+  try{
+    const reg=await navigator.serviceWorker.register('./flip-studio-sw.js',{scope:'./'});
+    await navigator.serviceWorker.ready;
+    setOfflineInfo((standalone?'Installed app. ':'')+'Offline ready: Flip Studio shell is cached by flip-studio-sw.js. Updates are picked up when online.');
+    if(reg.update)reg.update().catch(()=>{});
+  }catch(e){
+    setOfflineInfo('Offline companion not found beside this file yet. Download the offline pack and place flip-studio-sw.js, flip-studio.webmanifest and both icons beside flip-studio.html on the hub, then reload.');
+  }
+}
+async function installOrExplain(){
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    try{await deferredInstallPrompt.userChoice;}catch(e){}
+    deferredInstallPrompt=null;setOfflineInfo(offlineStatus);return;
+  }
+  await sheet('Install / offline',[
+    {label:'Download offline companion pack',value:'pack',primary:true}
+  ],'Close',offlineStatus+'\n\nAndroid Chrome: open the hub copy, use ⋮ → Install app / Add to Home screen after the companion files are live. A single downloaded HTML file cannot register its own service worker; that is a browser security rule, not a missing button.')
+    .then(v=>{if(v==='pack')downloadOfflinePack();});
+}
+async function iconPng(size){
+  const c=mkCanvas(size,size),g=c.getContext('2d');
+  g.fillStyle='#021004';g.fillRect(0,0,size,size);
+  g.strokeStyle='#39ff6a';g.lineWidth=size*.045;g.strokeRect(size*.08,size*.08,size*.84,size*.84);
+  g.fillStyle='#39ff6a';g.beginPath();
+  g.moveTo(size*.36,size*.28);g.lineTo(size*.72,size*.5);g.lineTo(size*.36,size*.72);g.closePath();g.fill();
+  g.fillStyle='#8dffa8';g.font='700 '+Math.round(size*.13)+'px sans-serif';g.textAlign='center';
+  g.fillText('TEU',size/2,size*.88);
+  const b=await toPng(c);return new Uint8Array(await b.arrayBuffer());
+}
+async function downloadOfflinePack(){
+  try{
+    const enc=new TextEncoder();
+    const files=[
+      {name:'flip-studio-sw.js',data:enc.encode(OFFLINE_SW_SOURCE)},
+      {name:'flip-studio.webmanifest',data:enc.encode(JSON.stringify(OFFLINE_MANIFEST,null,2))},
+      {name:'flip-studio-icon-192.png',data:await iconPng(192)},
+      {name:'flip-studio-icon-512.png',data:await iconPng(512)},
+      {name:'README-offline.txt',data:enc.encode('Place all four companion files beside flip-studio.html on the hub (same folder), then reload Flip Studio online once. It will register flip-studio-sw.js, cache the shell, and become installable where the browser supports it. Do not rename the files.')}
+    ];
+    download(makeZip(files),'flip-studio-offline-pack.zip');
+    toast('Offline pack downloaded. Put its files beside flip-studio.html on the hub.',5000);
+  }catch(e){toast('Could not build the offline pack on this device.',4500);}
+}
+$('bShareLast').onclick=shareLastExport;
+$('bInstallApp').onclick=installOrExplain;
+$('bOfflinePack').onclick=downloadOfflinePack;
+updateShareButton();fitStageCanvas();setupOffline();
 
 /* ---------- start ---------- */
 (async()=>{
