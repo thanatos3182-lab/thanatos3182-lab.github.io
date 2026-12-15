@@ -1,0 +1,27 @@
+{
+ "character": "Kat Vane",
+ "canvas": [
+  480,
+  640
+ ],
+ "feet_baseline_y": 612,
+ "poses": [
+  "01-standing",
+  "02-arms-crossed",
+  "03-grounding-palms",
+  "04-laughing-point",
+  "05-crouch",
+  "06-ice-bucket",
+  "07-hand-out",
+  "08-nail-polish",
+  "09-turn-front",
+  "10-three-quarter",
+  "11-side-walk-a",
+  "12-side-walk-b",
+  "13-side-walk-c",
+  "14-side-run",
+  "15-turn-back",
+  "16-laughing-hips"
+ ],
+ "voice_proposed": "Dynamic Sparkler"
+}
