@@ -1,0 +1,883 @@
+{
+ "library": "dottie-proof-v1 batch-a (NOT published)",
+ "canvas": [
+  480,
+  640
+ ],
+ "registration": "turnaround 8 = approved copies of dottie-turnaround/poses unchanged; walk 10 generated, common scale per sheet to median figure height 548px (turnaround 537-557), feet baseline y=612, bbox-centred x (profile figures ~450px wide leave no room for torso-median centring), never mirrored; binary alpha",
+ "identity_lock": "gentle teenage T-rex, light olive mottled clay, pale belly, oversized orange-brown headphones + cream headband, tiny arms, thick legs, big three-toed feet tan toenails, long tail, plasticine texture",
+ "anchor_method": "20px grid head closeups read per pose, verified on anchor-overlay-a.jpg (mouth on snout line, eyes on pupils); feet from alpha x-clusters in bottom 60px band (merged cluster where feet/tail overlap); occluded mouth/eyes null in back/profile views",
+ "generation": "4 image-gen calls: side-walk 8 sheet (top L row kept, bottom R row REJECTED - duplicated L row, near leg led in all 8), toward 2 sheet, R-row regen sheet (kept: contact/passing genuinely far-leg led), down/up-R targeted regen REJECTED whole (near leg flipped forward again)",
+ "poses": {
+  "01-front": {
+   "file": "poses/01-front.png",
+   "source_sheet": "approved copy of dottie-turnaround/poses",
+   "scale": 1.0,
+   "bbox": [
+    86,
+    61,
+    393,
+    612
+   ],
+   "width": 307,
+   "height": 551,
+   "semi_transparent_px": 0,
+   "magenta_fringe_px": 9,
+   "anchors": {
+    "mouth": [
+     238,
+     292
+    ],
+    "eye_screen_left": [
+     195,
+     154
+    ],
+    "eye_screen_right": [
+     282,
+     154
+    ],
+    "head_centre": [
+     238,
+     180
+    ],
+    "head_top_y": 61,
+    "feet": [
+     {
+      "x": 150,
+      "y": 612,
+      "x_range": [
+       86,
+       215
+      ],
+      "lowest_y": 612
+     },
+     {
+      "x": 328,
+      "y": 611,
+      "x_range": [
+       263,
+       393
+      ],
+      "lowest_y": 611
+     }
+    ],
+    "feet_baseline_y": 612,
+    "eye_note": null
+   }
+  },
+  "02-three-quarter-front-l": {
+   "file": "poses/02-three-quarter-front-l.png",
+   "source_sheet": "approved copy of dottie-turnaround/poses",
+   "scale": 1.0,
+   "bbox": [
+    53,
+    55,
+    426,
+    612
+   ],
+   "width": 373,
+   "height": 557,
+   "semi_transparent_px": 0,
+   "magenta_fringe_px": 19,
+   "anchors": {
+    "mouth": [
+     200,
+     258
+    ],
+    "eye_screen_left": [
+     158,
+     124
+    ],
+    "eye_screen_right": [
+     222,
+     130
+    ],
+    "head_centre": [
+     195,
+     175
+    ],
+    "head_top_y": 55,
+    "feet": [
+     {
+      "x": 181,
+      "y": 612,
+      "x_range": [
+       78,
+       285
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "feet_baseline_y": 612,
+    "eye_note": null
+   }
+  },
+  "03-side-l": {
+   "file": "poses/03-side-l.png",
+   "source_sheet": "approved copy of dottie-turnaround/poses",
+   "scale": 1.0,
+   "bbox": [
+    14,
+    59,
+    465,
+    612
+   ],
+   "width": 451,
+   "height": 553,
+   "semi_transparent_px": 0,
+   "magenta_fringe_px": 15,
+   "anchors": {
+    "mouth": [
+     78,
+     248
+    ],
+    "eye_screen_left": [
+     130,
+     134
+    ],
+    "eye_screen_right": null,
+    "head_centre": [
+     150,
+     180
+    ],
+    "head_top_y": 59,
+    "feet": [
+     {
+      "x": 170,
+      "y": 612,
+      "x_range": [
+       87,
+       255
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "feet_baseline_y": 612,
+    "eye_note": "profile facing left: screen-left eye entry is the near eye; far eye occluded = null"
+   }
+  },
+  "04-three-quarter-back-l": {
+   "file": "poses/04-three-quarter-back-l.png",
+   "source_sheet": "approved copy of dottie-turnaround/poses",
+   "scale": 1.0,
+   "bbox": [
+    95,
+    63,
+    385,
+    612
+   ],
+   "width": 290,
+   "height": 549,
+   "semi_transparent_px": 0,
+   "magenta_fringe_px": 9,
+   "anchors": {
+    "mouth": null,
+    "eye_screen_left": null,
+    "eye_screen_right": null,
+    "head_centre": [
+     240,
+     185
+    ],
+    "head_top_y": 63,
+    "feet": [
+     {
+      "x": 162,
+      "y": 612,
+      "x_range": [
+       95,
+       229
+      ],
+      "lowest_y": 612
+     },
+     {
+      "x": 322,
+      "y": 607,
+      "x_range": [
+       269,
+       376
+      ],
+      "lowest_y": 607
+     }
+    ],
+    "feet_baseline_y": 612,
+    "eye_note": "back view: mouth/eyes occluded = null"
+   }
+  },
+  "05-back": {
+   "file": "poses/05-back.png",
+   "source_sheet": "approved copy of dottie-turnaround/poses",
+   "scale": 1.0,
+   "bbox": [
+    94,
+    75,
+    386,
+    612
+   ],
+   "width": 292,
+   "height": 537,
+   "semi_transparent_px": 0,
+   "magenta_fringe_px": 10,
+   "anchors": {
+    "mouth": null,
+    "eye_screen_left": null,
+    "eye_screen_right": null,
+    "head_centre": [
+     240,
+     195
+    ],
+    "head_top_y": 75,
+    "feet": [
+     {
+      "x": 240,
+      "y": 612,
+      "x_range": [
+       94,
+       386
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "feet_baseline_y": 612,
+    "eye_note": "true back: mouth/eyes occluded = null"
+   }
+  },
+  "06-three-quarter-back-r": {
+   "file": "poses/06-three-quarter-back-r.png",
+   "source_sheet": "approved copy of dottie-turnaround/poses",
+   "scale": 1.0,
+   "bbox": [
+    84,
+    68,
+    396,
+    612
+   ],
+   "width": 312,
+   "height": 544,
+   "semi_transparent_px": 0,
+   "magenta_fringe_px": 8,
+   "anchors": {
+    "mouth": null,
+    "eye_screen_left": null,
+    "eye_screen_right": null,
+    "head_centre": [
+     245,
+     190
+    ],
+    "head_top_y": 68,
+    "feet": [
+     {
+      "x": 270,
+      "y": 612,
+      "x_range": [
+       145,
+       396
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "feet_baseline_y": 612,
+    "eye_note": "back view, face sliver only: mouth/eyes occluded = null"
+   }
+  },
+  "07-side-r": {
+   "file": "poses/07-side-r.png",
+   "source_sheet": "approved copy of dottie-turnaround/poses",
+   "scale": 1.0,
+   "bbox": [
+    14,
+    62,
+    466,
+    612
+   ],
+   "width": 452,
+   "height": 550,
+   "semi_transparent_px": 0,
+   "magenta_fringe_px": 12,
+   "anchors": {
+    "mouth": [
+     372,
+     232
+    ],
+    "eye_screen_left": null,
+    "eye_screen_right": [
+     332,
+     124
+    ],
+    "head_centre": [
+     305,
+     180
+    ],
+    "head_top_y": 62,
+    "feet": [
+     {
+      "x": 300,
+      "y": 612,
+      "x_range": [
+       220,
+       381
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "feet_baseline_y": 612,
+    "eye_note": "profile facing right: screen-right eye entry is the near eye; far eye occluded = null"
+   }
+  },
+  "08-three-quarter-front-r": {
+   "file": "poses/08-three-quarter-front-r.png",
+   "source_sheet": "approved copy of dottie-turnaround/poses",
+   "scale": 1.0,
+   "bbox": [
+    103,
+    66,
+    377,
+    612
+   ],
+   "width": 274,
+   "height": 546,
+   "semi_transparent_px": 0,
+   "magenta_fringe_px": 9,
+   "anchors": {
+    "mouth": [
+     295,
+     252
+    ],
+    "eye_screen_left": [
+     242,
+     144
+    ],
+    "eye_screen_right": [
+     312,
+     144
+    ],
+    "head_centre": [
+     268,
+     185
+    ],
+    "head_top_y": 66,
+    "feet": [
+     {
+      "x": 248,
+      "y": 612,
+      "x_range": [
+       119,
+       377
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "feet_baseline_y": 612,
+    "eye_note": null
+   }
+  },
+  "walk-contact-L": {
+   "file": "poses/walk-contact-L.png",
+   "source_sheet": "media-generation-digital-claymation-character-a-0-3cffc055-d35d-4d1a-9d35-6e025be412be.webp",
+   "scale": 0.9919,
+   "bbox": [
+    14,
+    64,
+    466,
+    612
+   ],
+   "width": 452,
+   "height": 548,
+   "semi_transparent_px": 0,
+   "magenta_fringe_px": 0,
+   "anchors": {
+    "mouth": [
+     385,
+     240
+    ],
+    "eye_screen_left": null,
+    "eye_screen_right": [
+     342,
+     130
+    ],
+    "head_centre": [
+     318,
+     185
+    ],
+    "head_top_y": 64,
+    "feet": [
+     {
+      "x": 162,
+      "y": 599,
+      "x_range": [
+       122,
+       204
+      ],
+      "lowest_y": 599
+     },
+     {
+      "x": 370,
+      "y": 612,
+      "x_range": [
+       296,
+       445
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "feet_baseline_y": 612,
+    "eye_note": "profile facing right: screen-right eye entry is the near eye; far eye occluded = null"
+   }
+  },
+  "walk-down-L": {
+   "file": "poses/walk-down-L.png",
+   "source_sheet": "media-generation-digital-claymation-character-a-0-3cffc055-d35d-4d1a-9d35-6e025be412be.webp",
+   "scale": 0.9919,
+   "bbox": [
+    1,
+    64,
+    478,
+    612
+   ],
+   "width": 477,
+   "height": 548,
+   "semi_transparent_px": 0,
+   "magenta_fringe_px": 0,
+   "anchors": {
+    "mouth": [
+     405,
+     242
+    ],
+    "eye_screen_left": null,
+    "eye_screen_right": [
+     362,
+     134
+    ],
+    "head_centre": [
+     338,
+     185
+    ],
+    "head_top_y": 64,
+    "feet": [
+     {
+      "x": 136,
+      "y": 596,
+      "x_range": [
+       105,
+       169
+      ],
+      "lowest_y": 596
+     },
+     {
+      "x": 302,
+      "y": 612,
+      "x_range": [
+       223,
+       381
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "feet_baseline_y": 612,
+    "eye_note": "profile facing right: screen-right eye entry is the near eye; far eye occluded = null"
+   }
+  },
+  "walk-passing-L": {
+   "file": "poses/walk-passing-L.png",
+   "source_sheet": "media-generation-digital-claymation-character-a-0-3cffc055-d35d-4d1a-9d35-6e025be412be.webp",
+   "scale": 0.9919,
+   "bbox": [
+    11,
+    60,
+    469,
+    612
+   ],
+   "width": 458,
+   "height": 552,
+   "semi_transparent_px": 0,
+   "magenta_fringe_px": 0,
+   "anchors": {
+    "mouth": [
+     382,
+     232
+    ],
+    "eye_screen_left": null,
+    "eye_screen_right": [
+     340,
+     126
+    ],
+    "head_centre": [
+     316,
+     180
+    ],
+    "head_top_y": 60,
+    "feet": [
+     {
+      "x": 270,
+      "y": 612,
+      "x_range": [
+       161,
+       380
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "feet_baseline_y": 612,
+    "eye_note": "profile facing right: screen-right eye entry is the near eye; far eye occluded = null"
+   }
+  },
+  "walk-up-L": {
+   "file": "poses/walk-up-L.png",
+   "source_sheet": "media-generation-digital-claymation-character-a-0-3cffc055-d35d-4d1a-9d35-6e025be412be.webp",
+   "scale": 0.9919,
+   "bbox": [
+    13,
+    68,
+    467,
+    612
+   ],
+   "width": 454,
+   "height": 544,
+   "semi_transparent_px": 0,
+   "magenta_fringe_px": 0,
+   "anchors": {
+    "mouth": [
+     389,
+     240
+    ],
+    "eye_screen_left": null,
+    "eye_screen_right": [
+     348,
+     134
+    ],
+    "head_centre": [
+     324,
+     188
+    ],
+    "head_top_y": 68,
+    "feet": [
+     {
+      "x": 160,
+      "y": 606,
+      "x_range": [
+       118,
+       202
+      ],
+      "lowest_y": 606
+     },
+     {
+      "x": 358,
+      "y": 612,
+      "x_range": [
+       292,
+       425
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "feet_baseline_y": 612,
+    "eye_note": "profile facing right: screen-right eye entry is the near eye; far eye occluded = null"
+   }
+  },
+  "walk-contact-R": {
+   "file": "poses/walk-contact-R.png",
+   "source_sheet": "media-generation-digital-claymation-character-a-0-b0adadee-c785-49ef-902c-39d39136863f.webp",
+   "scale": 0.6317,
+   "bbox": [
+    22,
+    56,
+    459,
+    612
+   ],
+   "width": 437,
+   "height": 556,
+   "semi_transparent_px": 0,
+   "magenta_fringe_px": 0,
+   "anchors": {
+    "mouth": [
+     367,
+     228
+    ],
+    "eye_screen_left": null,
+    "eye_screen_right": [
+     322,
+     110
+    ],
+    "head_centre": [
+     298,
+     168
+    ],
+    "head_top_y": 56,
+    "feet": [
+     {
+      "x": 174,
+      "y": 612,
+      "x_range": [
+       137,
+       212
+      ],
+      "lowest_y": 612
+     },
+     {
+      "x": 360,
+      "y": 588,
+      "x_range": [
+       311,
+       411
+      ],
+      "lowest_y": 588
+     }
+    ],
+    "feet_baseline_y": 612,
+    "eye_note": "profile facing right: screen-right eye entry is the near eye; far eye occluded = null"
+   }
+  },
+  "walk-down-R": {
+   "file": "poses/walk-down-R.png",
+   "source_sheet": "media-generation-digital-claymation-character-a-0-b0adadee-c785-49ef-902c-39d39136863f.webp",
+   "scale": 0.6317,
+   "bbox": [
+    22,
+    61,
+    459,
+    612
+   ],
+   "width": 437,
+   "height": 551,
+   "semi_transparent_px": 0,
+   "magenta_fringe_px": 0,
+   "anchors": {
+    "mouth": [
+     375,
+     235
+    ],
+    "eye_screen_left": null,
+    "eye_screen_right": [
+     328,
+     120
+    ],
+    "head_centre": [
+     304,
+     175
+    ],
+    "head_top_y": 61,
+    "feet": [
+     {
+      "x": 182,
+      "y": 594,
+      "x_range": [
+       159,
+       207
+      ],
+      "lowest_y": 594
+     },
+     {
+      "x": 302,
+      "y": 612,
+      "x_range": [
+       226,
+       379
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "feet_baseline_y": 612,
+    "eye_note": "profile facing right: screen-right eye entry is the near eye; far eye occluded = null"
+   }
+  },
+  "walk-passing-R": {
+   "file": "poses/walk-passing-R.png",
+   "source_sheet": "media-generation-digital-claymation-character-a-0-b0adadee-c785-49ef-902c-39d39136863f.webp",
+   "scale": 0.6317,
+   "bbox": [
+    22,
+    71,
+    459,
+    612
+   ],
+   "width": 437,
+   "height": 541,
+   "semi_transparent_px": 0,
+   "magenta_fringe_px": 0,
+   "anchors": {
+    "mouth": [
+     367,
+     240
+    ],
+    "eye_screen_left": null,
+    "eye_screen_right": [
+     322,
+     134
+    ],
+    "head_centre": [
+     298,
+     185
+    ],
+    "head_top_y": 71,
+    "feet": [
+     {
+      "x": 296,
+      "y": 612,
+      "x_range": [
+       183,
+       411
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "feet_baseline_y": 612,
+    "eye_note": "profile facing right: screen-right eye entry is the near eye; far eye occluded = null"
+   }
+  },
+  "walk-up-R": {
+   "file": "poses/walk-up-R.png",
+   "source_sheet": "media-generation-digital-claymation-character-a-0-b0adadee-c785-49ef-902c-39d39136863f.webp",
+   "scale": 0.6317,
+   "bbox": [
+    28,
+    67,
+    453,
+    612
+   ],
+   "width": 425,
+   "height": 545,
+   "semi_transparent_px": 0,
+   "magenta_fringe_px": 0,
+   "anchors": {
+    "mouth": [
+     377,
+     238
+    ],
+    "eye_screen_left": null,
+    "eye_screen_right": [
+     332,
+     130
+    ],
+    "head_centre": [
+     306,
+     182
+    ],
+    "head_top_y": 67,
+    "feet": [
+     {
+      "x": 186,
+      "y": 612,
+      "x_range": [
+       145,
+       228
+      ],
+      "lowest_y": 612
+     },
+     {
+      "x": 354,
+      "y": 599,
+      "x_range": [
+       300,
+       408
+      ],
+      "lowest_y": 599
+     }
+    ],
+    "feet_baseline_y": 612,
+    "eye_note": "profile facing right: screen-right eye entry is the near eye; far eye occluded = null"
+   }
+  },
+  "walk-toward-L": {
+   "file": "poses/walk-toward-L.png",
+   "source_sheet": "media-generation-digital-claymation-character-a-0-3787b21d-801c-4b71-945e-0196d46bf9e0.webp",
+   "scale": 0.6376,
+   "bbox": [
+    74,
+    69,
+    406,
+    612
+   ],
+   "width": 332,
+   "height": 543,
+   "semi_transparent_px": 0,
+   "magenta_fringe_px": 0,
+   "anchors": {
+    "mouth": [
+     248,
+     298
+    ],
+    "eye_screen_left": [
+     215,
+     157
+    ],
+    "eye_screen_right": [
+     282,
+     157
+    ],
+    "head_centre": [
+     248,
+     190
+    ],
+    "head_top_y": 69,
+    "feet": [
+     {
+      "x": 159,
+      "y": 585,
+      "x_range": [
+       115,
+       204
+      ],
+      "lowest_y": 585
+     },
+     {
+      "x": 334,
+      "y": 612,
+      "x_range": [
+       269,
+       401
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "feet_baseline_y": 612,
+    "eye_note": null
+   }
+  },
+  "walk-toward-R": {
+   "file": "poses/walk-toward-R.png",
+   "source_sheet": "media-generation-digital-claymation-character-a-0-3787b21d-801c-4b71-945e-0196d46bf9e0.webp",
+   "scale": 0.6376,
+   "bbox": [
+    72,
+    59,
+    407,
+    612
+   ],
+   "width": 335,
+   "height": 553,
+   "semi_transparent_px": 0,
+   "magenta_fringe_px": 0,
+   "anchors": {
+    "mouth": [
+     252,
+     290
+    ],
+    "eye_screen_left": [
+     218,
+     150
+    ],
+    "eye_screen_right": [
+     285,
+     150
+    ],
+    "head_centre": [
+     252,
+     185
+    ],
+    "head_top_y": 59,
+    "feet": [
+     {
+      "x": 236,
+      "y": 612,
+      "x_range": [
+       158,
+       314
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "feet_baseline_y": 612,
+    "eye_note": null
+   }
+  }
+ }
+}

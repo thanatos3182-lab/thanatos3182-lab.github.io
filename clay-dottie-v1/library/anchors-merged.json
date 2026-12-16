@@ -1,0 +1,2057 @@
+{
+ "version_pin": "dottie-v1.0.0-proof",
+ "canvas": [
+  480,
+  640
+ ],
+ "feet_baseline_y": 612,
+ "talk_waist_y": 562,
+ "anchors": {
+  "01-front": {
+   "mouth": [
+    238,
+    292
+   ],
+   "eye_screen_left": [
+    195,
+    154
+   ],
+   "eye_screen_right": [
+    282,
+    154
+   ],
+   "head_centre": [
+    238,
+    180
+   ],
+   "head_top_y": 61,
+   "feet": [
+    {
+     "x": 150,
+     "y": 612,
+     "x_range": [
+      86,
+      215
+     ],
+     "lowest_y": 612
+    },
+    {
+     "x": 328,
+     "y": 611,
+     "x_range": [
+      263,
+      393
+     ],
+     "lowest_y": 611
+    }
+   ],
+   "feet_baseline_y": 612,
+   "eye_note": null
+  },
+  "02-three-quarter-front-l": {
+   "mouth": [
+    200,
+    258
+   ],
+   "eye_screen_left": [
+    158,
+    124
+   ],
+   "eye_screen_right": [
+    222,
+    130
+   ],
+   "head_centre": [
+    195,
+    175
+   ],
+   "head_top_y": 55,
+   "feet": [
+    {
+     "x": 181,
+     "y": 612,
+     "x_range": [
+      78,
+      285
+     ],
+     "lowest_y": 612
+    }
+   ],
+   "feet_baseline_y": 612,
+   "eye_note": null
+  },
+  "03-side-l": {
+   "mouth": [
+    78,
+    248
+   ],
+   "eye_screen_left": [
+    130,
+    134
+   ],
+   "eye_screen_right": null,
+   "head_centre": [
+    150,
+    180
+   ],
+   "head_top_y": 59,
+   "feet": [
+    {
+     "x": 170,
+     "y": 612,
+     "x_range": [
+      87,
+      255
+     ],
+     "lowest_y": 612
+    }
+   ],
+   "feet_baseline_y": 612,
+   "eye_note": "profile facing left: screen-left eye entry is the near eye; far eye occluded = null"
+  },
+  "04-three-quarter-back-l": {
+   "mouth": null,
+   "eye_screen_left": null,
+   "eye_screen_right": null,
+   "head_centre": [
+    240,
+    185
+   ],
+   "head_top_y": 63,
+   "feet": [
+    {
+     "x": 162,
+     "y": 612,
+     "x_range": [
+      95,
+      229
+     ],
+     "lowest_y": 612
+    },
+    {
+     "x": 322,
+     "y": 607,
+     "x_range": [
+      269,
+      376
+     ],
+     "lowest_y": 607
+    }
+   ],
+   "feet_baseline_y": 612,
+   "eye_note": "back view: mouth/eyes occluded = null"
+  },
+  "05-back": {
+   "mouth": null,
+   "eye_screen_left": null,
+   "eye_screen_right": null,
+   "head_centre": [
+    240,
+    195
+   ],
+   "head_top_y": 75,
+   "feet": [
+    {
+     "x": 240,
+     "y": 612,
+     "x_range": [
+      94,
+      386
+     ],
+     "lowest_y": 612
+    }
+   ],
+   "feet_baseline_y": 612,
+   "eye_note": "true back: mouth/eyes occluded = null"
+  },
+  "06-three-quarter-back-r": {
+   "mouth": null,
+   "eye_screen_left": null,
+   "eye_screen_right": null,
+   "head_centre": [
+    245,
+    190
+   ],
+   "head_top_y": 68,
+   "feet": [
+    {
+     "x": 270,
+     "y": 612,
+     "x_range": [
+      145,
+      396
+     ],
+     "lowest_y": 612
+    }
+   ],
+   "feet_baseline_y": 612,
+   "eye_note": "back view, face sliver only: mouth/eyes occluded = null"
+  },
+  "07-side-r": {
+   "mouth": [
+    372,
+    232
+   ],
+   "eye_screen_left": null,
+   "eye_screen_right": [
+    332,
+    124
+   ],
+   "head_centre": [
+    305,
+    180
+   ],
+   "head_top_y": 62,
+   "feet": [
+    {
+     "x": 300,
+     "y": 612,
+     "x_range": [
+      220,
+      381
+     ],
+     "lowest_y": 612
+    }
+   ],
+   "feet_baseline_y": 612,
+   "eye_note": "profile facing right: screen-right eye entry is the near eye; far eye occluded = null"
+  },
+  "08-three-quarter-front-r": {
+   "mouth": [
+    295,
+    252
+   ],
+   "eye_screen_left": [
+    242,
+    144
+   ],
+   "eye_screen_right": [
+    312,
+    144
+   ],
+   "head_centre": [
+    268,
+    185
+   ],
+   "head_top_y": 66,
+   "feet": [
+    {
+     "x": 248,
+     "y": 612,
+     "x_range": [
+      119,
+      377
+     ],
+     "lowest_y": 612
+    }
+   ],
+   "feet_baseline_y": 612,
+   "eye_note": null
+  },
+  "walk-contact-L": {
+   "mouth": [
+    385,
+    240
+   ],
+   "eye_screen_left": null,
+   "eye_screen_right": [
+    342,
+    130
+   ],
+   "head_centre": [
+    318,
+    185
+   ],
+   "head_top_y": 64,
+   "feet": [
+    {
+     "x": 162,
+     "y": 599,
+     "x_range": [
+      122,
+      204
+     ],
+     "lowest_y": 599
+    },
+    {
+     "x": 370,
+     "y": 612,
+     "x_range": [
+      296,
+      445
+     ],
+     "lowest_y": 612
+    }
+   ],
+   "feet_baseline_y": 612,
+   "eye_note": "profile facing right: screen-right eye entry is the near eye; far eye occluded = null"
+  },
+  "walk-down-L": {
+   "mouth": [
+    405,
+    242
+   ],
+   "eye_screen_left": null,
+   "eye_screen_right": [
+    362,
+    134
+   ],
+   "head_centre": [
+    338,
+    185
+   ],
+   "head_top_y": 64,
+   "feet": [
+    {
+     "x": 136,
+     "y": 596,
+     "x_range": [
+      105,
+      169
+     ],
+     "lowest_y": 596
+    },
+    {
+     "x": 302,
+     "y": 612,
+     "x_range": [
+      223,
+      381
+     ],
+     "lowest_y": 612
+    }
+   ],
+   "feet_baseline_y": 612,
+   "eye_note": "profile facing right: screen-right eye entry is the near eye; far eye occluded = null"
+  },
+  "walk-passing-L": {
+   "mouth": [
+    382,
+    232
+   ],
+   "eye_screen_left": null,
+   "eye_screen_right": [
+    340,
+    126
+   ],
+   "head_centre": [
+    316,
+    180
+   ],
+   "head_top_y": 60,
+   "feet": [
+    {
+     "x": 270,
+     "y": 612,
+     "x_range": [
+      161,
+      380
+     ],
+     "lowest_y": 612
+    }
+   ],
+   "feet_baseline_y": 612,
+   "eye_note": "profile facing right: screen-right eye entry is the near eye; far eye occluded = null"
+  },
+  "walk-up-L": {
+   "mouth": [
+    389,
+    240
+   ],
+   "eye_screen_left": null,
+   "eye_screen_right": [
+    348,
+    134
+   ],
+   "head_centre": [
+    324,
+    188
+   ],
+   "head_top_y": 68,
+   "feet": [
+    {
+     "x": 160,
+     "y": 606,
+     "x_range": [
+      118,
+      202
+     ],
+     "lowest_y": 606
+    },
+    {
+     "x": 358,
+     "y": 612,
+     "x_range": [
+      292,
+      425
+     ],
+     "lowest_y": 612
+    }
+   ],
+   "feet_baseline_y": 612,
+   "eye_note": "profile facing right: screen-right eye entry is the near eye; far eye occluded = null"
+  },
+  "walk-contact-R": {
+   "mouth": [
+    367,
+    228
+   ],
+   "eye_screen_left": null,
+   "eye_screen_right": [
+    322,
+    110
+   ],
+   "head_centre": [
+    298,
+    168
+   ],
+   "head_top_y": 56,
+   "feet": [
+    {
+     "x": 174,
+     "y": 612,
+     "x_range": [
+      137,
+      212
+     ],
+     "lowest_y": 612
+    },
+    {
+     "x": 360,
+     "y": 588,
+     "x_range": [
+      311,
+      411
+     ],
+     "lowest_y": 588
+    }
+   ],
+   "feet_baseline_y": 612,
+   "eye_note": "profile facing right: screen-right eye entry is the near eye; far eye occluded = null"
+  },
+  "walk-down-R": {
+   "mouth": [
+    375,
+    235
+   ],
+   "eye_screen_left": null,
+   "eye_screen_right": [
+    328,
+    120
+   ],
+   "head_centre": [
+    304,
+    175
+   ],
+   "head_top_y": 61,
+   "feet": [
+    {
+     "x": 182,
+     "y": 594,
+     "x_range": [
+      159,
+      207
+     ],
+     "lowest_y": 594
+    },
+    {
+     "x": 302,
+     "y": 612,
+     "x_range": [
+      226,
+      379
+     ],
+     "lowest_y": 612
+    }
+   ],
+   "feet_baseline_y": 612,
+   "eye_note": "profile facing right: screen-right eye entry is the near eye; far eye occluded = null"
+  },
+  "walk-passing-R": {
+   "mouth": [
+    367,
+    240
+   ],
+   "eye_screen_left": null,
+   "eye_screen_right": [
+    322,
+    134
+   ],
+   "head_centre": [
+    298,
+    185
+   ],
+   "head_top_y": 71,
+   "feet": [
+    {
+     "x": 296,
+     "y": 612,
+     "x_range": [
+      183,
+      411
+     ],
+     "lowest_y": 612
+    }
+   ],
+   "feet_baseline_y": 612,
+   "eye_note": "profile facing right: screen-right eye entry is the near eye; far eye occluded = null"
+  },
+  "walk-up-R": {
+   "mouth": [
+    377,
+    238
+   ],
+   "eye_screen_left": null,
+   "eye_screen_right": [
+    332,
+    130
+   ],
+   "head_centre": [
+    306,
+    182
+   ],
+   "head_top_y": 67,
+   "feet": [
+    {
+     "x": 186,
+     "y": 612,
+     "x_range": [
+      145,
+      228
+     ],
+     "lowest_y": 612
+    },
+    {
+     "x": 354,
+     "y": 599,
+     "x_range": [
+      300,
+      408
+     ],
+     "lowest_y": 599
+    }
+   ],
+   "feet_baseline_y": 612,
+   "eye_note": "profile facing right: screen-right eye entry is the near eye; far eye occluded = null"
+  },
+  "walk-toward-L": {
+   "mouth": [
+    248,
+    298
+   ],
+   "eye_screen_left": [
+    215,
+    157
+   ],
+   "eye_screen_right": [
+    282,
+    157
+   ],
+   "head_centre": [
+    248,
+    190
+   ],
+   "head_top_y": 69,
+   "feet": [
+    {
+     "x": 159,
+     "y": 585,
+     "x_range": [
+      115,
+      204
+     ],
+     "lowest_y": 585
+    },
+    {
+     "x": 334,
+     "y": 612,
+     "x_range": [
+      269,
+      401
+     ],
+     "lowest_y": 612
+    }
+   ],
+   "feet_baseline_y": 612,
+   "eye_note": null
+  },
+  "walk-toward-R": {
+   "mouth": [
+    252,
+    290
+   ],
+   "eye_screen_left": [
+    218,
+    150
+   ],
+   "eye_screen_right": [
+    285,
+    150
+   ],
+   "head_centre": [
+    252,
+    185
+   ],
+   "head_top_y": 59,
+   "feet": [
+    {
+     "x": 236,
+     "y": 612,
+     "x_range": [
+      158,
+      314
+     ],
+     "lowest_y": 612
+    }
+   ],
+   "feet_baseline_y": 612,
+   "eye_note": null
+  },
+  "talk-01-neutral": {
+   "head_center": [
+    240,
+    220
+   ],
+   "eye_screen_left": [
+    175,
+    185
+   ],
+   "eye_screen_right": [
+    305,
+    185
+   ],
+   "nose": [
+    240,
+    285
+   ],
+   "mouth": [
+    240,
+    380
+   ],
+   "headphone_screen_left": [
+    85,
+    225
+   ],
+   "headphone_screen_right": [
+    395,
+    225
+   ],
+   "hand_or_prop": [
+    155,
+    500
+   ],
+   "tail_tip": null,
+   "base_y": 562
+  },
+  "talk-02-talk-open": {
+   "head_center": [
+    255,
+    220
+   ],
+   "eye_screen_left": [
+    225,
+    185
+   ],
+   "eye_screen_right": [
+    320,
+    180
+   ],
+   "nose": [
+    335,
+    270
+   ],
+   "mouth": [
+    300,
+    365
+   ],
+   "headphone_screen_left": [
+    140,
+    225
+   ],
+   "headphone_screen_right": [
+    390,
+    215
+   ],
+   "hand_or_prop": [
+    215,
+    500
+   ],
+   "tail_tip": null,
+   "base_y": 562
+  },
+  "talk-03-talk-small": {
+   "head_center": [
+    250,
+    220
+   ],
+   "eye_screen_left": [
+    215,
+    190
+   ],
+   "eye_screen_right": [
+    315,
+    200
+   ],
+   "nose": [
+    270,
+    285
+   ],
+   "mouth": [
+    235,
+    380
+   ],
+   "headphone_screen_left": [
+    105,
+    225
+   ],
+   "headphone_screen_right": [
+    395,
+    235
+   ],
+   "hand_or_prop": [
+    160,
+    515
+   ],
+   "tail_tip": null,
+   "base_y": 562
+  },
+  "talk-04-smile": {
+   "head_center": [
+    240,
+    230
+   ],
+   "eye_screen_left": [
+    175,
+    200
+   ],
+   "eye_screen_right": [
+    300,
+    200
+   ],
+   "nose": [
+    240,
+    295
+   ],
+   "mouth": [
+    240,
+    375
+   ],
+   "headphone_screen_left": [
+    85,
+    235
+   ],
+   "headphone_screen_right": [
+    390,
+    235
+   ],
+   "hand_or_prop": [
+    155,
+    515
+   ],
+   "tail_tip": null,
+   "base_y": 562
+  },
+  "talk-05-surprise": {
+   "head_center": [
+    240,
+    235
+   ],
+   "eye_screen_left": [
+    190,
+    205
+   ],
+   "eye_screen_right": [
+    295,
+    205
+   ],
+   "nose": [
+    240,
+    300
+   ],
+   "mouth": [
+    240,
+    375
+   ],
+   "headphone_screen_left": [
+    100,
+    245
+   ],
+   "headphone_screen_right": [
+    385,
+    250
+   ],
+   "hand_or_prop": [
+    140,
+    505
+   ],
+   "tail_tip": null,
+   "base_y": 562
+  },
+  "talk-06-shy": {
+   "head_center": [
+    250,
+    285
+   ],
+   "eye_screen_left": [
+    200,
+    280
+   ],
+   "eye_screen_right": [
+    295,
+    270
+   ],
+   "nose": [
+    215,
+    380
+   ],
+   "mouth": [
+    285,
+    450
+   ],
+   "headphone_screen_left": [
+    110,
+    330
+   ],
+   "headphone_screen_right": [
+    400,
+    285
+   ],
+   "hand_or_prop": [
+    235,
+    545
+   ],
+   "tail_tip": null,
+   "base_y": 562
+  },
+  "gesture-01-wave": {
+   "head_center": [
+    245,
+    175
+   ],
+   "eye_screen_left": [
+    215,
+    150
+   ],
+   "eye_screen_right": [
+    275,
+    155
+   ],
+   "nose": [
+    245,
+    215
+   ],
+   "mouth": [
+    240,
+    275
+   ],
+   "headphone_screen_left": [
+    165,
+    175
+   ],
+   "headphone_screen_right": [
+    320,
+    190
+   ],
+   "hand_or_prop": [
+    85,
+    205
+   ],
+   "tail_tip": null,
+   "base_y": 612
+  },
+  "gesture-02-arms-up-cheer": {
+   "head_center": [
+    250,
+    175
+   ],
+   "eye_screen_left": [
+    225,
+    145
+   ],
+   "eye_screen_right": [
+    290,
+    150
+   ],
+   "nose": [
+    255,
+    200
+   ],
+   "mouth": [
+    255,
+    255
+   ],
+   "headphone_screen_left": [
+    175,
+    165
+   ],
+   "headphone_screen_right": [
+    330,
+    185
+   ],
+   "hand_or_prop": [
+    85,
+    215
+   ],
+   "tail_tip": null,
+   "base_y": 612
+  },
+  "gesture-03-shrug": {
+   "head_center": [
+    260,
+    175
+   ],
+   "eye_screen_left": [
+    235,
+    150
+   ],
+   "eye_screen_right": [
+    300,
+    170
+   ],
+   "nose": [
+    270,
+    220
+   ],
+   "mouth": [
+    245,
+    265
+   ],
+   "headphone_screen_left": [
+    180,
+    160
+   ],
+   "headphone_screen_right": [
+    345,
+    195
+   ],
+   "hand_or_prop": [
+    80,
+    265
+   ],
+   "tail_tip": null,
+   "base_y": 612
+  },
+  "gesture-04-clasp-shy": {
+   "head_center": [
+    265,
+    185
+   ],
+   "eye_screen_left": [
+    245,
+    165
+   ],
+   "eye_screen_right": [
+    310,
+    185
+   ],
+   "nose": [
+    285,
+    245
+   ],
+   "mouth": [
+    270,
+    290
+   ],
+   "headphone_screen_left": [
+    185,
+    175
+   ],
+   "headphone_screen_right": [
+    355,
+    210
+   ],
+   "hand_or_prop": [
+    265,
+    375
+   ],
+   "tail_tip": null,
+   "base_y": 612
+  },
+  "gesture-05-point": {
+   "head_center": [
+    195,
+    185
+   ],
+   "eye_screen_left": [
+    175,
+    160
+   ],
+   "eye_screen_right": [
+    225,
+    165
+   ],
+   "nose": [
+    140,
+    215
+   ],
+   "mouth": [
+    180,
+    265
+   ],
+   "headphone_screen_left": [
+    135,
+    185
+   ],
+   "headphone_screen_right": [
+    285,
+    225
+   ],
+   "hand_or_prop": [
+    45,
+    285
+   ],
+   "tail_tip": [
+    450,
+    530
+   ],
+   "base_y": 612
+  },
+  "gesture-06-fist-pump": {
+   "head_center": [
+    245,
+    180
+   ],
+   "eye_screen_left": [
+    215,
+    160
+   ],
+   "eye_screen_right": [
+    280,
+    160
+   ],
+   "nose": [
+    245,
+    225
+   ],
+   "mouth": [
+    245,
+    275
+   ],
+   "headphone_screen_left": [
+    160,
+    195
+   ],
+   "headphone_screen_right": [
+    330,
+    195
+   ],
+   "hand_or_prop": [
+    145,
+    290
+   ],
+   "tail_tip": null,
+   "base_y": 612
+  },
+  "gesture-07-bow": {
+   "head_center": [
+    150,
+    300
+   ],
+   "eye_screen_left": [
+    125,
+    320
+   ],
+   "eye_screen_right": [
+    180,
+    315
+   ],
+   "nose": [
+    140,
+    405
+   ],
+   "mouth": [
+    155,
+    430
+   ],
+   "headphone_screen_left": [
+    55,
+    325
+   ],
+   "headphone_screen_right": [
+    255,
+    285
+   ],
+   "hand_or_prop": [
+    275,
+    455
+   ],
+   "tail_tip": [
+    450,
+    255
+   ],
+   "base_y": 612
+  },
+  "gesture-08-dance-sway": {
+   "head_center": [
+    270,
+    180
+   ],
+   "eye_screen_left": [
+    250,
+    165
+   ],
+   "eye_screen_right": [
+    315,
+    175
+   ],
+   "nose": [
+    215,
+    205
+   ],
+   "mouth": [
+    270,
+    250
+   ],
+   "headphone_screen_left": [
+    185,
+    200
+   ],
+   "headphone_screen_right": [
+    360,
+    225
+   ],
+   "hand_or_prop": [
+    140,
+    340
+   ],
+   "tail_tip": [
+    435,
+    365
+   ],
+   "base_y": 612
+  },
+  "duck-01-duck": {
+   "head_center": [
+    240,
+    385
+   ],
+   "eye_screen_left": [
+    220,
+    390
+   ],
+   "eye_screen_right": [
+    260,
+    390
+   ],
+   "nose": [
+    240,
+    440
+   ],
+   "mouth": [
+    240,
+    470
+   ],
+   "headphone_screen_left": [
+    170,
+    390
+   ],
+   "headphone_screen_right": [
+    310,
+    390
+   ],
+   "hand_or_prop": [
+    200,
+    485
+   ],
+   "tail_tip": null,
+   "base_y": 612
+  },
+  "duck-02-doorway-squeeze": {
+   "head_center": [
+    195,
+    320
+   ],
+   "eye_screen_left": null,
+   "eye_screen_right": [
+    230,
+    300
+   ],
+   "nose": [
+    145,
+    345
+   ],
+   "mouth": [
+    185,
+    380
+   ],
+   "headphone_screen_left": null,
+   "headphone_screen_right": [
+    265,
+    330
+   ],
+   "hand_or_prop": [
+    215,
+    440
+   ],
+   "tail_tip": [
+    430,
+    490
+   ],
+   "base_y": 612
+  },
+  "duck-03-head-bump": {
+   "head_center": [
+    240,
+    320
+   ],
+   "eye_screen_left": [
+    220,
+    300
+   ],
+   "eye_screen_right": [
+    260,
+    300
+   ],
+   "nose": [
+    240,
+    350
+   ],
+   "mouth": [
+    240,
+    385
+   ],
+   "headphone_screen_left": [
+    175,
+    335
+   ],
+   "headphone_screen_right": [
+    305,
+    335
+   ],
+   "hand_or_prop": [
+    185,
+    410
+   ],
+   "tail_tip": null,
+   "base_y": 612
+  },
+  "duck-04-peeking": {
+   "head_center": [
+    335,
+    360
+   ],
+   "eye_screen_left": [
+    320,
+    350
+   ],
+   "eye_screen_right": [
+    355,
+    360
+   ],
+   "nose": [
+    360,
+    395
+   ],
+   "mouth": [
+    345,
+    420
+   ],
+   "headphone_screen_left": [
+    300,
+    385
+   ],
+   "headphone_screen_right": null,
+   "hand_or_prop": [
+    390,
+    445
+   ],
+   "tail_tip": null,
+   "base_y": 612
+  },
+  "duck-05-entering": {
+   "head_center": [
+    265,
+    365
+   ],
+   "eye_screen_left": [
+    240,
+    375
+   ],
+   "eye_screen_right": [
+    295,
+    380
+   ],
+   "nose": [
+    265,
+    425
+   ],
+   "mouth": [
+    260,
+    455
+   ],
+   "headphone_screen_left": [
+    200,
+    385
+   ],
+   "headphone_screen_right": [
+    345,
+    380
+   ],
+   "hand_or_prop": [
+    225,
+    485
+   ],
+   "tail_tip": [
+    95,
+    500
+   ],
+   "base_y": 612
+  },
+  "duck-06-exiting": {
+   "head_center": [
+    295,
+    365
+   ],
+   "eye_screen_left": [
+    270,
+    375
+   ],
+   "eye_screen_right": [
+    320,
+    380
+   ],
+   "nose": [
+    295,
+    425
+   ],
+   "mouth": [
+    290,
+    455
+   ],
+   "headphone_screen_left": [
+    230,
+    385
+   ],
+   "headphone_screen_right": [
+    375,
+    380
+   ],
+   "hand_or_prop": [
+    255,
+    485
+   ],
+   "tail_tip": [
+    120,
+    500
+   ],
+   "base_y": 612
+  },
+  "duck-07-measuring-height": {
+   "head_center": [
+    325,
+    340
+   ],
+   "eye_screen_left": [
+    310,
+    325
+   ],
+   "eye_screen_right": [
+    355,
+    330
+   ],
+   "nose": [
+    295,
+    370
+   ],
+   "mouth": [
+    320,
+    405
+   ],
+   "headphone_screen_left": null,
+   "headphone_screen_right": [
+    405,
+    355
+   ],
+   "hand_or_prop": [
+    250,
+    275
+   ],
+   "tail_tip": [
+    440,
+    550
+   ],
+   "base_y": 612
+  },
+  "duck-08-proud-through": {
+   "head_center": [
+    345,
+    340
+   ],
+   "eye_screen_left": [
+    330,
+    325
+   ],
+   "eye_screen_right": [
+    375,
+    330
+   ],
+   "nose": [
+    340,
+    370
+   ],
+   "mouth": [
+    350,
+    400
+   ],
+   "headphone_screen_left": [
+    295,
+    375
+   ],
+   "headphone_screen_right": [
+    420,
+    370
+   ],
+   "hand_or_prop": [
+    295,
+    490
+   ],
+   "tail_tip": [
+    450,
+    545
+   ],
+   "base_y": 612
+  },
+  "talk-07-giggle": {
+   "head_center": [
+    235,
+    200
+   ],
+   "eye_screen_left": [
+    175,
+    150
+   ],
+   "eye_screen_right": [
+    285,
+    160
+   ],
+   "nose": [
+    235,
+    225
+   ],
+   "mouth": [
+    235,
+    310
+   ],
+   "headphone_screen_left": [
+    85,
+    195
+   ],
+   "headphone_screen_right": [
+    390,
+    205
+   ],
+   "hand_or_prop": [
+    130,
+    320
+   ],
+   "tail_tip": null,
+   "base_y": 562
+  },
+  "talk-08-concern": {
+   "head_center": [
+    245,
+    215
+   ],
+   "eye_screen_left": [
+    195,
+    190
+   ],
+   "eye_screen_right": [
+    300,
+    175
+   ],
+   "nose": [
+    245,
+    280
+   ],
+   "mouth": [
+    250,
+    345
+   ],
+   "headphone_screen_left": [
+    90,
+    220
+   ],
+   "headphone_screen_right": [
+    395,
+    195
+   ],
+   "hand_or_prop": [
+    240,
+    475
+   ],
+   "tail_tip": null,
+   "base_y": 562
+  },
+  "talk-09-listening": {
+   "head_center": [
+    280,
+    230
+   ],
+   "eye_screen_left": [
+    215,
+    215
+   ],
+   "eye_screen_right": [
+    320,
+    170
+   ],
+   "nose": [
+    320,
+    280
+   ],
+   "mouth": [
+    300,
+    365
+   ],
+   "headphone_screen_left": [
+    115,
+    290
+   ],
+   "headphone_screen_right": [
+    405,
+    175
+   ],
+   "hand_or_prop": [
+    115,
+    360
+   ],
+   "tail_tip": null,
+   "base_y": 562
+  },
+  "talk-10-thinking": {
+   "head_center": [
+    235,
+    205
+   ],
+   "eye_screen_left": [
+    185,
+    165
+   ],
+   "eye_screen_right": [
+    295,
+    180
+   ],
+   "nose": [
+    215,
+    265
+   ],
+   "mouth": [
+    215,
+    335
+   ],
+   "headphone_screen_left": [
+    85,
+    205
+   ],
+   "headphone_screen_right": [
+    390,
+    245
+   ],
+   "hand_or_prop": [
+    175,
+    385
+   ],
+   "tail_tip": null,
+   "base_y": 562
+  },
+  "talk-11-yawn": {
+   "head_center": [
+    245,
+    210
+   ],
+   "eye_screen_left": [
+    195,
+    150
+   ],
+   "eye_screen_right": [
+    300,
+    150
+   ],
+   "nose": [
+    245,
+    190
+   ],
+   "mouth": [
+    245,
+    325
+   ],
+   "headphone_screen_left": [
+    85,
+    215
+   ],
+   "headphone_screen_right": [
+    400,
+    215
+   ],
+   "hand_or_prop": [
+    320,
+    365
+   ],
+   "tail_tip": null,
+   "base_y": 562
+  },
+  "talk-12-proud": {
+   "head_center": [
+    270,
+    215
+   ],
+   "eye_screen_left": [
+    215,
+    170
+   ],
+   "eye_screen_right": [
+    325,
+    185
+   ],
+   "nose": [
+    270,
+    240
+   ],
+   "mouth": [
+    270,
+    325
+   ],
+   "headphone_screen_left": [
+    110,
+    215
+   ],
+   "headphone_screen_right": [
+    420,
+    245
+   ],
+   "hand_or_prop": [
+    140,
+    505
+   ],
+   "tail_tip": null,
+   "base_y": 562
+  },
+  "d01-side-step-l": {
+   "mouth": [
+    235,
+    265
+   ],
+   "eyes": [
+    [
+     205,
+     135
+    ],
+    [
+     265,
+     150
+    ]
+   ],
+   "head_centre": [
+    235,
+    175
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "d02-side-step-r": {
+   "mouth": [
+    230,
+    275
+   ],
+   "eyes": [
+    [
+     195,
+     145
+    ],
+    [
+     255,
+     130
+    ]
+   ],
+   "head_centre": [
+    230,
+    175
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "d03-hip-shake": {
+   "mouth": [
+    240,
+    260
+   ],
+   "eyes": [
+    [
+     215,
+     125
+    ],
+    [
+     275,
+     135
+    ]
+   ],
+   "head_centre": [
+    245,
+    165
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "d04-spin": {
+   "mouth": [
+    170,
+    240
+   ],
+   "eyes": [
+    [
+     260,
+     125
+    ],
+    null
+   ],
+   "head_centre": [
+    245,
+    175
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "d05-tiptoe-reach": {
+   "mouth": [
+    250,
+    140
+   ],
+   "eyes": [
+    [
+     215,
+     50
+    ],
+    [
+     260,
+     45
+    ]
+   ],
+   "head_centre": [
+    235,
+    90
+   ],
+   "feet": [
+    240,
+    575
+   ]
+  },
+  "d06-groove-bounce": {
+   "mouth": [
+    310,
+    355
+   ],
+   "eyes": [
+    [
+     285,
+     235
+    ],
+    [
+     345,
+     245
+    ]
+   ],
+   "head_centre": [
+    310,
+    280
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "d07-kick-step": {
+   "mouth": [
+    240,
+    280
+   ],
+   "eyes": [
+    [
+     215,
+     170
+    ],
+    [
+     270,
+     175
+    ]
+   ],
+   "head_centre": [
+    245,
+    210
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "d08-finale": {
+   "mouth": [
+    250,
+    230
+   ],
+   "eyes": [
+    [
+     220,
+     120
+    ],
+    [
+     280,
+     125
+    ]
+   ],
+   "head_centre": [
+    250,
+    160
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "s01-sit-chair": {
+   "mouth": [
+    240,
+    275
+   ],
+   "eyes": [
+    [
+     210,
+     135
+    ],
+    [
+     270,
+     135
+    ]
+   ],
+   "head_centre": [
+    240,
+    180
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "s02-sit-floor": {
+   "mouth": [
+    270,
+    320
+   ],
+   "eyes": [
+    [
+     245,
+     195
+    ],
+    [
+     300,
+     190
+    ]
+   ],
+   "head_centre": [
+    265,
+    235
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "s03-crouch": {
+   "mouth": [
+    165,
+    410
+   ],
+   "eyes": [
+    [
+     125,
+     320
+    ],
+    [
+     100,
+     325
+    ]
+   ],
+   "head_centre": [
+    170,
+    330
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "s04-egg-hold": {
+   "mouth": [
+    255,
+    275
+   ],
+   "eyes": [
+    [
+     225,
+     150
+    ],
+    [
+     285,
+     155
+    ]
+   ],
+   "head_centre": [
+    255,
+    190
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "s05-egg-beside": {
+   "mouth": [
+    245,
+    335
+   ],
+   "eyes": [
+    [
+     210,
+     205
+    ],
+    [
+     275,
+     210
+    ]
+   ],
+   "head_centre": [
+    240,
+    250
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "s06-hatching-memory": {
+   "mouth": [
+    240,
+    300
+   ],
+   "eyes": [
+    [
+     205,
+     200
+    ],
+    [
+     260,
+     195
+    ]
+   ],
+   "head_centre": [
+    240,
+    240
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "s07-jump": {
+   "mouth": [
+    270,
+    190
+   ],
+   "eyes": [
+    [
+     240,
+     70
+    ],
+    [
+     295,
+     75
+    ]
+   ],
+   "head_centre": [
+    270,
+    115
+   ],
+   "feet": [
+    240,
+    560
+   ]
+  },
+  "s08-run-a": {
+   "mouth": [
+    420,
+    290
+   ],
+   "eyes": [
+    [
+     400,
+     200
+    ],
+    null
+   ],
+   "head_centre": [
+    380,
+    230
+   ],
+   "feet": [
+    240,
+    575
+   ]
+  },
+  "s10-getting-up": {
+   "mouth": [
+    320,
+    430
+   ],
+   "eyes": [
+    [
+     290,
+     325
+    ],
+    [
+     345,
+     330
+    ]
+   ],
+   "head_centre": [
+    315,
+    365
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  },
+  "s11-sleep-curled": {
+   "mouth": [
+    195,
+    515
+   ],
+   "eyes": [
+    [
+     120,
+     470
+    ],
+    [
+     80,
+     515
+    ]
+   ],
+   "head_centre": [
+    140,
+    485
+   ],
+   "feet": [
+    240,
+    612
+   ]
+  }
+ }
+}

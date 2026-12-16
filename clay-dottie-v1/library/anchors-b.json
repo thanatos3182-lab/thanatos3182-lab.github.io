@@ -1,0 +1,1430 @@
+{
+ "library": "dottie-proof-v1 batch-b (NOT published) - COMPLETE 28 poses (talk 12 incl. talk-07..12 generated in finishing pass from turnaround refs, waist y=562)",
+ "canvas": "480x640",
+ "talk_registration": "waist-up, waist baseline y=562, common sheet scale, median figure height 500, bbox centred x=240",
+ "gesture_registration": "feet baseline y=612, common sheet scale, median figure height 536 (turnaround 537-557, matches); bow width caps scale",
+ "duck_registration": "doorway frame base y=612, common sheet scale, median scene height 415 - prop-scene framing, figure smaller than gesture because wide doorway scenes (measuring 468 wide) cap scale; frame same size in all 8",
+ "anchor_method": "40px grid overlay read per pose (work/grid-talk.jpg, work/grid-gesture.jpg, work/grid-duck.jpg), verified with dot overlay on contact-talk/gesture/duck.jpg; null = occluded/not visible",
+ "identity": "gentle teenage T-rex, light olive mottled clay, pale belly, oversized orange-brown headphones + cream headband every pose, tiny arms, thick legs, 3 toes/foot, long tail",
+ "reference": "dottie-turnaround poses 01-front, 02-three-quarter-front-l, 03-side-l (on magenta, work/ref-*.jpg)",
+ "poses": {
+  "talk-01-neutral": {
+   "bbox": [
+    31,
+    57,
+    447,
+    561
+   ],
+   "w": 417,
+   "h": 505,
+   "base_y": 562,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     240,
+     220
+    ],
+    "eye_screen_left": [
+     175,
+     185
+    ],
+    "eye_screen_right": [
+     305,
+     185
+    ],
+    "nose": [
+     240,
+     285
+    ],
+    "mouth": [
+     240,
+     380
+    ],
+    "headphone_screen_left": [
+     85,
+     225
+    ],
+    "headphone_screen_right": [
+     395,
+     225
+    ],
+    "hand_or_prop": [
+     155,
+     500
+    ],
+    "tail_tip": null,
+    "base_y": 562
+   },
+   "qa_score": "13/13",
+   "notes": "neutral soft smile, waist crop clean"
+  },
+  "talk-02-talk-open": {
+   "bbox": [
+    38,
+    57,
+    440,
+    561
+   ],
+   "w": 403,
+   "h": 505,
+   "base_y": 562,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     255,
+     220
+    ],
+    "eye_screen_left": [
+     225,
+     185
+    ],
+    "eye_screen_right": [
+     320,
+     180
+    ],
+    "nose": [
+     335,
+     270
+    ],
+    "mouth": [
+     300,
+     365
+    ],
+    "headphone_screen_left": [
+     140,
+     225
+    ],
+    "headphone_screen_right": [
+     390,
+     215
+    ],
+    "hand_or_prop": [
+     215,
+     500
+    ],
+    "tail_tip": null,
+    "base_y": 562
+   },
+   "qa_score": "13/13",
+   "notes": "mouth open mid-sentence, 3/4 turn"
+  },
+  "talk-03-talk-small": {
+   "bbox": [
+    28,
+    59,
+    450,
+    561
+   ],
+   "w": 423,
+   "h": 503,
+   "base_y": 562,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     250,
+     220
+    ],
+    "eye_screen_left": [
+     215,
+     190
+    ],
+    "eye_screen_right": [
+     315,
+     200
+    ],
+    "nose": [
+     270,
+     285
+    ],
+    "mouth": [
+     235,
+     380
+    ],
+    "headphone_screen_left": [
+     105,
+     225
+    ],
+    "headphone_screen_right": [
+     395,
+     235
+    ],
+    "hand_or_prop": [
+     160,
+     515
+    ],
+    "tail_tip": null,
+    "base_y": 562
+   },
+   "qa_score": "12/13",
+   "notes": "small half-open mouth; close to talk-02 silhouette, separated by mouth size/eyes"
+  },
+  "talk-04-smile": {
+   "bbox": [
+    31,
+    65,
+    448,
+    561
+   ],
+   "w": 418,
+   "h": 497,
+   "base_y": 562,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     240,
+     230
+    ],
+    "eye_screen_left": [
+     175,
+     200
+    ],
+    "eye_screen_right": [
+     300,
+     200
+    ],
+    "nose": [
+     240,
+     295
+    ],
+    "mouth": [
+     240,
+     375
+    ],
+    "headphone_screen_left": [
+     85,
+     235
+    ],
+    "headphone_screen_right": [
+     390,
+     235
+    ],
+    "hand_or_prop": [
+     155,
+     515
+    ],
+    "tail_tip": null,
+    "base_y": 562
+   },
+   "qa_score": "13/13",
+   "notes": "big warm smile, small teeth"
+  },
+  "talk-05-surprise": {
+   "bbox": [
+    34,
+    67,
+    444,
+    561
+   ],
+   "w": 411,
+   "h": 495,
+   "base_y": 562,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     240,
+     235
+    ],
+    "eye_screen_left": [
+     190,
+     205
+    ],
+    "eye_screen_right": [
+     295,
+     205
+    ],
+    "nose": [
+     240,
+     300
+    ],
+    "mouth": [
+     240,
+     375
+    ],
+    "headphone_screen_left": [
+     100,
+     245
+    ],
+    "headphone_screen_right": [
+     385,
+     250
+    ],
+    "hand_or_prop": [
+     140,
+     505
+    ],
+    "tail_tip": null,
+    "base_y": 562
+   },
+   "qa_score": "13/13",
+   "notes": "round O mouth, eyes wide"
+  },
+  "talk-06-shy": {
+   "bbox": [
+    34,
+    79,
+    445,
+    561
+   ],
+   "w": 412,
+   "h": 483,
+   "base_y": 562,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     250,
+     285
+    ],
+    "eye_screen_left": [
+     200,
+     280
+    ],
+    "eye_screen_right": [
+     295,
+     270
+    ],
+    "nose": [
+     215,
+     380
+    ],
+    "mouth": [
+     285,
+     450
+    ],
+    "headphone_screen_left": [
+     110,
+     330
+    ],
+    "headphone_screen_right": [
+     400,
+     285
+    ],
+    "hand_or_prop": [
+     235,
+     545
+    ],
+    "tail_tip": null,
+    "base_y": 562
+   },
+   "qa_score": "12/13",
+   "notes": "head ducked, eyes down; waist crop slightly higher (h483)"
+  },
+  "gesture-01-wave": {
+   "bbox": [
+    70,
+    78,
+    409,
+    611
+   ],
+   "w": 340,
+   "h": 534,
+   "base_y": 612,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     245,
+     175
+    ],
+    "eye_screen_left": [
+     215,
+     150
+    ],
+    "eye_screen_right": [
+     275,
+     155
+    ],
+    "nose": [
+     245,
+     215
+    ],
+    "mouth": [
+     240,
+     275
+    ],
+    "headphone_screen_left": [
+     165,
+     175
+    ],
+    "headphone_screen_right": [
+     320,
+     190
+    ],
+    "hand_or_prop": [
+     85,
+     205
+    ],
+    "tail_tip": null,
+    "base_y": 612
+   },
+   "qa_score": "11/13",
+   "notes": "wave clear; raised arm longer than turnaround tiny arm, fingered hand - flagged"
+  },
+  "gesture-02-arms-up-cheer": {
+   "bbox": [
+    37,
+    79,
+    442,
+    611
+   ],
+   "w": 406,
+   "h": 533,
+   "base_y": 612,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     250,
+     175
+    ],
+    "eye_screen_left": [
+     225,
+     145
+    ],
+    "eye_screen_right": [
+     290,
+     150
+    ],
+    "nose": [
+     255,
+     200
+    ],
+    "mouth": [
+     255,
+     255
+    ],
+    "headphone_screen_left": [
+     175,
+     165
+    ],
+    "headphone_screen_right": [
+     330,
+     185
+    ],
+    "hand_or_prop": [
+     85,
+     215
+    ],
+    "tail_tip": null,
+    "base_y": 612
+   },
+   "qa_score": "11/13",
+   "notes": "cheer/bounce clear, feet registered at 612 (airborne read lost); arms long, fingered hands - flagged"
+  },
+  "gesture-03-shrug": {
+   "bbox": [
+    27,
+    74,
+    452,
+    611
+   ],
+   "w": 426,
+   "h": 538,
+   "base_y": 612,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     260,
+     175
+    ],
+    "eye_screen_left": [
+     235,
+     150
+    ],
+    "eye_screen_right": [
+     300,
+     170
+    ],
+    "nose": [
+     270,
+     220
+    ],
+    "mouth": [
+     245,
+     265
+    ],
+    "headphone_screen_left": [
+     180,
+     160
+    ],
+    "headphone_screen_right": [
+     345,
+     195
+    ],
+    "hand_or_prop": [
+     80,
+     265
+    ],
+    "tail_tip": null,
+    "base_y": 612
+   },
+   "qa_score": "11/13",
+   "notes": "shrug clear; arms long, fingered hands - flagged"
+  },
+  "gesture-04-clasp-shy": {
+   "bbox": [
+    99,
+    75,
+    380,
+    611
+   ],
+   "w": 282,
+   "h": 537,
+   "base_y": 612,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     265,
+     185
+    ],
+    "eye_screen_left": [
+     245,
+     165
+    ],
+    "eye_screen_right": [
+     310,
+     185
+    ],
+    "nose": [
+     285,
+     245
+    ],
+    "mouth": [
+     270,
+     290
+    ],
+    "headphone_screen_left": [
+     185,
+     175
+    ],
+    "headphone_screen_right": [
+     355,
+     210
+    ],
+    "hand_or_prop": [
+     265,
+     375
+    ],
+    "tail_tip": null,
+    "base_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "clasped tiny hands, foot turned in; tail hidden behind legs"
+  },
+  "gesture-05-point": {
+   "bbox": [
+    20,
+    70,
+    458,
+    611
+   ],
+   "w": 439,
+   "h": 542,
+   "base_y": 612,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     195,
+     185
+    ],
+    "eye_screen_left": [
+     175,
+     160
+    ],
+    "eye_screen_right": [
+     225,
+     165
+    ],
+    "nose": [
+     140,
+     215
+    ],
+    "mouth": [
+     180,
+     265
+    ],
+    "headphone_screen_left": [
+     135,
+     185
+    ],
+    "headphone_screen_right": [
+     285,
+     225
+    ],
+    "hand_or_prop": [
+     45,
+     285
+    ],
+    "tail_tip": [
+     450,
+     530
+    ],
+    "base_y": 612
+   },
+   "qa_score": "11/13",
+   "notes": "point clear; pointing arm long with finger - flagged"
+  },
+  "gesture-06-fist-pump": {
+   "bbox": [
+    80,
+    76,
+    399,
+    611
+   ],
+   "w": 320,
+   "h": 536,
+   "base_y": 612,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     245,
+     180
+    ],
+    "eye_screen_left": [
+     215,
+     160
+    ],
+    "eye_screen_right": [
+     280,
+     160
+    ],
+    "nose": [
+     245,
+     225
+    ],
+    "mouth": [
+     245,
+     275
+    ],
+    "headphone_screen_left": [
+     160,
+     195
+    ],
+    "headphone_screen_right": [
+     330,
+     195
+    ],
+    "hand_or_prop": [
+     145,
+     290
+    ],
+    "tail_tip": null,
+    "base_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "small fist pump, supportive smile"
+  },
+  "gesture-07-bow": {
+   "bbox": [
+    6,
+    144,
+    473,
+    611
+   ],
+   "w": 468,
+   "h": 468,
+   "base_y": 612,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     150,
+     300
+    ],
+    "eye_screen_left": [
+     125,
+     320
+    ],
+    "eye_screen_right": [
+     180,
+     315
+    ],
+    "nose": [
+     140,
+     405
+    ],
+    "mouth": [
+     155,
+     430
+    ],
+    "headphone_screen_left": [
+     55,
+     325
+    ],
+    "headphone_screen_right": [
+     255,
+     285
+    ],
+    "hand_or_prop": [
+     275,
+     455
+    ],
+    "tail_tip": [
+     450,
+     255
+    ],
+    "base_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "bow with tail raised for balance; widest pose, sets gesture scale"
+  },
+  "gesture-08-dance-sway": {
+   "bbox": [
+    39,
+    76,
+    440,
+    611
+   ],
+   "w": 402,
+   "h": 536,
+   "base_y": 612,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     270,
+     180
+    ],
+    "eye_screen_left": [
+     250,
+     165
+    ],
+    "eye_screen_right": [
+     315,
+     175
+    ],
+    "nose": [
+     215,
+     205
+    ],
+    "mouth": [
+     270,
+     250
+    ],
+    "headphone_screen_left": [
+     185,
+     200
+    ],
+    "headphone_screen_right": [
+     360,
+     225
+    ],
+    "hand_or_prop": [
+     140,
+     340
+    ],
+    "tail_tip": [
+     435,
+     365
+    ],
+    "base_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "eyes closed sway, tail curved; eye anchors = closed-eye positions"
+  },
+  "duck-01-duck": {
+   "bbox": [
+    93,
+    198,
+    386,
+    611
+   ],
+   "w": 294,
+   "h": 414,
+   "base_y": 612,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     240,
+     385
+    ],
+    "eye_screen_left": [
+     220,
+     390
+    ],
+    "eye_screen_right": [
+     260,
+     390
+    ],
+    "nose": [
+     240,
+     440
+    ],
+    "mouth": [
+     240,
+     470
+    ],
+    "headphone_screen_left": [
+     170,
+     390
+    ],
+    "headphone_screen_right": [
+     310,
+     390
+    ],
+    "hand_or_prop": [
+     200,
+     485
+    ],
+    "tail_tip": null,
+    "base_y": 612
+   },
+   "qa_score": "13/13",
+   "notes": "ducked low under beam, knees bent, headphones clear of beam"
+  },
+  "duck-02-doorway-squeeze": {
+   "bbox": [
+    36,
+    198,
+    442,
+    611
+   ],
+   "w": 407,
+   "h": 414,
+   "base_y": 612,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     195,
+     320
+    ],
+    "eye_screen_left": null,
+    "eye_screen_right": [
+     230,
+     300
+    ],
+    "nose": [
+     145,
+     345
+    ],
+    "mouth": [
+     185,
+     380
+    ],
+    "headphone_screen_left": null,
+    "headphone_screen_right": [
+     265,
+     330
+    ],
+    "hand_or_prop": [
+     215,
+     440
+    ],
+    "tail_tip": [
+     430,
+     490
+    ],
+    "base_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "profile squeeze through frame, tail out behind; far eye/headphone occluded (null)"
+  },
+  "duck-03-head-bump": {
+   "bbox": [
+    92,
+    196,
+    386,
+    611
+   ],
+   "w": 295,
+   "h": 416,
+   "base_y": 612,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     240,
+     320
+    ],
+    "eye_screen_left": [
+     220,
+     300
+    ],
+    "eye_screen_right": [
+     260,
+     300
+    ],
+    "nose": [
+     240,
+     350
+    ],
+    "mouth": [
+     240,
+     385
+    ],
+    "headphone_screen_left": [
+     175,
+     335
+    ],
+    "headphone_screen_right": [
+     305,
+     335
+    ],
+    "hand_or_prop": [
+     185,
+     410
+    ],
+    "tail_tip": null,
+    "base_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "forehead at beam, eyes squeezed shut, gentle wince; eye anchors = closed-eye positions"
+  },
+  "duck-04-peeking": {
+   "bbox": [
+    58,
+    200,
+    420,
+    611
+   ],
+   "w": 363,
+   "h": 412,
+   "base_y": 612,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     335,
+     360
+    ],
+    "eye_screen_left": [
+     320,
+     350
+    ],
+    "eye_screen_right": [
+     355,
+     360
+    ],
+    "nose": [
+     360,
+     395
+    ],
+    "mouth": [
+     345,
+     420
+    ],
+    "headphone_screen_left": [
+     300,
+     385
+    ],
+    "headphone_screen_right": null,
+    "hand_or_prop": [
+     390,
+     445
+    ],
+    "tail_tip": null,
+    "base_y": 612
+   },
+   "qa_score": "11/13",
+   "notes": "peeking around post reads clear, but body clings/floats on post, feet off ground - flagged quirk"
+  },
+  "duck-05-entering": {
+   "bbox": [
+    79,
+    203,
+    400,
+    611
+   ],
+   "w": 322,
+   "h": 409,
+   "base_y": 612,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     265,
+     365
+    ],
+    "eye_screen_left": [
+     240,
+     375
+    ],
+    "eye_screen_right": [
+     295,
+     380
+    ],
+    "nose": [
+     265,
+     425
+    ],
+    "mouth": [
+     260,
+     455
+    ],
+    "headphone_screen_left": [
+     200,
+     385
+    ],
+    "headphone_screen_right": [
+     345,
+     380
+    ],
+    "hand_or_prop": [
+     225,
+     485
+    ],
+    "tail_tip": [
+     95,
+     500
+    ],
+    "base_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "stepping through ducking, tail still behind frame"
+  },
+  "duck-06-exiting": {
+   "bbox": [
+    51,
+    197,
+    427,
+    611
+   ],
+   "w": 377,
+   "h": 415,
+   "base_y": 612,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     295,
+     365
+    ],
+    "eye_screen_left": [
+     270,
+     375
+    ],
+    "eye_screen_right": [
+     320,
+     380
+    ],
+    "nose": [
+     295,
+     425
+    ],
+    "mouth": [
+     290,
+     455
+    ],
+    "headphone_screen_left": [
+     230,
+     385
+    ],
+    "headphone_screen_right": [
+     375,
+     380
+    ],
+    "hand_or_prop": [
+     255,
+     485
+    ],
+    "tail_tip": [
+     120,
+     500
+    ],
+    "base_y": 612
+   },
+   "qa_score": "11/13",
+   "notes": "stepping out ducking, relieved; silhouette close to entering - separated by frame position/tail clear"
+  },
+  "duck-07-measuring-height": {
+   "bbox": [
+    6,
+    195,
+    473,
+    611
+   ],
+   "w": 468,
+   "h": 417,
+   "base_y": 612,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     325,
+     340
+    ],
+    "eye_screen_left": [
+     310,
+     325
+    ],
+    "eye_screen_right": [
+     355,
+     330
+    ],
+    "nose": [
+     295,
+     370
+    ],
+    "mouth": [
+     320,
+     405
+    ],
+    "headphone_screen_left": null,
+    "headphone_screen_right": [
+     405,
+     355
+    ],
+    "hand_or_prop": [
+     250,
+     275
+    ],
+    "tail_tip": [
+     440,
+     550
+    ],
+    "base_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "tiny arm flat to post top, looking up; widest scene, sets duck scale; far headphone occluded (null)"
+  },
+  "duck-08-proud-through": {
+   "bbox": [
+    39,
+    193,
+    439,
+    611
+   ],
+   "w": 401,
+   "h": 419,
+   "base_y": 612,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     345,
+     340
+    ],
+    "eye_screen_left": [
+     330,
+     325
+    ],
+    "eye_screen_right": [
+     375,
+     330
+    ],
+    "nose": [
+     340,
+     370
+    ],
+    "mouth": [
+     350,
+     400
+    ],
+    "headphone_screen_left": [
+     295,
+     375
+    ],
+    "headphone_screen_right": [
+     420,
+     370
+    ],
+    "hand_or_prop": [
+     295,
+     490
+    ],
+    "tail_tip": [
+     450,
+     545
+    ],
+    "base_y": 612
+   },
+   "qa_score": "13/13",
+   "notes": "tall past doorway, chin up, triumphant gentle smile"
+  },
+  "talk-07-giggle": {
+   "bbox": [
+    58,
+    58,
+    420,
+    561
+   ],
+   "w": 363,
+   "h": 504,
+   "base_y": 562,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     235,
+     200
+    ],
+    "eye_screen_left": [
+     175,
+     150
+    ],
+    "eye_screen_right": [
+     285,
+     160
+    ],
+    "nose": [
+     235,
+     225
+    ],
+    "mouth": [
+     235,
+     310
+    ],
+    "headphone_screen_left": [
+     85,
+     195
+    ],
+    "headphone_screen_right": [
+     390,
+     205
+    ],
+    "hand_or_prop": [
+     130,
+     320
+    ],
+    "tail_tip": null,
+    "base_y": 562
+   },
+   "qa_score": "12/13",
+   "notes": "giggle clear, eyes squeezed shut, hand to cheek; big toothy grin wider than talk-04 (-1 expression scale)",
+   "source_sheet": "media-generation-digital-claymation-animation-p-0-ce4778aa-71b7-4a9c-8f09-aa9fda5cf943.webp"
+  },
+  "talk-08-concern": {
+   "bbox": [
+    55,
+    59,
+    424,
+    561
+   ],
+   "w": 370,
+   "h": 503,
+   "base_y": 562,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     245,
+     215
+    ],
+    "eye_screen_left": [
+     195,
+     190
+    ],
+    "eye_screen_right": [
+     300,
+     175
+    ],
+    "nose": [
+     245,
+     280
+    ],
+    "mouth": [
+     250,
+     345
+    ],
+    "headphone_screen_left": [
+     90,
+     220
+    ],
+    "headphone_screen_right": [
+     395,
+     195
+    ],
+    "hand_or_prop": [
+     240,
+     475
+    ],
+    "tail_tip": null,
+    "base_y": 562
+   },
+   "qa_score": "13/13",
+   "notes": "concern clear, worried brows, downturned mouth, hands clasped",
+   "source_sheet": "media-generation-digital-claymation-animation-p-0-ce4778aa-71b7-4a9c-8f09-aa9fda5cf943.webp"
+  },
+  "talk-09-listening": {
+   "bbox": [
+    63,
+    61,
+    416,
+    561
+   ],
+   "w": 354,
+   "h": 501,
+   "base_y": 562,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     280,
+     230
+    ],
+    "eye_screen_left": [
+     215,
+     215
+    ],
+    "eye_screen_right": [
+     320,
+     170
+    ],
+    "nose": [
+     320,
+     280
+    ],
+    "mouth": [
+     300,
+     365
+    ],
+    "headphone_screen_left": [
+     115,
+     290
+    ],
+    "headphone_screen_right": [
+     405,
+     175
+    ],
+    "hand_or_prop": [
+     115,
+     360
+    ],
+    "tail_tip": null,
+    "base_y": 562
+   },
+   "qa_score": "12/13",
+   "notes": "listening head-tilt, hand cupping headphone; strong tilt shifts head centre right (-1 registration)",
+   "source_sheet": "media-generation-digital-claymation-animation-p-0-ce4778aa-71b7-4a9c-8f09-aa9fda5cf943.webp"
+  },
+  "talk-10-thinking": {
+   "bbox": [
+    61,
+    71,
+    417,
+    561
+   ],
+   "w": 357,
+   "h": 491,
+   "base_y": 562,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     235,
+     205
+    ],
+    "eye_screen_left": [
+     185,
+     165
+    ],
+    "eye_screen_right": [
+     295,
+     180
+    ],
+    "nose": [
+     215,
+     265
+    ],
+    "mouth": [
+     215,
+     335
+    ],
+    "headphone_screen_left": [
+     85,
+     205
+    ],
+    "headphone_screen_right": [
+     390,
+     245
+    ],
+    "hand_or_prop": [
+     175,
+     385
+    ],
+    "tail_tip": null,
+    "base_y": 562
+   },
+   "qa_score": "13/13",
+   "notes": "thinking clear, eyes up-side, finger to chin",
+   "source_sheet": "media-generation-digital-claymation-animation-p-0-ce4778aa-71b7-4a9c-8f09-aa9fda5cf943.webp"
+  },
+  "talk-11-yawn": {
+   "bbox": [
+    59,
+    65,
+    419,
+    561
+   ],
+   "w": 361,
+   "h": 497,
+   "base_y": 562,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     245,
+     210
+    ],
+    "eye_screen_left": [
+     195,
+     150
+    ],
+    "eye_screen_right": [
+     300,
+     150
+    ],
+    "nose": [
+     245,
+     190
+    ],
+    "mouth": [
+     245,
+     325
+    ],
+    "headphone_screen_left": [
+     85,
+     215
+    ],
+    "headphone_screen_right": [
+     400,
+     215
+    ],
+    "hand_or_prop": [
+     320,
+     365
+    ],
+    "tail_tip": null,
+    "base_y": 562
+   },
+   "qa_score": "12/13",
+   "notes": "big sleepy yawn, eyes closed, hand near mouth; mouth very wide (-1 expression scale)",
+   "source_sheet": "media-generation-digital-claymation-animation-p-0-ce4778aa-71b7-4a9c-8f09-aa9fda5cf943.webp"
+  },
+  "talk-12-proud": {
+   "bbox": [
+    57,
+    63,
+    422,
+    561
+   ],
+   "w": 366,
+   "h": 499,
+   "base_y": 562,
+   "semi_transparent_px": 0,
+   "anchors": {
+    "head_center": [
+     270,
+     215
+    ],
+    "eye_screen_left": [
+     215,
+     170
+    ],
+    "eye_screen_right": [
+     325,
+     185
+    ],
+    "nose": [
+     270,
+     240
+    ],
+    "mouth": [
+     270,
+     325
+    ],
+    "headphone_screen_left": [
+     110,
+     215
+    ],
+    "headphone_screen_right": [
+     420,
+     245
+    ],
+    "hand_or_prop": [
+     140,
+     505
+    ],
+    "tail_tip": null,
+    "base_y": 562
+   },
+   "qa_score": "13/13",
+   "notes": "proud chin-up, half-lidded quiet pride, hands on hips",
+   "source_sheet": "media-generation-digital-claymation-animation-p-0-ce4778aa-71b7-4a9c-8f09-aa9fda5cf943.webp"
+  }
+ }
+}
