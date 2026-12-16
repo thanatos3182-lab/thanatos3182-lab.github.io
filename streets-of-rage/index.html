@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Streets of Rage: Ashen Precinct</title>
+<style>
+  :root{
+    --bg:#0b0b10; --panel:#15151f; --ink:#e8e8f0; --dim:#8a8aa0;
+    --hot:#ff4d5a; --gold:#ffcc4d; --cool:#4dc9ff; --good:#5cff8f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:"Courier New",Courier,monospace;overflow:hidden;user-select:none}
+  #wrap{display:flex;flex-direction:column;height:100%;max-width:1100px;margin:0 auto}
+  #hud{display:flex;gap:8px;padding:8px 10px;background:var(--panel);
+    border-bottom:2px solid #2a2a3a;font-size:13px;flex-wrap:wrap;align-items:center}
+  .stat{display:flex;gap:6px;align-items:center;padding:3px 8px;background:#1d1d2a;
+    border:1px solid #2e2e42;border-radius:3px;white-space:nowrap}
+  .stat b{color:var(--gold)}
+  #heatBar{width:90px;height:9px;background:#2a2a3a;border:1px solid #3a3a52;position:relative}
+  #heatFill{height:100%;width:0%;background:var(--good);transition:width .2s,background .2s}
+  #stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;background:#08080c}
+  canvas{display:block;background:#101018;image-rendering:pixelated;
+    box-shadow:0 0 0 2px #2a2a3a,0 0 40px #000 inset}
+  #overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(5,5,10,.92);padding:20px;overflow:auto}
+  #overlay.on{display:flex}
+  .card{max-width:760px;width:100%;background:var(--panel);border:2px solid #3a3a52;
+    padding:22px;line-height:1.55;font-size:14px}
+  .card h1{margin:0 0 6px;font-size:22px;color:var(--hot);letter-spacing:2px}
+  .card h2{margin:14px 0 6px;font-size:16px;color:var(--gold);letter-spacing:1px}
+  .card p{margin:8px 0;color:#c9c9dc}
+  .card .dim{color:var(--dim);font-size:12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  button{font-family:inherit;font-size:13px;padding:9px 14px;background:#23233a;
+    color:var(--ink);border:1px solid #45456a;border-radius:3px;cursor:pointer;
+    letter-spacing:1px;transition:.12s}
+  button:hover{background:#33335a;border-color:var(--cool);color:#fff}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  button.primary{background:#3a1d2a;border-color:var(--hot);color:#ffd7dc}
+  button.primary:hover{background:#5a2538}
+  .pick{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .pick button{flex:1;min-width:180px;text-align:left;line-height:1.4}
+  .pick button small{display:block;color:var(--dim);font-size:11px;margin-top:4px}
+  #keys{padding:6px 10px;background:#10101a;border-top:2px solid #2a2a3a;
+    font-size:11px;color:var(--dim);display:flex;gap:14px;flex-wrap:wrap}
+  #keys b{color:var(--gold)}
+  .ev{color:var(--cool)} .ht{color:var(--hot)} .tr{color:var(--good)}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud">
+    <div class="stat">ROUND <b id="sRound">–</b></div>
+    <div class="stat">HEAT <div id="heatBar"><div id="heatFill"></div></div><b id="sHeat">0</b></div>
+    <div class="stat">EVIDENCE <b id="sEv" class="ev">0</b></div>
+    <div class="stat">TRUST <b id="sTr" class="tr">0</b></div>
+    <div class="stat">HP <b id="sHp">100</b></div>
+    <div class="stat">LIVES <b id="sLiv">3</b></div>
+    <div class="stat">SPECIAL <b id="sSp">1</b></div>
+    <div class="stat" id="sChar">–</div>
+  </div>
+
+  <div id="stage">
+    <canvas id="cv" width="960" height="540"></canvas>
+    <div id="overlay"><div class="card" id="card"></div></div>
+  </div>
+
+  <div id="keys">
+    <span><b>←→</b> move</span>
+    <span><b>↑↓</b> depth</span>
+    <span><b>Z</b> punch / disable downed</span>
+    <span><b>X</b> kick</span>
+    <span><b>C</b> jump</span>
+    <span><b>A</b> special</span>
+    <span><b>G</b> grab/interrogate</span>
+    <span><b>E</b> open crate / exit zone</span>
+    <span><b>P</b> pause</span>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+const FLOOR_TOP = 300, FLOOR_BOT = 500;
+const overlay = document.getElementById('overlay');
+const card = document.getElementById('card');
+
+const $ = id => document.getElementById(id);
+const sRound=$('sRound'), sHeat=$('sHeat'), sEv=$('sEv'), sTr=$('sTr'),
+      sHp=$('sHp'), sLiv=$('sLiv'), sSp=$('sSp'), sChar=$('sChar'),
+      heatFill=$('heatFill');
+
+// Enemy states:
+//   alive    - in combat
+//   downed   - HP hit 0, downT > 0, still disable-able, NOT counted as defeated
+//   defeated - terminal, never returns to combat logic
+// Flag fields: alive, downed, defeated (mutually exclusive except transient)
+
+const G = {
+  mode:'title',
+  round:1,
+  heat:0, evidence:0, trust:0,
+  lives:3, special:1,
+  char:null,
+  paused:false,
+  t:0,
+  enemies:[], pickups:[], projectiles:[], particles:[], floats:[],
+  boss:null,
+  phase:'approach',              // approach | brawl | boss | investigation | exit
+  roundTime:0,
+  evidenceFound:0,
+  evidenceNeeded:2,
+  roundPar:60,
+  flipped:{},
+  // progression counters
+  approachTotal:0, brawlTotal:0,
+  approachDefeated:0, brawlDefeated:0,
+  bossResolved:false,
+  bossChoiceOpen:false,
+  // investigation
+  investigation:false,
+  patrolSpawned:false,
+  patrolT:0,
+  // objective object - each round writes this; exit reads it
+  objective:null,
+  exitOpen:false,
+  exitZone:{x:900,y:420,w:90,h:110},
+  // visual
+  bgScroll:0,
+  shake:0
+};
+
+const CHARS = {
+  adam:{ name:'ADAM HUNTER', role:'Forensic Accountant / Ex-Boxer',
+    color:'#e05a3a', speed:1.9, jump:6.5, dmg:1.35, reach:44, throwDmg:1.6,
+    desc:'Slow, heavy. Throws break weapons permanently. Special: weapon-break slam.',
+    perk:'Starts each round with a drainpipe.' },
+  axel:{ name:'AXEL STONE', role:'Disgraced Detective / Martial Artist',
+    color:'#4dc9ff', speed:2.4, jump:5.2, dmg:1.0, reach:42, throwDmg:1.0,
+    desc:'Balanced. Special: counter-stance — timed, refunds meter.',
+    perk:'Counter refunds special meter.' },
+  blaze:{ name:'BLAZE FIELDING', role:'Internal Affairs / Judo Expert',
+    color:'#b06cff', speed:3.0, jump:8.5, dmg:0.82, reach:38, throwDmg:1.45,
+    desc:'Fastest, highest jump, best throws. Special: grab-and-interrogate.',
+    perk:'Can interrogate enemies for evidence hints.' }
+};
+
+const ROUNDS = [
+  { name:'ROUND 1 — DOCKSIDE',      enemies:6,  boss:'dockhand',  bossName:'THE DOCKHAND',
+    bossHp:120, evidenceNeeded:2, par:55 },
+  { name:'ROUND 2 — SUBWAY',        enemies:7,  boss:'subway',   bossName:'SUBWAY ENFORCER',
+    bossHp:140, evidenceNeeded:2, par:55 },
+  { name:'ROUND 3 — MARKET',        enemies:8,  boss:'butcher',  bossName:'THE BUTCHER',
+    bossHp:160, evidenceNeeded:2, par:60 },
+  { name:'ROUND 4 — TENEMENT',      enemies:8,  boss:'landlord', bossName:'THE LANDLORD',
+    bossHp:180, evidenceNeeded:2, par:60 },
+  { name:'ROUND 5 — FACTORY',       enemies:9,  boss:'foreman',  bossName:'THE FOREMAN',
+    bossHp:200, evidenceNeeded:2, par:65 },
+  { name:'ROUND 6 — NIGHTCLUB',     enemies:9,  boss:'dj',       bossName:'THE DJ',
+    bossHp:220, evidenceNeeded:2, par:65 },
+  { name:'ROUND 7 — ASHEN PRECINCT',enemies:0,  boss:null,       bossName:'',
+    bossHp:0,   evidenceNeeded:3, par:70, investigation:true },
+  { name:'ROUND 8 — CITY HALL',     enemies:10, boss:'vane',     bossName:'COMMISSIONER VANE',
+    bossHp:300, evidenceNeeded:0, par:75 }
+];
+
+const player = {
+  x:120, y:420, z:0, zVel:0, onGround:true,
+  facing:1, state:'idle', stateT:0,
+  hp:100, maxHp:100,
+  hitT:0, attackT:0, attackType:null, attackHit:false,
+  invuln:0, downT:0, grabTarget:null, grabT:0,
+  speed:2.4, dmg:1, reach:42, jumpV:6.5, throwDmg:1,
+  animT:0, charKey:'axel',
+  hasPipe:false, counterT:0, interactCooldown:0
+};
+
+const keys = {};
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+  if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
+  if (k === 'p' && G.mode === 'round') G.paused = !G.paused;
+  if (k === 'z') tryPunch();
+  if (k === 'x') tryKick();
+  if (k === 'c') tryJump();
+  if (k === 'a') trySpecial();
+  if (k === 'g') tryGrab();
+  if (k === 'e') tryInteract();
+});
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+const rnd = (a,b) => a + Math.random()*(b-a);
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const dist = (a,b) => Math.hypot(a.x-b.x, (a.y-b.y)*1.6);
+
+function floatText(x,y,text,color){
+  G.floats.push({x,y,text,color,t:0,life:0.9});
+}
+function burst(x,y,color,n=8){
+  for(let i=0;i<n;i++){
+    const a = rnd(0,Math.PI*2), s = rnd(1,4);
+    G.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,life:rnd(.3,.7),t:0,color});
+  }
+}
+
+function updateHUD(){
+  sRound.textContent = G.mode==='title' ? '–' : (G.round + '/8');
+  sHeat.textContent = Math.floor(G.heat);
+  heatFill.style.width = (G.heat*10) + '%';
+  heatFill.style.background = G.heat < 4 ? 'var(--good)' : G.heat < 7 ? 'var(--gold)' : 'var(--hot)';
+  sEv.textContent = G.evidence;
+  sTr.textContent = G.trust;
+  sHp.textContent = Math.max(0,Math.ceil(player.hp));
+  sLiv.textContent = G.lives;
+  sSp.textContent = G.special;
+  sChar.textContent = G.char ? CHARS[G.char].name : '–';
+}
+
+function showOverlay(html){
+  card.innerHTML = html;
+  overlay.classList.add('on');
+}
+function hideOverlay(){ overlay.classList.remove('on'); }
+
+function titleScreen(){
+  G.mode = 'title';
+  showOverlay(`
+    <h1>STREETS OF RAGE: ASHEN PRECINCT</h1>
+    <p class="dim">A reimagined beat 'em up with a strategy layer. 8 rounds. 3 characters. One buried precinct file.</p>
+    <p>Three ex-officers. One night that was officially a gas leak. Fight through the city, but watch your <span class="ht">Heat</span>, collect <span class="ev">Evidence</span>, and earn <span class="tr">Trust</span> — they decide which final boss waits for you in Round 8.</p>
+    <h2>HOW IT WORKS</h2>
+    <p><span class="ht">HEAT</span> rises when you smash crates, use the police special, or KO enemies. Low heat = fewer, dumber enemies. High heat = patrol units and locked specials.</p>
+    <p><span class="ev">EVIDENCE</span> is hidden in each round — crack crates with <b>E</b> or interrogate enemies with <b>G</b>. It lowers Heat at round end and feeds the ending.</p>
+    <p><span class="tr">TRUST</span> is earned by disabling enemies (punch a downed enemy) and interrogating them instead of finishing them.</p>
+    <p class="dim">Enemy lifecycle: <b>alive → downed → defeated</b>. A downed enemy is still disable-able. A defeated enemy is terminal.</p>
+    <div class="row"><button class="primary" id="btnStart">BEGIN INVESTIGATION</button></div>
+  `);
+  $('btnStart').onclick = charSelect;
+}
+
+function charSelect(){
+  showOverlay(`
+    <h1>CHOOSE YOUR OFFICER</h1>
+    <div class="pick">
+      ${Object.entries(CHARS).map(([k,c])=>`
+        <button data-k="${k}"><b style="color:${c.color}">${c.name}</b>
+        <small>${c.role}</small><small>${c.desc}</small><small>Perk: ${c.perk}</small></button>
+      `).join('')}
+    </div>
+  `);
+  card.querySelectorAll('[data-k]').forEach(b=>{
+    b.onclick = () => { G.char = b.dataset.k; startRun(); };
+  });
+}
+
+function startRun(){
+  G.heat = 0; G.evidence = 0; G.trust = 0; G.lives = 3;
+  G.flipped = {};
+  G.round = 1;
+  hideOverlay();
+  startRound();
+}
+
+function startRound(){
+  const R = ROUNDS[G.round-1];
+  G.mode = 'round';
+  G.roundTime = 0;
+  G.evidenceFound = 0;
+  G.evidenceNeeded = R.evidenceNeeded;
+  G.enemies = [];
+  G.pickups = [];
+  G.projectiles = [];
+  G.boss = null;
+  G.paused = false;
+  G.approachTotal = 0; G.brawlTotal = 0;
+  G.approachDefeated = 0; G.brawlDefeated = 0;
+  G.bossResolved = false;
+  G.bossChoiceOpen = false;
+  G.investigation = !!R.investigation;
+  G.patrolSpawned = false;
+  G.patrolT = 0;
+  G.exitOpen = false;
+
+  // Reset player
+  const c = CHARS[G.char];
+  player.maxHp = 100; player.hp = 100;
+  player.x = 120; player.y = 420; player.z = 0;
+  player.speed = c.speed; player.dmg = c.dmg; player.reach = c.reach;
+  player.jumpV = c.jump; player.throwDmg = c.throwDmg;
+  player.charKey = G.char;
+  player.state = 'idle'; player.stateT = 0;
+  player.invuln = 1.2; player.downT = 0;
+  player.grabTarget = null; player.hitT = 0;
+  player.hasPipe = (G.char === 'adam');
+  player.counterT = 0;
+  player.interactCooldown = 0;
+  G.special = 1;
+
+  // Round setup and objective
+  if (R.investigation){
+    G.phase = 'investigation';
+    G.objective = {
+      kind:'evidence',
+      needed: R.evidenceNeeded,
+      got: 0,
+      text: `Recover ${R.evidenceNeeded} evidence items, then reach the exit.`,
+      exitUnlocked: false
+    };
+    spawnInvestigationSetup();
+  } else {
+    G.phase = 'approach';
+    const approachCount = Math.min(3, Math.floor(R.enemies * 0.4));
+    G.approachTotal = approachCount;
+    for(let i=0;i<approachCount;i++)
+      spawnEnemy(700 + i*60, rnd(320,480), 'grunt', 'approach');
+    spawnEvidence(R.evidenceNeeded + 1);
+    G.objective = {
+      kind:'combat',
+      needed: R.enemies,
+      got: 0,
+      text: 'Clear the approach, the brawl, and resolve the boss.',
+      exitUnlocked: false
+    };
+  }
+
+  showOverlay(`
+    <h1>${R.name}</h1>
+    <p>${R.investigation
+      ? 'No boss. Recover evidence before the patrol units lock the block down. Crack crates with <b>E</b>, then reach the exit zone.'
+      : 'Clear the approach, survive the brawl, then decide how to handle the boss.'}</p>
+    <p class="dim">Evidence target: ${R.evidenceNeeded} • Par: ${R.par}s • Heat so far: ${Math.floor(G.heat)}</p>
+    <div class="row"><button class="primary" id="btnGo">ENTER THE ROUND</button></div>
+  `);
+  $('btnGo').onclick = () => { hideOverlay(); };
+  updateHUD();
+}
+
+// ---------- spawning ----------
+function spawnEnemy(x, y, type='grunt', wave='approach'){
+  const hpBase = 28 + G.round*6;
+  const e = {
+    x, y, z:0, zVel:0, onGround:true,
+    facing:-1, state:'idle', stateT:0,
+    hp:hpBase, maxHp:hpBase,
+    type, speed:rnd(1.1,1.8), dmg:rnd(4,8)+G.round,
+    attackT:0, hitT:0, downT:0, stunned:0,
+    hasWeapon: Math.random() < (0.15 + G.heat*0.04),
+    weapon:'pipe', canInterrogate: Math.random() < 0.55,
+    interrogated:false,
+    // lifecycle
+    alive:true, downed:false, defeated:false, disabled:false,
+    isBoss:false, wave, brainT:rnd(0,1)
+  };
+  G.enemies.push(e);
+  return e;
+}
+
+function spawnBrawlWave(){
+  const R = ROUNDS[G.round-1];
+  const remaining = Math.max(0, R.enemies - G.approachTotal);
+  G.brawlTotal = remaining;
+  for(let i=0;i<remaining;i++){
+    const side = i%2===0 ? 1 : -1;
+    const x = side===1 ? rnd(760,900) : rnd(40,160);
+    spawnEnemy(x, rnd(320,480), 'grunt', 'brawl');
+  }
+  G.phase = 'brawl';
+  floatText(player.x, player.y-50, 'BRAWL WAVE', '#ff4d5a');
+  if (G.heat >= 7) spawnPatrol();
+}
+
+function spawnPatrol(){
+  if (G.patrolSpawned) return;
+  G.patrolSpawned = true;
+  const e = spawnEnemy(880, 420, 'patrol', 'patrol');
+  e.hp = e.maxHp * 2; e.maxHp = e.hp;
+  e.dmg *= 1.5; e.hasWeapon = true;
+  floatText(e.x, e.y-40, 'PATROL UNIT', '#ff4d5a');
+}
+
+function spawnBoss(){
+  const R = ROUNDS[G.round-1];
+  if (!R.boss) return;
+  const b = {
+    x:780, y:400, z:0, zVel:0, onGround:true,
+    facing:-1, state:'idle', stateT:0,
+    hp:R.bossHp, maxHp:R.bossHp,
+    type:R.boss, bossName:R.bossName,
+    speed:1.4, dmg:10+G.round*2,
+    attackT:0, hitT:0, downT:0, stunned:0,
+    hasWeapon:true, weapon:'pipe', canInterrogate:true,
+    interrogated:false,
+    alive:true, downed:false, defeated:false, disabled:false,
+    isBoss:true, choicePending:false,
+    wave:'boss', brainT:0
+  };
+  G.boss = b;
+  G.enemies.push(b);
+  G.phase = 'boss';
+  floatText(b.x, b.y-50, b.bossName, '#ffcc4d');
+}
+
+function spawnEvidence(count){
+  for(let i=0;i<count;i++){
+    G.pickups.push({
+      x: rnd(260, 880), y: rnd(320, 490),
+      kind:'crate', hp:14, opened:false, t:0, glow:0
+    });
+  }
+}
+
+function spawnInvestigationSetup(){
+  const R = ROUNDS[6];
+  spawnEvidence(R.evidenceNeeded + 2);
+  for(let i=0;i<4;i++){
+    const e = spawnEnemy(rnd(300, 880), rnd(320, 490), 'patrol', 'investigation');
+    e.hasWeapon = true;
+    e.hp = Math.floor(e.maxHp * 1.2); e.maxHp = e.hp;
+  }
+}
+
+// ---------- phase logic ----------
+function aliveCount(wave){
+  let n = 0;
+  for (const e of G.enemies){
+    if (e.defeated) continue;
+    if (wave && e.wave !== wave) continue;
+    if (e.alive) n++;
+  }
+  return n;
+}
+function totalNonDefeated(wave){
+  let n = 0;
+  for (const e of G.enemies){
+    if (e.defeated) continue;
+    if (wave && e.wave !== wave) continue;
+    n++;
+  }
+  return n;
+}
+
+function updatePhase(){
+  const R = ROUNDS[G.round-1];
+
+  if (G.investigation){
+    // Investigation round: no phase transitions from combat alone.
+    // Exit is gated on objective.
+    if (G.objective && !G.objective.exitUnlocked &&
+        G.evidenceFound >= G.evidenceNeeded){
+      G.objective.exitUnlocked = true;
+      G.exitOpen = true;
+      floatText(880, 380, 'EXIT UNLOCKED', '#5cff8f');
+    }
+    return;
+  }
+
+  if (G.phase === 'approach'){
+    // Transition when all approach enemies are defeated (not merely downed)
+    if (G.approachDefeated >= G.approachTotal && G.approachTotal > 0){
+      spawnBrawlWave();
+    }
+  } else if (G.phase === 'brawl'){
+    // Transition when all brawl enemies are defeated
+    if (G.brawlDefeated >= G.brawlTotal){
+      spawnBoss();
+    }
+  } else if (G.phase === 'boss'){
+    // Round clears when boss resolved AND all remaining brawl/patrol defeated
+    if (G.bossResolved){
+      const leftover = totalNonDefeated('brawl') + totalNonDefeated('patrol');
+      if (leftover === 0){
+        roundClear();
+      }
+    }
+  }
+}
+
+// ---------- player actions ----------
+function tryPunch(){
+  if (G.mode!=='round' || G.paused) return;
+  if (player.state==='attack' || player.downT>0) return;
+  // Priority: disable a downed enemy in reach
+  const downed = findDowned(e => dist(player,e)<58);
+  if (downed){
+    disableEnemy(downed);
+    return;
+  }
+  player.state='attack'; player.stateT=0; player.attackType='punch';
+  player.attackT=0; player.attackHit=false;
+}
+function tryKick(){
+  if (G.mode!=='round' || G.paused) return;
+  if (player.state==='attack' || player.downT>0) return;
+  player.state='attack'; player.stateT=0; player.attackType='kick';
+  player.attackT=0; player.attackHit=false;
+}
+function tryJump(){
+  if (G.mode!=='round' || G.paused) return;
+  if (player.downT>0 || !player.onGround) return;
+  player.zVel = player.jumpV; player.onGround = false;
+  player.state='jump'; player.stateT=0;
+}
+function trySpecial(){
+  if (G.mode!=='round' || G.paused) return;
+  if (G.special<=0 || player.downT>0) return;
+  if (G.round===8){ floatText(player.x, player.y-40, 'SPECIAL LOCKED', '#ff4d5a'); return; }
+  if (G.char==='axel'){
+    player.invuln = 0.55;
+    player.counterT = 0.55;
+    G.special--;
+    floatText(player.x, player.y-40, 'COUNTER STANCE', '#4dc9ff');
+  } else if (G.char==='adam'){
+    G.special--;
+    G.heat = Math.min(10, G.heat + 1);
+    burst(player.x, player.y-20, '#e05a3a', 14);
+    for (const e of G.enemies){
+      if (e.alive && dist(player,e)<90){
+        damageEnemy(e, 28*player.dmg, true);
+        if (e.hasWeapon){ e.hasWeapon=false; floatText(e.x,e.y-30,'WEAPON BROKEN','#e05a3a'); }
+      }
+    }
+    floatText(player.x, player.y-40, 'SLAM', '#e05a3a');
+  } else if (G.char==='blaze'){
+    G.special--;
+    const e = findAlive(e => dist(player,e)<75 && !e.interrogated);
+    if (e){
+      e.stunned = 1.2; e.interrogated = true;
+      G.trust = Math.min(10, G.trust + 1);
+      floatText(e.x, e.y-30, 'INTERROGATED', '#b06cff');
+      if (Math.random()<0.7 && G.evidenceFound < G.evidenceNeeded) revealEvidence();
+    } else {
+      floatText(player.x, player.y-40, 'NO TARGET', '#b06cff');
+    }
+  }
+  updateHUD();
+}
+function tryGrab(){
+  if (G.mode!=='round' || G.paused) return;
+  if (player.downT>0 || player.grabTarget) return;
+  const e = findAlive(e => dist(player,e)<58 && e.stunned>0);
+  if (e){
+    player.grabTarget = e;
+    player.grabT = 0.8;
+    floatText(e.x, e.y-30, 'GRABBED', '#ffcc4d');
+  }
+}
+function tryInteract(){
+  if (G.mode!=='round' || G.paused) return;
+  if (player.interactCooldown>0) return;
+  // 1. Exit zone (investigation rounds)
+  if (G.investigation && G.exitOpen){
+    const z = G.exitZone;
+    if (player.x >= z.x - 10 && player.x <= z.x + z.w + 20 &&
+        player.y >= z.y - 30 && player.y <= z.y + z.h){
+      roundClear();
+      return;
+    }
+  }
+  // 2. Nearest closed crate
+  let best=null, bd=1e9;
+  for (const p of G.pickups){
+    if (p.opened) continue;
+    const d = dist(player, p);
+    if (d < 70 && d < bd){ bd=d; best=p; }
+  }
+  if (best) openCrate(best);
+}
+
+function openCrate(p){
+  if (p.opened) return;
+  p.opened = true;
+  p.t = 0;
+  player.interactCooldown = 0.4;
+  burst(p.x, p.y, '#4dc9ff', 10);
+  if (G.evidenceFound < G.evidenceNeeded){
+    G.evidenceFound++;
+    G.evidence = Math.min(10, G.evidence + 1);
+    G.trust = Math.min(10, G.trust + 0.25);
+    floatText(p.x, p.y-30, 'EVIDENCE +1', '#4dc9ff');
+    if (G.objective && G.objective.kind==='evidence'){
+      G.objective.got = G.evidenceFound;
+    }
+    updatePhase();
+  } else {
+    G.heat = Math.max(0, G.heat - 0.5);
+    floatText(p.x, p.y-30, 'NOISE CLEARED', '#5cff8f');
+  }
+  updateHUD();
+}
+
+function revealEvidence(){
+  const closed = G.pickups.filter(p=>!p.opened);
+  if (!closed.length) return;
+  const p = closed[Math.floor(Math.random()*closed.length)];
+  p.x = rnd(300, 800); p.y = rnd(340, 480);
+  p.glow = 1.5;
+  burst(p.x, p.y, '#4dc9ff', 6);
+  floatText(p.x, p.y-20, 'EVIDENCE LOCATED', '#4dc9ff');
+}
+
+function findAlive(pred){
+  let best=null, bd=1e9;
+  for (const e of G.enemies){
+    if (!e.alive) continue;
+    if (pred(e)){ const d=dist(player,e); if (d<bd){bd=d;best=e;} }
+  }
+  return best;
+}
+function findDowned(pred){
+  let best=null, bd=1e9;
+  for (const e of G.enemies){
+    if (!e.downed || e.defeated || e.disabled) continue;
+    if (pred(e)){ const d=dist(player,e); if (d<bd){bd=d;best=e;} }
+  }
+  return best;
+}
+
+function damageEnemy(e, dmg, ignoreWeapon=false){
+  if (!e.alive) return;
+  const reduced = e.hasWeapon && !ignoreWeapon ? dmg*0.6 : dmg;
+  e.hp -= reduced;
+  e.hitT = 0.25;
+  burst(e.x, e.y-20, '#ffcc4d', 5);
+  floatText(e.x, e.y-35, Math.round(reduced), '#ffcc4d');
+  if (e.hp <= 0){
+    e.hp = 0;
+    e.alive = false;
+    e.downed = true;
+    e.downT = 1.4;
+    e.stunned = 0;
+    if (e.isBoss){
+      e.downed = false;
+      e.state = 'choice';
+      e.choicePending = true;
+      handleBossChoice(e);
+    }
+  }
+}
+
+// Downed window expired without being disabled -> terminal KO
+function resolveDownedToKO(e){
+  e.downed = false;
+  e.defeated = true;
+  e.defeatKind = 'ko';
+  e.downT = 0;
+  G.heat = Math.min(10, G.heat + 0.4);
+  countDefeat(e);
+}
+
+function disableEnemy(e){
+  if (!e.alive && !e.downed) return;
+  e.alive = false;
+  e.downed = false;
+  e.defeated = true;
+  e.disabled = true;
+  e.defeatKind = 'disabled';
+  e.downT = 2.0;
+  e.stunned = 0;
+  G.trust = Math.min(10, G.trust + 0.5);
+  G.heat = Math.max(0, G.heat - 0.25);
+  floatText(e.x, e.y-35, 'DISABLED', '#5cff8f');
+  if (e.canInterrogate && !e.interrogated &&
+      G.evidenceFound < G.evidenceNeeded && Math.random()<0.6){
+    e.interrogated = true;
+    revealEvidence();
+  }
+  countDefeat(e);
+}
+
+function countDefeat(e){
+  if (e.wave === 'approach') G.approachDefeated++;
+  else if (e.wave === 'brawl') G.brawlDefeated++;
+  else if (e.wave === 'investigation') G.approachDefeated++;
+  // patrol wave doesn't block progression
+  updatePhase();
+}
+
+function damagePlayer(dmg){
+  if (player.invuln>0 || player.downT>0) return;
+  if (player.counterT>0){
+    player.counterT = 0;
+    player.invuln = 0.4;
+    floatText(player.x, player.y-40, 'COUNTER!', '#4dc9ff');
+    if (G.char==='axel') G.special = Math.min(3, G.special+1);
+    return;
+  }
+  player.hp -= dmg;
+  player.hitT = 0.25;
+  player.invuln = 0.6;
+  burst(player.x, player.y-20, '#ff4d5a', 6);
+  if (player.hp <= 0){
+    player.hp = 0;
+    player.downT = 1.5;
+    player.state = 'down';
+    G.lives--;
+    if (G.lives < 0){ gameOver(); }
+    else {
+      player.invuln = 1.5;
+      player.hp = player.maxHp;
+      player.x = 100; player.y = 420;
+    }
+  }
+  updateHUD();
+}
+
+function handleBossChoice(e){
+  G.paused = true;
+  G.mode = 'interlude';
+  G.bossChoiceOpen = true;
+  const canQuestion = G.evidence > 0 || G.trust > 0;
+  showOverlay(`
+    <h1>${e.bossName} — DOWN</h1>
+    <p>The boss is on the ground. You have a beat to decide.</p>
+    <p class="dim">Finishing raises Heat. Disabling and questioning costs time but can yield evidence.</p>
+    <div class="row">
+      <button class="primary" id="bFinish">FINISH IT (fast, +Heat)</button>
+      <button id="bQuestion" ${canQuestion?'':'disabled'}>DISABLE & QUESTION (slow, +Evidence)</button>
+    </div>
+  `);
+  $('bFinish').onclick = () => {
+    G.heat = Math.min(10, G.heat + 1.5);
+    floatText(e.x, e.y-40, 'FINISHED', '#ff4d5a');
+    e.defeated = true; e.disabled = false;
+    resolveBoss(e, false);
+  };
+  $('bQuestion').onclick = () => {
+    G.flipped[e.type] = true;
+    G.evidence = Math.min(10, G.evidence + 1);
+    G.trust = Math.min(10, G.trust + 1);
+    e.defeated = true; e.disabled = true;
+    floatText(e.x, e.y-40, 'FLIPPED', '#5cff8f');
+    resolveBoss(e, true);
+  };
+}
+
+function resolveBoss(e, flipped){
+  G.bossChoiceOpen = false;
+  G.bossResolved = true;
+  hideOverlay();
+  G.paused = false;
+  G.mode = 'round';
+  // Wait for any remaining brawl/patrol enemies; updatePhase handles the clear.
+  updatePhase();
+}
+
+// ---------- round flow ----------
+function roundClear(){
+  if (G.mode !== 'round') return;
+  const R = ROUNDS[G.round-1];
+  const decay = G.evidenceFound * 0.8 + (G.char==='axel'?0.2:0);
+  G.heat = Math.max(0, G.heat - decay);
+
+  let bonus = '';
+  if (G.roundTime < R.par && G.heat < 5){
+    G.evidence = Math.min(10, G.evidence+1);
+    bonus += '<p class="ev">Par beaten at low heat: +1 Evidence.</p>';
+  }
+  if (G.evidenceFound >= G.evidenceNeeded){
+    G.trust = Math.min(10, G.trust + 1);
+    bonus += '<p class="tr">Evidence target met: +1 Trust.</p>';
+  }
+  updateHUD();
+
+  showOverlay(`
+    <h1>${R.name} — CLEAR</h1>
+    <p>Time: ${G.roundTime.toFixed(1)}s (par ${R.par}s)</p>
+    <p>Evidence this round: ${G.evidenceFound}/${G.evidenceNeeded}</p>
+    <p>Heat after decay: ${Math.floor(G.heat)}</p>
+    ${bonus}
+    <div class="row"><button class="primary" id="btnNext">${G.round<8?'NEXT ROUND':'FINAL REPORT'}</button></div>
+  `);
+  $('btnNext').onclick = () => {
+    hideOverlay();
+    if (G.round < 8){ G.round++; startRound(); }
+    else showEnding();
+  };
+}
+
+function gameOver(){
+  G.mode = 'dead';
+  showOverlay(`
+    <h1>OFFICER DOWN</h1>
+    <p>The precinct file stays buried.</p>
+    <div class="row"><button class="primary" id="btnRestart">RESTART</button></div>
+  `);
+  $('btnRestart').onclick = titleScreen;
+}
+
+function showEnding(){
+  G.mode = 'ending';
+  let ending, body;
+  const flippedCount = Object.keys(G.flipped).length;
+  if (G.evidence >= 6 && G.heat < 5){
+    ending = 'THE CLEAN FILE';
+    body = `Commissioner Vane is arrested on the steps of City Hall. The gas-leak report is
+      read aloud on every news channel. Mr. X is nowhere to be found — he was already
+      flipped by the time you reached the office. The Ashen Precinct is reopened under
+      your name.`;
+  } else if (G.evidence >= 4){
+    ending = 'THE SPLIT FILE';
+    body = `Vane escapes through a service tunnel. Mr. X is taken into custody and sings
+      for a reduced sentence. The city gets a few convictions and a lot of questions.
+      The precinct is not reopened — but it is not forgotten.`;
+  } else {
+    ending = 'THE BURNED FILE';
+    body = `Vane and Mr. X are both waiting in City Hall. You win, but the paperwork burns
+      in the lobby. The gas-leak report stands. The city thanks you for your service
+      and never says your name again.`;
+  }
+
+  showOverlay(`
+    <h1>${ending}</h1>
+    <p>${body}</p>
+    <h2>FINAL REPORT</h2>
+    <p>Evidence: <b class="ev">${G.evidence}</b> • Heat: <b class="ht">${Math.floor(G.heat)}</b> • Trust: <b class="tr">${G.trust}</b></p>
+    <p>Bosses flipped: <b>${flippedCount}</b> / 6</p>
+    <p class="dim">Character: ${CHARS[G.char].name}</p>
+    <div class="row"><button class="primary" id="btnAgain">PLAY AGAIN</button></div>
+  `);
+  $('btnAgain').onclick = titleScreen;
+  updateHUD();
+}
+
+// ---------- update ----------
+function update(dt){
+  G.t += dt;
+  if (G.mode !== 'round' || G.paused) return;
+  G.roundTime += dt;
+
+  if (player.interactCooldown > 0) player.interactCooldown -= dt;
+  if (player.invuln > 0) player.invuln -= dt;
+  if (player.counterT > 0) player.counterT -= dt;
+  if (player.hitT > 0) player.hitT -= dt;
+
+  // Input movement
+  let mvx = 0, mvy = 0;
+  if (player.downT <= 0 && player.state !== 'attack'){
+    if (keys['arrowleft']) mvx -= 1;
+    if (keys['arrowright']) mvx += 1;
+    if (keys['arrowup']) mvy -= 1;
+    if (keys['arrowdown']) mvy += 1;
+  }
+  if (mvx !== 0){
+    player.facing = mvx > 0 ? 1 : -1;
+    player.x = clamp(player.x + mvx*player.speed*dt*60, 30, W-30);
+  }
+  if (mvy !== 0){
+    player.y = clamp(player.y + mvy*player.speed*dt*60*0.6, FLOOR_TOP, FLOOR_BOT);
+  }
+  if (player.state === 'idle' && (mvx || mvy)) player.animT += dt;
+
+  // Jump physics
+  if (!player.onGround){
+    player.z += player.zVel;
+    player.zVel -= 0.5;
+    if (player.z <= 0){
+      player.z = 0; player.zVel = 0; player.onGround = true;
+      if (player.state === 'jump') player.state = 'idle';
+    }
+  }
+
+  // Attack resolve
+  if (player.state === 'attack'){
+    player.attackT += dt;
+    if (!player.attackHit && player.attackT >= 0.12){
+      player.attackHit = true;
+      const reach = player.reach;
+      const tx = player.x + player.facing*reach;
+      for (const e of G.enemies){
+        if (!e.alive) continue;
+        if (Math.abs(e.x - tx) < 38 && Math.abs(e.y - player.y) < 42){
+          const base = player.attackType === 'punch' ? 10 : 14;
+          damageEnemy(e, base*player.dmg);
+        }
+      }
+      for (const p of G.pickups){
+        if (p.opened) continue;
+        if (Math.abs(p.x - tx) < 44 && Math.abs(p.y - player.y) < 44){
+          openCrate(p);
+        }
+      }
+    }
+    if (player.attackT >= 0.34){
+      player.state = 'idle';
+      player.attackType = null;
+    }
+  }
+
+  // Downed timer
+  if (player.downT > 0){
+    player.downT -= dt;
+    if (player.downT <= 0) player.state = 'idle';
+  }
+
+  // Grab
+  if (player.grabTarget){
+    player.grabT -= dt;
+    if (player.grabT <= 0) player.grabTarget = null;
+  }
+
+  // Enemies
+  for (const e of G.enemies){
+    if (e.defeated) continue;
+    if (e.hitT > 0) e.hitT -= dt;
+    if (e.stunned > 0) e.stunned -= dt;
+
+    if (e.downed && e.downT > 0){
+      e.downT -= dt;
+      if (e.downT <= 0 && !e.defeated && !e.isBoss){
+        resolveDownedToKO(e);
+      }
+      continue;
+    }
+    if (!e.alive) continue;
+
+    // simple AI
+    e.brainT -= dt;
+    const dx = player.x - e.x, dy = player.y - e.y;
+    const d = Math.hypot(dx, dy*1.6);
+    if (d > 58){
+      const sp = e.speed * (e.isBoss ? 1.1 : 1);
+      e.x += Math.sign(dx) * sp * dt * 60 * 0.6;
+      if (Math.abs(dy) > 8) e.y += Math.sign(dy) * sp * dt * 60 * 0.4;
+      e.facing = dx > 0 ? 1 : -1;
+    } else if (e.stunned <= 0){
+      e.attackT += dt;
+      if (e.attackT > 0.9){
+        e.attackT = 0;
+        damagePlayer(e.dmg);
+      }
+    }
+    // clamp
+    e.x = clamp(e.x, 20, W-20);
+    e.y = clamp(e.y, FLOOR_TOP, FLOOR_BOT);
+  }
+
+  // pickups glow decay
+  for (const p of G.pickups){
+    if (p.glow > 0) p.glow -= dt;
+    if (p.opened) p.t += dt;
+  }
+
+  // particles
+  for (const p of G.particles){ p.t += dt; p.x += p.vx; p.y += p.vy; p.vy += 0.15; }
+  G.particles = G.particles.filter(p => p.t < p.life);
+
+  // floats
+  for (const f of G.floats){ f.t += dt; f.y -= 26*dt; }
+  G.floats = G.floats.filter(f => f.t < f.life);
+
+  // investigation patrol timer
+  if (G.investigation && !G.patrolSpawned){
+    G.patrolT += dt;
+    if (G.patrolT > 18){
+      G.patrolSpawned = true;
+      spawnPatrol();
+    }
+  }
+
+  // phase auto-update (safety)
+  updatePhase();
+
+  if (G.shake > 0) G.shake -= dt;
+  G.bgScroll += dt * 30;
+
+  updateHUD();
+}
+
+// ---------- draw ----------
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // background bands
+  const scroll = G.bgScroll;
+  ctx.fillStyle = '#0c0c14'; ctx.fillRect(0,0,W,H);
+  // sky / distant buildings
+  for (let i=0;i<14;i++){
+    const bx = ((i*90 - scroll*0.2) % (W+120)) - 60;
+    const bh = 120 + ((i*37)%90);
+    ctx.fillStyle = i%2 ? '#151525' : '#12121e';
+    ctx.fillRect(bx, FLOOR_TOP - bh, 70, bh);
+    ctx.fillStyle = '#1e1e30';
+    for (let wy=0; wy<bh-16; wy+=18){
+      for (let wx=8; wx<60; wx+=16){
+        if ((i*7+wx+wy)%3===0){
+          ctx.fillStyle = '#ffcc4d33';
+          ctx.fillRect(bx+wx, FLOOR_TOP-bh+wy+8, 6, 8);
+        }
+      }
+    }
+  }
+  // floor
+  ctx.fillStyle = '#181820';
+  ctx.fillRect(0, FLOOR_TOP, W, H-FLOOR_TOP);
+  // floor tiles
+  ctx.strokeStyle = '#22222e'; ctx.lineWidth = 2;
+  for (let x=-(scroll%80); x<W; x+=80){
+    ctx.beginPath(); ctx.moveTo(x, FLOOR_TOP); ctx.lineTo(x-40, H); ctx.stroke();
+  }
+  // floor line
+  ctx.strokeStyle = '#2a2a3a'; ctx.beginPath();
+  ctx.moveTo(0, FLOOR_TOP); ctx.lineTo(W, FLOOR_TOP); ctx.stroke();
+
+  // exit zone (investigation)
+  if (G.investigation){
+    const z = G.exitZone;
+    ctx.fillStyle = G.exitOpen ? 'rgba(92,255,143,.18)' : 'rgba(138,138,160,.12)';
+    ctx.fillRect(z.x, z.y - 40, z.w, z.h);
+    ctx.strokeStyle = G.exitOpen ? '#5cff8f' : '#55556a';
+    ctx.setLineDash([6,4]);
+    ctx.strokeRect(z.x, z.y - 40, z.w, z.h);
+    ctx.setLineDash([]);
+    ctx.fillStyle = G.exitOpen ? '#5cff8f' : '#8a8aa0';
+    ctx.font = 'bold 12px "Courier New",monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(G.exitOpen ? 'EXIT [E]' : 'LOCKED', z.x + z.w/2, z.y + z.h/2);
+    ctx.textAlign = 'left';
+  }
+
+  // pickups (crates)
+  for (const p of G.pickups){
+    if (p.opened){
+      // debris
+      ctx.fillStyle = '#2a2a3a';
+      ctx.fillRect(p.x-18, p.y-6, 36, 6);
+      continue;
+    }
+    const g = p.glow > 0 ? 0.5 + 0.5*Math.sin(G.t*10) : 0;
+    ctx.fillStyle = '#3a3a52';
+    ctx.fillRect(p.x-14, p.y-26, 28, 26);
+    ctx.fillStyle = '#4a4a62';
+    ctx.fillRect(p.x-14, p.y-26, 28, 5);
+    ctx.fillStyle = '#5cff8f';
+    ctx.font = 'bold 10px "Courier New",monospace';
+    ctx.fillText('E', p.x-4, p.y-10);
+    if (g > 0){
+      ctx.strokeStyle = `rgba(77,201,255,${g})`;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(p.x-18, p.y-30, 36, 34);
+    }
+  }
+
+  // enemies (draw in depth order)
+  const sorted = [...G.enemies].sort((a,b)=>a.y-b.y);
+  for (const e of sorted){
+    if (e.defeated && e.defeatKind === 'ko' && e.downT <= 0 && !e.isBoss) continue;
+    drawEnemy(e);
+  }
+
+  // player
+  drawPlayer();
+
+  // particles
+  for (const p of G.particles){
+    const a = 1 - p.t/p.life;
+    ctx.globalAlpha = a;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x-2, p.y-2, 4, 4);
+  }
+  ctx.globalAlpha = 1;
+
+  // floats
+  ctx.font = 'bold 13px "Courier New",monospace';
+  ctx.textAlign = 'center';
+  for (const f of G.floats){
+    const a = 1 - f.t/f.life;
+    ctx.globalAlpha = a;
+    ctx.fillStyle = f.color;
+    ctx.fillText(f.text, f.x, f.y);
+  }
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'left';
+
+  // objective banner
+  if (G.mode === 'round' && G.objective){
+    ctx.fillStyle = 'rgba(10,10,18,.75)';
+    ctx.fillRect(10, 10, 320, 44);
+    ctx.strokeStyle = '#3a3a52';
+    ctx.strokeRect(10, 10, 320, 44);
+    ctx.fillStyle = '#ffcc4d';
+    ctx.font = 'bold 11px "Courier New",monospace';
+    ctx.fillText('OBJECTIVE', 20, 26);
+    ctx.fillStyle = '#e8e8f0';
+    ctx.font = '12px "Courier New",monospace';
+    ctx.fillText(G.objective.text, 20, 42);
+    if (G.objective.kind === 'evidence'){
+      ctx.fillStyle = '#4dc9ff';
+      ctx.fillText(`EVIDENCE ${G.evidenceFound}/${G.evidenceNeeded}`, 220, 42);
+    }
+  }
+
+  // phase label
+  if (G.mode === 'round'){
+    ctx.fillStyle = 'rgba(10,10,18,.75)';
+    ctx.fillRect(W-170, 10, 160, 26);
+    ctx.fillStyle = '#8a8aa0';
+    ctx.font = 'bold 11px "Courier New",monospace';
+    ctx.fillText('PHASE: ' + G.phase.toUpperCase(), W-160, 27);
+  }
+
+  // paused
+  if (G.paused && G.mode === 'round'){
+    ctx.fillStyle = 'rgba(0,0,0,.6)';
+    ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = '#ffcc4d';
+    ctx.font = 'bold 28px "Courier New",monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('PAUSED', W/2, H/2);
+    ctx.textAlign = 'left';
+  }
+}
+
+function drawPlayer(){
+  const c = CHARS[G.char] || {color:'#4dc9ff'};
+  const p = player;
+  const bob = p.state === 'idle' ? Math.sin(G.t*4)*1.5 : 0;
+  const y = p.y - p.z + bob;
+  // shadow
+  ctx.fillStyle = 'rgba(0,0,0,.35)';
+  ctx.beginPath();
+  ctx.ellipse(p.x, p.y+4, 18, 6, 0, 0, Math.PI*2);
+  ctx.fill();
+  // body
+  ctx.fillStyle = p.hitT > 0 ? '#ffffff' : c.color;
+  ctx.fillRect(p.x-11, y-50, 22, 40);
+  // head
+  ctx.fillStyle = '#f0d0b0';
+  ctx.fillRect(p.x-8, y-64, 16, 14);
+  // legs
+  ctx.fillStyle = '#22223a';
+  ctx.fillRect(p.x-10, y-10, 8, 14);
+  ctx.fillRect(p.x+2, y-10, 8, 14);
+  // arm indicator for attack
+  if (p.state === 'attack'){
+    ctx.fillStyle = '#ffcc4d';
+    const ax = p.x + p.facing*28;
+    ctx.fillRect(ax-4, y-38, 10, 6);
+  }
+  // downed overlay
+  if (p.downT > 0){
+    ctx.fillStyle = 'rgba(255,77,90,.4)';
+    ctx.fillRect(p.x-14, y-64, 28, 68);
+  }
+  // name tag
+  ctx.fillStyle = '#8a8aa0';
+  ctx.font = '9px "Courier New",monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('YOU', p.x, y-70);
+  ctx.textAlign = 'left';
+}
+
+function drawEnemy(e){
+  const y = e.y;
+  const isBoss = e.isBoss;
+  // shadow
+  ctx.fillStyle = 'rgba(0,0,0,.35)';
+  ctx.beginPath();
+  ctx.ellipse(e.x, e.y+4, isBoss?22:14, isBoss?8:5, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  let bodyColor = '#6a3a4a';
+  if (e.wave === 'patrol') bodyColor = '#4a3a6a';
+  if (isBoss) bodyColor = '#8a2a3a';
+  if (e.disabled) bodyColor = '#3a5a3a';
+  if (e.downed) bodyColor = '#5a3a5a';
+  if (e.hitT > 0) bodyColor = '#ffffff';
+  if (e.stunned > 0) bodyColor = '#6a6a2a';
+
+  const w = isBoss ? 34 : 20;
+  const h = isBoss ? 66 : 48;
+  if (e.downed || (e.defeated && e.downT > 0)){
+    // lying down
+    ctx.fillStyle = bodyColor;
+    ctx.fillRect(e.x - h*0.5, y - 14, h, w*0.7);
+  } else {
+    ctx.fillStyle = bodyColor;
+    ctx.fillRect(e.x - w/2, y - h, w, h - 16);
+    // head
+    ctx.fillStyle = '#d0a890';
+    ctx.fillRect(e.x - w/2 + 3, y - h - 10, w - 6, 12);
+    // legs
+    ctx.fillStyle = '#1a1a2a';
+    ctx.fillRect(e.x - w/2, y - 14, w*0.4, 14);
+    ctx.fillRect(e.x + w*0.1, y - 14, w*0.4, 14);
+  }
+
+  // weapon indicator
+  if (e.hasWeapon && e.alive){
+    ctx.fillStyle = '#8888a0';
+    ctx.fillRect(e.x + (e.facing>0?10:-18), y-30, 8, 3);
+  }
+  // hp bar
+  if (!e.defeated || e.downed){
+    const bw = isBoss ? 60 : 34;
+    const bx = e.x - bw/2, by = y - h - (isBoss?22:16);
+    ctx.fillStyle = '#2a2a3a';
+    ctx.fillRect(bx, by, bw, 5);
+    ctx.fillStyle = e.downed ? '#ffcc4d' : '#ff4d5a';
+    ctx.fillRect(bx, by, bw * Math.max(0, e.hp/e.maxHp), 5);
+    if (isBoss && e.bossName){
+      ctx.fillStyle = '#ffcc4d';
+      ctx.font = 'bold 10px "Courier New",monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(e.bossName, e.x, by - 4);
+      ctx.textAlign = 'left';
+    }
+  }
+  // downed prompt
+  if (e.downed && !e.defeated && !e.disabled){
+    ctx.fillStyle = '#5cff8f';
+    ctx.font = 'bold 10px "Courier New",monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('Z = DISABLE', e.x, y - h - 20);
+    ctx.textAlign = 'left';
+  }
+  if (e.disabled){
+    ctx.fillStyle = '#3a5a3a';
+    ctx.font = 'bold 10px "Courier New",monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('DISABLED', e.x, y - h - 14);
+    ctx.textAlign = 'left';
+  }
+}
+
+// ---------- main loop ----------
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// ---------- boot ----------
+updateHUD();
+titleScreen();
+requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
