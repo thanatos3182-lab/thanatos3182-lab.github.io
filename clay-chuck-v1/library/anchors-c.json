@@ -1,0 +1,933 @@
+{
+ "character": "Chuck",
+ "batch": "chuck-proof-v1/batch-c",
+ "canvas": [
+  480,
+  640
+ ],
+ "feet_baseline_y": 612,
+ "figure_height_target": 560,
+ "alpha": "binary, zero semi-transparent pixels",
+ "registration": "common per-sheet scale (standing ref -> 560px), bbox bottom at y612, centered x240; width capped 456 / height capped 600 where noted",
+ "anchor_method": "grid overlay + pupil/beak colour detection, hand-corrected on overlay; feet = orange-feet centroid in bottom band, baseline y612",
+ "poses": {
+  "k01-stance": {
+   "head": [
+    240,
+    112
+   ],
+   "beak": [
+    255,
+    145
+   ],
+   "eyes": [
+    [
+     230,
+     113
+    ],
+    [
+     262,
+     112
+    ]
+   ],
+   "feet": [
+    248,
+    574
+   ],
+   "feet_bbox": [
+    73,
+    542,
+    405,
+    611
+   ],
+   "bbox": [
+    72,
+    56,
+    408,
+    612
+   ],
+   "scale": 1.037,
+   "capped": null,
+   "out_size": [
+    336,
+    556
+   ],
+   "sheet": "sheet-kungfu.webp"
+  },
+  "k02-high-kick-R": {
+   "head": [
+    95,
+    122
+   ],
+   "beak": [
+    108,
+    153
+   ],
+   "eyes": [
+    [
+     79,
+     125
+    ],
+    [
+     112,
+     122
+    ]
+   ],
+   "feet": [
+    192,
+    577
+   ],
+   "feet_bbox": [
+    139,
+    542,
+    228,
+    611
+   ],
+   "bbox": [
+    35,
+    69,
+    445,
+    612
+   ],
+   "scale": 1.037,
+   "capped": null,
+   "out_size": [
+    410,
+    543
+   ],
+   "sheet": "sheet-kungfu.webp"
+  },
+  "k03-high-kick-L": {
+   "head": [
+    375,
+    118
+   ],
+   "beak": [
+    370,
+    152
+   ],
+   "eyes": [
+    [
+     352,
+     117
+    ],
+    [
+     399,
+     121
+    ]
+   ],
+   "feet": [
+    280,
+    576
+   ],
+   "feet_bbox": [
+    242,
+    542,
+    333,
+    610
+   ],
+   "bbox": [
+    35,
+    65,
+    445,
+    612
+   ],
+   "scale": 1.037,
+   "capped": null,
+   "out_size": [
+    410,
+    547
+   ],
+   "sheet": "sheet-kungfu.webp"
+  },
+  "k04-low-sweep": {
+   "head": [
+    152,
+    218
+   ],
+   "beak": [
+    160,
+    256
+   ],
+   "eyes": [
+    [
+     135,
+     220
+    ],
+    [
+     172,
+     218
+    ]
+   ],
+   "feet": [
+    255,
+    573
+   ],
+   "feet_bbox": [
+    36,
+    542,
+    442,
+    610
+   ],
+   "bbox": [
+    35,
+    154,
+    445,
+    612
+   ],
+   "scale": 1.037,
+   "capped": null,
+   "out_size": [
+    410,
+    458
+   ],
+   "sheet": "sheet-kungfu.webp"
+  },
+  "k05-wing-block": {
+   "head": [
+    237,
+    104
+   ],
+   "beak": [
+    236,
+    135
+   ],
+   "eyes": [
+    [
+     213,
+     104
+    ],
+    [
+     261,
+     104
+    ]
+   ],
+   "feet": [
+    239,
+    577
+   ],
+   "feet_bbox": [
+    132,
+    542,
+    341,
+    610
+   ],
+   "bbox": [
+    132,
+    52,
+    347,
+    612
+   ],
+   "scale": 1.037,
+   "capped": null,
+   "out_size": [
+    215,
+    560
+   ],
+   "sheet": "sheet-kungfu.webp"
+  },
+  "k06-wing-chop": {
+   "head": [
+    245,
+    138
+   ],
+   "beak": [
+    228,
+    166
+   ],
+   "eyes": [
+    [
+     228,
+     136
+    ],
+    [
+     264,
+     149
+    ]
+   ],
+   "feet": [
+    191,
+    578
+   ],
+   "feet_bbox": [
+    24,
+    542,
+    355,
+    610
+   ],
+   "bbox": [
+    24,
+    53,
+    457,
+    612
+   ],
+   "scale": 1.037,
+   "capped": null,
+   "out_size": [
+    433,
+    559
+   ],
+   "sheet": "sheet-kungfu.webp"
+  },
+  "k07-jump-kick": {
+   "head": [
+    268,
+    170
+   ],
+   "beak": [
+    257,
+    194
+   ],
+   "eyes": [
+    [
+     252,
+     170
+    ],
+    [
+     284,
+     172
+    ]
+   ],
+   "feet": [
+    209,
+    566
+   ],
+   "feet_bbox": [
+    133,
+    542,
+    300,
+    610
+   ],
+   "bbox": [
+    12,
+    125,
+    468,
+    612
+   ],
+   "scale": 1.0156,
+   "capped": "width456",
+   "out_size": [
+    456,
+    487
+   ],
+   "sheet": "sheet-kungfu.webp"
+  },
+  "k08-bow-stance": {
+   "head": [
+    295,
+    150
+   ],
+   "beak": [
+    303,
+    185
+   ],
+   "eyes": [
+    [
+     279,
+     152
+    ],
+    [
+     312,
+     150
+    ]
+   ],
+   "feet": [
+    243,
+    575
+   ],
+   "feet_bbox": [
+    25,
+    542,
+    452,
+    610
+   ],
+   "bbox": [
+    24,
+    98,
+    455,
+    612
+   ],
+   "scale": 1.037,
+   "capped": null,
+   "out_size": [
+    431,
+    514
+   ],
+   "sheet": "sheet-kungfu.webp"
+  },
+  "d01-disco-point-wing": {
+   "head": [
+    192,
+    102
+   ],
+   "beak": [
+    209,
+    127
+   ],
+   "eyes": [
+    [
+     168,
+     109
+    ],
+    [
+     216,
+     92
+    ]
+   ],
+   "feet": [
+    293,
+    576
+   ],
+   "feet_bbox": [
+    233,
+    542,
+    326,
+    610
+   ],
+   "bbox": [
+    34,
+    13,
+    446,
+    612
+   ],
+   "scale": 1.0874,
+   "capped": null,
+   "out_size": [
+    412,
+    599
+   ],
+   "sheet": "sheet-dance.webp"
+  },
+  "d02-hip-shake-L": {
+   "head": [
+    140,
+    116
+   ],
+   "beak": [
+    153,
+    145
+   ],
+   "eyes": [
+    [
+     115,
+     124
+    ],
+    [
+     164,
+     106
+    ]
+   ],
+   "feet": [
+    253,
+    574
+   ],
+   "feet_bbox": [
+    136,
+    542,
+    360,
+    610
+   ],
+   "bbox": [
+    52,
+    57,
+    428,
+    612
+   ],
+   "scale": 1.0874,
+   "capped": null,
+   "out_size": [
+    376,
+    555
+   ],
+   "sheet": "sheet-dance.webp"
+  },
+  "d03-hip-shake-R": {
+   "head": [
+    287,
+    108
+   ],
+   "beak": [
+    282,
+    141
+   ],
+   "eyes": [
+    [
+     262,
+     104
+    ],
+    [
+     312,
+     114
+    ]
+   ],
+   "feet": [
+    182,
+    577
+   ],
+   "feet_bbox": [
+    59,
+    542,
+    300,
+    610
+   ],
+   "bbox": [
+    48,
+    52,
+    431,
+    612
+   ],
+   "scale": 1.0448,
+   "capped": null,
+   "out_size": [
+    383,
+    560
+   ],
+   "sheet": "sheet-regen.webp"
+  },
+  "d04-spin": {
+   "head": [
+    228,
+    122
+   ],
+   "beak": [
+    272,
+    134
+   ],
+   "eyes": [
+    [
+     262,
+     112
+    ]
+   ],
+   "feet": [
+    231,
+    573
+   ],
+   "feet_bbox": [
+    187,
+    542,
+    404,
+    610
+   ],
+   "bbox": [
+    18,
+    55,
+    463,
+    612
+   ],
+   "scale": 1.0448,
+   "capped": null,
+   "out_size": [
+    445,
+    557
+   ],
+   "sheet": "sheet-regen.webp"
+  },
+  "d05-toe-stand": {
+   "head": [
+    255,
+    92
+   ],
+   "beak": [
+    271,
+    114
+   ],
+   "eyes": [
+    [
+     238,
+     90
+    ],
+    [
+     272,
+     90
+    ]
+   ],
+   "feet": [
+    250,
+    569
+   ],
+   "feet_bbox": [
+    209,
+    542,
+    294,
+    610
+   ],
+   "bbox": [
+    114,
+    12,
+    367,
+    612
+   ],
+   "scale": 1.0327,
+   "capped": "height600",
+   "out_size": [
+    253,
+    600
+   ],
+   "sheet": "sheet-dance.webp"
+  },
+  "d06-moonwalk-glide": {
+   "head": [
+    365,
+    122
+   ],
+   "beak": [
+    396,
+    155
+   ],
+   "eyes": [
+    [
+     377,
+     114
+    ]
+   ],
+   "feet": [
+    263,
+    576
+   ],
+   "feet_bbox": [
+    73,
+    542,
+    346,
+    610
+   ],
+   "bbox": [
+    73,
+    52,
+    407,
+    612
+   ],
+   "scale": 1.0448,
+   "capped": null,
+   "out_size": [
+    334,
+    560
+   ],
+   "sheet": "sheet-regen.webp"
+  },
+  "d07-wing-flap-groove": {
+   "head": [
+    272,
+    148
+   ],
+   "beak": [
+    268,
+    184
+   ],
+   "eyes": [
+    [
+     263,
+     151
+    ],
+    [
+     292,
+     150
+    ]
+   ],
+   "feet": [
+    231,
+    575
+   ],
+   "feet_bbox": [
+    110,
+    542,
+    350,
+    611
+   ],
+   "bbox": [
+    12,
+    100,
+    468,
+    612
+   ],
+   "scale": 1.0507,
+   "capped": "width456",
+   "out_size": [
+    456,
+    512
+   ],
+   "sheet": "sheet-dance.webp"
+  },
+  "d08-finale-pose": {
+   "head": [
+    230,
+    134
+   ],
+   "beak": [
+    207,
+    153
+   ],
+   "eyes": [
+    [
+     215,
+     133
+    ],
+    [
+     248,
+     132
+    ]
+   ],
+   "feet": [
+    194,
+    571
+   ],
+   "feet_bbox": [
+    42,
+    542,
+    372,
+    611
+   ],
+   "bbox": [
+    14,
+    88,
+    465,
+    612
+   ],
+   "scale": 1.0874,
+   "capped": null,
+   "out_size": [
+    451,
+    524
+   ],
+   "sheet": "sheet-dance.webp"
+  },
+  "s01-sit-chair": {
+   "head": [
+    238,
+    104
+   ],
+   "beak": [
+    236,
+    136
+   ],
+   "eyes": [
+    [
+     214,
+     105
+    ],
+    [
+     262,
+     104
+    ]
+   ],
+   "feet": [
+    264,
+    563
+   ],
+   "feet_bbox": [
+    142,
+    542,
+    338,
+    610
+   ],
+   "bbox": [
+    127,
+    52,
+    353,
+    612
+   ],
+   "scale": 0.9705,
+   "capped": null,
+   "out_size": [
+    226,
+    560
+   ],
+   "sheet": "sheet-action.webp"
+  },
+  "s02-crouch": {
+   "head": [
+    218,
+    214
+   ],
+   "beak": [
+    193,
+    234
+   ],
+   "eyes": [
+    [
+     202,
+     215
+    ],
+    [
+     233,
+     214
+    ]
+   ],
+   "feet": [
+    234,
+    573
+   ],
+   "feet_bbox": [
+    83,
+    542,
+    359,
+    611
+   ],
+   "bbox": [
+    72,
+    170,
+    407,
+    612
+   ],
+   "scale": 0.9705,
+   "capped": null,
+   "out_size": [
+    335,
+    442
+   ],
+   "sheet": "sheet-action.webp"
+  },
+  "s03-faceplant": {
+   "head": [
+    78,
+    548
+   ],
+   "beak": null,
+   "eyes": [],
+   "feet": [
+    162,
+    578
+   ],
+   "feet_bbox": [
+    65,
+    542,
+    279,
+    611
+   ],
+   "bbox": [
+    12,
+    347,
+    468,
+    612
+   ],
+   "scale": 0.9287,
+   "capped": "width456",
+   "out_size": [
+    456,
+    265
+   ],
+   "sheet": "sheet-action.webp"
+  },
+  "s04-getting-up": {
+   "head": [
+    332,
+    236
+   ],
+   "beak": [
+    322,
+    269
+   ],
+   "eyes": [
+    [
+     303,
+     222
+    ],
+    [
+     361,
+     255
+    ]
+   ],
+   "feet": [
+    230,
+    568
+   ],
+   "feet_bbox": [
+    48,
+    542,
+    358,
+    611
+   ],
+   "bbox": [
+    48,
+    164,
+    431,
+    612
+   ],
+   "scale": 0.9705,
+   "capped": null,
+   "out_size": [
+    383,
+    448
+   ],
+   "sheet": "sheet-action.webp"
+  },
+  "s05-run-a": {
+   "head": [
+    425,
+    232
+   ],
+   "beak": [
+    445,
+    268
+   ],
+   "eyes": [
+    [
+     440,
+     227
+    ]
+   ],
+   "feet": [
+    315,
+    562
+   ],
+   "feet_bbox": [
+    12,
+    542,
+    439,
+    610
+   ],
+   "bbox": [
+    12,
+    157,
+    468,
+    612
+   ],
+   "scale": 0.954,
+   "capped": "width456",
+   "out_size": [
+    456,
+    455
+   ],
+   "sheet": "sheet-action.webp"
+  },
+  "s06-run-b": {
+   "head": [
+    378,
+    152
+   ],
+   "beak": [
+    402,
+    188
+   ],
+   "eyes": [
+    [
+     391,
+     145
+    ]
+   ],
+   "feet": [
+    207,
+    564
+   ],
+   "feet_bbox": [
+    62,
+    542,
+    339,
+    610
+   ],
+   "bbox": [
+    61,
+    88,
+    419,
+    612
+   ],
+   "scale": 1.0448,
+   "capped": null,
+   "out_size": [
+    358,
+    524
+   ],
+   "sheet": "sheet-regen.webp"
+  }
+ }
+}

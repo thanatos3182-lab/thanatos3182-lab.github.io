@@ -1,0 +1,4504 @@
+{
+ "library": "chuck",
+ "version": "1.0.0-proof",
+ "version_pin": "chuck-v1.0.0-proof",
+ "canvas": [
+  480,
+  640
+ ],
+ "feet_baseline_y": 612,
+ "figure_height_px": 560,
+ "alpha": "binary",
+ "canonical": "slate pigeon head, orange beak, iridescent neck, yellow CHAMP headband, yellow sleeveless tracksuit black stripes, exactly two grey wings direct from torso, no arms/hands, grey tail, yellow feet",
+ "source": "approved turnaround v2 sleeveless wings direct",
+ "poses": {
+  "turn-01-front": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/turn-01-front.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     132,
+     52,
+     348,
+     612
+    ],
+    "height": 560,
+    "width": 216,
+    "source": "turnaround-v2 registered copy (as-is)",
+    "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+    "anchors": {
+     "beak_mouth": [
+      238,
+      132
+     ],
+     "eye_screen_left": [
+      208,
+      105
+     ],
+     "eye_screen_right": [
+      265,
+      105
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      237,
+      105
+     ],
+     "head_top_y": 52,
+     "feet": [
+      {
+       "x": 173,
+       "y": 609,
+       "x_range": [
+        142,
+        219
+       ],
+       "lowest_y": 609
+      },
+      {
+       "x": 302,
+       "y": 610,
+       "x_range": [
+        261,
+        335
+       ],
+       "lowest_y": 610
+      }
+     ]
+    },
+    "identity": "PASS",
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 71743,
+     "semi_alpha_px": 0,
+     "yellow_pct": 52.83,
+     "magenta_fringe_px": 0
+    },
+    "notes": []
+   }
+  },
+  "turn-02-three-quarter-front-l": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/turn-02-three-quarter-front-l.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     138,
+     52,
+     342,
+     612
+    ],
+    "height": 560,
+    "width": 204,
+    "source": "turnaround-v2 registered copy (as-is)",
+    "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+    "anchors": {
+     "beak_mouth": [
+      212,
+      135
+     ],
+     "eye_screen_left": [
+      200,
+      110
+     ],
+     "eye_screen_right": [
+      245,
+      105
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      228,
+      108
+     ],
+     "head_top_y": 52,
+     "feet": [
+      {
+       "x": 269,
+       "y": 610,
+       "x_range": [
+        141,
+        303
+       ],
+       "lowest_y": 610
+      }
+     ]
+    },
+    "identity": "PASS",
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 70767,
+     "semi_alpha_px": 0,
+     "yellow_pct": 48.29,
+     "magenta_fringe_px": 0
+    },
+    "notes": []
+   }
+  },
+  "turn-03-side-l": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/turn-03-side-l.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     144,
+     52,
+     335,
+     612
+    ],
+    "height": 560,
+    "width": 191,
+    "source": "turnaround-v2 registered copy (as-is)",
+    "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+    "anchors": {
+     "beak_mouth": [
+      160,
+      130
+     ],
+     "eye_screen_left": [
+      185,
+      102
+     ],
+     "eye_screen_right": null,
+     "eye_note": "profile/back: single or no visible eye",
+     "head_centre": [
+      215,
+      105
+     ],
+     "head_top_y": 52,
+     "feet": [
+      {
+       "x": 203,
+       "y": 610,
+       "x_range": [
+        160,
+        258
+       ],
+       "lowest_y": 610
+      }
+     ]
+    },
+    "identity": "PASS",
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 56368,
+     "semi_alpha_px": 0,
+     "yellow_pct": 37.57,
+     "magenta_fringe_px": 0
+    },
+    "notes": [
+     "profile: far wing occluded, near wing folded large over torso side (true depth)"
+    ]
+   }
+  },
+  "turn-04-three-quarter-back-l": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/turn-04-three-quarter-back-l.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     136,
+     52,
+     344,
+     612
+    ],
+    "height": 560,
+    "width": 208,
+    "source": "turnaround-v2 registered copy (as-is)",
+    "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+    "anchors": {
+     "beak_mouth": null,
+     "eye_screen_left": null,
+     "eye_screen_right": null,
+     "eye_note": "profile/back: single or no visible eye",
+     "head_centre": [
+      240,
+      108
+     ],
+     "head_top_y": 52,
+     "feet": [
+      {
+       "x": 200,
+       "y": 610,
+       "x_range": [
+        137,
+        222
+       ],
+       "lowest_y": 610
+      },
+      {
+       "x": 286,
+       "y": 605,
+       "x_range": [
+        253,
+        314
+       ],
+       "lowest_y": 605
+      }
+     ]
+    },
+    "identity": "PASS",
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 72722,
+     "semi_alpha_px": 0,
+     "yellow_pct": 47.33,
+     "magenta_fringe_px": 0
+    },
+    "notes": [
+     "beak sliver only at edge; beak/eye anchors null (back view)"
+    ]
+   }
+  },
+  "turn-05-back": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/turn-05-back.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     132,
+     52,
+     348,
+     612
+    ],
+    "height": 560,
+    "width": 216,
+    "source": "turnaround-v2 registered copy (as-is)",
+    "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+    "anchors": {
+     "beak_mouth": null,
+     "eye_screen_left": null,
+     "eye_screen_right": null,
+     "eye_note": "profile/back: single or no visible eye",
+     "head_centre": [
+      240,
+      108
+     ],
+     "head_top_y": 52,
+     "feet": [
+      {
+       "x": 194,
+       "y": 610,
+       "x_range": [
+        149,
+        218
+       ],
+       "lowest_y": 610
+      },
+      {
+       "x": 284,
+       "y": 610,
+       "x_range": [
+        259,
+        325
+       ],
+       "lowest_y": 610
+      }
+     ]
+    },
+    "identity": "PASS",
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 74219,
+     "semi_alpha_px": 0,
+     "yellow_pct": 47.6,
+     "magenta_fringe_px": 0
+    },
+    "notes": [
+     "true back; beak/eye anchors null; neck iridescence muted grey-blue from behind (natural)"
+    ]
+   }
+  },
+  "turn-06-three-quarter-back-r": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/turn-06-three-quarter-back-r.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     144,
+     52,
+     336,
+     612
+    ],
+    "height": 560,
+    "width": 192,
+    "source": "turnaround-v2 registered copy (as-is)",
+    "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+    "anchors": {
+     "beak_mouth": null,
+     "eye_screen_left": null,
+     "eye_screen_right": null,
+     "eye_note": "profile/back: single or no visible eye",
+     "head_centre": [
+      245,
+      108
+     ],
+     "head_top_y": 52,
+     "feet": [
+      {
+       "x": 275,
+       "y": 611,
+       "x_range": [
+        182,
+        331
+       ],
+       "lowest_y": 611
+      }
+     ]
+    },
+    "identity": "PASS",
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 69492,
+     "semi_alpha_px": 0,
+     "yellow_pct": 41.22,
+     "magenta_fringe_px": 0
+    },
+    "notes": [
+     "eye/beak sliver at edge only; anchors null (back view)"
+    ]
+   }
+  },
+  "turn-07-side-r": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/turn-07-side-r.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     154,
+     52,
+     327,
+     612
+    ],
+    "height": 560,
+    "width": 173,
+    "source": "turnaround-v2 registered copy (as-is)",
+    "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+    "anchors": {
+     "beak_mouth": [
+      295,
+      130
+     ],
+     "eye_screen_left": [
+      272,
+      105
+     ],
+     "eye_screen_right": null,
+     "eye_note": "profile/back: single or no visible eye",
+     "head_centre": [
+      238,
+      105
+     ],
+     "head_top_y": 52,
+     "feet": [
+      {
+       "x": 279,
+       "y": 611,
+       "x_range": [
+        219,
+        313
+       ],
+       "lowest_y": 611
+      }
+     ]
+    },
+    "identity": "PASS",
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 53217,
+     "semi_alpha_px": 0,
+     "yellow_pct": 32.59,
+     "magenta_fringe_px": 0
+    },
+    "notes": [
+     "profile: far wing occluded"
+    ]
+   }
+  },
+  "turn-08-three-quarter-front-r": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/turn-08-three-quarter-front-r.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     138,
+     52,
+     342,
+     612
+    ],
+    "height": 560,
+    "width": 204,
+    "source": "turnaround-v2 registered copy (as-is)",
+    "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+    "anchors": {
+     "beak_mouth": [
+      255,
+      138
+     ],
+     "eye_screen_left": [
+      222,
+      108
+     ],
+     "eye_screen_right": [
+      272,
+      110
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      248,
+      110
+     ],
+     "head_top_y": 52,
+     "feet": [
+      {
+       "x": 200,
+       "y": 611,
+       "x_range": [
+        168,
+        235
+       ],
+       "lowest_y": 611
+      },
+      {
+       "x": 307,
+       "y": 602,
+       "x_range": [
+        256,
+        339
+       ],
+       "lowest_y": 602
+      }
+     ]
+    },
+    "identity": "PASS",
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 72022,
+     "semi_alpha_px": 0,
+     "yellow_pct": 46.68,
+     "magenta_fringe_px": 0
+    },
+    "notes": []
+   }
+  },
+  "walk-contact-L": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/walk-contact-L.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     99,
+     56,
+     402,
+     612
+    ],
+    "height": 556,
+    "width": 303,
+    "source": "sheet side media-generation-animation-pose-sheet-of-the-ex-0-89e81ba0-2360-4ae0-8e79-16edc2f22530.webp scale 1.1464",
+    "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+    "anchors": {
+     "beak_mouth": [
+      300,
+      130
+     ],
+     "eye_screen_left": [
+      272,
+      105
+     ],
+     "eye_screen_right": null,
+     "eye_note": "profile/back: single or no visible eye",
+     "head_centre": [
+      242,
+      105
+     ],
+     "head_top_y": 56,
+     "feet": [
+      {
+       "x": 163,
+       "y": 608,
+       "x_range": [
+        118,
+        177
+       ],
+       "lowest_y": 608
+      },
+      {
+       "x": 327,
+       "y": 611,
+       "x_range": [
+        321,
+        382
+       ],
+       "lowest_y": 611
+      }
+     ]
+    },
+    "identity": "PASS",
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 65909,
+     "semi_alpha_px": 0,
+     "yellow_pct": 40.38,
+     "magenta_fringe_px": 34
+    },
+    "notes": [
+     "wide stride, near(left) foot forward flat, far foot trailing toe"
+    ]
+   }
+  },
+  "walk-down-L": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/walk-down-L.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     137,
+     54,
+     322,
+     612
+    ],
+    "height": 558,
+    "width": 185,
+    "source": "sheet regen2 media-generation-animation-pose-sheet-of-the-ex-0-d0fc0f43-a5ce-4c74-99a7-9046196f5126.webp scale 0.7921",
+    "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+    "anchors": {
+     "beak_mouth": [
+      298,
+      128
+     ],
+     "eye_screen_left": [
+      270,
+      102
+     ],
+     "eye_screen_right": null,
+     "eye_note": "profile/back: single or no visible eye",
+     "head_centre": [
+      240,
+      102
+     ],
+     "head_top_y": 54,
+     "feet": [
+      {
+       "x": 247,
+       "y": 611,
+       "x_range": [
+        194,
+        321
+       ],
+       "lowest_y": 611
+      }
+     ]
+    },
+    "identity": "PASS",
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 56786,
+     "semi_alpha_px": 0,
+     "yellow_pct": 38.75,
+     "magenta_fringe_px": 10
+    },
+    "notes": [
+     "feet close together under body, both near-flat; trailing toe-lift subtle"
+    ]
+   }
+  },
+  "walk-passing-L": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/walk-passing-L.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     136,
+     50,
+     365,
+     612
+    ],
+    "height": 562,
+    "width": 229,
+    "source": "sheet regen2 media-generation-animation-pose-sheet-of-the-ex-0-d0fc0f43-a5ce-4c74-99a7-9046196f5126.webp scale 0.7921",
+    "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+    "anchors": {
+     "beak_mouth": [
+      302,
+      126
+     ],
+     "eye_screen_left": [
+      272,
+      100
+     ],
+     "eye_screen_right": null,
+     "eye_note": "profile/back: single or no visible eye",
+     "head_centre": [
+      242,
+      100
+     ],
+     "head_top_y": 50,
+     "feet": [
+      {
+       "x": 248,
+       "y": 611,
+       "x_range": [
+        192,
+        319
+       ],
+       "lowest_y": 611
+      }
+     ]
+    },
+    "identity": "PASS",
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1
+     ],
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 59613,
+     "semi_alpha_px": 0,
+     "yellow_pct": 39.28,
+     "magenta_fringe_px": 6
+    },
+    "notes": [
+     "standing leg flat, far foot low forward lifted; passing foot ahead of ankle, not tucked beside it"
+    ]
+   }
+  },
+  "walk-up-L": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/walk-up-L.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     92,
+     55,
+     407,
+     612
+    ],
+    "height": 557,
+    "width": 315,
+    "source": "sheet side media-generation-animation-pose-sheet-of-the-ex-0-89e81ba0-2360-4ae0-8e79-16edc2f22530.webp scale 1.1464",
+    "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+    "anchors": {
+     "beak_mouth": [
+      302,
+      130
+     ],
+     "eye_screen_left": [
+      275,
+      105
+     ],
+     "eye_screen_right": null,
+     "eye_note": "profile/back: single or no visible eye",
+     "head_centre": [
+      245,
+      105
+     ],
+     "head_top_y": 55,
+     "feet": [
+      {
+       "x": 150,
+       "y": 611,
+       "x_range": [
+        109,
+        169
+       ],
+       "lowest_y": 611
+      },
+      {
+       "x": 333,
+       "y": 608,
+       "x_range": [
+        329,
+        373
+       ],
+       "lowest_y": 608
+      }
+     ]
+    },
+    "identity": "PASS",
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1
+     ],
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 65357,
+     "semi_alpha_px": 0,
+     "yellow_pct": 40.09,
+     "magenta_fringe_px": 29
+    },
+    "notes": [
+     "wide stride, reads close to contact-L; up/contact distinction weak"
+    ]
+   }
+  },
+  "walk-contact-R": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/walk-contact-R.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     101,
+     50,
+     399,
+     612
+    ],
+    "height": 562,
+    "width": 298,
+    "source": "sheet side media-generation-animation-pose-sheet-of-the-ex-0-89e81ba0-2360-4ae0-8e79-16edc2f22530.webp scale 1.1464",
+    "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+    "anchors": {
+     "beak_mouth": [
+      295,
+      128
+     ],
+     "eye_screen_left": [
+      268,
+      102
+     ],
+     "eye_screen_right": null,
+     "eye_note": "profile/back: single or no visible eye",
+     "head_centre": [
+      238,
+      102
+     ],
+     "head_top_y": 50,
+     "feet": [
+      {
+       "x": 158,
+       "y": 611,
+       "x_range": [
+        117,
+        179
+       ],
+       "lowest_y": 611
+      },
+      {
+       "x": 322,
+       "y": 604,
+       "x_range": [
+        316,
+        368
+       ],
+       "lowest_y": 604
+      }
+     ]
+    },
+    "identity": "PASS",
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 65502,
+     "semi_alpha_px": 0,
+     "yellow_pct": 40.03,
+     "magenta_fringe_px": 34
+    },
+    "notes": [
+     "wide stride, legs swapped vs contact-L (stripe pattern confirms far leg forward)"
+    ]
+   }
+  },
+  "walk-down-R": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/walk-down-R.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     137,
+     54,
+     341,
+     612
+    ],
+    "height": 558,
+    "width": 204,
+    "source": "sheet regen2 media-generation-animation-pose-sheet-of-the-ex-0-d0fc0f43-a5ce-4c74-99a7-9046196f5126.webp scale 0.7921",
+    "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+    "anchors": {
+     "beak_mouth": [
+      298,
+      130
+     ],
+     "eye_screen_left": [
+      270,
+      105
+     ],
+     "eye_screen_right": null,
+     "eye_note": "profile/back: single or no visible eye",
+     "head_centre": [
+      240,
+      105
+     ],
+     "head_top_y": 54,
+     "feet": [
+      {
+       "x": 276,
+       "y": 611,
+       "x_range": [
+        165,
+        339
+       ],
+       "lowest_y": 611
+      }
+     ]
+    },
+    "identity": "PASS",
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 58975,
+     "semi_alpha_px": 0,
+     "yellow_pct": 37.2,
+     "magenta_fringe_px": 3
+    },
+    "notes": [
+     "feet close, trailing toe dragging behind \u2014 clearest down phase"
+    ]
+   }
+  },
+  "walk-passing-R": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/walk-passing-R.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     135,
+     50,
+     360,
+     612
+    ],
+    "height": 562,
+    "width": 225,
+    "source": "sheet regen2 media-generation-animation-pose-sheet-of-the-ex-0-d0fc0f43-a5ce-4c74-99a7-9046196f5126.webp scale 0.7921",
+    "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+    "anchors": {
+     "beak_mouth": [
+      300,
+      128
+     ],
+     "eye_screen_left": [
+      272,
+      102
+     ],
+     "eye_screen_right": null,
+     "eye_note": "profile/back: single or no visible eye",
+     "head_centre": [
+      242,
+      102
+     ],
+     "head_top_y": 50,
+     "feet": [
+      {
+       "x": 246,
+       "y": 611,
+       "x_range": [
+        190,
+        332
+       ],
+       "lowest_y": 611
+      }
+     ]
+    },
+    "identity": "PASS",
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1
+     ],
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 59543,
+     "semi_alpha_px": 0,
+     "yellow_pct": 39.22,
+     "magenta_fringe_px": 5
+    },
+    "notes": [
+     "standing leg flat, far foot low forward lifted; passing foot ahead of ankle"
+    ]
+   }
+  },
+  "walk-up-R": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/walk-up-R.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     96,
+     54,
+     403,
+     612
+    ],
+    "height": 558,
+    "width": 307,
+    "source": "sheet side media-generation-animation-pose-sheet-of-the-ex-0-89e81ba0-2360-4ae0-8e79-16edc2f22530.webp scale 1.1464",
+    "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+    "anchors": {
+     "beak_mouth": [
+      300,
+      132
+     ],
+     "eye_screen_left": [
+      272,
+      105
+     ],
+     "eye_screen_right": null,
+     "eye_note": "profile/back: single or no visible eye",
+     "head_centre": [
+      242,
+      105
+     ],
+     "head_top_y": 54,
+     "feet": [
+      {
+       "x": 152,
+       "y": 611,
+       "x_range": [
+        114,
+        170
+       ],
+       "lowest_y": 611
+      },
+      {
+       "x": 330,
+       "y": 602,
+       "x_range": [
+        326,
+        364
+       ],
+       "lowest_y": 602
+      }
+     ]
+    },
+    "identity": "PASS",
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1
+     ],
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 64950,
+     "semi_alpha_px": 0,
+     "yellow_pct": 37.76,
+     "magenta_fringe_px": 29
+    },
+    "notes": [
+     "wide stride, reads close to contact-R; up/contact distinction weak"
+    ]
+   }
+  },
+  "walk-toward-L": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/walk-toward-L.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     135,
+     53,
+     344,
+     612
+    ],
+    "height": 559,
+    "width": 209,
+    "source": "sheet toward media-generation-animation-pose-sheet-of-the-ex-0-30f5a4da-62b2-4bb8-bc35-24c00b9a36f5.webp scale 0.5907",
+    "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+    "anchors": {
+     "beak_mouth": [
+      243,
+      140
+     ],
+     "eye_screen_left": [
+      218,
+      110
+     ],
+     "eye_screen_right": [
+      268,
+      110
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      243,
+      110
+     ],
+     "head_top_y": 53,
+     "feet": [
+      {
+       "x": 272,
+       "y": 610,
+       "x_range": [
+        239,
+        310
+       ],
+       "lowest_y": 610
+      }
+     ]
+    },
+    "identity": "PASS",
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 67702,
+     "semi_alpha_px": 0,
+     "yellow_pct": 52.77,
+     "magenta_fringe_px": 0
+    },
+    "notes": [
+     "left foot (viewer right) forward toward camera, larger/lower; tail occluded behind body"
+    ]
+   }
+  },
+  "walk-toward-R": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/walk-toward-R.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     136,
+     51,
+     346,
+     612
+    ],
+    "height": 561,
+    "width": 210,
+    "source": "sheet toward media-generation-animation-pose-sheet-of-the-ex-0-30f5a4da-62b2-4bb8-bc35-24c00b9a36f5.webp scale 0.5907",
+    "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+    "anchors": {
+     "beak_mouth": [
+      245,
+      138
+     ],
+     "eye_screen_left": [
+      220,
+      108
+     ],
+     "eye_screen_right": [
+      270,
+      108
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      245,
+      108
+     ],
+     "head_top_y": 51,
+     "feet": [
+      {
+       "x": 216,
+       "y": 610,
+       "x_range": [
+        165,
+        235
+       ],
+       "lowest_y": 610
+      }
+     ]
+    },
+    "identity": "PASS",
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 68392,
+     "semi_alpha_px": 0,
+     "yellow_pct": 53.27,
+     "magenta_fringe_px": 1
+    },
+    "notes": [
+     "right foot (viewer left) forward toward camera, larger/lower; tail occluded behind body"
+    ]
+   }
+  },
+  "talk-neutral": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/talk-neutral.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     80,
+     52,
+     373,
+     562
+    ],
+    "height": 510,
+    "width": 293,
+    "registration": {
+     "mode": "waist-up waistline=562 head/beak centred x240 (closeup scale, NOT feet baseline)",
+     "waist_y": 562,
+     "centre_x_source": 160.0
+    },
+    "source_sheet": "talk",
+    "anchors": {
+     "beak": [
+      249,
+      165
+     ],
+     "eye_screen_left": [
+      219,
+      120
+     ],
+     "eye_screen_right": [
+      287,
+      130
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      253,
+      125
+     ],
+     "head_top_y": 52,
+     "feet": null,
+     "waist_y": 562
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 94293,
+     "semi_alpha_px": 0,
+     "yellow_pct": 41.61,
+     "iridescent_pct": 12.58,
+     "grey_wing_pct": 16.23,
+     "magenta_fringe_px": 7
+    },
+    "notes": []
+   }
+  },
+  "talk-smile": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/talk-smile.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     131,
+     52,
+     437,
+     562
+    ],
+    "height": 510,
+    "width": 306,
+    "registration": {
+     "mode": "waist-up waistline=562 head/beak centred x240 (closeup scale, NOT feet baseline)",
+     "waist_y": 562,
+     "centre_x_source": 109.0
+    },
+    "source_sheet": "talk",
+    "anchors": {
+     "beak": [
+      250,
+      168
+     ],
+     "eye_screen_left": [
+      208,
+      137
+     ],
+     "eye_screen_right": [
+      272,
+      121
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      240,
+      129
+     ],
+     "head_top_y": 52,
+     "feet": null,
+     "waist_y": 562
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 98938,
+     "semi_alpha_px": 0,
+     "yellow_pct": 41.73,
+     "iridescent_pct": 12.1,
+     "grey_wing_pct": 14.85,
+     "magenta_fringe_px": 7
+    },
+    "notes": []
+   }
+  },
+  "talk-laugh": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/talk-laugh.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     49,
+     50,
+     414,
+     562
+    ],
+    "height": 512,
+    "width": 365,
+    "registration": {
+     "mode": "waist-up waistline=562 head/beak centred x240 (closeup scale, NOT feet baseline)",
+     "waist_y": 562,
+     "centre_x_source": 191.0
+    },
+    "source_sheet": "talk",
+    "anchors": {
+     "beak": [
+      242,
+      150
+     ],
+     "eye_screen_left": [
+      205,
+      105
+     ],
+     "eye_screen_right": [
+      276,
+      114
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      240,
+      110
+     ],
+     "head_top_y": 50,
+     "feet": null,
+     "waist_y": 562
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 106235,
+     "semi_alpha_px": 0,
+     "yellow_pct": 36.94,
+     "iridescent_pct": 12.26,
+     "grey_wing_pct": 18.65,
+     "magenta_fringe_px": 10
+    },
+    "notes": []
+   }
+  },
+  "talk-surprised": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/talk-surprised.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     74,
+     52,
+     427,
+     562
+    ],
+    "height": 510,
+    "width": 353,
+    "registration": {
+     "mode": "waist-up waistline=562 head/beak centred x240 (closeup scale, NOT feet baseline)",
+     "waist_y": 562,
+     "centre_x_source": 166.0
+    },
+    "source_sheet": "talk",
+    "anchors": {
+     "beak": [
+      243,
+      172
+     ],
+     "eye_screen_left": [
+      213,
+      122
+     ],
+     "eye_screen_right": [
+      278,
+      123
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      245,
+      123
+     ],
+     "head_top_y": 52,
+     "feet": null,
+     "waist_y": 562
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 101620,
+     "semi_alpha_px": 0,
+     "yellow_pct": 38.52,
+     "iridescent_pct": 11.37,
+     "grey_wing_pct": 17.59,
+     "magenta_fringe_px": 8
+    },
+    "notes": []
+   }
+  },
+  "talk-thinking": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/talk-thinking.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     53,
+     72,
+     345,
+     562
+    ],
+    "height": 490,
+    "width": 292,
+    "registration": {
+     "mode": "waist-up waistline=562 head/beak centred x240 (closeup scale, NOT feet baseline)",
+     "waist_y": 562,
+     "centre_x_source": 187.0
+    },
+    "source_sheet": "talk",
+    "anchors": {
+     "beak": [
+      238,
+      179
+     ],
+     "eye_screen_left": [
+      228,
+      125
+     ],
+     "eye_screen_right": [
+      281,
+      147
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      255,
+      136
+     ],
+     "head_top_y": 72,
+     "feet": null,
+     "waist_y": 562
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 91238,
+     "semi_alpha_px": 0,
+     "yellow_pct": 40.1,
+     "iridescent_pct": 7.61,
+     "grey_wing_pct": 25.16,
+     "magenta_fringe_px": 27
+    },
+    "notes": [
+     "raised wing tip at beak is a single feather, slightly finger-like; no hand"
+    ]
+   }
+  },
+  "talk-listening": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/talk-listening.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     160,
+     77,
+     474,
+     562
+    ],
+    "height": 485,
+    "width": 314,
+    "registration": {
+     "mode": "waist-up waistline=562 head/beak centred x240 (closeup scale, NOT feet baseline)",
+     "waist_y": 562,
+     "centre_x_source": 52.0,
+     "clamp_dx": -28
+    },
+    "source_sheet": "talk",
+    "anchors": {
+     "beak": [
+      220,
+      180
+     ],
+     "eye_screen_left": [
+      185,
+      165
+     ],
+     "eye_screen_right": [
+      255,
+      140
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      220,
+      152
+     ],
+     "head_top_y": 77,
+     "feet": null,
+     "waist_y": 562
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 95391,
+     "semi_alpha_px": 0,
+     "yellow_pct": 41.37,
+     "iridescent_pct": 10.74,
+     "grey_wing_pct": 16.97,
+     "magenta_fringe_px": 6
+    },
+    "notes": [
+     "beak-centring clamped dx=-28 (strong head tilt); torso sits right of centre"
+    ]
+   }
+  },
+  "talk-explaining": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/talk-explaining.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     38,
+     67,
+     474,
+     562
+    ],
+    "height": 495,
+    "width": 436,
+    "registration": {
+     "mode": "waist-up waistline=562 head/beak centred x240 (closeup scale, NOT feet baseline)",
+     "waist_y": 562,
+     "centre_x_source": 153.0,
+     "clamp_dx": -49
+    },
+    "source_sheet": "talk",
+    "anchors": {
+     "beak": [
+      198,
+      180
+     ],
+     "eye_screen_left": [
+      165,
+      126
+     ],
+     "eye_screen_right": [
+      231,
+      132
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      198,
+      129
+     ],
+     "head_top_y": 67,
+     "feet": null,
+     "waist_y": 562
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 106889,
+     "semi_alpha_px": 0,
+     "yellow_pct": 36.89,
+     "iridescent_pct": 9.89,
+     "grey_wing_pct": 27.77,
+     "magenta_fringe_px": 13
+    },
+    "notes": [
+     "beak-centring clamped dx=-49 so gesturing wing stays in canvas; beak x~191"
+    ]
+   }
+  },
+  "talk-emphatic": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/talk-emphatic.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     18,
+     90,
+     474,
+     562
+    ],
+    "height": 472,
+    "width": 456,
+    "registration": {
+     "mode": "waist-up waistline=562 head/beak centred x240 (closeup scale, NOT feet baseline)",
+     "waist_y": 562,
+     "centre_x_source": 222.0,
+     "fit_note": "shrunk x0.954 to fit 480 canvas; figure ~5% smaller than set"
+    },
+    "source_sheet": "talk",
+    "anchors": {
+     "beak": [
+      242,
+      195
+     ],
+     "eye_screen_left": [
+      210,
+      149
+     ],
+     "eye_screen_right": [
+      274,
+      150
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      242,
+      150
+     ],
+     "head_top_y": 90,
+     "feet": null,
+     "waist_y": 562
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1
+     ],
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 113574,
+     "semi_alpha_px": 0,
+     "yellow_pct": 32.88,
+     "iridescent_pct": 8.04,
+     "grey_wing_pct": 39.65,
+     "magenta_fringe_px": 56
+    },
+    "notes": [
+     "shrunk x0.954 to fit wingspan in 480 canvas, ~5% smaller than talk set"
+    ]
+   }
+  },
+  "talk-shrug": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/talk-shrug.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     13,
+     67,
+     340,
+     562
+    ],
+    "height": 495,
+    "width": 327,
+    "registration": {
+     "mode": "waist-up waistline=562 head/beak centred x240 (closeup scale, NOT feet baseline)",
+     "waist_y": 562,
+     "centre_x_source": 227.0
+    },
+    "source_sheet": "replacement",
+    "anchors": {
+     "beak": [
+      240,
+      178
+     ],
+     "eye_screen_left": [
+      224,
+      123
+     ],
+     "eye_screen_right": [
+      286,
+      154
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      255,
+      139
+     ],
+     "head_top_y": 67,
+     "feet": null,
+     "waist_y": 562
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 103141,
+     "semi_alpha_px": 0,
+     "yellow_pct": 34.37,
+     "iridescent_pct": 8.2,
+     "grey_wing_pct": 26.51,
+     "magenta_fringe_px": 4
+    },
+    "notes": [
+     "REPLACEMENT compact shrug (original wingspan needed 21% shrink); head centred, torso left of centre; expression reads unsure/worried-shrug"
+    ]
+   }
+  },
+  "talk-worried": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/talk-worried.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     148,
+     70,
+     464,
+     562
+    ],
+    "height": 492,
+    "width": 316,
+    "registration": {
+     "mode": "waist-up waistline=562 head/beak centred x240 (closeup scale, NOT feet baseline)",
+     "waist_y": 562,
+     "centre_x_source": 92.0
+    },
+    "source_sheet": "talk",
+    "anchors": {
+     "beak": [
+      240,
+      195
+     ],
+     "eye_screen_left": [
+      225,
+      180
+     ],
+     "eye_screen_right": [
+      285,
+      155
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      255,
+      168
+     ],
+     "head_top_y": 70,
+     "feet": null,
+     "waist_y": 562
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 98323,
+     "semi_alpha_px": 0,
+     "yellow_pct": 34.86,
+     "iridescent_pct": 11.25,
+     "grey_wing_pct": 23.63,
+     "magenta_fringe_px": 10
+    },
+    "notes": []
+   }
+  },
+  "talk-proud": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/talk-proud.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     67,
+     65,
+     446,
+     562
+    ],
+    "height": 497,
+    "width": 379,
+    "registration": {
+     "mode": "waist-up waistline=562 head/beak centred x240 (closeup scale, NOT feet baseline)",
+     "waist_y": 562,
+     "centre_x_source": 173.0
+    },
+    "source_sheet": "talk",
+    "anchors": {
+     "beak": [
+      240,
+      155
+     ],
+     "eye_screen_left": [
+      203,
+      127
+     ],
+     "eye_screen_right": [
+      268,
+      116
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      236,
+      122
+     ],
+     "head_top_y": 65,
+     "feet": null,
+     "waist_y": 562
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 105053,
+     "semi_alpha_px": 0,
+     "yellow_pct": 36.33,
+     "iridescent_pct": 11.79,
+     "grey_wing_pct": 26.39,
+     "magenta_fringe_px": 9
+    },
+    "notes": [
+     "wing tips pressed at waist read slightly hand-like; feathered wings, no hands/fingers"
+    ]
+   }
+  },
+  "talk-signoff-grin": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/talk-signoff-grin.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     74,
+     73,
+     462,
+     562
+    ],
+    "height": 489,
+    "width": 388,
+    "registration": {
+     "mode": "waist-up waistline=562 head/beak centred x240 (closeup scale, NOT feet baseline)",
+     "waist_y": 562,
+     "centre_x_source": 166.0
+    },
+    "source_sheet": "talk",
+    "anchors": {
+     "beak": [
+      245,
+      180
+     ],
+     "eye_screen_left": [
+      210,
+      157
+     ],
+     "eye_screen_right": [
+      271,
+      133
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      240,
+      145
+     ],
+     "head_top_y": 73,
+     "feet": null,
+     "waist_y": 562
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 111970,
+     "semi_alpha_px": 0,
+     "yellow_pct": 35.86,
+     "iridescent_pct": 9.39,
+     "grey_wing_pct": 27.38,
+     "magenta_fringe_px": 15
+    },
+    "notes": []
+   }
+  },
+  "g01-point-wing": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/g01-point-wing.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     27,
+     42,
+     474,
+     612
+    ],
+    "height": 570,
+    "width": 447,
+    "registration": {
+     "mode": "feet-baseline",
+     "feet_y": 612,
+     "centre_x_source": 129.0,
+     "clamp_dx": -84
+    },
+    "source_sheet": "gesture-a",
+    "anchors": {
+     "beak": [
+      162,
+      128
+     ],
+     "eye_screen_left": [
+      132,
+      96
+     ],
+     "eye_screen_right": [
+      172,
+      92
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      152,
+      94
+     ],
+     "head_top_y": 42,
+     "feet": [
+      {
+       "x": 90,
+       "y": 611,
+       "x_range": [
+        56,
+        132
+       ],
+       "lowest_y": 611
+      },
+      {
+       "x": 220,
+       "y": 603,
+       "x_range": [
+        160,
+        255
+       ],
+       "lowest_y": 603
+      }
+     ],
+     "waist_y": null
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 87949,
+     "semi_alpha_px": 0,
+     "yellow_pct": 40.26,
+     "iridescent_pct": 6.69,
+     "grey_wing_pct": 24.09,
+     "magenta_fringe_px": 18
+    },
+    "notes": [
+     "torso-centring clamped dx=-84 so pointing wing stays in canvas; torso x~156, wing tip feather slightly finger-like"
+    ]
+   }
+  },
+  "g02-wings-up-celebrate": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/g02-wings-up-celebrate.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     44,
+     41,
+     463,
+     612
+    ],
+    "height": 571,
+    "width": 419,
+    "registration": {
+     "mode": "feet-baseline",
+     "feet_y": 612,
+     "centre_x_source": 196.0
+    },
+    "source_sheet": "gesture-a",
+    "anchors": {
+     "beak": [
+      245,
+      140
+     ],
+     "eye_screen_left": [
+      235,
+      105
+     ],
+     "eye_screen_right": [
+      283,
+      101
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      259,
+      103
+     ],
+     "head_top_y": 41,
+     "feet": [
+      {
+       "x": 177,
+       "y": 608,
+       "x_range": [
+        132,
+        222
+       ],
+       "lowest_y": 608
+      },
+      {
+       "x": 303,
+       "y": 611,
+       "x_range": [
+        253,
+        340
+       ],
+       "lowest_y": 611
+      }
+     ],
+     "waist_y": null
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 101288,
+     "semi_alpha_px": 0,
+     "yellow_pct": 39.02,
+     "iridescent_pct": 6.56,
+     "grey_wing_pct": 32.55,
+     "magenta_fringe_px": 16
+    },
+    "notes": []
+   }
+  },
+  "g03-wave-wing": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/g03-wave-wing.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     119,
+     47,
+     402,
+     612
+    ],
+    "height": 565,
+    "width": 283,
+    "registration": {
+     "mode": "feet-baseline",
+     "feet_y": 612,
+     "centre_x_source": 121.0
+    },
+    "source_sheet": "gesture-a",
+    "anchors": {
+     "beak": [
+      255,
+      130
+     ],
+     "eye_screen_left": [
+      245,
+      93
+     ],
+     "eye_screen_right": [
+      295,
+      107
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      270,
+      100
+     ],
+     "head_top_y": 47,
+     "feet": [
+      {
+       "x": 166,
+       "y": 607,
+       "x_range": [
+        130,
+        219
+       ],
+       "lowest_y": 607
+      },
+      {
+       "x": 300,
+       "y": 611,
+       "x_range": [
+        252,
+        336
+       ],
+       "lowest_y": 611
+      }
+     ],
+     "waist_y": null
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 89815,
+     "semi_alpha_px": 0,
+     "yellow_pct": 43.06,
+     "iridescent_pct": 8.03,
+     "grey_wing_pct": 25.38,
+     "magenta_fringe_px": 7
+    },
+    "notes": []
+   }
+  },
+  "g04-wings-crossed": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/g04-wings-crossed.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     128,
+     52,
+     346,
+     612
+    ],
+    "height": 560,
+    "width": 218,
+    "registration": {
+     "mode": "feet-baseline",
+     "feet_y": 612,
+     "centre_x_source": 112.0
+    },
+    "source_sheet": "gesture-a",
+    "anchors": {
+     "beak": [
+      230,
+      120
+     ],
+     "eye_screen_left": [
+      214,
+      101
+     ],
+     "eye_screen_right": [
+      262,
+      103
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      238,
+      102
+     ],
+     "head_top_y": 52,
+     "feet": [
+      {
+       "x": 169,
+       "y": 609,
+       "x_range": [
+        132,
+        218
+       ],
+       "lowest_y": 609
+      },
+      {
+       "x": 300,
+       "y": 611,
+       "x_range": [
+        253,
+        337
+       ],
+       "lowest_y": 611
+      }
+     ],
+     "waist_y": null
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 71945,
+     "semi_alpha_px": 0,
+     "yellow_pct": 33.8,
+     "iridescent_pct": 10.41,
+     "grey_wing_pct": 27.1,
+     "magenta_fringe_px": 7
+    },
+    "notes": []
+   }
+  },
+  "g05-open-wings-welcome": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/g05-open-wings-welcome.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     117,
+     52,
+     368,
+     612
+    ],
+    "height": 560,
+    "width": 251,
+    "registration": {
+     "mode": "feet-baseline",
+     "feet_y": 612,
+     "centre_x_source": 123.0
+    },
+    "source_sheet": "replacement",
+    "anchors": {
+     "beak": [
+      232,
+      128
+     ],
+     "eye_screen_left": [
+      214,
+      105
+     ],
+     "eye_screen_right": [
+      263,
+      105
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      238,
+      105
+     ],
+     "head_top_y": 52,
+     "feet": [
+      {
+       "x": 175,
+       "y": 610,
+       "x_range": [
+        137,
+        222
+       ],
+       "lowest_y": 610
+      },
+      {
+       "x": 303,
+       "y": 611,
+       "x_range": [
+        253,
+        336
+       ],
+       "lowest_y": 611
+      }
+     ],
+     "waist_y": null
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1
+     ],
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 79498,
+     "semi_alpha_px": 0,
+     "yellow_pct": 46.97,
+     "iridescent_pct": 7.42,
+     "grey_wing_pct": 17.63,
+     "magenta_fringe_px": 0
+    },
+    "notes": [
+     "REPLACEMENT compact welcome (original wide wingspan needed 16% shrink); wings-up V now close to g02 celebrate, distinction is narrower/vertical wings + grin"
+    ]
+   }
+  },
+  "g06-wing-salute": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/g06-wing-salute.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     115,
+     56,
+     411,
+     612
+    ],
+    "height": 556,
+    "width": 296,
+    "registration": {
+     "mode": "feet-baseline",
+     "feet_y": 612,
+     "centre_x_source": 125.0
+    },
+    "source_sheet": "gesture-a",
+    "anchors": {
+     "beak": [
+      228,
+      138
+     ],
+     "eye_screen_left": [
+      209,
+      108
+     ],
+     "eye_screen_right": [
+      260,
+      108
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      235,
+      108
+     ],
+     "head_top_y": 56,
+     "feet": [
+      {
+       "x": 170,
+       "y": 611,
+       "x_range": [
+        131,
+        217
+       ],
+       "lowest_y": 611
+      },
+      {
+       "x": 299,
+       "y": 611,
+       "x_range": [
+        249,
+        339
+       ],
+       "lowest_y": 611
+      }
+     ],
+     "waist_y": null
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 87744,
+     "semi_alpha_px": 0,
+     "yellow_pct": 43.31,
+     "iridescent_pct": 8.48,
+     "grey_wing_pct": 23.14,
+     "magenta_fringe_px": 16
+    },
+    "notes": []
+   }
+  },
+  "g07-facepalm-wing": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/g07-facepalm-wing.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     113,
+     55,
+     351,
+     612
+    ],
+    "height": 557,
+    "width": 238,
+    "registration": {
+     "mode": "feet-baseline",
+     "feet_y": 612,
+     "centre_x_source": 127.0
+    },
+    "source_sheet": "gesture-b",
+    "anchors": {
+     "beak": null,
+     "eye_screen_left": null,
+     "eye_screen_right": null,
+     "eye_note": "occluded by wing",
+     "head_centre": [
+      190,
+      115
+     ],
+     "head_top_y": 55,
+     "feet": [
+      {
+       "x": 170,
+       "y": 611,
+       "x_range": [
+        136,
+        221
+       ],
+       "lowest_y": 611
+      },
+      {
+       "x": 300,
+       "y": 611,
+       "x_range": [
+        252,
+        338
+       ],
+       "lowest_y": 611
+      }
+     ],
+     "waist_y": null
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1
+     ],
+     "total": 11,
+     "ship_threshold": 11,
+     "verdict": "borderline 11/13"
+    },
+    "stats": {
+     "fg_px": 78817,
+     "semi_alpha_px": 0,
+     "yellow_pct": 48.71,
+     "iridescent_pct": 6.29,
+     "grey_wing_pct": 22.16,
+     "magenta_fringe_px": 23
+    },
+    "notes": [
+     "wing covers whole face: eyes/beak occluded, anchors null except head centre estimate"
+    ]
+   }
+  },
+  "g08-scratch-head-wing": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/g08-scratch-head-wing.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     117,
+     51,
+     359,
+     612
+    ],
+    "height": 561,
+    "width": 242,
+    "registration": {
+     "mode": "feet-baseline",
+     "feet_y": 612,
+     "centre_x_source": 123.0
+    },
+    "source_sheet": "gesture-b",
+    "anchors": {
+     "beak": [
+      231,
+      127
+     ],
+     "eye_screen_left": [
+      205,
+      100
+     ],
+     "eye_screen_right": [
+      265,
+      95
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      235,
+      98
+     ],
+     "head_top_y": 51,
+     "feet": [
+      {
+       "x": 176,
+       "y": 604,
+       "x_range": [
+        141,
+        231
+       ],
+       "lowest_y": 604
+      },
+      {
+       "x": 296,
+       "y": 611,
+       "x_range": [
+        253,
+        331
+       ],
+       "lowest_y": 611
+      }
+     ],
+     "waist_y": null
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1
+     ],
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 81920,
+     "semi_alpha_px": 0,
+     "yellow_pct": 44.96,
+     "iridescent_pct": 8.46,
+     "grey_wing_pct": 17.21,
+     "magenta_fringe_px": 15
+    },
+    "notes": [
+     "wing-to-head reads close to g06 salute (opposite side); puzzled face sells scratch, borderline"
+    ]
+   }
+  },
+  "g09-bow": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/g09-bow.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     6,
+     111,
+     414,
+     612
+    ],
+    "height": 501,
+    "width": 408,
+    "registration": {
+     "mode": "feet-baseline",
+     "feet_y": 612,
+     "centre_x_source": 245.0,
+     "clamp_dx": 11
+    },
+    "source_sheet": "gesture-b",
+    "anchors": {
+     "beak": [
+      45,
+      230
+     ],
+     "eye_screen_left": [
+      55,
+      195
+     ],
+     "eye_screen_right": null,
+     "eye_note": "single visible eye in eye_screen_left",
+     "head_centre": [
+      70,
+      190
+     ],
+     "head_top_y": 111,
+     "feet": [
+      {
+       "x": 274,
+       "y": 611,
+       "x_range": [
+        186,
+        328
+       ],
+       "lowest_y": 611
+      }
+     ],
+     "waist_y": null
+    },
+    "qa13": {
+     "scores": [
+      1,
+      0,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 11,
+     "ship_threshold": 11,
+     "verdict": "borderline 11/13"
+    },
+    "stats": {
+     "fg_px": 74726,
+     "semi_alpha_px": 0,
+     "yellow_pct": 41.47,
+     "iridescent_pct": 10.97,
+     "grey_wing_pct": 17.81,
+     "magenta_fringe_px": 24
+    },
+    "notes": [
+     "profile bow: far wing hidden behind body (one wing + tail visible), CHAMP text partly out of view ('MP'); height 501 is the bow bend, common sheet scale"
+    ]
+   }
+  },
+  "g10-look-left": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/g10-look-left.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     132,
+     47,
+     356,
+     612
+    ],
+    "height": 565,
+    "width": 224,
+    "registration": {
+     "mode": "feet-baseline",
+     "feet_y": 612,
+     "centre_x_source": 108.0
+    },
+    "source_sheet": "gesture-b",
+    "anchors": {
+     "beak": [
+      196,
+      133
+     ],
+     "eye_screen_left": [
+      190,
+      102
+     ],
+     "eye_screen_right": [
+      229,
+      99
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      210,
+      100
+     ],
+     "head_top_y": 47,
+     "feet": [
+      {
+       "x": 176,
+       "y": 609,
+       "x_range": [
+        137,
+        225
+       ],
+       "lowest_y": 609
+      },
+      {
+       "x": 302,
+       "y": 611,
+       "x_range": [
+        256,
+        338
+       ],
+       "lowest_y": 611
+      }
+     ],
+     "waist_y": null
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 77243,
+     "semi_alpha_px": 0,
+     "yellow_pct": 50.43,
+     "iridescent_pct": 9.56,
+     "grey_wing_pct": 12.06,
+     "magenta_fringe_px": 13
+    },
+    "notes": [
+     "head turned three-quarter, body front; far eye sliver only"
+    ]
+   }
+  },
+  "g11-look-right": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/g11-look-right.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     120,
+     53,
+     354,
+     612
+    ],
+    "height": 559,
+    "width": 234,
+    "registration": {
+     "mode": "feet-baseline",
+     "feet_y": 612,
+     "centre_x_source": 120.0
+    },
+    "source_sheet": "gesture-b",
+    "anchors": {
+     "beak": [
+      265,
+      130
+     ],
+     "eye_screen_left": [
+      233,
+      104
+     ],
+     "eye_screen_right": null,
+     "eye_note": "single visible eye in eye_screen_left",
+     "head_centre": [
+      245,
+      102
+     ],
+     "head_top_y": 53,
+     "feet": [
+      {
+       "x": 169,
+       "y": 611,
+       "x_range": [
+        134,
+        221
+       ],
+       "lowest_y": 611
+      },
+      {
+       "x": 305,
+       "y": 611,
+       "x_range": [
+        254,
+        345
+       ],
+       "lowest_y": 611
+      }
+     ],
+     "waist_y": null
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 79337,
+     "semi_alpha_px": 0,
+     "yellow_pct": 49.06,
+     "iridescent_pct": 10.66,
+     "grey_wing_pct": 13.93,
+     "magenta_fringe_px": 8
+    },
+    "notes": [
+     "head turned three-quarter, body front; far eye sliver only"
+    ]
+   }
+  },
+  "g12-clown-scared": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/g12-clown-scared.png",
+    "canvas": [
+     480,
+     640
+    ],
+    "bbox": [
+     133,
+     66,
+     378,
+     612
+    ],
+    "height": 546,
+    "width": 245,
+    "registration": {
+     "mode": "feet-baseline",
+     "feet_y": 612,
+     "centre_x_source": 107.0
+    },
+    "source_sheet": "gesture-b",
+    "anchors": {
+     "beak": [
+      270,
+      170
+     ],
+     "eye_screen_left": [
+      245,
+      140
+     ],
+     "eye_screen_right": [
+      305,
+      140
+     ],
+     "eye_note": "screen-left = character's right",
+     "head_centre": [
+      275,
+      140
+     ],
+     "head_top_y": 66,
+     "feet": [
+      {
+       "x": 172,
+       "y": 611,
+       "x_range": [
+        133,
+        228
+       ],
+       "lowest_y": 611
+      },
+      {
+       "x": 321,
+       "y": 601,
+       "x_range": [
+        268,
+        363
+       ],
+       "lowest_y": 601
+      }
+     ],
+     "waist_y": null
+    },
+    "qa13": {
+     "scores": [
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "proof-pass"
+    },
+    "stats": {
+     "fg_px": 82995,
+     "semi_alpha_px": 0,
+     "yellow_pct": 42.28,
+     "iridescent_pct": 1.4,
+     "grey_wing_pct": 31.75,
+     "magenta_fringe_px": 10
+    },
+    "notes": [
+     "screen-left eye is a white ball with no visible pupil (wing covers inner edge); height 546 is crouch/recoil, common sheet scale"
+    ]
+   }
+  },
+  "k01-stance": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     240,
+     112
+    ],
+    "beak": [
+     255,
+     145
+    ],
+    "eyes": [
+     [
+      230,
+      113
+     ],
+     [
+      262,
+      112
+     ]
+    ],
+    "feet": [
+     248,
+     574
+    ],
+    "feet_bbox": [
+     73,
+     542,
+     405,
+     611
+    ],
+    "bbox": [
+     72,
+     56,
+     408,
+     612
+    ],
+    "scale": 1.037,
+    "capped": null,
+    "out_size": [
+     336,
+     556
+    ],
+    "sheet": "sheet-kungfu.webp"
+   }
+  },
+  "k02-high-kick-R": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     95,
+     122
+    ],
+    "beak": [
+     108,
+     153
+    ],
+    "eyes": [
+     [
+      79,
+      125
+     ],
+     [
+      112,
+      122
+     ]
+    ],
+    "feet": [
+     192,
+     577
+    ],
+    "feet_bbox": [
+     139,
+     542,
+     228,
+     611
+    ],
+    "bbox": [
+     35,
+     69,
+     445,
+     612
+    ],
+    "scale": 1.037,
+    "capped": null,
+    "out_size": [
+     410,
+     543
+    ],
+    "sheet": "sheet-kungfu.webp"
+   }
+  },
+  "k03-high-kick-L": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     375,
+     118
+    ],
+    "beak": [
+     370,
+     152
+    ],
+    "eyes": [
+     [
+      352,
+      117
+     ],
+     [
+      399,
+      121
+     ]
+    ],
+    "feet": [
+     280,
+     576
+    ],
+    "feet_bbox": [
+     242,
+     542,
+     333,
+     610
+    ],
+    "bbox": [
+     35,
+     65,
+     445,
+     612
+    ],
+    "scale": 1.037,
+    "capped": null,
+    "out_size": [
+     410,
+     547
+    ],
+    "sheet": "sheet-kungfu.webp"
+   }
+  },
+  "k04-low-sweep": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     152,
+     218
+    ],
+    "beak": [
+     160,
+     256
+    ],
+    "eyes": [
+     [
+      135,
+      220
+     ],
+     [
+      172,
+      218
+     ]
+    ],
+    "feet": [
+     255,
+     573
+    ],
+    "feet_bbox": [
+     36,
+     542,
+     442,
+     610
+    ],
+    "bbox": [
+     35,
+     154,
+     445,
+     612
+    ],
+    "scale": 1.037,
+    "capped": null,
+    "out_size": [
+     410,
+     458
+    ],
+    "sheet": "sheet-kungfu.webp"
+   }
+  },
+  "k05-wing-block": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     237,
+     104
+    ],
+    "beak": [
+     236,
+     135
+    ],
+    "eyes": [
+     [
+      213,
+      104
+     ],
+     [
+      261,
+      104
+     ]
+    ],
+    "feet": [
+     239,
+     577
+    ],
+    "feet_bbox": [
+     132,
+     542,
+     341,
+     610
+    ],
+    "bbox": [
+     132,
+     52,
+     347,
+     612
+    ],
+    "scale": 1.037,
+    "capped": null,
+    "out_size": [
+     215,
+     560
+    ],
+    "sheet": "sheet-kungfu.webp"
+   }
+  },
+  "k06-wing-chop": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     245,
+     138
+    ],
+    "beak": [
+     228,
+     166
+    ],
+    "eyes": [
+     [
+      228,
+      136
+     ],
+     [
+      264,
+      149
+     ]
+    ],
+    "feet": [
+     191,
+     578
+    ],
+    "feet_bbox": [
+     24,
+     542,
+     355,
+     610
+    ],
+    "bbox": [
+     24,
+     53,
+     457,
+     612
+    ],
+    "scale": 1.037,
+    "capped": null,
+    "out_size": [
+     433,
+     559
+    ],
+    "sheet": "sheet-kungfu.webp"
+   }
+  },
+  "k07-jump-kick": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     268,
+     170
+    ],
+    "beak": [
+     257,
+     194
+    ],
+    "eyes": [
+     [
+      252,
+      170
+     ],
+     [
+      284,
+      172
+     ]
+    ],
+    "feet": [
+     209,
+     566
+    ],
+    "feet_bbox": [
+     133,
+     542,
+     300,
+     610
+    ],
+    "bbox": [
+     12,
+     125,
+     468,
+     612
+    ],
+    "scale": 1.0156,
+    "capped": "width456",
+    "out_size": [
+     456,
+     487
+    ],
+    "sheet": "sheet-kungfu.webp"
+   }
+  },
+  "k08-bow-stance": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     295,
+     150
+    ],
+    "beak": [
+     303,
+     185
+    ],
+    "eyes": [
+     [
+      279,
+      152
+     ],
+     [
+      312,
+      150
+     ]
+    ],
+    "feet": [
+     243,
+     575
+    ],
+    "feet_bbox": [
+     25,
+     542,
+     452,
+     610
+    ],
+    "bbox": [
+     24,
+     98,
+     455,
+     612
+    ],
+    "scale": 1.037,
+    "capped": null,
+    "out_size": [
+     431,
+     514
+    ],
+    "sheet": "sheet-kungfu.webp"
+   }
+  },
+  "d01-disco-point-wing": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     192,
+     102
+    ],
+    "beak": [
+     209,
+     127
+    ],
+    "eyes": [
+     [
+      168,
+      109
+     ],
+     [
+      216,
+      92
+     ]
+    ],
+    "feet": [
+     293,
+     576
+    ],
+    "feet_bbox": [
+     233,
+     542,
+     326,
+     610
+    ],
+    "bbox": [
+     34,
+     13,
+     446,
+     612
+    ],
+    "scale": 1.0874,
+    "capped": null,
+    "out_size": [
+     412,
+     599
+    ],
+    "sheet": "sheet-dance.webp"
+   }
+  },
+  "d02-hip-shake-L": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     140,
+     116
+    ],
+    "beak": [
+     153,
+     145
+    ],
+    "eyes": [
+     [
+      115,
+      124
+     ],
+     [
+      164,
+      106
+     ]
+    ],
+    "feet": [
+     253,
+     574
+    ],
+    "feet_bbox": [
+     136,
+     542,
+     360,
+     610
+    ],
+    "bbox": [
+     52,
+     57,
+     428,
+     612
+    ],
+    "scale": 1.0874,
+    "capped": null,
+    "out_size": [
+     376,
+     555
+    ],
+    "sheet": "sheet-dance.webp"
+   }
+  },
+  "d03-hip-shake-R": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     287,
+     108
+    ],
+    "beak": [
+     282,
+     141
+    ],
+    "eyes": [
+     [
+      262,
+      104
+     ],
+     [
+      312,
+      114
+     ]
+    ],
+    "feet": [
+     182,
+     577
+    ],
+    "feet_bbox": [
+     59,
+     542,
+     300,
+     610
+    ],
+    "bbox": [
+     48,
+     52,
+     431,
+     612
+    ],
+    "scale": 1.0448,
+    "capped": null,
+    "out_size": [
+     383,
+     560
+    ],
+    "sheet": "sheet-regen.webp"
+   }
+  },
+  "d04-spin": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     228,
+     122
+    ],
+    "beak": [
+     272,
+     134
+    ],
+    "eyes": [
+     [
+      262,
+      112
+     ]
+    ],
+    "feet": [
+     231,
+     573
+    ],
+    "feet_bbox": [
+     187,
+     542,
+     404,
+     610
+    ],
+    "bbox": [
+     18,
+     55,
+     463,
+     612
+    ],
+    "scale": 1.0448,
+    "capped": null,
+    "out_size": [
+     445,
+     557
+    ],
+    "sheet": "sheet-regen.webp"
+   }
+  },
+  "d05-toe-stand": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     255,
+     92
+    ],
+    "beak": [
+     271,
+     114
+    ],
+    "eyes": [
+     [
+      238,
+      90
+     ],
+     [
+      272,
+      90
+     ]
+    ],
+    "feet": [
+     250,
+     569
+    ],
+    "feet_bbox": [
+     209,
+     542,
+     294,
+     610
+    ],
+    "bbox": [
+     114,
+     12,
+     367,
+     612
+    ],
+    "scale": 1.0327,
+    "capped": "height600",
+    "out_size": [
+     253,
+     600
+    ],
+    "sheet": "sheet-dance.webp"
+   }
+  },
+  "d06-moonwalk-glide": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     365,
+     122
+    ],
+    "beak": [
+     396,
+     155
+    ],
+    "eyes": [
+     [
+      377,
+      114
+     ]
+    ],
+    "feet": [
+     263,
+     576
+    ],
+    "feet_bbox": [
+     73,
+     542,
+     346,
+     610
+    ],
+    "bbox": [
+     73,
+     52,
+     407,
+     612
+    ],
+    "scale": 1.0448,
+    "capped": null,
+    "out_size": [
+     334,
+     560
+    ],
+    "sheet": "sheet-regen.webp"
+   }
+  },
+  "d07-wing-flap-groove": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     272,
+     148
+    ],
+    "beak": [
+     268,
+     184
+    ],
+    "eyes": [
+     [
+      263,
+      151
+     ],
+     [
+      292,
+      150
+     ]
+    ],
+    "feet": [
+     231,
+     575
+    ],
+    "feet_bbox": [
+     110,
+     542,
+     350,
+     611
+    ],
+    "bbox": [
+     12,
+     100,
+     468,
+     612
+    ],
+    "scale": 1.0507,
+    "capped": "width456",
+    "out_size": [
+     456,
+     512
+    ],
+    "sheet": "sheet-dance.webp"
+   }
+  },
+  "d08-finale-pose": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     230,
+     134
+    ],
+    "beak": [
+     207,
+     153
+    ],
+    "eyes": [
+     [
+      215,
+      133
+     ],
+     [
+      248,
+      132
+     ]
+    ],
+    "feet": [
+     194,
+     571
+    ],
+    "feet_bbox": [
+     42,
+     542,
+     372,
+     611
+    ],
+    "bbox": [
+     14,
+     88,
+     465,
+     612
+    ],
+    "scale": 1.0874,
+    "capped": null,
+    "out_size": [
+     451,
+     524
+    ],
+    "sheet": "sheet-dance.webp"
+   }
+  },
+  "s01-sit-chair": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     238,
+     104
+    ],
+    "beak": [
+     236,
+     136
+    ],
+    "eyes": [
+     [
+      214,
+      105
+     ],
+     [
+      262,
+      104
+     ]
+    ],
+    "feet": [
+     264,
+     563
+    ],
+    "feet_bbox": [
+     142,
+     542,
+     338,
+     610
+    ],
+    "bbox": [
+     127,
+     52,
+     353,
+     612
+    ],
+    "scale": 0.9705,
+    "capped": null,
+    "out_size": [
+     226,
+     560
+    ],
+    "sheet": "sheet-action.webp"
+   }
+  },
+  "s02-crouch": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     218,
+     214
+    ],
+    "beak": [
+     193,
+     234
+    ],
+    "eyes": [
+     [
+      202,
+      215
+     ],
+     [
+      233,
+      214
+     ]
+    ],
+    "feet": [
+     234,
+     573
+    ],
+    "feet_bbox": [
+     83,
+     542,
+     359,
+     611
+    ],
+    "bbox": [
+     72,
+     170,
+     407,
+     612
+    ],
+    "scale": 0.9705,
+    "capped": null,
+    "out_size": [
+     335,
+     442
+    ],
+    "sheet": "sheet-action.webp"
+   }
+  },
+  "s03-faceplant": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     78,
+     548
+    ],
+    "beak": null,
+    "eyes": [],
+    "feet": [
+     162,
+     578
+    ],
+    "feet_bbox": [
+     65,
+     542,
+     279,
+     611
+    ],
+    "bbox": [
+     12,
+     347,
+     468,
+     612
+    ],
+    "scale": 0.9287,
+    "capped": "width456",
+    "out_size": [
+     456,
+     265
+    ],
+    "sheet": "sheet-action.webp"
+   }
+  },
+  "s04-getting-up": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     332,
+     236
+    ],
+    "beak": [
+     322,
+     269
+    ],
+    "eyes": [
+     [
+      303,
+      222
+     ],
+     [
+      361,
+      255
+     ]
+    ],
+    "feet": [
+     230,
+     568
+    ],
+    "feet_bbox": [
+     48,
+     542,
+     358,
+     611
+    ],
+    "bbox": [
+     48,
+     164,
+     431,
+     612
+    ],
+    "scale": 0.9705,
+    "capped": null,
+    "out_size": [
+     383,
+     448
+    ],
+    "sheet": "sheet-action.webp"
+   }
+  },
+  "s05-run-a": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     425,
+     232
+    ],
+    "beak": [
+     445,
+     268
+    ],
+    "eyes": [
+     [
+      440,
+      227
+     ]
+    ],
+    "feet": [
+     315,
+     562
+    ],
+    "feet_bbox": [
+     12,
+     542,
+     439,
+     610
+    ],
+    "bbox": [
+     12,
+     157,
+     468,
+     612
+    ],
+    "scale": 0.954,
+    "capped": "width456",
+    "out_size": [
+     456,
+     455
+    ],
+    "sheet": "sheet-action.webp"
+   }
+  },
+  "s06-run-b": {
+   "batch": "batch-c",
+   "meta": {
+    "head": [
+     378,
+     152
+    ],
+    "beak": [
+     402,
+     188
+    ],
+    "eyes": [
+     [
+      391,
+      145
+     ]
+    ],
+    "feet": [
+     207,
+     564
+    ],
+    "feet_bbox": [
+     62,
+     542,
+     339,
+     610
+    ],
+    "bbox": [
+     61,
+     88,
+     419,
+     612
+    ],
+    "scale": 1.0448,
+    "capped": null,
+    "out_size": [
+     358,
+     524
+    ],
+    "sheet": "sheet-regen.webp"
+   }
+  }
+ }
+}

@@ -1,0 +1,1423 @@
+{
+ "library": "chuck-proof-v1 batch-a (NOT published)",
+ "canvas": "480x640",
+ "registration": "figure ~560px, feet baseline y=612, centre x=240, binary alpha",
+ "identity_lock": "plasticine claymation pigeon, slate-grey head, orange beak, blue-green-purple iridescent neck, yellow CHAMP headband, yellow SLEEVELESS tracksuit top (no sleeve caps/shoulders) + yellow tracksuit pants black stripes, EXACTLY two grey feathered wings emerging DIRECTLY from sides of torso, NO arms/hands/fists, grey tail, yellow pigeon feet",
+ "anchor_method": "grid closeups (work/grid-heads.jpg, 20px grid) read per pose, verified on work/anchor-overlay.jpg; feet from yellow-alpha bottom clusters; beak/eyes null on back views",
+ "generation": "4 image-gen calls: side-walk 8 sheet, toward 2 sheet, regen1 down/passing (REJECTED proportion drift), regen2 down/passing (used)",
+ "poses": {
+  "turn-01-front": {
+   "file": "poses/turn-01-front.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    132,
+    52,
+    348,
+    612
+   ],
+   "height": 560,
+   "width": 216,
+   "source": "turnaround-v2 registered copy (as-is)",
+   "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+   "anchors": {
+    "beak_mouth": [
+     238,
+     132
+    ],
+    "eye_screen_left": [
+     208,
+     105
+    ],
+    "eye_screen_right": [
+     265,
+     105
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     237,
+     105
+    ],
+    "head_top_y": 52,
+    "feet": [
+     {
+      "x": 173,
+      "y": 609,
+      "x_range": [
+       142,
+       219
+      ],
+      "lowest_y": 609
+     },
+     {
+      "x": 302,
+      "y": 610,
+      "x_range": [
+       261,
+       335
+      ],
+      "lowest_y": 610
+     }
+    ]
+   },
+   "identity": "PASS",
+   "qa13": {
+    "scores": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "stats": {
+    "fg_px": 71743,
+    "semi_alpha_px": 0,
+    "yellow_pct": 52.83,
+    "magenta_fringe_px": 0
+   },
+   "notes": []
+  },
+  "turn-02-three-quarter-front-l": {
+   "file": "poses/turn-02-three-quarter-front-l.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    138,
+    52,
+    342,
+    612
+   ],
+   "height": 560,
+   "width": 204,
+   "source": "turnaround-v2 registered copy (as-is)",
+   "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+   "anchors": {
+    "beak_mouth": [
+     212,
+     135
+    ],
+    "eye_screen_left": [
+     200,
+     110
+    ],
+    "eye_screen_right": [
+     245,
+     105
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     228,
+     108
+    ],
+    "head_top_y": 52,
+    "feet": [
+     {
+      "x": 269,
+      "y": 610,
+      "x_range": [
+       141,
+       303
+      ],
+      "lowest_y": 610
+     }
+    ]
+   },
+   "identity": "PASS",
+   "qa13": {
+    "scores": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "stats": {
+    "fg_px": 70767,
+    "semi_alpha_px": 0,
+    "yellow_pct": 48.29,
+    "magenta_fringe_px": 0
+   },
+   "notes": []
+  },
+  "turn-03-side-l": {
+   "file": "poses/turn-03-side-l.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    144,
+    52,
+    335,
+    612
+   ],
+   "height": 560,
+   "width": 191,
+   "source": "turnaround-v2 registered copy (as-is)",
+   "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+   "anchors": {
+    "beak_mouth": [
+     160,
+     130
+    ],
+    "eye_screen_left": [
+     185,
+     102
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile/back: single or no visible eye",
+    "head_centre": [
+     215,
+     105
+    ],
+    "head_top_y": 52,
+    "feet": [
+     {
+      "x": 203,
+      "y": 610,
+      "x_range": [
+       160,
+       258
+      ],
+      "lowest_y": 610
+     }
+    ]
+   },
+   "identity": "PASS",
+   "qa13": {
+    "scores": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "stats": {
+    "fg_px": 56368,
+    "semi_alpha_px": 0,
+    "yellow_pct": 37.57,
+    "magenta_fringe_px": 0
+   },
+   "notes": [
+    "profile: far wing occluded, near wing folded large over torso side (true depth)"
+   ]
+  },
+  "turn-04-three-quarter-back-l": {
+   "file": "poses/turn-04-three-quarter-back-l.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    136,
+    52,
+    344,
+    612
+   ],
+   "height": 560,
+   "width": 208,
+   "source": "turnaround-v2 registered copy (as-is)",
+   "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+   "anchors": {
+    "beak_mouth": null,
+    "eye_screen_left": null,
+    "eye_screen_right": null,
+    "eye_note": "profile/back: single or no visible eye",
+    "head_centre": [
+     240,
+     108
+    ],
+    "head_top_y": 52,
+    "feet": [
+     {
+      "x": 200,
+      "y": 610,
+      "x_range": [
+       137,
+       222
+      ],
+      "lowest_y": 610
+     },
+     {
+      "x": 286,
+      "y": 605,
+      "x_range": [
+       253,
+       314
+      ],
+      "lowest_y": 605
+     }
+    ]
+   },
+   "identity": "PASS",
+   "qa13": {
+    "scores": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "stats": {
+    "fg_px": 72722,
+    "semi_alpha_px": 0,
+    "yellow_pct": 47.33,
+    "magenta_fringe_px": 0
+   },
+   "notes": [
+    "beak sliver only at edge; beak/eye anchors null (back view)"
+   ]
+  },
+  "turn-05-back": {
+   "file": "poses/turn-05-back.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    132,
+    52,
+    348,
+    612
+   ],
+   "height": 560,
+   "width": 216,
+   "source": "turnaround-v2 registered copy (as-is)",
+   "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+   "anchors": {
+    "beak_mouth": null,
+    "eye_screen_left": null,
+    "eye_screen_right": null,
+    "eye_note": "profile/back: single or no visible eye",
+    "head_centre": [
+     240,
+     108
+    ],
+    "head_top_y": 52,
+    "feet": [
+     {
+      "x": 194,
+      "y": 610,
+      "x_range": [
+       149,
+       218
+      ],
+      "lowest_y": 610
+     },
+     {
+      "x": 284,
+      "y": 610,
+      "x_range": [
+       259,
+       325
+      ],
+      "lowest_y": 610
+     }
+    ]
+   },
+   "identity": "PASS",
+   "qa13": {
+    "scores": [
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 12,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "stats": {
+    "fg_px": 74219,
+    "semi_alpha_px": 0,
+    "yellow_pct": 47.6,
+    "magenta_fringe_px": 0
+   },
+   "notes": [
+    "true back; beak/eye anchors null; neck iridescence muted grey-blue from behind (natural)"
+   ]
+  },
+  "turn-06-three-quarter-back-r": {
+   "file": "poses/turn-06-three-quarter-back-r.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    144,
+    52,
+    336,
+    612
+   ],
+   "height": 560,
+   "width": 192,
+   "source": "turnaround-v2 registered copy (as-is)",
+   "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+   "anchors": {
+    "beak_mouth": null,
+    "eye_screen_left": null,
+    "eye_screen_right": null,
+    "eye_note": "profile/back: single or no visible eye",
+    "head_centre": [
+     245,
+     108
+    ],
+    "head_top_y": 52,
+    "feet": [
+     {
+      "x": 275,
+      "y": 611,
+      "x_range": [
+       182,
+       331
+      ],
+      "lowest_y": 611
+     }
+    ]
+   },
+   "identity": "PASS",
+   "qa13": {
+    "scores": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "stats": {
+    "fg_px": 69492,
+    "semi_alpha_px": 0,
+    "yellow_pct": 41.22,
+    "magenta_fringe_px": 0
+   },
+   "notes": [
+    "eye/beak sliver at edge only; anchors null (back view)"
+   ]
+  },
+  "turn-07-side-r": {
+   "file": "poses/turn-07-side-r.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    154,
+    52,
+    327,
+    612
+   ],
+   "height": 560,
+   "width": 173,
+   "source": "turnaround-v2 registered copy (as-is)",
+   "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+   "anchors": {
+    "beak_mouth": [
+     295,
+     130
+    ],
+    "eye_screen_left": [
+     272,
+     105
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile/back: single or no visible eye",
+    "head_centre": [
+     238,
+     105
+    ],
+    "head_top_y": 52,
+    "feet": [
+     {
+      "x": 279,
+      "y": 611,
+      "x_range": [
+       219,
+       313
+      ],
+      "lowest_y": 611
+     }
+    ]
+   },
+   "identity": "PASS",
+   "qa13": {
+    "scores": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "stats": {
+    "fg_px": 53217,
+    "semi_alpha_px": 0,
+    "yellow_pct": 32.59,
+    "magenta_fringe_px": 0
+   },
+   "notes": [
+    "profile: far wing occluded"
+   ]
+  },
+  "turn-08-three-quarter-front-r": {
+   "file": "poses/turn-08-three-quarter-front-r.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    138,
+    52,
+    342,
+    612
+   ],
+   "height": 560,
+   "width": 204,
+   "source": "turnaround-v2 registered copy (as-is)",
+   "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+   "anchors": {
+    "beak_mouth": [
+     255,
+     138
+    ],
+    "eye_screen_left": [
+     222,
+     108
+    ],
+    "eye_screen_right": [
+     272,
+     110
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     248,
+     110
+    ],
+    "head_top_y": 52,
+    "feet": [
+     {
+      "x": 200,
+      "y": 611,
+      "x_range": [
+       168,
+       235
+      ],
+      "lowest_y": 611
+     },
+     {
+      "x": 307,
+      "y": 602,
+      "x_range": [
+       256,
+       339
+      ],
+      "lowest_y": 602
+     }
+    ]
+   },
+   "identity": "PASS",
+   "qa13": {
+    "scores": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "stats": {
+    "fg_px": 72022,
+    "semi_alpha_px": 0,
+    "yellow_pct": 46.68,
+    "magenta_fringe_px": 0
+   },
+   "notes": []
+  },
+  "walk-contact-L": {
+   "file": "poses/walk-contact-L.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    99,
+    56,
+    402,
+    612
+   ],
+   "height": 556,
+   "width": 303,
+   "source": "sheet side media-generation-animation-pose-sheet-of-the-ex-0-89e81ba0-2360-4ae0-8e79-16edc2f22530.webp scale 1.1464",
+   "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+   "anchors": {
+    "beak_mouth": [
+     300,
+     130
+    ],
+    "eye_screen_left": [
+     272,
+     105
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile/back: single or no visible eye",
+    "head_centre": [
+     242,
+     105
+    ],
+    "head_top_y": 56,
+    "feet": [
+     {
+      "x": 163,
+      "y": 608,
+      "x_range": [
+       118,
+       177
+      ],
+      "lowest_y": 608
+     },
+     {
+      "x": 327,
+      "y": 611,
+      "x_range": [
+       321,
+       382
+      ],
+      "lowest_y": 611
+     }
+    ]
+   },
+   "identity": "PASS",
+   "qa13": {
+    "scores": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "stats": {
+    "fg_px": 65909,
+    "semi_alpha_px": 0,
+    "yellow_pct": 40.38,
+    "magenta_fringe_px": 34
+   },
+   "notes": [
+    "wide stride, near(left) foot forward flat, far foot trailing toe"
+   ]
+  },
+  "walk-down-L": {
+   "file": "poses/walk-down-L.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    137,
+    54,
+    322,
+    612
+   ],
+   "height": 558,
+   "width": 185,
+   "source": "sheet regen2 media-generation-animation-pose-sheet-of-the-ex-0-d0fc0f43-a5ce-4c74-99a7-9046196f5126.webp scale 0.7921",
+   "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+   "anchors": {
+    "beak_mouth": [
+     298,
+     128
+    ],
+    "eye_screen_left": [
+     270,
+     102
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile/back: single or no visible eye",
+    "head_centre": [
+     240,
+     102
+    ],
+    "head_top_y": 54,
+    "feet": [
+     {
+      "x": 247,
+      "y": 611,
+      "x_range": [
+       194,
+       321
+      ],
+      "lowest_y": 611
+     }
+    ]
+   },
+   "identity": "PASS",
+   "qa13": {
+    "scores": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "stats": {
+    "fg_px": 56786,
+    "semi_alpha_px": 0,
+    "yellow_pct": 38.75,
+    "magenta_fringe_px": 10
+   },
+   "notes": [
+    "feet close together under body, both near-flat; trailing toe-lift subtle"
+   ]
+  },
+  "walk-passing-L": {
+   "file": "poses/walk-passing-L.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    136,
+    50,
+    365,
+    612
+   ],
+   "height": 562,
+   "width": 229,
+   "source": "sheet regen2 media-generation-animation-pose-sheet-of-the-ex-0-d0fc0f43-a5ce-4c74-99a7-9046196f5126.webp scale 0.7921",
+   "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+   "anchors": {
+    "beak_mouth": [
+     302,
+     126
+    ],
+    "eye_screen_left": [
+     272,
+     100
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile/back: single or no visible eye",
+    "head_centre": [
+     242,
+     100
+    ],
+    "head_top_y": 50,
+    "feet": [
+     {
+      "x": 248,
+      "y": 611,
+      "x_range": [
+       192,
+       319
+      ],
+      "lowest_y": 611
+     }
+    ]
+   },
+   "identity": "PASS",
+   "qa13": {
+    "scores": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "total": 12,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "stats": {
+    "fg_px": 59613,
+    "semi_alpha_px": 0,
+    "yellow_pct": 39.28,
+    "magenta_fringe_px": 6
+   },
+   "notes": [
+    "standing leg flat, far foot low forward lifted; passing foot ahead of ankle, not tucked beside it"
+   ]
+  },
+  "walk-up-L": {
+   "file": "poses/walk-up-L.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    92,
+    55,
+    407,
+    612
+   ],
+   "height": 557,
+   "width": 315,
+   "source": "sheet side media-generation-animation-pose-sheet-of-the-ex-0-89e81ba0-2360-4ae0-8e79-16edc2f22530.webp scale 1.1464",
+   "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+   "anchors": {
+    "beak_mouth": [
+     302,
+     130
+    ],
+    "eye_screen_left": [
+     275,
+     105
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile/back: single or no visible eye",
+    "head_centre": [
+     245,
+     105
+    ],
+    "head_top_y": 55,
+    "feet": [
+     {
+      "x": 150,
+      "y": 611,
+      "x_range": [
+       109,
+       169
+      ],
+      "lowest_y": 611
+     },
+     {
+      "x": 333,
+      "y": 608,
+      "x_range": [
+       329,
+       373
+      ],
+      "lowest_y": 608
+     }
+    ]
+   },
+   "identity": "PASS",
+   "qa13": {
+    "scores": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "total": 12,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "stats": {
+    "fg_px": 65357,
+    "semi_alpha_px": 0,
+    "yellow_pct": 40.09,
+    "magenta_fringe_px": 29
+   },
+   "notes": [
+    "wide stride, reads close to contact-L; up/contact distinction weak"
+   ]
+  },
+  "walk-contact-R": {
+   "file": "poses/walk-contact-R.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    101,
+    50,
+    399,
+    612
+   ],
+   "height": 562,
+   "width": 298,
+   "source": "sheet side media-generation-animation-pose-sheet-of-the-ex-0-89e81ba0-2360-4ae0-8e79-16edc2f22530.webp scale 1.1464",
+   "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+   "anchors": {
+    "beak_mouth": [
+     295,
+     128
+    ],
+    "eye_screen_left": [
+     268,
+     102
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile/back: single or no visible eye",
+    "head_centre": [
+     238,
+     102
+    ],
+    "head_top_y": 50,
+    "feet": [
+     {
+      "x": 158,
+      "y": 611,
+      "x_range": [
+       117,
+       179
+      ],
+      "lowest_y": 611
+     },
+     {
+      "x": 322,
+      "y": 604,
+      "x_range": [
+       316,
+       368
+      ],
+      "lowest_y": 604
+     }
+    ]
+   },
+   "identity": "PASS",
+   "qa13": {
+    "scores": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "stats": {
+    "fg_px": 65502,
+    "semi_alpha_px": 0,
+    "yellow_pct": 40.03,
+    "magenta_fringe_px": 34
+   },
+   "notes": [
+    "wide stride, legs swapped vs contact-L (stripe pattern confirms far leg forward)"
+   ]
+  },
+  "walk-down-R": {
+   "file": "poses/walk-down-R.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    137,
+    54,
+    341,
+    612
+   ],
+   "height": 558,
+   "width": 204,
+   "source": "sheet regen2 media-generation-animation-pose-sheet-of-the-ex-0-d0fc0f43-a5ce-4c74-99a7-9046196f5126.webp scale 0.7921",
+   "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+   "anchors": {
+    "beak_mouth": [
+     298,
+     130
+    ],
+    "eye_screen_left": [
+     270,
+     105
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile/back: single or no visible eye",
+    "head_centre": [
+     240,
+     105
+    ],
+    "head_top_y": 54,
+    "feet": [
+     {
+      "x": 276,
+      "y": 611,
+      "x_range": [
+       165,
+       339
+      ],
+      "lowest_y": 611
+     }
+    ]
+   },
+   "identity": "PASS",
+   "qa13": {
+    "scores": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "stats": {
+    "fg_px": 58975,
+    "semi_alpha_px": 0,
+    "yellow_pct": 37.2,
+    "magenta_fringe_px": 3
+   },
+   "notes": [
+    "feet close, trailing toe dragging behind \u2014 clearest down phase"
+   ]
+  },
+  "walk-passing-R": {
+   "file": "poses/walk-passing-R.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    135,
+    50,
+    360,
+    612
+   ],
+   "height": 562,
+   "width": 225,
+   "source": "sheet regen2 media-generation-animation-pose-sheet-of-the-ex-0-d0fc0f43-a5ce-4c74-99a7-9046196f5126.webp scale 0.7921",
+   "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+   "anchors": {
+    "beak_mouth": [
+     300,
+     128
+    ],
+    "eye_screen_left": [
+     272,
+     102
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile/back: single or no visible eye",
+    "head_centre": [
+     242,
+     102
+    ],
+    "head_top_y": 50,
+    "feet": [
+     {
+      "x": 246,
+      "y": 611,
+      "x_range": [
+       190,
+       332
+      ],
+      "lowest_y": 611
+     }
+    ]
+   },
+   "identity": "PASS",
+   "qa13": {
+    "scores": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "total": 12,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "stats": {
+    "fg_px": 59543,
+    "semi_alpha_px": 0,
+    "yellow_pct": 39.22,
+    "magenta_fringe_px": 5
+   },
+   "notes": [
+    "standing leg flat, far foot low forward lifted; passing foot ahead of ankle"
+   ]
+  },
+  "walk-up-R": {
+   "file": "poses/walk-up-R.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    96,
+    54,
+    403,
+    612
+   ],
+   "height": 558,
+   "width": 307,
+   "source": "sheet side media-generation-animation-pose-sheet-of-the-ex-0-89e81ba0-2360-4ae0-8e79-16edc2f22530.webp scale 1.1464",
+   "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+   "anchors": {
+    "beak_mouth": [
+     300,
+     132
+    ],
+    "eye_screen_left": [
+     272,
+     105
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile/back: single or no visible eye",
+    "head_centre": [
+     242,
+     105
+    ],
+    "head_top_y": 54,
+    "feet": [
+     {
+      "x": 152,
+      "y": 611,
+      "x_range": [
+       114,
+       170
+      ],
+      "lowest_y": 611
+     },
+     {
+      "x": 330,
+      "y": 602,
+      "x_range": [
+       326,
+       364
+      ],
+      "lowest_y": 602
+     }
+    ]
+   },
+   "identity": "PASS",
+   "qa13": {
+    "scores": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "total": 12,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "stats": {
+    "fg_px": 64950,
+    "semi_alpha_px": 0,
+    "yellow_pct": 37.76,
+    "magenta_fringe_px": 29
+   },
+   "notes": [
+    "wide stride, reads close to contact-R; up/contact distinction weak"
+   ]
+  },
+  "walk-toward-L": {
+   "file": "poses/walk-toward-L.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    135,
+    53,
+    344,
+    612
+   ],
+   "height": 559,
+   "width": 209,
+   "source": "sheet toward media-generation-animation-pose-sheet-of-the-ex-0-30f5a4da-62b2-4bb8-bc35-24c00b9a36f5.webp scale 0.5907",
+   "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+   "anchors": {
+    "beak_mouth": [
+     243,
+     140
+    ],
+    "eye_screen_left": [
+     218,
+     110
+    ],
+    "eye_screen_right": [
+     268,
+     110
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     243,
+     110
+    ],
+    "head_top_y": 53,
+    "feet": [
+     {
+      "x": 272,
+      "y": 610,
+      "x_range": [
+       239,
+       310
+      ],
+      "lowest_y": 610
+     }
+    ]
+   },
+   "identity": "PASS",
+   "qa13": {
+    "scores": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "stats": {
+    "fg_px": 67702,
+    "semi_alpha_px": 0,
+    "yellow_pct": 52.77,
+    "magenta_fringe_px": 0
+   },
+   "notes": [
+    "left foot (viewer right) forward toward camera, larger/lower; tail occluded behind body"
+   ]
+  },
+  "walk-toward-R": {
+   "file": "poses/walk-toward-R.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    136,
+    51,
+    346,
+    612
+   ],
+   "height": 561,
+   "width": 210,
+   "source": "sheet toward media-generation-animation-pose-sheet-of-the-ex-0-30f5a4da-62b2-4bb8-bc35-24c00b9a36f5.webp scale 0.5907",
+   "registration": "feet baseline y=612, centre x=240 (upper-body median for walk; turnaround as registered)",
+   "anchors": {
+    "beak_mouth": [
+     245,
+     138
+    ],
+    "eye_screen_left": [
+     220,
+     108
+    ],
+    "eye_screen_right": [
+     270,
+     108
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     245,
+     108
+    ],
+    "head_top_y": 51,
+    "feet": [
+     {
+      "x": 216,
+      "y": 610,
+      "x_range": [
+       165,
+       235
+      ],
+      "lowest_y": 610
+     }
+    ]
+   },
+   "identity": "PASS",
+   "qa13": {
+    "scores": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "stats": {
+    "fg_px": 68392,
+    "semi_alpha_px": 0,
+    "yellow_pct": 53.27,
+    "magenta_fringe_px": 1
+   },
+   "notes": [
+    "right foot (viewer left) forward toward camera, larger/lower; tail occluded behind body"
+   ]
+  }
+ }
+}
