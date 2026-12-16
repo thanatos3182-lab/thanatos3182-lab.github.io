@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Streets of Rage: Ashen Precinct</title>
+<title>Streets of Rage: Ashen Precinct — MOVES UPDATE</title>
 <style>
   :root{
     --bg:#0b0b10; --panel:#15151f; --ink:#e8e8f0; --dim:#8a8aa0;
@@ -12,7 +12,8 @@
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
     font-family:"Courier New",Courier,monospace;overflow:hidden;user-select:none}
-  #wrap{display:flex;flex-direction:column;height:100%;max-width:1100px;margin:0 auto}
+  #wrap{display:flex;flex-direction:column;height:100dvh;max-width:1100px;margin:0 auto}
+  #hud,#touch,#keys{flex:none} #stage{min-height:0}
   #hud{display:flex;gap:8px;padding:8px 10px;background:var(--panel);
     border-bottom:2px solid #2a2a3a;font-size:13px;flex-wrap:wrap;align-items:center}
   .stat{display:flex;gap:6px;align-items:center;padding:3px 8px;background:#1d1d2a;
@@ -27,14 +28,18 @@
   #touch{display:none}
   @media (pointer:coarse),(max-width:820px){
     #keys{display:none}
-    #hud{font-size:11px;padding:6px}
-    canvas{width:min(100%,calc((100dvh - 240px)*1.7778))}
-    #touch{display:flex;justify-content:space-between;align-items:center;gap:8px;
+    #hud{font-size:10px;padding:4px 6px;gap:4px}
+    .stat{padding:2px 5px;gap:4px} #heatBar{width:44px}
+    canvas{width:min(100%,calc((100dvh - 232px)*1.7778))}
+    /* MOVES UPDATE compact pad: dpad 132px + acts 202px + gaps/padding = 360px <= 390px;
+       touch height 3*44+2*6+16 = 160px, everything visible, no scroll */
+    #touch{display:flex;justify-content:space-between;align-items:center;gap:6px;
       padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#10101a;border-top:2px solid #2a2a3a;touch-action:none}
     .tcluster{display:grid;gap:6px}
-    .dpad{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px)}
-    .acts{grid-template-columns:repeat(4,52px);grid-template-rows:repeat(2,52px)}
-    #touch button{padding:0;font-size:15px;font-weight:700;border-radius:10px;touch-action:none;-webkit-tap-highlight-color:transparent}
+    .dpad{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,52px)}
+    .acts{grid-template-columns:repeat(4,46px);grid-template-rows:repeat(3,44px)}
+    #touch button{padding:0;font-size:11px;font-weight:700;border-radius:10px;touch-action:none;-webkit-tap-highlight-color:transparent}
+    #touch button.holdbtn{background:#17303a;border-color:#22d3ee;color:#bfefff}
     #touch button:active{background:#3a3a6a;color:#fff}
     .dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}
   }
@@ -73,7 +78,7 @@
     <div class="stat">TRUST <b id="sTr" class="tr">0</b></div>
     <div class="stat">HP <b id="sHp">100</b></div>
     <div class="stat">LIVES <b id="sLiv">3</b></div>
-    <div class="stat">SPECIAL <b id="sSp">1</b></div>
+    <div class="stat">SPECIAL METER <b id="sSp">50%</b></div>
     <div class="stat" id="sChar">–</div>
   </div>
 
@@ -83,14 +88,17 @@
   </div>
 
   <div id="keys">
-    <span><b>←→</b> move</span>
-    <span><b>↑↓</b> depth</span>
-    <span><b>Z</b> punch / disable downed</span>
-    <span><b>X</b> kick</span>
+    <span><b>←→↑↓</b> move/depth</span>
+    <span><b>Z</b> punch (air=air atk, ↑+Z uppercut)</span>
+    <span><b>X</b> kick (↓+X sweep)</span>
+    <span><b>F</b> uppercut</span>
+    <span><b>V</b> sweep</span>
+    <span><b>S/Shift</b> hold block</span>
+    <span><b>D/Space</b> dodge</span>
     <span><b>C</b> jump</span>
-    <span><b>A</b> special</span>
-    <span><b>G</b> grab/interrogate</span>
-    <span><b>E</b> open crate / exit zone</span>
+    <span><b>A</b> special (50 meter)</span>
+    <span><b>G</b> grab, <b>G</b> again throw</span>
+    <span><b>E</b> use</span>
     <span><b>P</b> pause</span>
   </div>
   <div id="touch" aria-label="Touch controls">
@@ -103,7 +111,10 @@
     <div class="tcluster acts">
       <button data-tap="z">PUNCH</button><button data-tap="x">KICK</button>
       <button data-tap="c">JUMP</button><button data-tap="a">SPEC</button>
-      <button data-tap="g">GRAB</button><button data-tap="e">USE</button>
+      <button class="holdbtn" data-hold="s" aria-label="Hold to block">BLOCK</button>
+      <button data-tap="d">DODGE</button>
+      <button data-tap="f">UPPR</button><button data-tap="v">SWEEP</button>
+      <button data-tap="g">GRAB/THR</button><button data-tap="e">USE</button>
       <button data-tap="p">⏸</button>
     </div>
   </div>
@@ -135,7 +146,7 @@ const G = {
   mode:'title',
   round:1,
   heat:0, evidence:0, trust:0,
-  lives:3, special:1,
+  lives:3, special:1, meter:50,
   char:null,
   paused:false,
   t:0,
@@ -168,15 +179,15 @@ const G = {
 const CHARS = {
   adam:{ name:'LITTLE FRED', role:'Heavy hitter / pipe swinger',
     color:'#e05a3a', speed:1.9, jump:6.5, dmg:1.35, reach:44, throwDmg:1.6,
-    desc:'Slow, heavy. Throws break weapons permanently. Special: weapon-break slam.',
+    desc:'Slow, heavy. Special (50 meter): PIPE SLAM — launching AoE that breaks weapons.',
     perk:'Starts each round with a drainpipe.' },
   axel:{ name:'CHUCK', role:'Kung-fu pigeon / counter wing',
     color:'#4dc9ff', speed:2.4, jump:5.2, dmg:1.0, reach:42, throwDmg:1.0,
-    desc:'Balanced. Special: counter-stance — timed, refunds meter.',
+    desc:'Balanced. Special (50 meter): KUNG-FU CYCLONE — spinning knockback + counter window.',
     perk:'Counter refunds special meter.' },
   blaze:{ name:'GIZMO', role:'Raccoon detective / interrogator',
     color:'#b06cff', speed:3.0, jump:8.5, dmg:0.82, reach:38, throwDmg:1.45,
-    desc:'Fastest, highest jump, best throws. Special: grab-and-interrogate.',
+    desc:'Fastest, highest jump, best throws. Special (50 meter): TOASTER SHOCK — stuns + interrogates.',
     perk:'Can interrogate enemies for evidence hints.' }
 };
 
@@ -207,7 +218,11 @@ const player = {
   invuln:0, downT:0, grabTarget:null, grabT:0,
   speed:2.4, dmg:1, reach:42, jumpV:6.5, throwDmg:1,
   animT:0, charKey:'axel',
-  hasPipe:false, counterT:0, interactCooldown:0
+  hasPipe:false, counterT:0, interactCooldown:0,
+  // MOVES UPDATE
+  blocking:false, blockStun:0, blockFlash:0,
+  dodgeT:0, dodgeCd:0, dodgeVx:0, vx:0,
+  attackDur:0.34, specialCd:0, specialT:0, throwT:0
 };
 
 const keys = {};
@@ -215,9 +230,13 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   keys[k] = true;
   if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
-  if (k === 'p' && G.mode === 'round') G.paused = !G.paused;
+  if (k === 'p' && G.mode === 'round' && !e.repeat) G.paused = !G.paused;
+  if (e.repeat) return; // held S/Shift = block, held arrows = move; taps do moves
   if (k === 'z') tryPunch();
   if (k === 'x') tryKick();
+  if (k === 'f') tryUppercut();
+  if (k === 'v') trySweep();
+  if (k === 'd' || k === ' ') tryDodge();
   if (k === 'c') tryJump();
   if (k === 'a') trySpecial();
   if (k === 'g') tryGrab();
@@ -250,7 +269,8 @@ function updateHUD(){
   sTr.textContent = G.trust;
   sHp.textContent = Math.max(0,Math.ceil(player.hp));
   sLiv.textContent = G.lives;
-  sSp.textContent = G.special;
+  G.special = Math.floor(G.meter/50);
+  sSp.textContent = Math.floor(G.meter) + '%' + (player.specialCd>0 ? ' · ' + Math.ceil(player.specialCd) + 's' : '');
   sChar.textContent = G.char ? CHARS[G.char].name : '–';
 }
 
@@ -264,7 +284,7 @@ function titleScreen(){
   G.mode = 'title';
   showOverlay(`
     <h1>STREETS OF RAGE: ASHEN PRECINCT</h1>
-    <p style="color:#5cff8f;font-weight:700;letter-spacing:1px">★ GRAPHICS UPGRADE — neon parallax city · Little Fred, Chuck &amp; Gizmo ★</p>
+    <p style="color:#5cff8f;font-weight:700;letter-spacing:1px">★ MOVES UPDATE — block · dodge · uppercut · sweep · air attack · grab &amp; throw · character specials ★</p>
     <p class="dim">A neon beat 'em up with the TEU cast. 8 rounds. Little Fred, Chuck or Gizmo. One buried precinct file.</p>
     <p>Three ex-officers. One night that was officially a gas leak. Fight through the city, but watch your <span class="ht">Heat</span>, collect <span class="ev">Evidence</span>, and earn <span class="tr">Trust</span> — they decide which final boss waits for you in Round 8.</p>
     <h2>HOW IT WORKS</h2>
@@ -272,6 +292,8 @@ function titleScreen(){
     <p><span class="ev">EVIDENCE</span> is hidden in each round — crack crates with <b>E</b> or interrogate enemies with <b>G</b>. It lowers Heat at round end and feeds the ending.</p>
     <p><span class="tr">TRUST</span> is earned by disabling enemies (punch a downed enemy) and interrogating them instead of finishing them.</p>
     <p class="dim">Enemy lifecycle: <b>alive → downed → defeated</b>. A downed enemy is still disable-able. A defeated enemy is terminal.</p>
+    <h2>MOVES</h2>
+    <p><b>Z</b> punch · <b>X</b> kick · <b>F</b> uppercut (launcher) · <b>V</b> sweep (knockdown, beats block) · jump + <b>Z/X</b> air attack · hold <b>S/Shift</b> block (chip damage only) · <b>D</b> dodge/backstep (i-frames) · <b>G</b> grab, <b>G</b> again throw (beats block) · <b>A</b> character special at 50 meter. Some enemies block too — sweep or throw them. On touch: BLOCK is hold, GRAB/THR taps twice.</p>
     <div class="row"><button class="primary" id="btnStart">BEGIN INVESTIGATION</button></div>
   `);
   $('btnStart').onclick = charSelect;
@@ -333,7 +355,10 @@ function startRound(){
   player.hasPipe = (G.char === 'adam');
   player.counterT = 0;
   player.interactCooldown = 0;
-  G.special = 1;
+  player.blocking = false; player.blockStun = 0; player.blockFlash = 0;
+  player.dodgeT = 0; player.dodgeCd = 0; player.dodgeVx = 0; player.vx = 0;
+  player.specialCd = 0; player.specialT = 0; player.throwT = 0;
+  G.meter = 50; G.special = 1;
 
   // Round setup and objective
   if (R.investigation){
@@ -388,7 +413,12 @@ function spawnEnemy(x, y, type='grunt', wave='approach'){
     interrogated:false,
     // lifecycle
     alive:true, downed:false, defeated:false, disabled:false,
-    isBoss:false, wave, brainT:rnd(0,1), seed:Math.floor(rnd(0,997)), animT:rnd(0,6), moving:false, atkT:0
+    isBoss:false, wave, brainT:rnd(0,1), seed:Math.floor(rnd(0,997)), animT:rnd(0,6), moving:false, atkT:0,
+    // MOVES UPDATE: guard AI + launch/knockdown physics
+    vx:0, knockT:0, landKnock:0.7, thrown:false, thrownHit:false,
+    canBlock: type==='patrol' ? true : Math.random()<0.4,
+    blockChance: type==='patrol' ? 0.45 : 0.35,
+    blocking:0, blockStun:0, blockCd:rnd(0.4,1.4), blockFlash:0
   };
   G.enemies.push(e);
   return e;
@@ -431,7 +461,9 @@ function spawnBoss(){
     interrogated:false,
     alive:true, downed:false, defeated:false, disabled:false,
     isBoss:true, choicePending:false,
-    wave:'boss', brainT:0, seed:7, animT:0, moving:false, atkT:0
+    wave:'boss', brainT:0, seed:7, animT:0, moving:false, atkT:0,
+    vx:0, knockT:0, landKnock:0.6, thrown:false, thrownHit:false,
+    canBlock:true, blockChance:0.5, blocking:0, blockStun:0, blockCd:0.8, blockFlash:0
   };
   G.boss = b;
   G.enemies.push(b);
@@ -514,74 +546,160 @@ function updatePhase(){
   }
 }
 
-// ---------- player actions ----------
+// ---------- player actions (MOVES UPDATE) ----------
+function isBlocking(){
+  return !!(keys['s'] || keys['shift']) && player.onGround && player.downT<=0
+    && player.state!=='attack' && player.dodgeT<=0 && !player.grabTarget
+    && player.specialT<=0;
+}
+function gainMeter(n){ G.meter = clamp(G.meter + n, 0, 100); }
+function busy(){ return G.mode!=='round' || G.paused || player.downT>0
+  || player.state==='attack' || player.blockStun>0 || player.specialT>0; }
+function startAttack(type, dur){
+  player.state='attack'; player.stateT=0; player.attackType=type;
+  player.attackT=0; player.attackHit=false; player.attackDur=dur;
+}
 function tryPunch(){
-  if (G.mode!=='round' || G.paused) return;
-  if (player.state==='attack' || player.downT>0) return;
+  if (busy() || isBlocking() || player.dodgeT>0) return;
+  if (!player.onGround) return tryAirAttack();
+  if (keys['arrowup']) return tryUppercut();
   // Priority: disable a downed enemy in reach
   const downed = findDowned(e => dist(player,e)<58);
-  if (downed){
-    disableEnemy(downed);
-    return;
-  }
-  player.state='attack'; player.stateT=0; player.attackType='punch';
-  player.attackT=0; player.attackHit=false;
+  if (downed){ disableEnemy(downed); return; }
+  startAttack('punch', 0.34);
 }
 function tryKick(){
-  if (G.mode!=='round' || G.paused) return;
-  if (player.state==='attack' || player.downT>0) return;
-  player.state='attack'; player.stateT=0; player.attackType='kick';
-  player.attackT=0; player.attackHit=false;
+  if (busy() || isBlocking() || player.dodgeT>0) return;
+  if (!player.onGround) return tryAirAttack();
+  if (keys['arrowdown']) return trySweep();
+  startAttack('kick', 0.34);
+}
+function tryUppercut(){ // launcher: pops enemy airborne, knockdown on landing
+  if (busy() || isBlocking() || player.dodgeT>0) return;
+  if (!player.onGround) return tryAirAttack();
+  startAttack('uppercut', 0.42);
+}
+function trySweep(){ // low knockdown, unblockable — the anti-guard punish
+  if (busy() || isBlocking() || player.dodgeT>0) return;
+  if (!player.onGround) return tryAirAttack();
+  startAttack('sweep', 0.44);
+}
+function tryAirAttack(){ // diving strike, bounces player up on hit
+  if (G.mode!=='round' || G.paused || player.downT>0 || player.state==='attack') return;
+  startAttack('air', 0.36);
+  player.zVel = Math.max(player.zVel, 1.6); // brief hang-time
+}
+function tryDodge(){ // backstep/dodge roll with i-frames
+  if (G.mode!=='round' || G.paused || player.downT>0) return;
+  if (player.dodgeCd>0 || player.blockStun>0 || player.grabTarget) return;
+  let dir = 0;
+  if (keys['arrowleft']) dir = -1;
+  else if (keys['arrowright']) dir = 1;
+  else dir = -player.facing; // backstep: keep facing the enemy
+  player.dodgeT = 0.32; player.dodgeCd = 0.6; player.dodgeVx = dir*7.5;
+  player.invuln = Math.max(player.invuln, 0.34);
+  if (player.state==='attack'){ player.state='idle'; player.attackType=null; } // dodge-cancel
+  burst(player.x, player.y-10, '#22d3ee', 6);
+  floatText(player.x, player.y-120, dir===-player.facing ? 'BACKSTEP' : 'DODGE', '#22d3ee');
 }
 function tryJump(){
   if (G.mode!=='round' || G.paused) return;
-  if (player.downT>0 || !player.onGround) return;
+  if (player.downT>0 || !player.onGround || isBlocking() || player.blockStun>0) return;
   player.zVel = player.jumpV; player.onGround = false;
   player.state='jump'; player.stateT=0;
 }
+const SPECIAL_COST = 50;
+const SPECIAL_CD = { adam:6, axel:5, blaze:5 };
 function trySpecial(){
-  if (G.mode!=='round' || G.paused) return;
-  if (G.special<=0 || player.downT>0) return;
-  if (G.round===8){ floatText(player.x, player.y-40, 'SPECIAL LOCKED', '#ff4d5a'); return; }
-  if (G.char==='axel'){
-    player.invuln = 0.55;
-    player.counterT = 0.55;
-    G.special--;
-    floatText(player.x, player.y-40, 'COUNTER STANCE', '#4dc9ff');
-  } else if (G.char==='adam'){
-    G.special--;
+  if (G.mode!=='round' || G.paused || player.downT>0 || player.specialT>0) return;
+  if (player.specialCd>0){
+    floatText(player.x, player.y-130, 'SPECIAL ' + Math.ceil(player.specialCd) + 's', '#8a8aa0'); return;
+  }
+  if (G.meter < SPECIAL_COST){
+    floatText(player.x, player.y-130, 'NEED 50 METER', '#ffcc4d'); return;
+  }
+  G.meter -= SPECIAL_COST;
+  player.specialCd = SPECIAL_CD[G.char] || 5;
+  player.specialT = 0.5;
+  if (G.char==='adam'){ // LITTLE FRED: PIPE SLAM — launching AoE, breaks weapons
     G.heat = Math.min(10, G.heat + 1);
-    burst(player.x, player.y-20, '#e05a3a', 14);
+    G.shake = Math.max(G.shake, 0.3);
+    burst(player.x, player.y-20, '#e05a3a', 20); spark(player.x, player.y-30, '#39ff6a');
     for (const e of G.enemies){
-      if (e.alive && dist(player,e)<90){
-        damageEnemy(e, 28*player.dmg, true);
-        if (e.hasWeapon){ e.hasWeapon=false; floatText(e.x,e.y-30,'WEAPON BROKEN','#e05a3a'); }
+      if (e.alive && dist(player,e)<115){
+        if (e.hasWeapon){ e.hasWeapon=false; floatText(e.x,e.y-150,'WEAPON BROKEN','#e05a3a'); }
+        damageEnemy(e, 30*player.dmg, {unblockable:true, ignoreWeapon:true,
+          launch:{vx:player.facing*3, vz:7, landKnock:1.0}});
       }
     }
-    floatText(player.x, player.y-40, 'SLAM', '#e05a3a');
-  } else if (G.char==='blaze'){
-    G.special--;
-    const e = findAlive(e => dist(player,e)<75 && !e.interrogated);
-    if (e){
-      e.stunned = 1.2; e.interrogated = true;
-      G.trust = Math.min(10, G.trust + 1);
-      floatText(e.x, e.y-30, 'INTERROGATED', '#b06cff');
-      if (Math.random()<0.7 && G.evidenceFound < G.evidenceNeeded) revealEvidence();
-    } else {
-      floatText(player.x, player.y-40, 'NO TARGET', '#b06cff');
+    floatText(player.x, player.y-150, 'PIPE SLAM!', '#39ff6a');
+  } else if (G.char==='axel'){ // CHUCK: KUNG-FU CYCLONE — spin knockback + counter window
+    player.invuln = Math.max(player.invuln, 0.6);
+    player.counterT = 0.8;
+    burst(player.x, player.y-70, '#ffd21f', 18); spark(player.x, player.y-80, '#ffd21f');
+    for (const e of G.enemies){
+      if (e.alive && dist(player,e)<100){
+        damageEnemy(e, 24*player.dmg, {unblockable:true,
+          knock:{vx:Math.sign(e.x-player.x||player.facing)*6, dur:0.8}});
+      }
     }
+    floatText(player.x, player.y-150, 'KUNG-FU CYCLONE!', '#ffd21f');
+  } else if (G.char==='blaze'){ // GIZMO: TOASTER SHOCK — AoE stun + interrogate
+    burst(player.x, player.y-70, '#b06cff', 18); spark(player.x, player.y-80, '#22d3ee');
+    let nearest = null, nd = 1e9;
+    for (const e of G.enemies){
+      if (e.alive && dist(player,e)<135){
+        e.blocking = 0; e.stunned = Math.max(e.stunned, 1.6);
+        damageEnemy(e, 12*player.dmg, {unblockable:true});
+        const d = dist(player,e); if (d<nd){ nd=d; nearest=e; }
+      }
+    }
+    if (nearest && !nearest.interrogated){
+      nearest.interrogated = true;
+      G.trust = Math.min(10, G.trust + 1);
+      floatText(nearest.x, nearest.y-150, 'INTERROGATED', '#b06cff');
+      if (Math.random()<0.7 && G.evidenceFound < G.evidenceNeeded) revealEvidence();
+    }
+    floatText(player.x, player.y-150, 'TOASTER SHOCK! BING!', '#b06cff');
   }
   updateHUD();
 }
 function tryGrab(){
-  if (G.mode!=='round' || G.paused) return;
-  if (player.downT>0 || player.grabTarget) return;
-  const e = findAlive(e => dist(player,e)<58 && e.stunned>0);
+  if (G.mode!=='round' || G.paused || player.downT>0) return;
+  if (player.grabTarget) return throwGrab(); // G again = throw
+  if (busy() || isBlocking() || !player.onGround) return;
+  // Grab beats block; bosses only when stunned
+  const e = findAlive(e => dist(player,e)<60 && e.knockT<=0 && e.onGround
+    && (!e.isBoss || e.stunned>0));
   if (e){
     player.grabTarget = e;
-    player.grabT = 0.8;
-    floatText(e.x, e.y-30, 'GRABBED', '#ffcc4d');
+    player.grabT = e.stunned>0 ? 1.8 : 1.3;
+    e.blocking = 0; e.stunned = Math.max(e.stunned, player.grabT);
+    player.facing = e.x >= player.x ? 1 : -1;
+    floatText(e.x, e.y-150, 'GRABBED — G TO THROW', '#ffcc4d');
+  } else {
+    floatText(player.x, player.y-130, 'NO GRAB', '#8a8aa0');
   }
+}
+function throwGrab(){
+  const e = player.grabTarget;
+  player.grabTarget = null;
+  if (!e || !e.alive) return;
+  let dir = player.facing;
+  if (keys['arrowleft']) dir = -1;
+  else if (keys['arrowright']) dir = 1;
+  player.facing = dir;
+  player.throwT = 0.38;
+  startAttack('throw', 0.38); player.attackHit = true; // anim only, damage now
+  e.thrown = true; e.thrownHit = false;
+  e.onGround = false; e.zVel = 5.5; e.vx = dir*7; e.landKnock = 1.0;
+  e.stunned = 0; e.blocking = 0;
+  gainMeter(10);
+  damageEnemy(e, 22*player.throwDmg*(e.isBoss?0.5:1),
+    {unblockable:true, ignoreWeapon:true, keepAir:true});
+  burst(e.x, e.y-70, '#ffcc4d', 10);
+  floatText(e.x, e.y-160, 'THROWN!', '#ffcc4d');
+  updateHUD();
 }
 function tryInteract(){
   if (G.mode!=='round' || G.paused) return;
@@ -654,26 +772,64 @@ function findDowned(pred){
   return best;
 }
 
-function damageEnemy(e, dmg, ignoreWeapon=false){
-  if (!e.alive) return;
-  const reduced = e.hasWeapon && !ignoreWeapon ? dmg*0.6 : dmg;
+function launchEnemy(e, vx, vz, landKnock){
+  e.onGround = false; e.zVel = vz; e.vx = vx;
+  e.landKnock = landKnock==null ? 0.8 : landKnock;
+  e.blocking = 0; e.knockT = 0;
+}
+function knockdownEnemy(e, dur, vx){
+  if (!e.alive || e.isBoss && dur>0.6) dur = Math.min(dur, 0.6);
+  e.knockT = Math.max(e.knockT||0, dur);
+  e.vx = vx||0; e.blocking = 0; e.stunned = 0;
+}
+// opts: {unblockable, ignoreWeapon, launch:{vx,vz,landKnock}, knock:{vx,dur},
+//        blockStun, keepAir} — legacy boolean true = ignoreWeapon
+function damageEnemy(e, dmg, opts){
+  if (!e.alive) return 'dead';
+  if (opts === true) opts = {ignoreWeapon:true};
+  opts = opts || {};
+  // Enemy guard: chip damage + blockstun + pushback, unless unblockable
+  if (e.blocking>0 && !opts.unblockable){
+    const chip = Math.max(1, Math.ceil(dmg*0.1));
+    e.hp -= chip;
+    e.blockStun = Math.max(e.blockStun||0, opts.blockStun || 0.35);
+    e.blockFlash = 0.25;
+    e.vx = player.facing*2.6;
+    spark(e.x - e.facing*26, e.y-82, '#22d3ee');
+    floatText(e.x, e.y-150, 'BLOCKED -' + chip, '#22d3ee');
+    gainMeter(3);
+    if (e.hp <= 0) return finishEnemy(e);
+    return 'blocked';
+  }
+  const reduced = e.hasWeapon && !opts.ignoreWeapon ? dmg*0.6 : dmg;
   e.hp -= reduced;
   e.hitT = 0.25;
+  e.blocking = 0;
   burst(e.x, e.y-78, '#ffcc4d', 9); spark(e.x, e.y-82, '#ffd23f');
-  floatText(e.x, e.y-140, Math.round(reduced), '#ffcc4d');
-  if (e.hp <= 0){
-    e.hp = 0;
-    e.alive = false;
-    e.downed = true;
-    e.downT = 1.4;
-    e.stunned = 0;
-    if (e.isBoss){
-      e.downed = false;
-      e.state = 'choice';
-      e.choicePending = true;
-      handleBossChoice(e);
-    }
+  floatText(e.x, e.y-150, Math.round(reduced), '#ffcc4d');
+  gainMeter(6);
+  if (e.hp <= 0) return finishEnemy(e);
+  if (opts.launch) launchEnemy(e, opts.launch.vx, opts.launch.vz, opts.launch.landKnock);
+  else if (opts.knock) knockdownEnemy(e, opts.knock.dur, opts.knock.vx);
+  else if (!opts.keepAir && e.onGround) e.vx = player.facing*1.6; // hit pushback
+  return 'hit';
+}
+function finishEnemy(e){
+  e.hp = 0;
+  e.alive = false;
+  e.downed = true;
+  e.downT = 1.4;
+  e.stunned = 0; e.blocking = 0; e.knockT = 0; e.thrown = false;
+  e.z = 0; e.zVel = 0; e.onGround = true; e.vx = 0;
+  if (player.grabTarget === e) player.grabTarget = null;
+  gainMeter(10);
+  if (e.isBoss){
+    e.downed = false;
+    e.state = 'choice';
+    e.choicePending = true;
+    handleBossChoice(e);
   }
+  return 'down';
 }
 
 // Downed window expired without being disabled -> terminal KO
@@ -714,32 +870,58 @@ function countDefeat(e){
   updatePhase();
 }
 
-function damagePlayer(dmg){
-  if (player.invuln>0 || player.downT>0) return;
-  if (player.counterT>0){
-    player.counterT = 0;
-    player.invuln = 0.4;
-    floatText(player.x, player.y-40, 'COUNTER!', '#4dc9ff');
-    if (G.char==='axel') G.special = Math.min(3, G.special+1);
+function damagePlayer(dmg, srcX){
+  if (player.downT>0) return;
+  if (player.dodgeT>0){ // i-frames
+    floatText(player.x, player.y-140, 'DODGED!', '#22d3ee');
+    gainMeter(5);
     return;
   }
+  if (player.counterT>0){
+    player.counterT = 0;
+    player.invuln = Math.max(player.invuln, 0.4);
+    floatText(player.x, player.y-140, 'COUNTER!', '#ffd21f');
+    if (G.char==='axel') gainMeter(25); // counter refunds meter
+    return;
+  }
+  // Block: chip damage, blockstun, knockback, shield flash (must face attacker)
+  const facingSrc = srcX==null || Math.abs(srcX-player.x)<14
+    || Math.sign(srcX-player.x) === player.facing;
+  if (player.blocking && facingSrc){
+    const chip = Math.max(1, Math.ceil(dmg*0.12));
+    player.hp -= chip;
+    player.blockStun = 0.28;
+    player.blockFlash = 0.28;
+    player.vx = (srcX==null ? -player.facing : Math.sign(player.x-srcX)||-player.facing) * 2.6;
+    spark(player.x + player.facing*30, player.y-82, '#22d3ee');
+    floatText(player.x, player.y-150, 'BLOCK -' + chip, '#22d3ee');
+    gainMeter(10);
+    if (player.hp <= 0) playerDown();
+    updateHUD();
+    return;
+  }
+  if (player.invuln>0) return;
   player.hp -= dmg;
   player.hitT = 0.25;
   player.invuln = 0.6;
+  if (srcX!=null) player.vx = (Math.sign(player.x-srcX)||-player.facing) * 2.2;
+  gainMeter(8);
   burst(player.x, player.y-78, '#ff4d5a', 9); spark(player.x, player.y-82, '#ff4d5a');
-  if (player.hp <= 0){
-    player.hp = 0;
-    player.downT = 1.5;
-    player.state = 'down';
-    G.lives--;
-    if (G.lives < 0){ gameOver(); }
-    else {
-      player.invuln = 1.5;
-      player.hp = player.maxHp;
-      player.x = 100; player.y = 420;
-    }
-  }
+  if (player.hp <= 0) playerDown();
   updateHUD();
+}
+function playerDown(){
+  player.hp = 0;
+  player.downT = 1.5;
+  player.state = 'down';
+  player.grabTarget = null;
+  G.lives--;
+  if (G.lives < 0){ gameOver(); }
+  else {
+    player.invuln = 1.5;
+    player.hp = player.maxHp;
+    player.x = 100; player.y = 420;
+  }
 }
 
 function handleBossChoice(e){
@@ -861,6 +1043,22 @@ function showEnding(){
   updateHUD();
 }
 
+// Enemy guard decision: some enemies block frontal strikes.
+// Sweep, throw and specials are unblockable — that's the punish.
+function maybeEnemyBlock(e, unblockable){
+  if (unblockable || !e.alive) return false;
+  if (e.blocking>0) return true;
+  if (!e.canBlock || e.blockCd>0 || e.stunned>0 || e.knockT>0 || !e.onGround) return false;
+  if (Math.sign(player.x-e.x||1) !== e.facing) return false; // hit from behind
+  if (Math.random() < (e.blockChance==null?0.35:e.blockChance)){
+    e.blocking = 0.55; e.blockCd = 1.7;
+    floatText(e.x, e.y-150, 'GUARD!', '#22d3ee');
+    return true;
+  }
+  e.blockCd = 0.5;
+  return false;
+}
+
 // ---------- update ----------
 function update(dt){
   G.t += dt;
@@ -871,10 +1069,20 @@ function update(dt){
   if (player.invuln > 0) player.invuln -= dt;
   if (player.counterT > 0) player.counterT -= dt;
   if (player.hitT > 0) player.hitT -= dt;
+  if (player.blockStun > 0) player.blockStun -= dt;
+  if (player.blockFlash > 0) player.blockFlash -= dt;
+  if (player.dodgeT > 0) player.dodgeT -= dt;
+  if (player.dodgeCd > 0) player.dodgeCd -= dt;
+  if (player.specialCd > 0) player.specialCd -= dt;
+  if (player.specialT > 0) player.specialT -= dt;
+  if (player.throwT > 0) player.throwT -= dt;
+  player.blocking = isBlocking() || (player.blockStun>0 && (keys['s']||keys['shift']) && player.onGround);
 
-  // Input movement
+  // Input movement (locked while blocking / blockstunned / dodging / grabbing / special)
   let mvx = 0, mvy = 0;
-  if (player.downT <= 0 && player.state !== 'attack'){
+  const canMove = player.downT <= 0 && player.state !== 'attack' && !player.blocking
+    && player.blockStun<=0 && player.dodgeT<=0 && !player.grabTarget && player.specialT<=0;
+  if (canMove){
     if (keys['arrowleft']) mvx -= 1;
     if (keys['arrowright']) mvx += 1;
     if (keys['arrowup']) mvy -= 1;
@@ -890,6 +1098,16 @@ function update(dt){
   player.moving = !!(mvx || mvy);
   if (player.moving) player.animT += dt;
 
+  // Dodge travel + knockback slide
+  if (player.dodgeT > 0){
+    player.x = clamp(player.x + player.dodgeVx*dt*60, 30, W-30);
+    if (Math.random()<0.7) burst(player.x, player.y-8, '#22d3ee', 1);
+  }
+  if (Math.abs(player.vx) > 0.05){
+    player.x = clamp(player.x + player.vx*dt*60, 30, W-30);
+    player.vx *= Math.pow(0.001, dt); // fast decay, dt-normalised
+  } else player.vx = 0;
+
   // Jump physics
   if (!player.onGround){
     player.z += player.zVel;
@@ -897,32 +1115,50 @@ function update(dt){
     if (player.z <= 0){
       player.z = 0; player.zVel = 0; player.onGround = true;
       if (player.state === 'jump') player.state = 'idle';
+      burst(player.x, player.y-4, '#8a8aa0', 4);
     }
   }
 
-  // Attack resolve
+  // Attack resolve — move table
   if (player.state === 'attack'){
     player.attackT += dt;
-    if (!player.attackHit && player.attackT >= 0.12){
+    const hitAt = player.attackType==='sweep' ? 0.15 : 0.12;
+    if (!player.attackHit && player.attackT >= hitAt){
       player.attackHit = true;
-      const reach = player.reach;
+      const type = player.attackType;
+      const reach = type==='sweep' ? player.reach+14 : player.reach;
       const tx = player.x + player.facing*reach;
-      for (const e of G.enemies){
-        if (!e.alive) continue;
-        if (Math.abs(e.x - tx) < 38 && Math.abs(e.y - player.y) < 42){
-          const base = player.attackType === 'punch' ? 10 : 14;
-          damageEnemy(e, base*player.dmg);
+      const MOVES = {
+        punch:   {dmg:10, opts:{}},
+        kick:    {dmg:14, opts:{knock:{vx:player.facing*3.4, dur:0.35}}},
+        uppercut:{dmg:17, opts:{blockStun:0.55,
+                    launch:{vx:player.facing*2.4, vz:7.5, landKnock:0.9}}},
+        sweep:   {dmg:11, opts:{unblockable:true,
+                    knock:{vx:player.facing*2.2, dur:1.05}}},
+        air:     {dmg:15, opts:{knock:{vx:player.facing*4.2, dur:0.6}}}
+      };
+      const mv = MOVES[type];
+      if (mv){
+        let landed = false;
+        for (const e of G.enemies){
+          if (!e.alive || e.knockT>0) continue;
+          if (Math.abs(e.x - tx) < 42 && Math.abs(e.y - player.y) < 44){
+            maybeEnemyBlock(e, !!mv.opts.unblockable);
+            const r = damageEnemy(e, mv.dmg*player.dmg, mv.opts);
+            if (r==='hit' || r==='down') landed = true;
+          }
         }
-      }
-      for (const p of G.pickups){
-        if (p.opened) continue;
-        if (Math.abs(p.x - tx) < 44 && Math.abs(p.y - player.y) < 44){
-          openCrate(p);
+        if (landed && type==='air') player.zVel = Math.max(player.zVel, 3.2); // bounce
+        if (type==='punch' || type==='kick' || type==='air'){
+          for (const pk of G.pickups){
+            if (pk.opened) continue;
+            if (Math.abs(pk.x - tx) < 44 && Math.abs(pk.y - player.y) < 44) openCrate(pk);
+          }
         }
       }
     }
-    if (player.attackT >= 0.34){
-      player.state = 'idle';
+    if (player.attackT >= (player.attackDur || 0.34)){
+      player.state = player.onGround ? 'idle' : 'jump';
       player.attackType = null;
     }
   }
@@ -933,10 +1169,21 @@ function update(dt){
     if (player.downT <= 0) player.state = 'idle';
   }
 
-  // Grab
+  // Grab: pin victim in front; timer expiry = shove release
   if (player.grabTarget){
-    player.grabT -= dt;
-    if (player.grabT <= 0) player.grabTarget = null;
+    const e = player.grabTarget;
+    if (!e.alive){ player.grabTarget = null; }
+    else {
+      e.x = clamp(player.x + player.facing*46, 20, W-20);
+      e.y = player.y; e.facing = -player.facing; e.moving = false;
+      e.stunned = Math.max(e.stunned, 0.2);
+      player.grabT -= dt;
+      if (player.grabT <= 0){
+        e.vx = player.facing*3; e.stunned = Math.max(e.stunned, 0.3);
+        floatText(e.x, e.y-150, 'SHOVED', '#8a8aa0');
+        player.grabTarget = null;
+      }
+    }
   }
 
   // Enemies
@@ -944,36 +1191,76 @@ function update(dt){
     if (e.defeated) continue;
     if (e.hitT > 0) e.hitT -= dt;
     if (e.stunned > 0) e.stunned -= dt;
+    if (e.blocking > 0) e.blocking -= dt;
+    if (e.blockStun > 0) e.blockStun -= dt;
+    if (e.blockCd > 0) e.blockCd -= dt;
+    if (e.blockFlash > 0) e.blockFlash -= dt;
+    if (e.knockT > 0) e.knockT -= dt;
 
     if (e.downed && e.downT > 0){
       e.downT -= dt;
-      if (e.downT <= 0 && !e.defeated && !e.isBoss){
-        resolveDownedToKO(e);
-      }
+      if (e.downT <= 0 && !e.defeated && !e.isBoss) resolveDownedToKO(e);
       continue;
     }
     if (!e.alive) continue;
+    if (player.grabTarget === e) continue; // pinned
 
-    // simple AI
-    e.brainT -= dt;
+    // Launch / thrown physics
+    if (!e.onGround || e.z > 0){
+      e.z += e.zVel; e.zVel -= 0.5;
+      e.x = clamp(e.x + (e.vx||0)*dt*60, 20, W-20);
+      // thrown body bowls into another enemy
+      if (e.thrown && !e.thrownHit){
+        for (const o of G.enemies){
+          if (o===e || !o.alive || o.knockT>0) continue;
+          if (Math.abs(o.x-e.x)<44 && Math.abs(o.y-e.y)<42){
+            e.thrownHit = true;
+            floatText(o.x, o.y-160, 'BOWLED OVER!', '#ffcc4d');
+            damageEnemy(o, 14, {unblockable:true, knock:{vx:Math.sign(e.vx||1)*4, dur:0.9}});
+            break;
+          }
+        }
+      }
+      if (e.z <= 0){
+        e.z = 0; e.zVel = 0; e.onGround = true; e.thrown = false;
+        knockdownEnemy(e, e.landKnock || 0.8, (e.vx||0)*0.3);
+        burst(e.x, e.y-6, '#8a8aa0', 7);
+        floatText(e.x, e.y-60, 'THUD', '#8a8aa0');
+      }
+      continue;
+    }
+    // Ground knockback slide
+    if (Math.abs(e.vx||0) > 0.05){
+      e.x = clamp(e.x + e.vx*dt*60, 20, W-20);
+      e.vx *= Math.pow(0.001, dt);
+    } else e.vx = 0;
+
     const dx = player.x - e.x, dy = player.y - e.y;
     const d = Math.hypot(dx, dy*1.6);
-    e.moving = d > 58 && e.stunned <= 0;
+    // Guard AI: raise block when player swings nearby (sweep/throw/special punish it)
+    if (e.canBlock && e.blockCd<=0 && e.blocking<=0 && e.stunned<=0 && e.knockT<=0
+        && player.state==='attack' && d<110 && Math.sign(dx||1)===e.facing){
+      maybeEnemyBlock(e, false);
+    }
+    const frozen = e.stunned>0 || e.knockT>0 || e.blocking>0 || e.blockStun>0;
+    e.moving = d > 58 && !frozen;
     if (e.moving) e.animT = (e.animT||0) + dt;
     if (e.atkT > 0) e.atkT -= dt;
-    if (d > 58){
+    if (frozen){
+      if (e.blocking>0 || e.blockStun>0) e.facing = dx>0 ? 1 : -1;
+    } else if (d > 58){
       const sp = e.speed * (e.isBoss ? 1.1 : 1);
       e.x += Math.sign(dx) * sp * dt * 60 * 0.6;
       if (Math.abs(dy) > 8) e.y += Math.sign(dy) * sp * dt * 60 * 0.4;
       e.facing = dx > 0 ? 1 : -1;
-    } else if (e.stunned <= 0){
+    } else {
+      e.facing = dx > 0 ? 1 : -1;
       e.attackT += dt;
       if (e.attackT > 0.9){
         e.attackT = 0; e.atkT = 0.32;
-        damagePlayer(e.dmg);
+        damagePlayer(e.dmg, e.x);
       }
     }
-    // clamp
     e.x = clamp(e.x, 20, W-20);
     e.y = clamp(e.y, FLOOR_TOP, FLOOR_BOT);
   }
@@ -1112,14 +1399,33 @@ function drawFighter(x,y,facing,s,kind,pose,flash){
  ctx.save();ctx.translate(x,y-(pose.z||0));ctx.scale(facing*s,s);
  if(flash)ctx.globalAlpha=.92;
  const bob=pose.walk!=null?Math.abs(Math.sin(pose.walk))*3:Math.sin(pose.idleT*5)*1.6;
- const lean=pose.hurt?-0.28:(pose.punch?0.22*pose.punch:pose.kick?-0.18*pose.kick:pose.walk!=null?0.08:0.04);
+ let lean=pose.hurt?-0.28:(pose.punch?0.22*pose.punch:pose.kick?-0.18*pose.kick:pose.walk!=null?0.08:0.04);
+ if(pose.block)lean=-0.14;
+ if(pose.dodge)lean=-0.85*Math.sin(Math.min(1,pose.dodge)*Math.PI); // roll/backstep tilt
+ if(pose.uppercut)lean=-0.3*Math.sin(Math.min(1,pose.uppercut)*Math.PI);
+ if(pose.sweep)lean=0.42;
+ if(pose.throwP)lean=0.5*Math.sin(Math.min(1,pose.throwP)*Math.PI);
+ if(pose.grab)lean=0.24;
+ if(pose.airborne)lean=-0.35;
+ if(pose.special&&kind==='chuck')lean=Math.sin(pose.special*Math.PI*4)*0.3; // cyclone spin wobble
+ const crouch=pose.sweep?20:pose.block?8:(pose.special&&kind==='fred')?12*Math.sin(Math.min(1,pose.special)*Math.PI):pose.dodge?10:0;
  ctx.translate(0,-bob);ctx.rotate(lean*0.35);
  const F=flash?'#ffffff':null;
- const hipY=-54, shY=-90;
+ const hipY=-54+crouch, shY=-90+crouch;
  // leg targets
  let fFoot,bFoot,fKnee,bKnee;
  if(pose.down){ /* handled below */ }
- else if(pose.kick>0.05){
+ else if(pose.sweep>0.03){ // low extended sweep leg, body dropped
+   const e=Math.sin(Math.min(1,pose.sweep)*Math.PI);
+   fFoot=[18+52*e,-2];fKnee=[16+26*e,-14];
+   bFoot=[-18,0];bKnee=[-16,-18];
+ } else if(pose.dodge){ // tucked roll legs
+   fFoot=[20,-20];fKnee=[16,-38];bFoot=[-22,-12];bKnee=[-10,-34];
+ } else if(pose.uppercut>0.03){ // planted drive legs
+   fFoot=[18,0];fKnee=[12,-26];bFoot=[-20,0];bKnee=[-12,-24];
+ } else if(pose.block){ // braced guard stance
+   fFoot=[19,0];fKnee=[13,-27];bFoot=[-17,0];bKnee=[-11,-27];
+ } else if(pose.kick>0.05){
    const e=Math.sin(Math.min(1,pose.kick)*Math.PI);
    fFoot=[16+52*e,-58*e-2];fKnee=[14+24*e,-30-26*e];
    bFoot=[-10,0];bKnee=[-8,-28];
@@ -1133,7 +1439,34 @@ function drawFighter(x,y,facing,s,kind,pose,flash){
  } else { fFoot=[15,0];bFoot=[-14,0];fKnee=[11,-28];bKnee=[-9,-28]; }
  // arm targets (guard / swing / punch)
  let fHand,bHand,fElb,bElb;
- if(pose.punch>0.05){
+ if(pose.block){ // crossed forearms guard
+   fHand=[25,-84+crouch];fElb=[15,-64+crouch];
+   bHand=[19,-70+crouch];bElb=[7,-56+crouch];
+ } else if(pose.uppercut>0.03){ // fist rockets skyward
+   const e=Math.sin(Math.min(1,pose.uppercut)*Math.PI);
+   fHand=[16+8*e,-84-54*e];fElb=[13,-74-22*e];
+   bHand=[0,-70];bElb=[-8,-60];
+ } else if(pose.sweep>0.03){ // counter-balance arm back, one hand low
+   fHand=[-26,-58+crouch];fElb=[-12,-66+crouch];
+   bHand=[12,-44+crouch];bElb=[2,-56+crouch];
+ } else if(pose.dodge){ // arms tucked for the roll
+   fHand=[10,-72];fElb=[2,-60];bHand=[-14,-66];bElb=[-12,-54];
+ } else if(pose.grab){ // both hands clamped on victim
+   fHand=[36,-82];fElb=[20,-70];bHand=[31,-68];bElb=[14,-58];
+ } else if(pose.throwP>0.03){ // overhead heave
+   const e=Math.sin(Math.min(1,pose.throwP)*Math.PI);
+   fHand=[20+18*e,-84-26*e+30*e*e];fElb=[14,-72-10*e];
+   bHand=[12+16*e,-76-22*e+26*e*e];bElb=[4,-64-8*e];
+ } else if(pose.special){ // per-character special pose
+   const e=Math.sin(Math.min(1,pose.special)*Math.PI);
+   if(kind==='fred'){ fHand=[16,-96-34*e+52*e*e];fElb=[10,-84-16*e];
+     bHand=[6,-92-30*e+46*e*e];bElb=[-2,-80-12*e]; }        // pipe overhead -> slam down
+   else if(kind==='chuck'){ fHand=[34,-92];fElb=[18,-88];
+     bHand=[-32,-92];bElb=[-16,-88]; }                       // wings spread, cyclone
+   else { fHand=[34,-80];fElb=[18,-70];bHand=[28,-70];bElb=[12,-60]; } // toaster held out
+ } else if(pose.airAtk){ // diving strike arm
+   fHand=[38,-76];fElb=[20,-72];bHand=[-18,-98];bElb=[-14,-82];
+ } else if(pose.punch>0.05){
    const e=Math.sin(Math.min(1,pose.punch)*Math.PI);
    fHand=[20+46*e,-84];fElb=[12+20*e,-72];
    bHand=[2,-76];bElb=[-8,-66];
@@ -1367,28 +1700,64 @@ function draw(){
  }
 }
 const KIND_OF={adam:'fred',axel:'chuck',blaze:'gizmo'};
+function drawShield(x,y,facing,flash,z){
+ // guard arc; brightens on block impact
+ ctx.save();
+ ctx.strokeStyle=flash>0?'rgba(120,240,255,.95)':'rgba(34,211,238,.55)';
+ ctx.lineWidth=flash>0?6:4;ctx.lineCap='round';
+ ctx.shadowColor='#22d3ee';ctx.shadowBlur=flash>0?16:7;
+ ctx.beginPath();
+ const a0=facing>0?-1.15:Math.PI-1.15, a1=facing>0?1.15:Math.PI+1.15;
+ ctx.arc(x+facing*16,y-76-(z||0),44,a0,a1);ctx.stroke();
+ ctx.restore();
+}
 function drawPlayer(){
  const p=player, kind=KIND_OF[G.char]||'fred';
  const moving=p.moving&&p.onGround&&p.state!=='attack';
+ const ap=p.state==='attack'?p.attackT/(p.attackDur||0.34):0;
  const pose={seed:0,idleT:G.t,z:p.z*2.2,
    walk:moving?p.animT*11:null,
-   punch:p.state==='attack'&&p.attackType==='punch'?p.attackT/0.34:0,
-   kick:p.state==='attack'&&p.attackType==='kick'?p.attackT/0.34:0,
-   jump:!p.onGround,hurt:p.hitT>0.08,down:p.downT>0,
-   weapon:p.hasPipe&&p.state==='attack'};
- const blink=p.invuln>0&&p.downT<=0&&Math.floor(G.t*14)%2===0;
- if(!blink)drawFighter(p.x,p.y,p.facing,kind==='gizmo'?0.92:1.06,kind,pose,p.hitT>0.16);
+   punch:p.state==='attack'&&p.attackType==='punch'?ap:0,
+   kick:p.state==='attack'&&(p.attackType==='kick'||p.attackType==='air')?ap:0,
+   uppercut:p.state==='attack'&&p.attackType==='uppercut'?ap:0,
+   sweep:p.state==='attack'&&p.attackType==='sweep'?ap:0,
+   airAtk:p.state==='attack'&&p.attackType==='air',
+   throwP:p.state==='attack'&&p.attackType==='throw'?ap:0,
+   grab:!!p.grabTarget,
+   block:p.blocking||p.blockFlash>0,
+   dodge:p.dodgeT>0?1-p.dodgeT/0.32:0,
+   special:p.specialT>0?1-p.specialT/0.5:0,
+   jump:!p.onGround,hurt:p.hitT>0.08&&!p.blocking,down:p.downT>0,
+   weapon:p.hasPipe&&(p.state==='attack'||p.specialT>0)};
+ // dodge after-images / speed lines
+ if(p.dodgeT>0){ctx.save();ctx.globalAlpha=0.35;ctx.strokeStyle='#22d3ee';ctx.lineWidth=3;
+   for(let i=0;i<3;i++){ctx.beginPath();
+     ctx.moveTo(p.x-Math.sign(p.dodgeVx)*(18+i*16),p.y-40-i*22);
+     ctx.lineTo(p.x-Math.sign(p.dodgeVx)*(44+i*16),p.y-40-i*22);ctx.stroke();}
+   ctx.restore();}
+ // special AoE ring
+ if(p.specialT>0){const pr=1-p.specialT/0.5;
+   ctx.save();ctx.globalAlpha=0.7*(1-pr);ctx.strokeStyle=CHARS[G.char].color;ctx.lineWidth=5;
+   ctx.beginPath();ctx.ellipse(p.x,p.y-8,30+95*pr,12+26*pr,0,0,7);ctx.stroke();ctx.restore();}
+ const blink=p.invuln>0&&p.downT<=0&&p.dodgeT<=0&&p.counterT<=0&&Math.floor(G.t*14)%2===0;
+ if(!blink)drawFighter(p.x,p.y,p.facing,kind==='gizmo'?0.92:1.06,kind,pose,p.hitT>0.16&&!p.blocking);
+ if(p.blocking||p.blockFlash>0)drawShield(p.x,p.y,p.facing,p.blockFlash,p.z*2.2);
+ if(p.counterT>0){ctx.save();ctx.strokeStyle='rgba(255,210,31,.8)';ctx.lineWidth=3;
+   ctx.beginPath();ctx.arc(p.x,p.y-76,52,0,7);ctx.stroke();ctx.restore();}
  ctx.fillStyle='#5cff8f';ctx.font='bold 11px "Courier New",monospace';ctx.textAlign='center';
  ctx.fillText('▼ YOU',p.x,p.y-p.z*2.2-138);ctx.textAlign='left';
 }
 function drawEnemy(e){
  const kind=e.isBoss?'brute':e.wave==='patrol'?'boffo':(e.seed%3===0?'crumb':'thug');
- const down=e.downed||(e.defeated&&e.downT>0)||e.state==='choice';
- const pose={seed:e.seed||0,idleT:G.t+(e.seed||0),z:0,
+ const down=e.downed||(e.defeated&&e.downT>0)||e.state==='choice'||(e.alive&&e.knockT>0);
+ const pose={seed:e.seed||0,idleT:G.t+(e.seed||0),z:(e.z||0)*2.2,
    walk:(!down&&e.moving)?(e.animT||0)*10:null,
-   punch:(e.atkT>0)?1-e.atkT/0.32:0,kick:0,jump:false,
-   hurt:e.hitT>0.08,down,weapon:e.hasWeapon&&e.alive};
- drawFighter(e.x,e.y,e.facing,e.isBoss?1.32:kind==='boffo'?1.12:1.02,kind,pose,e.hitT>0.16);
+   punch:(e.atkT>0)?1-e.atkT/0.32:0,kick:0,jump:!e.onGround,
+   block:e.blocking>0||e.blockFlash>0,
+   airborne:!e.onGround&&e.alive,
+   hurt:e.hitT>0.08&&!(e.blocking>0),down,weapon:e.hasWeapon&&e.alive};
+ drawFighter(e.x,e.y,e.facing,e.isBoss?1.32:kind==='boffo'?1.12:1.02,kind,pose,e.hitT>0.16&&!(e.blocking>0));
+ if(e.alive&&(e.blocking>0||e.blockFlash>0))drawShield(e.x,e.y,e.facing,e.blockFlash,(e.z||0)*2.2);
  const h=e.isBoss?168:132, bw=e.isBoss?84:52, bx=e.x-bw/2, by=e.y-h-(down?-52:0);
  if(!e.defeated||e.downed){
    R(bx-1,by-1,bw+2,8,'#0a0a14');
@@ -1403,6 +1772,8 @@ function drawEnemy(e){
    ctx.fillText('Z = DISABLE',e.x,by-8);}
  if(e.disabled){ctx.fillStyle='#5cff8f';ctx.fillText('DISABLED',e.x,by-8);}
  if(e.stunned>0&&e.alive){ctx.fillStyle='#ffd23f';ctx.fillText('✦ ✦ ✦',e.x,by-8);}
+ if(e.alive&&e.blocking>0){ctx.fillStyle='#22d3ee';ctx.fillText('BLOCKING — SWEEP/THROW',e.x,by-8);}
+ if(player.grabTarget===e){ctx.fillStyle='#ffcc4d';ctx.fillText('GRABBED!',e.x,by-8);}
  ctx.textAlign='left';
 }
 
@@ -1417,6 +1788,10 @@ function loop(now){
 }
 
 // ---------- boot ----------
+window.__SOR__ = {G, player, keys, CHARS, update, draw, spawnEnemy,
+  damagePlayer, damageEnemy, maybeEnemyBlock, isBlocking,
+  tryPunch, tryKick, tryUppercut, trySweep, tryAirAttack, tryDodge,
+  tryJump, trySpecial, tryGrab, startRun, startRound, titleScreen};
 updateHUD();
 titleScreen();
 requestAnimationFrame(loop);
