@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Streets of Rage: Ashen Precinct</title>
 <style>
   :root{
@@ -21,7 +22,22 @@
   #heatFill{height:100%;width:0%;background:var(--good);transition:width .2s,background .2s}
   #stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;background:#08080c}
   canvas{display:block;background:#101018;image-rendering:pixelated;
-    box-shadow:0 0 0 2px #2a2a3a,0 0 40px #000 inset}
+    box-shadow:0 0 0 2px #2a2a3a,0 0 40px #000 inset;
+    width:min(100%,calc((100dvh - 190px)*1.7778));height:auto;aspect-ratio:16/9;max-height:100%}
+  #touch{display:none}
+  @media (pointer:coarse),(max-width:820px){
+    #keys{display:none}
+    #hud{font-size:11px;padding:6px}
+    canvas{width:min(100%,calc((100dvh - 240px)*1.7778))}
+    #touch{display:flex;justify-content:space-between;align-items:center;gap:8px;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#10101a;border-top:2px solid #2a2a3a;touch-action:none}
+    .tcluster{display:grid;gap:6px}
+    .dpad{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px)}
+    .acts{grid-template-columns:repeat(4,52px);grid-template-rows:repeat(2,52px)}
+    #touch button{padding:0;font-size:15px;font-weight:700;border-radius:10px;touch-action:none;-webkit-tap-highlight-color:transparent}
+    #touch button:active{background:#3a3a6a;color:#fff}
+    .dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}
+  }
   #overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
     background:rgba(5,5,10,.92);padding:20px;overflow:auto}
   #overlay.on{display:flex}
@@ -76,6 +92,20 @@
     <span><b>G</b> grab/interrogate</span>
     <span><b>E</b> open crate / exit zone</span>
     <span><b>P</b> pause</span>
+  </div>
+  <div id="touch" aria-label="Touch controls">
+    <div class="tcluster dpad">
+      <button class="up" data-hold="ArrowUp" aria-label="Move up">▲</button>
+      <button class="left" data-hold="ArrowLeft" aria-label="Move left">◀</button>
+      <button class="down" data-hold="ArrowDown" aria-label="Move down">▼</button>
+      <button class="right" data-hold="ArrowRight" aria-label="Move right">▶</button>
+    </div>
+    <div class="tcluster acts">
+      <button data-tap="z">PUNCH</button><button data-tap="x">KICK</button>
+      <button data-tap="c">JUMP</button><button data-tap="a">SPEC</button>
+      <button data-tap="g">GRAB</button><button data-tap="e">USE</button>
+      <button data-tap="p">⏸</button>
+    </div>
   </div>
 </div>
 
@@ -194,6 +224,7 @@ addEventListener('keydown', e => {
   if (k === 'e') tryInteract();
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 
 const rnd = (a,b) => a + Math.random()*(b-a);
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
@@ -277,7 +308,7 @@ function startRound(){
   G.pickups = [];
   G.projectiles = [];
   G.boss = null;
-  G.paused = false;
+  G.paused = true; // round does not run behind the ENTER overlay
   G.approachTotal = 0; G.brawlTotal = 0;
   G.approachDefeated = 0; G.brawlDefeated = 0;
   G.bossResolved = false;
@@ -337,7 +368,7 @@ function startRound(){
     <p class="dim">Evidence target: ${R.evidenceNeeded} • Par: ${R.par}s • Heat so far: ${Math.floor(G.heat)}</p>
     <div class="row"><button class="primary" id="btnGo">ENTER THE ROUND</button></div>
   `);
-  $('btnGo').onclick = () => { hideOverlay(); };
+  $('btnGo').onclick = () => { hideOverlay(); G.paused = false; };
   updateHUD();
 }
 
@@ -752,6 +783,7 @@ function resolveBoss(e, flipped){
 // ---------- round flow ----------
 function roundClear(){
   if (G.mode !== 'round') return;
+  G.mode = 'interlude'; G.paused = true; // nothing fights behind the CLEAR overlay
   const R = ROUNDS[G.round-1];
   const decay = G.evidenceFound * 0.8 + (G.char==='axel'?0.2:0);
   G.heat = Math.max(0, G.heat - decay);
@@ -1242,6 +1274,25 @@ updateHUD();
 titleScreen();
 requestAnimationFrame(loop);
 
+})();
+</script>
+<script>
+(() => {
+  const fire = (type, key) => window.dispatchEvent(new KeyboardEvent(type, {key, bubbles:true, cancelable:true}));
+  document.querySelectorAll('#touch [data-hold]').forEach(btn => {
+    const key = btn.dataset.hold;
+    const on = e => { e.preventDefault(); fire('keydown', key); };
+    const off = e => { e.preventDefault(); fire('keyup', key); };
+    btn.addEventListener('pointerdown', on);
+    btn.addEventListener('pointerup', off);
+    btn.addEventListener('pointercancel', off);
+    btn.addEventListener('pointerleave', off);
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+  });
+  document.querySelectorAll('#touch [data-tap]').forEach(btn => {
+    btn.addEventListener('pointerdown', e => { e.preventDefault(); fire('keydown', btn.dataset.tap); fire('keyup', btn.dataset.tap); });
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+  });
 })();
 </script>
 </body>

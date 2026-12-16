@@ -440,6 +440,8 @@
       <button data-filter="terminal">Recovery Terminal</button>
       <button data-filter="cyber">Cybersecurity &amp; IT</button>
       <button data-filter="entertainment">Entertainment</button>
+      <button data-filter="escape">🔐 Escape</button>
+      <button data-filter="beatemup">👊 Beat-em-up</button>
     </div>
     <div class="game-section" data-cat="choices">
     <h3>🎯 Recovery — Choices</h3>
@@ -634,6 +636,24 @@
     </div>
     <div class="game-section" data-cat="entertainment">
     <h3>🎮 Entertainment</h3>
+    <h4>🔐 Escape</h4>
+    <div class="grid">
+      <div class="card" data-genre="escape">
+        <h3>🚪 Room Seven — Escape <span class="pill">NEW · test build</span></h3>
+        <p>You wake on cold floorboards in Room Seven. Four rooms to explore, three basement keys to find — tap what glows: every rug, mirror, radio and toy is hiding something. Wrong answers cost sanity. If you hear your name, do not answer.</p>
+        <span class="pill">Escape room</span><span class="pill">Point &amp; click / tap</span><span class="pill">3 keys · 12 clues</span><span class="pill">Plays in the browser</span>
+        <p><a href="room-seven/">▶ Play Room Seven right here →</a></p>
+      </div>
+    </div>
+    <h4>👊 Beat-em-up</h4>
+    <div class="grid">
+      <div class="card" data-genre="beatemup">
+        <h3>🥊 Streets of Rage: Ashen Precinct <span class="pill">NEW · test build</span></h3>
+        <p>A reimagined beat-em-up with a strategy layer — 8 rounds, 3 officers, one buried precinct file. Fight through the city, but watch your Heat, collect Evidence, and earn Trust: they decide which final boss waits in Round 8. Touch D-pad and buttons on phone, keyboard on desktop.</p>
+        <span class="pill">Beat-em-up</span><span class="pill">8 rounds · 3 characters</span><span class="pill">Touch + keyboard</span><span class="pill">Plays in the browser</span>
+        <p><a href="streets-of-rage/">▶ Play Streets of Rage right here →</a></p>
+      </div>
+    </div>
     <div class="grid">
       <div class="card">
         <h3>🥊 Clay Kombat v2.1</h3>
@@ -1162,8 +1182,12 @@
     btn.addEventListener('click', function(){
       document.querySelectorAll('#game-filters button').forEach(function(b){ b.classList.toggle('active', b === btn); });
       var f = btn.dataset.filter;
+      var genre = (f === 'escape' || f === 'beatemup');
       document.querySelectorAll('#tab-edugames .game-section').forEach(function(sec){
-        sec.style.display = (f === 'all' || sec.dataset.cat === f) ? '' : 'none';
+        sec.style.display = (f === 'all' || sec.dataset.cat === f || (genre && sec.dataset.cat === 'entertainment')) ? '' : 'none';
+      });
+      document.querySelectorAll('#tab-edugames .game-section[data-cat="entertainment"] .card').forEach(function(card){
+        card.style.display = (!genre || card.dataset.genre === f) ? '' : 'none';
       });
     });
   });
