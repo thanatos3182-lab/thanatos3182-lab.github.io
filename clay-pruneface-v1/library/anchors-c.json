@@ -1,0 +1,449 @@
+{
+ "d01-disco-point": {
+  "head": [
+   225,
+   195
+  ],
+  "eye_left": [
+   195,
+   185
+  ],
+  "eye_right": [
+   245,
+   185
+  ],
+  "mouth": [
+   220,
+   235
+  ],
+  "foot_left": [
+   205,
+   590
+  ],
+  "foot_right": [
+   270,
+   540
+  ]
+ },
+ "d02-hip-shake-L": {
+  "head": [
+   240,
+   195
+  ],
+  "eye_left": [
+   215,
+   190
+  ],
+  "eye_right": [
+   265,
+   190
+  ],
+  "mouth": [
+   240,
+   240
+  ],
+  "foot_left": [
+   205,
+   590
+  ],
+  "foot_right": [
+   300,
+   585
+  ]
+ },
+ "d03-hip-shake-R": {
+  "head": [
+   235,
+   200
+  ],
+  "eye_left": [
+   205,
+   195
+  ],
+  "eye_right": [
+   255,
+   195
+  ],
+  "mouth": [
+   230,
+   245
+  ],
+  "foot_left": [
+   190,
+   585
+  ],
+  "foot_right": [
+   290,
+   590
+  ]
+ },
+ "d04-spin": {
+  "head": [
+   225,
+   195
+  ],
+  "eye_left": null,
+  "eye_right": null,
+  "mouth": null,
+  "foot_left": [
+   230,
+   560
+  ],
+  "foot_right": [
+   340,
+   460
+  ]
+ },
+ "d05-toe-stand": {
+  "head": [
+   240,
+   185
+  ],
+  "eye_left": [
+   215,
+   180
+  ],
+  "eye_right": [
+   265,
+   180
+  ],
+  "mouth": [
+   240,
+   230
+  ],
+  "foot_left": [
+   215,
+   590
+  ],
+  "foot_right": [
+   270,
+   590
+  ]
+ },
+ "d06-moonwalk-glide": {
+  "head": [
+   305,
+   200
+  ],
+  "eye_left": null,
+  "eye_right": [
+   335,
+   205
+  ],
+  "mouth": [
+   350,
+   250
+  ],
+  "foot_left": [
+   180,
+   585
+  ],
+  "foot_right": [
+   360,
+   570
+  ]
+ },
+ "d07-shoulder-groove": {
+  "head": [
+   215,
+   205
+  ],
+  "eye_left": [
+   185,
+   205
+  ],
+  "eye_right": [
+   235,
+   200
+  ],
+  "mouth": [
+   215,
+   250
+  ],
+  "foot_left": [
+   180,
+   590
+  ],
+  "foot_right": [
+   290,
+   590
+  ]
+ },
+ "d08-finale-pose": {
+  "head": [
+   250,
+   190
+  ],
+  "eye_left": [
+   225,
+   185
+  ],
+  "eye_right": [
+   275,
+   185
+  ],
+  "mouth": [
+   250,
+   235
+  ],
+  "foot_left": [
+   220,
+   590
+  ],
+  "foot_right": [
+   380,
+   485
+  ]
+ },
+ "s01-sit-chair": {
+  "head": [
+   240,
+   195
+  ],
+  "eye_left": [
+   215,
+   190
+  ],
+  "eye_right": [
+   265,
+   190
+  ],
+  "mouth": [
+   240,
+   240
+  ],
+  "foot_left": [
+   210,
+   590
+  ],
+  "foot_right": [
+   330,
+   585
+  ]
+ },
+ "s02-sit-desk-chair": {
+  "head": [
+   205,
+   230
+  ],
+  "eye_left": null,
+  "eye_right": [
+   250,
+   235
+  ],
+  "mouth": [
+   260,
+   280
+  ],
+  "foot_left": [
+   235,
+   590
+  ],
+  "foot_right": [
+   265,
+   585
+  ]
+ },
+ "s03-crouch": {
+  "head": [
+   240,
+   320
+  ],
+  "eye_left": [
+   210,
+   325
+  ],
+  "eye_right": [
+   265,
+   325
+  ],
+  "mouth": [
+   240,
+   375
+  ],
+  "foot_left": [
+   185,
+   560
+  ],
+  "foot_right": [
+   325,
+   560
+  ]
+ },
+ "s04-kneel": {
+  "head": [
+   235,
+   245
+  ],
+  "eye_left": [
+   195,
+   255
+  ],
+  "eye_right": [
+   250,
+   250
+  ],
+  "mouth": [
+   225,
+   305
+  ],
+  "foot_left": [
+   180,
+   590
+  ],
+  "foot_right": [
+   335,
+   570
+  ]
+ },
+ "s05-leaning": {
+  "head": [
+   230,
+   185
+  ],
+  "eye_left": [
+   200,
+   175
+  ],
+  "eye_right": [
+   245,
+   175
+  ],
+  "mouth": [
+   220,
+   230
+  ],
+  "foot_left": [
+   160,
+   575
+  ],
+  "foot_right": [
+   200,
+   590
+  ]
+ },
+ "s06-jump": {
+  "head": [
+   240,
+   200
+  ],
+  "eye_left": [
+   215,
+   195
+  ],
+  "eye_right": [
+   265,
+   195
+  ],
+  "mouth": [
+   240,
+   245
+  ],
+  "foot_left": [
+   215,
+   535
+  ],
+  "foot_right": [
+   265,
+   530
+  ]
+ },
+ "s07-run-a": {
+  "head": [
+   300,
+   210
+  ],
+  "eye_left": null,
+  "eye_right": [
+   335,
+   220
+  ],
+  "mouth": [
+   350,
+   265
+  ],
+  "foot_left": [
+   145,
+   490
+  ],
+  "foot_right": [
+   375,
+   555
+  ]
+ },
+ "s08-run-b": {
+  "head": [
+   260,
+   280
+  ],
+  "eye_left": null,
+  "eye_right": [
+   305,
+   300
+  ],
+  "mouth": [
+   320,
+   345
+  ],
+  "foot_left": [
+   125,
+   515
+  ],
+  "foot_right": [
+   250,
+   570
+  ]
+ },
+ "s09-getting-up": {
+  "head": [
+   235,
+   330
+  ],
+  "eye_left": [
+   205,
+   350
+  ],
+  "eye_right": [
+   260,
+   340
+  ],
+  "mouth": [
+   240,
+   390
+  ],
+  "foot_left": [
+   230,
+   580
+  ],
+  "foot_right": [
+   290,
+   585
+  ]
+ },
+ "s10-bow": {
+  "head": [
+   210,
+   300
+  ],
+  "eye_left": [
+   185,
+   325
+  ],
+  "eye_right": [
+   235,
+   320
+  ],
+  "mouth": [
+   210,
+   365
+  ],
+  "foot_left": [
+   235,
+   590
+  ],
+  "foot_right": [
+   305,
+   590
+  ]
+ }
+}

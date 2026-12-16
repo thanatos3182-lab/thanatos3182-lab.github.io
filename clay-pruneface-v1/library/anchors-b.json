@@ -1,0 +1,526 @@
+{
+ "talk-explaining": {
+  "mouth": [
+   240,
+   282
+  ],
+  "eyes": [
+   [
+    204,
+    222
+   ],
+   [
+    274,
+    222
+   ]
+  ],
+  "head_centre": [
+   240,
+   215
+  ],
+  "feet": null,
+  "waist_y": 562,
+  "baseline_y": 562
+ },
+ "talk-emphatic": {
+  "mouth": [
+   242,
+   332
+  ],
+  "eyes": [
+   [
+    205,
+    247
+   ],
+   [
+    278,
+    247
+   ]
+  ],
+  "head_centre": [
+   242,
+   235
+  ],
+  "feet": null,
+  "waist_y": 562,
+  "baseline_y": 562
+ },
+ "talk-shrug": {
+  "mouth": [
+   240,
+   285
+  ],
+  "eyes": [
+   [
+    203,
+    225
+   ],
+   [
+    276,
+    225
+   ]
+  ],
+  "head_centre": [
+   240,
+   218
+  ],
+  "feet": null,
+  "waist_y": 562,
+  "baseline_y": 562
+ },
+ "talk-worried": {
+  "mouth": [
+   238,
+   287
+  ],
+  "eyes": [
+   [
+    200,
+    228
+   ],
+   [
+    272,
+    228
+   ]
+  ],
+  "head_centre": [
+   238,
+   220
+  ],
+  "feet": null,
+  "waist_y": 562,
+  "baseline_y": 562
+ },
+ "talk-proud": {
+  "mouth": [
+   242,
+   272
+  ],
+  "eyes": [
+   [
+    202,
+    215
+   ],
+   [
+    275,
+    218
+   ]
+  ],
+  "head_centre": [
+   240,
+   208
+  ],
+  "feet": null,
+  "waist_y": 562,
+  "baseline_y": 562
+ },
+ "talk-signoff-grin": {
+  "mouth": [
+   240,
+   278
+  ],
+  "eyes": [
+   [
+    203,
+    222
+   ],
+   [
+    276,
+    222
+   ]
+  ],
+  "head_centre": [
+   240,
+   212
+  ],
+  "feet": null,
+  "waist_y": 562,
+  "baseline_y": 562
+ },
+ "desk-neutral": {
+  "mouth": [
+   222,
+   242
+  ],
+  "eyes": [
+   [
+    185,
+    185
+   ],
+   [
+    255,
+    188
+   ]
+  ],
+  "head_centre": [
+   222,
+   178
+  ],
+  "feet": null,
+  "waist_y": 562,
+  "baseline_y": 562
+ },
+ "desk-announcing": {
+  "mouth": [
+   232,
+   282
+  ],
+  "eyes": [
+   [
+    198,
+    218
+   ],
+   [
+    268,
+    215
+   ]
+  ],
+  "head_centre": [
+   232,
+   205
+  ],
+  "feet": null,
+  "waist_y": 562,
+  "baseline_y": 562
+ },
+ "desk-pointing": {
+  "mouth": [
+   238,
+   272
+  ],
+  "eyes": [
+   [
+    202,
+    208
+   ],
+   [
+    275,
+    205
+   ]
+  ],
+  "head_centre": [
+   238,
+   198
+  ],
+  "feet": null,
+  "waist_y": 562,
+  "baseline_y": 562
+ },
+ "desk-reading-papers": {
+  "mouth": [
+   242,
+   262
+  ],
+  "eyes": [
+   [
+    205,
+    222
+   ],
+   [
+    278,
+    225
+   ]
+  ],
+  "head_centre": [
+   242,
+   205
+  ],
+  "feet": null,
+  "waist_y": 562,
+  "baseline_y": 562
+ },
+ "desk-side-eye": {
+  "mouth": [
+   235,
+   252
+  ],
+  "eyes": [
+   [
+    198,
+    205
+   ],
+   [
+    262,
+    198
+   ]
+  ],
+  "head_centre": [
+   232,
+   190
+  ],
+  "feet": null,
+  "waist_y": 562,
+  "baseline_y": 562
+ },
+ "desk-laughing": {
+  "mouth": [
+   232,
+   258
+  ],
+  "eyes": [
+   [
+    195,
+    200
+   ],
+   [
+    262,
+    208
+   ]
+  ],
+  "head_centre": [
+   228,
+   195
+  ],
+  "feet": null,
+  "waist_y": 562,
+  "baseline_y": 562
+ },
+ "desk-shocked": {
+  "mouth": [
+   242,
+   278
+  ],
+  "eyes": [
+   [
+    205,
+    212
+   ],
+   [
+    275,
+    212
+   ]
+  ],
+  "head_centre": [
+   242,
+   200
+  ],
+  "feet": null,
+  "waist_y": 562,
+  "baseline_y": 562
+ },
+ "desk-signoff": {
+  "mouth": [
+   238,
+   262
+  ],
+  "eyes": [
+   [
+    202,
+    208
+   ],
+   [
+    272,
+    205
+   ]
+  ],
+  "head_centre": [
+   238,
+   195
+  ],
+  "feet": null,
+  "waist_y": 562,
+  "baseline_y": 562
+ },
+ "g01-point": {
+  "mouth": [
+   238,
+   228
+  ],
+  "eyes": [
+   [
+    202,
+    178
+   ],
+   [
+    272,
+    178
+   ]
+  ],
+  "head_centre": [
+   238,
+   172
+  ],
+  "feet": [
+   240,
+   612
+  ],
+  "waist_y": null,
+  "baseline_y": 612
+ },
+ "g02-arms-up-celebrate": {
+  "mouth": [
+   240,
+   225
+  ],
+  "eyes": [
+   [
+    203,
+    178
+   ],
+   [
+    276,
+    178
+   ]
+  ],
+  "head_centre": [
+   240,
+   170
+  ],
+  "feet": [
+   240,
+   612
+  ],
+  "waist_y": null,
+  "baseline_y": 612
+ },
+ "g03-wave": {
+  "mouth": [
+   240,
+   222
+  ],
+  "eyes": [
+   [
+    203,
+    180
+   ],
+   [
+    276,
+    180
+   ]
+  ],
+  "head_centre": [
+   240,
+   172
+  ],
+  "feet": [
+   240,
+   612
+  ],
+  "waist_y": null,
+  "baseline_y": 612
+ },
+ "g04-arms-crossed": {
+  "mouth": [
+   240,
+   228
+  ],
+  "eyes": [
+   [
+    203,
+    182
+   ],
+   [
+    276,
+    182
+   ]
+  ],
+  "head_centre": [
+   240,
+   175
+  ],
+  "feet": [
+   240,
+   612
+  ],
+  "waist_y": null,
+  "baseline_y": 612
+ },
+ "g05-open-arms-welcome": {
+  "mouth": [
+   240,
+   228
+  ],
+  "eyes": [
+   [
+    203,
+    182
+   ],
+   [
+    276,
+    182
+   ]
+  ],
+  "head_centre": [
+   240,
+   175
+  ],
+  "feet": [
+   240,
+   612
+  ],
+  "waist_y": null,
+  "baseline_y": 612
+ },
+ "g06-salute": {
+  "mouth": [
+   242,
+   235
+  ],
+  "eyes": [
+   [
+    208,
+    185
+   ],
+   [
+    282,
+    185
+   ]
+  ],
+  "head_centre": [
+   242,
+   178
+  ],
+  "feet": [
+   240,
+   612
+  ],
+  "waist_y": null,
+  "baseline_y": 612
+ },
+ "g07-facepalm": {
+  "mouth": [
+   242,
+   245
+  ],
+  "eyes": [
+   null,
+   null
+  ],
+  "head_centre": [
+   242,
+   185
+  ],
+  "feet": [
+   240,
+   612
+  ],
+  "waist_y": null,
+  "baseline_y": 612
+ },
+ "g08-monocle-adjust": {
+  "mouth": [
+   240,
+   238
+  ],
+  "eyes": [
+   [
+    206,
+    188
+   ],
+   [
+    276,
+    188
+   ]
+  ],
+  "head_centre": [
+   240,
+   180
+  ],
+  "feet": [
+   240,
+   612
+  ],
+  "waist_y": null,
+  "baseline_y": 612
+ }
+}

@@ -1,0 +1,716 @@
+{
+ "turn-01-front": {
+  "mouth": [
+   240,
+   235
+  ],
+  "eye_screen_left": [
+   207,
+   184
+  ],
+  "eye_screen_right": [
+   266,
+   181
+  ],
+  "head_centre": [
+   240,
+   195
+  ],
+  "head_top_y": 44,
+  "feet": [
+   {
+    "x": 200,
+    "y": 612,
+    "x_range": [
+     172,
+     229
+    ],
+    "lowest_y": 612
+   },
+   {
+    "x": 286,
+    "y": 609,
+    "x_range": [
+     257,
+     317
+    ],
+    "lowest_y": 609
+   }
+  ],
+  "waist_y": null,
+  "eye_note": "monocle over his right eye = screen-left"
+ },
+ "turn-02-three-quarter-front-l": {
+  "mouth": [
+   205,
+   232
+  ],
+  "eye_screen_left": [
+   178,
+   190
+  ],
+  "eye_screen_right": [
+   237,
+   187
+  ],
+  "head_centre": [
+   222,
+   198
+  ],
+  "head_top_y": 52,
+  "feet": [
+   {
+    "x": 187,
+    "y": 604,
+    "x_range": [
+     145,
+     230
+    ],
+    "lowest_y": 604
+   },
+   {
+    "x": 279,
+    "y": 612,
+    "x_range": [
+     254,
+     305
+    ],
+    "lowest_y": 612
+   }
+  ],
+  "waist_y": null,
+  "eye_note": "monocle screen-left"
+ },
+ "turn-03-side-l": {
+  "mouth": [
+   178,
+   238
+  ],
+  "eye_screen_left": [
+   189,
+   187
+  ],
+  "eye_screen_right": null,
+  "head_centre": [
+   238,
+   200
+  ],
+  "head_top_y": 52,
+  "feet": [
+   {
+    "x": 234,
+    "y": 612,
+    "x_range": [
+     183,
+     285
+    ],
+    "lowest_y": 612
+   }
+  ],
+  "waist_y": null,
+  "eye_note": "profile facing left: screen-left entry is the visible (left) eye, monocle at far edge; far eye occluded"
+ },
+ "turn-04-three-quarter-back-l": {
+  "mouth": null,
+  "eye_screen_left": null,
+  "eye_screen_right": null,
+  "head_centre": [
+   240,
+   205
+  ],
+  "head_top_y": 52,
+  "feet": [
+   {
+    "x": 227,
+    "y": 612,
+    "x_range": [
+     152,
+     311
+    ],
+    "lowest_y": 612
+   }
+  ],
+  "waist_y": null,
+  "eye_note": "back view: no face anchors"
+ },
+ "turn-05-back": {
+  "mouth": null,
+  "eye_screen_left": null,
+  "eye_screen_right": null,
+  "head_centre": [
+   240,
+   205
+  ],
+  "head_top_y": 60,
+  "feet": [
+   {
+    "x": 188,
+    "y": 611,
+    "x_range": [
+     158,
+     220
+    ],
+    "lowest_y": 611
+   },
+   {
+    "x": 290,
+    "y": 612,
+    "x_range": [
+     259,
+     323
+    ],
+    "lowest_y": 612
+   }
+  ],
+  "waist_y": null,
+  "eye_note": "true back: no face anchors"
+ },
+ "turn-06-three-quarter-back-r": {
+  "mouth": null,
+  "eye_screen_left": null,
+  "eye_screen_right": null,
+  "head_centre": [
+   238,
+   205
+  ],
+  "head_top_y": 52,
+  "feet": [
+   {
+    "x": 250,
+    "y": 612,
+    "x_range": [
+     178,
+     324
+    ],
+    "lowest_y": 612
+   }
+  ],
+  "waist_y": null,
+  "eye_note": "back view: no face anchors"
+ },
+ "turn-07-side-r": {
+  "mouth": [
+   312,
+   238
+  ],
+  "eye_screen_left": null,
+  "eye_screen_right": [
+   304,
+   190
+  ],
+  "head_centre": [
+   240,
+   200
+  ],
+  "head_top_y": 52,
+  "feet": [
+   {
+    "x": 246,
+    "y": 612,
+    "x_range": [
+     196,
+     296
+    ],
+    "lowest_y": 612
+   }
+  ],
+  "waist_y": null,
+  "eye_note": "profile facing right: screen-right entry is the visible monocle (right) eye; far eye occluded"
+ },
+ "turn-08-three-quarter-front-r": {
+  "mouth": [
+   268,
+   235
+  ],
+  "eye_screen_left": [
+   242,
+   186
+  ],
+  "eye_screen_right": [
+   291,
+   185
+  ],
+  "head_centre": [
+   262,
+   198
+  ],
+  "head_top_y": 49,
+  "feet": [
+   {
+    "x": 208,
+    "y": 612,
+    "x_range": [
+     185,
+     232
+    ],
+    "lowest_y": 612
+   },
+   {
+    "x": 284,
+    "y": 602,
+    "x_range": [
+     245,
+     325
+    ],
+    "lowest_y": 602
+   }
+  ],
+  "waist_y": null,
+  "eye_note": "monocle screen-left of the pair"
+ },
+ "walk-contact-L": {
+  "mouth": [
+   302,
+   250
+  ],
+  "eye_screen_left": [
+   286,
+   203
+  ],
+  "eye_screen_right": null,
+  "head_centre": [
+   235,
+   205
+  ],
+  "head_top_y": 54,
+  "feet": [
+   {
+    "x": 145,
+    "y": 607,
+    "x_range": [
+     118,
+     173
+    ],
+    "lowest_y": 607
+   },
+   {
+    "x": 334,
+    "y": 612,
+    "x_range": [
+     298,
+     370
+    ],
+    "lowest_y": 612
+   }
+  ],
+  "waist_y": null,
+  "eye_note": "profile facing right: visible eye is monocle (right) eye, stored screen-left per gizmo schema; far eye occluded"
+ },
+ "walk-down-L": {
+  "mouth": [
+   302,
+   250
+  ],
+  "eye_screen_left": [
+   286,
+   205
+  ],
+  "eye_screen_right": null,
+  "head_centre": [
+   236,
+   205
+  ],
+  "head_top_y": 58,
+  "feet": [
+   {
+    "x": 276,
+    "y": 612,
+    "x_range": [
+     233,
+     321
+    ],
+    "lowest_y": 612
+   }
+  ],
+  "waist_y": null,
+  "eye_note": "profile facing right, monocle eye visible"
+ },
+ "walk-passing-L": {
+  "mouth": [
+   300,
+   246
+  ],
+  "eye_screen_left": [
+   286,
+   199
+  ],
+  "eye_screen_right": null,
+  "head_centre": [
+   233,
+   202
+  ],
+  "head_top_y": 46,
+  "feet": [
+   {
+    "x": 266,
+    "y": 612,
+    "x_range": [
+     193,
+     339
+    ],
+    "lowest_y": 612
+   }
+  ],
+  "waist_y": null,
+  "eye_note": "profile facing right, monocle eye visible"
+ },
+ "walk-up-L": {
+  "mouth": [
+   302,
+   248
+  ],
+  "eye_screen_left": [
+   285,
+   202
+  ],
+  "eye_screen_right": null,
+  "head_centre": [
+   235,
+   204
+  ],
+  "head_top_y": 52,
+  "feet": [
+   {
+    "x": 151,
+    "y": 612,
+    "x_range": [
+     124,
+     179
+    ],
+    "lowest_y": 612
+   }
+  ],
+  "waist_y": null,
+  "eye_note": "profile facing right, monocle eye visible"
+ },
+ "walk-contact-R": {
+  "mouth": [
+   302,
+   248
+  ],
+  "eye_screen_left": [
+   286,
+   203
+  ],
+  "eye_screen_right": null,
+  "head_centre": [
+   235,
+   204
+  ],
+  "head_top_y": 52,
+  "feet": [
+   {
+    "x": 145,
+    "y": 605,
+    "x_range": [
+     120,
+     171
+    ],
+    "lowest_y": 605
+   },
+   {
+    "x": 332,
+    "y": 612,
+    "x_range": [
+     295,
+     371
+    ],
+    "lowest_y": 612
+   }
+  ],
+  "waist_y": null,
+  "eye_note": "profile facing right, monocle eye visible"
+ },
+ "walk-down-R": {
+  "mouth": [
+   302,
+   250
+  ],
+  "eye_screen_left": [
+   286,
+   202
+  ],
+  "eye_screen_right": null,
+  "head_centre": [
+   236,
+   205
+  ],
+  "head_top_y": 52,
+  "feet": [
+   {
+    "x": 274,
+    "y": 612,
+    "x_range": [
+     230,
+     319
+    ],
+    "lowest_y": 612
+   }
+  ],
+  "waist_y": null,
+  "eye_note": "profile facing right, monocle eye visible"
+ },
+ "walk-passing-R": {
+  "mouth": [
+   300,
+   246
+  ],
+  "eye_screen_left": [
+   287,
+   199
+  ],
+  "eye_screen_right": null,
+  "head_centre": [
+   233,
+   202
+  ],
+  "head_top_y": 49,
+  "feet": [
+   {
+    "x": 265,
+    "y": 612,
+    "x_range": [
+     192,
+     339
+    ],
+    "lowest_y": 612
+   }
+  ],
+  "waist_y": null,
+  "eye_note": "profile facing right, monocle eye visible"
+ },
+ "walk-up-R": {
+  "mouth": [
+   302,
+   248
+  ],
+  "eye_screen_left": [
+   286,
+   201
+  ],
+  "eye_screen_right": null,
+  "head_centre": [
+   235,
+   204
+  ],
+  "head_top_y": 53,
+  "feet": [
+   {
+    "x": 154,
+    "y": 612,
+    "x_range": [
+     129,
+     180
+    ],
+    "lowest_y": 612
+   },
+   {
+    "x": 338,
+    "y": 585,
+    "x_range": [
+     334,
+     343
+    ],
+    "lowest_y": 585
+   }
+  ],
+  "waist_y": null,
+  "eye_note": "profile facing right, monocle eye visible"
+ },
+ "walk-toward-L": {
+  "mouth": [
+   238,
+   232
+  ],
+  "eye_screen_left": [
+   213,
+   185
+  ],
+  "eye_screen_right": [
+   268,
+   182
+  ],
+  "head_centre": [
+   238,
+   195
+  ],
+  "head_top_y": 52,
+  "feet": [
+   {
+    "x": 272,
+    "y": 612,
+    "x_range": [
+     248,
+     298
+    ],
+    "lowest_y": 612
+   }
+  ],
+  "waist_y": null,
+  "eye_note": "monocle screen-left"
+ },
+ "walk-toward-R": {
+  "mouth": [
+   240,
+   232
+  ],
+  "eye_screen_left": [
+   212,
+   184
+  ],
+  "eye_screen_right": [
+   268,
+   181
+  ],
+  "head_centre": [
+   240,
+   195
+  ],
+  "head_top_y": 52,
+  "feet": [
+   {
+    "x": 210,
+    "y": 612,
+    "x_range": [
+     184,
+     238
+    ],
+    "lowest_y": 612
+   }
+  ],
+  "waist_y": null,
+  "eye_note": "monocle screen-left, not mirrored"
+ },
+ "talk-neutral": {
+  "mouth": [
+   242,
+   315
+  ],
+  "eye_screen_left": [
+   204,
+   254
+  ],
+  "eye_screen_right": [
+   276,
+   250
+  ],
+  "head_centre": [
+   245,
+   265
+  ],
+  "head_top_y": 79,
+  "feet": null,
+  "waist_y": 562,
+  "eye_note": "monocle screen-left"
+ },
+ "talk-smile": {
+  "mouth": [
+   252,
+   312
+  ],
+  "eye_screen_left": [
+   207,
+   247
+  ],
+  "eye_screen_right": [
+   281,
+   242
+  ],
+  "head_centre": [
+   248,
+   258
+  ],
+  "head_top_y": 70,
+  "feet": null,
+  "waist_y": 562,
+  "eye_note": "monocle screen-left"
+ },
+ "talk-laugh": {
+  "mouth": [
+   238,
+   312
+  ],
+  "eye_screen_left": [
+   195,
+   240
+  ],
+  "eye_screen_right": [
+   272,
+   242
+  ],
+  "head_centre": [
+   232,
+   255
+  ],
+  "head_top_y": 67,
+  "feet": null,
+  "waist_y": 562,
+  "eye_note": "eyes squinted shut; eye anchors are squint centres, monocle screen-left"
+ },
+ "talk-surprised": {
+  "mouth": [
+   242,
+   325
+  ],
+  "eye_screen_left": [
+   198,
+   255
+  ],
+  "eye_screen_right": [
+   280,
+   252
+  ],
+  "head_centre": [
+   240,
+   262
+  ],
+  "head_top_y": 65,
+  "feet": null,
+  "waist_y": 562,
+  "eye_note": "monocle screen-left"
+ },
+ "talk-thinking": {
+  "mouth": [
+   252,
+   325
+  ],
+  "eye_screen_left": [
+   215,
+   250
+  ],
+  "eye_screen_right": [
+   288,
+   240
+  ],
+  "head_centre": [
+   250,
+   268
+  ],
+  "head_top_y": 72,
+  "feet": null,
+  "waist_y": 562,
+  "eye_note": "eyes looking up-side; monocle screen-left"
+ },
+ "talk-listening": {
+  "mouth": [
+   250,
+   325
+  ],
+  "eye_screen_left": [
+   210,
+   253
+  ],
+  "eye_screen_right": [
+   272,
+   257
+  ],
+  "head_centre": [
+   258,
+   267
+  ],
+  "head_top_y": 72,
+  "feet": null,
+  "waist_y": 562,
+  "eye_note": "head tilted; monocle screen-left"
+ }
+}
