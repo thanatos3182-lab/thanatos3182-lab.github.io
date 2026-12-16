@@ -1,5 +1,5 @@
-# Dottie Proof Library v1.0.0-proof
-Version pin: dottie-v1.0.0-proof (proof — Fred verdict before lock; NOT published)
+# Dottie Library v1.0.0 LOCKED
+Version pin: dottie-v1.0.0 (LOCKED 2026-12-16 by Fred)
 Poses: 64 (turnaround 8 approved copies, walk 10 alternating, talk 12 waist-up, gesture 8, duck-doorway 8, dance 8, sit/egg/action 10)
 Canvas 480x640, feet y=612 (talk waist y=562; airborne d05/s07/s08 bottoms in manifest), binary alpha 0 semi-transparent px audited all 64.
 Canonical: gentle teenage T-rex, light olive mottled clay, pale belly, oversized orange-brown headphones + cream headband every pose, 2 tiny arms / 2 thick legs / 3 toes tan nails / 1 long tail.

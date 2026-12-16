@@ -1,8 +1,8 @@
 {
  "library": "dottie",
- "version": "1.0.0-proof",
- "version_pin": "dottie-v1.0.0-proof",
- "status": "proof, Fred verdict pending (NOT locked, NOT published)",
+ "version": "1.0.0",
+ "version_pin": "dottie-v1.0.0",
+ "status": "LOCKED 2026-12-16 by Fred",
  "canvas": [
   480,
   640
