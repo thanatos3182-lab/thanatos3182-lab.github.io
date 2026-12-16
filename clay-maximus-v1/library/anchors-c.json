@@ -1,0 +1,837 @@
+{
+ "character": "Maximus",
+ "batch": "maximus-proof-v1/batch-c",
+ "canvas": [
+  480,
+  640
+ ],
+ "feet_baseline_y": 612,
+ "figure_height_target": "standing/sitting 340-362px, matched to turnaround-v2 (front 356, side 349x452); NOT 560 (quadruped)",
+ "alpha": "binary, zero semi-transparent pixels",
+ "registration": "common per-sheet scale (sit-a ref s01->340, sit-b ref s07->340, dance ref d01->355), bbox bottom at y612 (d05-jump floats at y542), centred x240; width capped 456 (s03 only)",
+ "identity_lock": "plasticine claymation athletic dark brindle pit-bull-type dog, real quadruped proportions, white chest, white toes, round glasses low on nose, blue collar red/yellow S shield, long thin tail, exactly 4 legs",
+ "anchor_method": "grid overlay (work/grid-c.jpg) hand-read + bright-blue eye clusters + white-toe paw clusters, verified on work/anchor-overlay-c.jpg; feet = alpha centroid x in bottom 30px band, y=bottom_y",
+ "poses": {
+  "s01-sit-front": {
+   "file": "poses/s01-sit-front.png",
+   "head": [
+    240,
+    315
+   ],
+   "muzzle": [
+    240,
+    345
+   ],
+   "eyes": [
+    [
+     212,
+     311
+    ],
+    [
+     261,
+     311
+    ]
+   ],
+   "feet": [
+    237,
+    612
+   ],
+   "paw_points": [
+    [
+     193,
+     601
+    ],
+    [
+     290,
+     601
+    ],
+    [
+     182,
+     586
+    ],
+    [
+     295,
+     586
+    ]
+   ],
+   "bbox": [
+    149,
+    272,
+    330,
+    612
+   ],
+   "out_size": [
+    181,
+    340
+   ],
+   "scale": 0.5,
+   "capped": null,
+   "sheet": "sheet-sit-a.webp",
+   "bottom_y": 612,
+   "stats": {
+    "fg_px": 42629,
+    "semi_alpha_px": 0,
+    "magenta_fringe_px": 0
+   },
+   "notes": ""
+  },
+  "s02-sit-side": {
+   "file": "poses/s02-sit-side.png",
+   "head": [
+    110,
+    320
+   ],
+   "muzzle": [
+    60,
+    338
+   ],
+   "eyes": [
+    [
+     105,
+     315
+    ]
+   ],
+   "feet": [
+    249,
+    612
+   ],
+   "paw_points": [
+    [
+     122,
+     602
+    ],
+    [
+     218,
+     598
+    ]
+   ],
+   "bbox": [
+    32,
+    277,
+    448,
+    612
+   ],
+   "out_size": [
+    416,
+    335
+   ],
+   "scale": 0.5,
+   "capped": null,
+   "sheet": "sheet-sit-a.webp",
+   "bottom_y": 612,
+   "stats": {
+    "fg_px": 51108,
+    "semi_alpha_px": 0,
+    "magenta_fringe_px": 0
+   },
+   "notes": ""
+  },
+  "s03-lie-down": {
+   "file": "poses/s03-lie-down.png",
+   "head": [
+    105,
+    440
+   ],
+   "muzzle": [
+    72,
+    455
+   ],
+   "eyes": [
+    [
+     100,
+     435
+    ]
+   ],
+   "feet": [
+    240,
+    612
+   ],
+   "paw_points": [
+    [
+     45,
+     598
+    ],
+    [
+     75,
+     590
+    ],
+    [
+     294,
+     592
+    ]
+   ],
+   "bbox": [
+    12,
+    394,
+    468,
+    612
+   ],
+   "out_size": [
+    456,
+    218
+   ],
+   "scale": 0.4658,
+   "capped": "width",
+   "sheet": "sheet-sit-a.webp",
+   "bottom_y": 612,
+   "stats": {
+    "fg_px": 42675,
+    "semi_alpha_px": 0,
+    "magenta_fringe_px": 0
+   },
+   "notes": "width-capped scale 0.4658 (456px) vs sheet 0.5; head ~7% smaller than s01/s02"
+  },
+  "s04-roll": {
+   "file": "poses/s04-roll.png",
+   "head": [
+    405,
+    420
+   ],
+   "muzzle": [
+    385,
+    438
+   ],
+   "eyes": [
+    [
+     384,
+     400
+    ],
+    [
+     408,
+     443
+    ]
+   ],
+   "feet": [
+    240,
+    612
+   ],
+   "paw_points": [
+    [
+     113,
+     374
+    ],
+    [
+     220,
+     368
+    ],
+    [
+     75,
+     442
+    ],
+    [
+     203,
+     438
+    ]
+   ],
+   "bbox": [
+    22,
+    361,
+    458,
+    612
+   ],
+   "out_size": [
+    436,
+    251
+   ],
+   "scale": 0.5,
+   "capped": null,
+   "sheet": "sheet-sit-a.webp",
+   "bottom_y": 612,
+   "stats": {
+    "fg_px": 57135,
+    "semi_alpha_px": 0,
+    "magenta_fringe_px": 0
+   },
+   "notes": ""
+  },
+  "s05-stretch": {
+   "file": "poses/s05-stretch.png",
+   "head": [
+    105,
+    500
+   ],
+   "muzzle": [
+    82,
+    512
+   ],
+   "eyes": [
+    [
+     100,
+     495
+    ]
+   ],
+   "feet": [
+    174,
+    612
+   ],
+   "paw_points": [
+    [
+     70,
+     600
+    ],
+    [
+     110,
+     600
+    ],
+    [
+     330,
+     585
+    ],
+    [
+     398,
+     586
+    ]
+   ],
+   "bbox": [
+    54,
+    282,
+    425,
+    612
+   ],
+   "out_size": [
+    371,
+    330
+   ],
+   "scale": 0.3859,
+   "capped": null,
+   "sheet": "sheet-sit-b.webp",
+   "bottom_y": 612,
+   "stats": {
+    "fg_px": 46275,
+    "semi_alpha_px": 0,
+    "magenta_fringe_px": 0
+   },
+   "notes": ""
+  },
+  "s06-sleep-curl": {
+   "file": "poses/s06-sleep-curl.png",
+   "head": [
+    175,
+    465
+   ],
+   "muzzle": [
+    195,
+    495
+   ],
+   "eyes": [],
+   "feet": [
+    240,
+    612
+   ],
+   "paw_points": [
+    [
+     148,
+     572
+    ]
+   ],
+   "bbox": [
+    78,
+    385,
+    401,
+    612
+   ],
+   "out_size": [
+    323,
+    227
+   ],
+   "scale": 0.3859,
+   "capped": null,
+   "sheet": "sheet-sit-b.webp",
+   "bottom_y": 612,
+   "stats": {
+    "fg_px": 52458,
+    "semi_alpha_px": 0,
+    "magenta_fringe_px": 0
+   },
+   "notes": "eyes closed (sleeping), eyes=[] by design"
+  },
+  "s07-sit-proud": {
+   "file": "poses/s07-sit-proud.png",
+   "head": [
+    240,
+    315
+   ],
+   "muzzle": [
+    240,
+    348
+   ],
+   "eyes": [
+    [
+     210,
+     311
+    ],
+    [
+     262,
+     311
+    ]
+   ],
+   "feet": [
+    234,
+    612
+   ],
+   "paw_points": [
+    [
+     184,
+     601
+    ],
+    [
+     276,
+     601
+    ],
+    [
+     176,
+     583
+    ],
+    [
+     288,
+     582
+    ]
+   ],
+   "bbox": [
+    145,
+    272,
+    335,
+    612
+   ],
+   "out_size": [
+    190,
+    340
+   ],
+   "scale": 0.3859,
+   "capped": null,
+   "sheet": "sheet-sit-b.webp",
+   "bottom_y": 612,
+   "stats": {
+    "fg_px": 41429,
+    "semi_alpha_px": 0,
+    "magenta_fringe_px": 0
+   },
+   "notes": ""
+  },
+  "s08-crouch": {
+   "file": "poses/s08-crouch.png",
+   "head": [
+    150,
+    480
+   ],
+   "muzzle": [
+    125,
+    525
+   ],
+   "eyes": [
+    [
+     146,
+     478
+    ],
+    [
+     182,
+     472
+    ]
+   ],
+   "feet": [
+    175,
+    612
+   ],
+   "paw_points": [
+    [
+     105,
+     598
+    ],
+    [
+     214,
+     600
+    ],
+    [
+     324,
+     575
+    ]
+   ],
+   "bbox": [
+    59,
+    402,
+    420,
+    612
+   ],
+   "out_size": [
+    361,
+    210
+   ],
+   "scale": 0.3859,
+   "capped": null,
+   "sheet": "sheet-sit-b.webp",
+   "bottom_y": 612,
+   "stats": {
+    "fg_px": 41946,
+    "semi_alpha_px": 0,
+    "magenta_fringe_px": 0
+   },
+   "notes": "head reads larger (three-quarter, closer to camera) at common sheet scale"
+  },
+  "d01-groove-L": {
+   "file": "poses/d01-groove-L.png",
+   "head": [
+    135,
+    315
+   ],
+   "muzzle": [
+    120,
+    350
+   ],
+   "eyes": [
+    [
+     128,
+     301
+    ],
+    [
+     175,
+     322
+    ]
+   ],
+   "feet": [
+    144,
+    612
+   ],
+   "paw_points": [
+    [
+     88,
+     592
+    ],
+    [
+     180,
+     602
+    ],
+    [
+     318,
+     574
+    ]
+   ],
+   "bbox": [
+    73,
+    257,
+    406,
+    612
+   ],
+   "out_size": [
+    333,
+    355
+   ],
+   "scale": 0.4972,
+   "capped": null,
+   "sheet": "sheet-dance.webp",
+   "bottom_y": 612,
+   "stats": {
+    "fg_px": 50640,
+    "semi_alpha_px": 0,
+    "magenta_fringe_px": 0
+   },
+   "notes": ""
+  },
+  "d02-groove-R": {
+   "file": "poses/d02-groove-R.png",
+   "head": [
+    345,
+    315
+   ],
+   "muzzle": [
+    360,
+    350
+   ],
+   "eyes": [
+    [
+     305,
+     316
+    ],
+    [
+     351,
+     297
+    ]
+   ],
+   "feet": [
+    333,
+    612
+   ],
+   "paw_points": [
+    [
+     168,
+     580
+    ],
+    [
+     262,
+     562
+    ],
+    [
+     310,
+     602
+    ],
+    [
+     390,
+     592
+    ]
+   ],
+   "bbox": [
+    78,
+    256,
+    402,
+    612
+   ],
+   "out_size": [
+    324,
+    356
+   ],
+   "scale": 0.4972,
+   "capped": null,
+   "sheet": "sheet-dance.webp",
+   "bottom_y": 612,
+   "stats": {
+    "fg_px": 51397,
+    "semi_alpha_px": 0,
+    "magenta_fringe_px": 0
+   },
+   "notes": ""
+  },
+  "d03-spin": {
+   "file": "poses/d03-spin.png",
+   "head": [
+    220,
+    320
+   ],
+   "muzzle": [
+    205,
+    352
+   ],
+   "eyes": [
+    [
+     192,
+     289
+    ],
+    [
+     232,
+     321
+    ]
+   ],
+   "feet": [
+    205,
+    612
+   ],
+   "paw_points": [
+    [
+     140,
+     545
+    ],
+    [
+     205,
+     600
+    ],
+    [
+     288,
+     592
+    ],
+    [
+     335,
+     578
+    ]
+   ],
+   "bbox": [
+    79,
+    250,
+    400,
+    612
+   ],
+   "out_size": [
+    321,
+    362
+   ],
+   "scale": 0.4972,
+   "capped": null,
+   "sheet": "sheet-dance.webp",
+   "bottom_y": 612,
+   "stats": {
+    "fg_px": 43303,
+    "semi_alpha_px": 0,
+    "magenta_fringe_px": 0
+   },
+   "notes": "S tag visible at back of neck (collar rotated in spin); white toes minimal on paws"
+  },
+  "d04-paw-tap": {
+   "file": "poses/d04-paw-tap.png",
+   "head": [
+    155,
+    345
+   ],
+   "muzzle": [
+    145,
+    390
+   ],
+   "eyes": [
+    [
+     140,
+     360
+    ],
+    [
+     175,
+     355
+    ]
+   ],
+   "feet": [
+    251,
+    612
+   ],
+   "paw_points": [
+    [
+     85,
+     395
+    ],
+    [
+     242,
+     602
+    ],
+    [
+     380,
+     576
+    ]
+   ],
+   "bbox": [
+    66,
+    271,
+    413,
+    612
+   ],
+   "out_size": [
+    347,
+    341
+   ],
+   "scale": 0.4972,
+   "capped": null,
+   "sheet": "sheet-dance.webp",
+   "bottom_y": 612,
+   "stats": {
+    "fg_px": 48762,
+    "semi_alpha_px": 0,
+    "magenta_fringe_px": 0
+   },
+   "notes": ""
+  },
+  "d05-jump": {
+   "file": "poses/d05-jump.png",
+   "head": [
+    95,
+    300
+   ],
+   "muzzle": [
+    52,
+    330
+   ],
+   "eyes": [
+    [
+     95,
+     305
+    ]
+   ],
+   "feet": [
+    223,
+    542
+   ],
+   "paw_points": [
+    [
+     135,
+     492
+    ],
+    [
+     175,
+     500
+    ],
+    [
+     215,
+     525
+    ],
+    [
+     255,
+     515
+    ]
+   ],
+   "bbox": [
+    32,
+    213,
+    448,
+    542
+   ],
+   "out_size": [
+    416,
+    329
+   ],
+   "scale": 0.4972,
+   "capped": null,
+   "sheet": "sheet-dance.webp",
+   "bottom_y": 542,
+   "stats": {
+    "fg_px": 46850,
+    "semi_alpha_px": 0,
+    "magenta_fringe_px": 0
+   },
+   "notes": "airborne: bbox bottom y542, floats 70px above ground baseline y612"
+  },
+  "d06-finale": {
+   "file": "poses/d06-finale.png",
+   "head": [
+    240,
+    320
+   ],
+   "muzzle": [
+    230,
+    350
+   ],
+   "eyes": [
+    [
+     218,
+     293
+    ],
+    [
+     248,
+     286
+    ]
+   ],
+   "feet": [
+    270,
+    612
+   ],
+   "paw_points": [
+    [
+     100,
+     320
+    ],
+    [
+     238,
+     602
+    ],
+    [
+     278,
+     572
+    ],
+    [
+     388,
+     582
+    ]
+   ],
+   "bbox": [
+    78,
+    250,
+    401,
+    612
+   ],
+   "out_size": [
+    323,
+    362
+   ],
+   "scale": 0.4972,
+   "capped": null,
+   "sheet": "sheet-dance.webp",
+   "bottom_y": 612,
+   "stats": {
+    "fg_px": 51073,
+    "semi_alpha_px": 0,
+    "magenta_fringe_px": 0
+   },
+   "notes": ""
+  }
+ }
+}

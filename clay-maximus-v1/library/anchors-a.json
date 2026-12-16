@@ -1,0 +1,1391 @@
+{
+ "library": "maximus-proof-v1 batch-a (NOT published)",
+ "canvas": "480x640",
+ "registration": "walk/toward feet baseline y=612; talk waistline y=612; binary alpha; common scale per sheet (no per-pose stretching); walk side width-limited by stride+tail (h 294-314 vs turnaround side 349-352) so cycle is internally consistent but ~0.87x turnaround height on 480 canvas",
+ "identity_lock": "plasticine claymation athletic muscular dark near-black brown subtle-brindle bulldog/pit, broad head, dark face, grey-white chin/jowls, floppy ears, small round glasses LOW on muzzle, blue collar red/yellow S shield front, white chest, white toes, long thin tail, EXACTLY 4 legs (walk)",
+ "anchor_method": "grid closeups (work/grid-walk-heads.jpg, work/grid-talk-heads.jpg, 20px grid) read per pose, verified on work/anchor-overlay.jpg; feet from alpha bottom clusters (y>=560 band); talk feet null, waistline noted",
+ "generation": "3 image-gen calls: side trot 8 sheet, toward 2 sheet, talk/face 12 sheet; refs maximus-turnaround-v2 poses + cover crop; no rejects, no regen",
+ "poses": {
+  "walk-contact-L": {
+   "file": "poses/walk-contact-L.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    14,
+    317,
+    476,
+    612
+   ],
+   "height": 295,
+   "width": 462,
+   "source": "side sheet media-generation-animation-pose-sheet-of-the-ex-0-a9a172c0-f813-49ce-9341-1c2ced2a9f66.webp",
+   "src_bbox": [
+    32,
+    167,
+    534,
+    488
+   ],
+   "scale": 0.9194,
+   "registration": "feet baseline y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     42,
+     405
+    ],
+    "eye_screen_left": [
+     60,
+     355
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile: single near eye in eye_screen_left slot",
+    "head_centre": [
+     85,
+     365
+    ],
+    "head_top_y": 317,
+    "feet": [
+     {
+      "x": 60,
+      "y": 601,
+      "x_range": [
+       14,
+       117
+      ],
+      "lowest_y": 601
+     },
+     {
+      "x": 240,
+      "y": 609,
+      "x_range": [
+       167,
+       313
+      ],
+      "lowest_y": 609
+     },
+     {
+      "x": 425,
+      "y": 611,
+      "x_range": [
+       395,
+       444
+      ],
+      "lowest_y": 611
+     }
+    ],
+    "waistline_y": null
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 12,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": "wide diagonal stride, near(left)-front forward flat, left-hind trailing; contact/up distinction weak (-1 phase)"
+  },
+  "walk-down-L": {
+   "file": "poses/walk-down-L.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    33,
+    298,
+    476,
+    612
+   ],
+   "height": 314,
+   "width": 443,
+   "source": "side sheet media-generation-animation-pose-sheet-of-the-ex-0-a9a172c0-f813-49ce-9341-1c2ced2a9f66.webp",
+   "src_bbox": [
+    547,
+    167,
+    1029,
+    509
+   ],
+   "scale": 0.9194,
+   "registration": "feet baseline y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     56,
+     392
+    ],
+    "eye_screen_left": [
+     72,
+     342
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile: single near eye in eye_screen_left slot",
+    "head_centre": [
+     98,
+     348
+    ],
+    "head_top_y": 298,
+    "feet": [
+     {
+      "x": 188,
+      "y": 611,
+      "x_range": [
+       155,
+       212
+      ],
+      "lowest_y": 611
+     },
+     {
+      "x": 270,
+      "y": 576,
+      "x_range": [
+       244,
+       301
+      ],
+      "lowest_y": 576
+     },
+     {
+      "x": 306,
+      "y": 600,
+      "x_range": [
+       273,
+       333
+      ],
+      "lowest_y": 600
+     }
+    ],
+    "waistline_y": null
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": "legs close under body, weight settling, trailing toes lifting"
+  },
+  "walk-passing-L": {
+   "file": "poses/walk-passing-L.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    37,
+    308,
+    476,
+    612
+   ],
+   "height": 304,
+   "width": 439,
+   "source": "side sheet media-generation-animation-pose-sheet-of-the-ex-0-a9a172c0-f813-49ce-9341-1c2ced2a9f66.webp",
+   "src_bbox": [
+    1045,
+    168,
+    1523,
+    499
+   ],
+   "scale": 0.9194,
+   "registration": "feet baseline y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     60,
+     400
+    ],
+    "eye_screen_left": [
+     78,
+     350
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile: single near eye in eye_screen_left slot",
+    "head_centre": [
+     102,
+     356
+    ],
+    "head_top_y": 308,
+    "feet": [
+     {
+      "x": 247,
+      "y": 611,
+      "x_range": [
+       152,
+       328
+      ],
+      "lowest_y": 611
+     }
+    ],
+    "waistline_y": null
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": "legs gathered mid-swing under body, paws lifted"
+  },
+  "walk-up-L": {
+   "file": "poses/walk-up-L.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    16,
+    298,
+    476,
+    612
+   ],
+   "height": 314,
+   "width": 460,
+   "source": "side sheet media-generation-animation-pose-sheet-of-the-ex-0-a9a172c0-f813-49ce-9341-1c2ced2a9f66.webp",
+   "src_bbox": [
+    1524,
+    169,
+    2024,
+    511
+   ],
+   "scale": 0.9194,
+   "registration": "feet baseline y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     54,
+     390
+    ],
+    "eye_screen_left": [
+     68,
+     340
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile: single near eye in eye_screen_left slot",
+    "head_centre": [
+     95,
+     346
+    ],
+    "head_top_y": 298,
+    "feet": [
+     {
+      "x": 238,
+      "y": 611,
+      "x_range": [
+       205,
+       290
+      ],
+      "lowest_y": 611
+     },
+     {
+      "x": 432,
+      "y": 585,
+      "x_range": [
+       413,
+       446
+      ],
+      "lowest_y": 585
+     }
+    ],
+    "waistline_y": null
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 12,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": "push-off extension, reads close to contact-L (-1 phase)"
+  },
+  "walk-contact-R": {
+   "file": "poses/walk-contact-R.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    8,
+    318,
+    476,
+    612
+   ],
+   "height": 294,
+   "width": 468,
+   "source": "side sheet media-generation-animation-pose-sheet-of-the-ex-0-a9a172c0-f813-49ce-9341-1c2ced2a9f66.webp",
+   "src_bbox": [
+    30,
+    663,
+    539,
+    983
+   ],
+   "scale": 0.9194,
+   "registration": "feet baseline y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     40,
+     404
+    ],
+    "eye_screen_left": [
+     55,
+     354
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile: single near eye in eye_screen_left slot",
+    "head_centre": [
+     82,
+     364
+    ],
+    "head_top_y": 318,
+    "feet": [
+     {
+      "x": 54,
+      "y": 600,
+      "x_range": [
+       8,
+       111
+      ],
+      "lowest_y": 600
+     },
+     {
+      "x": 243,
+      "y": 611,
+      "x_range": [
+       174,
+       312
+      ],
+      "lowest_y": 611
+     },
+     {
+      "x": 421,
+      "y": 611,
+      "x_range": [
+       392,
+       441
+      ],
+      "lowest_y": 611
+     }
+    ],
+    "waistline_y": null
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 12,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": "opposite diagonal forward (far right-front + near left-hind), not mirrored"
+  },
+  "walk-down-R": {
+   "file": "poses/walk-down-R.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    28,
+    298,
+    476,
+    612
+   ],
+   "height": 314,
+   "width": 448,
+   "source": "side sheet media-generation-animation-pose-sheet-of-the-ex-0-a9a172c0-f813-49ce-9341-1c2ced2a9f66.webp",
+   "src_bbox": [
+    547,
+    665,
+    1034,
+    1007
+   ],
+   "scale": 0.9194,
+   "registration": "feet baseline y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     55,
+     392
+    ],
+    "eye_screen_left": [
+     70,
+     340
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile: single near eye in eye_screen_left slot",
+    "head_centre": [
+     96,
+     346
+    ],
+    "head_top_y": 298,
+    "feet": [
+     {
+      "x": 157,
+      "y": 569,
+      "x_range": [
+       142,
+       167
+      ],
+      "lowest_y": 569
+     },
+     {
+      "x": 190,
+      "y": 611,
+      "x_range": [
+       159,
+       213
+      ],
+      "lowest_y": 611
+     },
+     {
+      "x": 267,
+      "y": 572,
+      "x_range": [
+       243,
+       291
+      ],
+      "lowest_y": 572
+     }
+    ],
+    "waistline_y": null
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": "legs close under body opposite pair bearing weight"
+  },
+  "walk-passing-R": {
+   "file": "poses/walk-passing-R.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    34,
+    308,
+    476,
+    612
+   ],
+   "height": 304,
+   "width": 442,
+   "source": "side sheet media-generation-animation-pose-sheet-of-the-ex-0-a9a172c0-f813-49ce-9341-1c2ced2a9f66.webp",
+   "src_bbox": [
+    1044,
+    665,
+    1525,
+    996
+   ],
+   "scale": 0.9194,
+   "registration": "feet baseline y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     60,
+     400
+    ],
+    "eye_screen_left": [
+     76,
+     348
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile: single near eye in eye_screen_left slot",
+    "head_centre": [
+     100,
+     354
+    ],
+    "head_top_y": 308,
+    "feet": [
+     {
+      "x": 251,
+      "y": 611,
+      "x_range": [
+       158,
+       325
+      ],
+      "lowest_y": 611
+     }
+    ],
+    "waistline_y": null
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": "legs gathered mid-swing opposite pair"
+  },
+  "walk-up-R": {
+   "file": "poses/walk-up-R.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    18,
+    310,
+    476,
+    612
+   ],
+   "height": 302,
+   "width": 458,
+   "source": "side sheet media-generation-animation-pose-sheet-of-the-ex-0-a9a172c0-f813-49ce-9341-1c2ced2a9f66.webp",
+   "src_bbox": [
+    1527,
+    665,
+    2025,
+    993
+   ],
+   "scale": 0.9194,
+   "registration": "feet baseline y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     55,
+     396
+    ],
+    "eye_screen_left": [
+     70,
+     346
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile: single near eye in eye_screen_left slot",
+    "head_centre": [
+     96,
+     352
+    ],
+    "head_top_y": 310,
+    "feet": [
+     {
+      "x": 44,
+      "y": 564,
+      "x_range": [
+       28,
+       58
+      ],
+      "lowest_y": 564
+     },
+     {
+      "x": 243,
+      "y": 611,
+      "x_range": [
+       194,
+       301
+      ],
+      "lowest_y": 611
+     },
+     {
+      "x": 428,
+      "y": 596,
+      "x_range": [
+       405,
+       445
+      ],
+      "lowest_y": 596
+     }
+    ],
+    "waistline_y": null
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 12,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": "push-off extension, reads close to contact-R (-1 phase)"
+  },
+  "walk-toward-L": {
+   "file": "poses/walk-toward-L.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    71,
+    253,
+    319,
+    612
+   ],
+   "height": 359,
+   "width": 248,
+   "source": "toward sheet media-generation-animation-pose-sheet-of-the-ex-0-d466d209-fe60-4dc9-9587-071b2413d2d9.webp",
+   "src_bbox": [
+    151,
+    228,
+    605,
+    885
+   ],
+   "scale": 0.546,
+   "registration": "feet baseline y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     240,
+     362
+    ],
+    "eye_screen_left": [
+     212,
+     292
+    ],
+    "eye_screen_right": [
+     262,
+     292
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     238,
+     300
+    ],
+    "head_top_y": 253,
+    "feet": [
+     {
+      "x": 210,
+      "y": 574,
+      "x_range": [
+       192,
+       229
+      ],
+      "lowest_y": 574
+     },
+     {
+      "x": 266,
+      "y": 611,
+      "x_range": [
+       244,
+       286
+      ],
+      "lowest_y": 611
+     }
+    ],
+    "waistline_y": null
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 12,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": "dog's left-front (viewer right) forward larger/lower; body slight 3/4 roll (-1 view)"
+  },
+  "walk-toward-R": {
+   "file": "poses/walk-toward-R.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    141,
+    259,
+    425,
+    612
+   ],
+   "height": 353,
+   "width": 284,
+   "source": "toward sheet media-generation-animation-pose-sheet-of-the-ex-0-d466d209-fe60-4dc9-9587-071b2413d2d9.webp",
+   "src_bbox": [
+    864,
+    230,
+    1385,
+    877
+   ],
+   "scale": 0.546,
+   "registration": "feet baseline y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     228,
+     362
+    ],
+    "eye_screen_left": [
+     200,
+     295
+    ],
+    "eye_screen_right": [
+     248,
+     292
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     225,
+     302
+    ],
+    "head_top_y": 259,
+    "feet": [
+     {
+      "x": 217,
+      "y": 611,
+      "x_range": [
+       184,
+       249
+      ],
+      "lowest_y": 611
+     },
+     {
+      "x": 316,
+      "y": 562,
+      "x_range": [
+       301,
+       331
+      ],
+      "lowest_y": 562
+     }
+    ],
+    "waistline_y": null
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 12,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": "dog's right-front (viewer left) forward larger/lower; body more 3/4, tail out right (-1 view); not a mirror of toward-L"
+  },
+  "talk-01-neutral": {
+   "file": "poses/talk-01-neutral.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    31,
+    160,
+    423,
+    612
+   ],
+   "height": 452,
+   "width": 392,
+   "source": "talk sheet media-generation-expression-and-talk-pose-sheet-0-fe52aa7f-5b75-4ae2-8d6e-3ee3fe877265.webp",
+   "src_bbox": [
+    91,
+    85,
+    432,
+    478
+   ],
+   "scale": 1.1499,
+   "registration": "waistline (crop bottom) y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     240,
+     432
+    ],
+    "eye_screen_left": [
+     168,
+     268
+    ],
+    "eye_screen_right": [
+     312,
+     268
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     240,
+     300
+    ],
+    "head_top_y": 160,
+    "feet": null,
+    "waistline_y": 612
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": ""
+  },
+  "talk-02-talk-open": {
+   "file": "poses/talk-02-talk-open.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    28,
+    158,
+    426,
+    612
+   ],
+   "height": 454,
+   "width": 398,
+   "source": "talk sheet media-generation-expression-and-talk-pose-sheet-0-fe52aa7f-5b75-4ae2-8d6e-3ee3fe877265.webp",
+   "src_bbox": [
+    591,
+    84,
+    937,
+    479
+   ],
+   "scale": 1.1499,
+   "registration": "waistline (crop bottom) y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     242,
+     448
+    ],
+    "eye_screen_left": [
+     170,
+     266
+    ],
+    "eye_screen_right": [
+     314,
+     266
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     242,
+     300
+    ],
+    "head_top_y": 158,
+    "feet": null,
+    "waistline_y": 612
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": ""
+  },
+  "talk-03-talk-small": {
+   "file": "poses/talk-03-talk-small.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    28,
+    157,
+    426,
+    612
+   ],
+   "height": 455,
+   "width": 398,
+   "source": "talk sheet media-generation-expression-and-talk-pose-sheet-0-fe52aa7f-5b75-4ae2-8d6e-3ee3fe877265.webp",
+   "src_bbox": [
+    1095,
+    83,
+    1441,
+    479
+   ],
+   "scale": 1.1499,
+   "registration": "waistline (crop bottom) y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     240,
+     432
+    ],
+    "eye_screen_left": [
+     168,
+     268
+    ],
+    "eye_screen_right": [
+     312,
+     268
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     240,
+     300
+    ],
+    "head_top_y": 157,
+    "feet": null,
+    "waistline_y": 612
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": ""
+  },
+  "talk-04-smile": {
+   "file": "poses/talk-04-smile.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    31,
+    158,
+    425,
+    612
+   ],
+   "height": 454,
+   "width": 394,
+   "source": "talk sheet media-generation-expression-and-talk-pose-sheet-0-fe52aa7f-5b75-4ae2-8d6e-3ee3fe877265.webp",
+   "src_bbox": [
+    1586,
+    83,
+    1929,
+    478
+   ],
+   "scale": 1.1499,
+   "registration": "waistline (crop bottom) y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     240,
+     422
+    ],
+    "eye_screen_left": [
+     170,
+     268
+    ],
+    "eye_screen_right": [
+     310,
+     266
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     240,
+     298
+    ],
+    "head_top_y": 158,
+    "feet": null,
+    "waistline_y": 612
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": "broad-ish smile for deadpan Maximus, still dog jowls, no human teeth"
+  },
+  "talk-05-eyebrow-raise": {
+   "file": "poses/talk-05-eyebrow-raise.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    25,
+    144,
+    424,
+    612
+   ],
+   "height": 468,
+   "width": 399,
+   "source": "talk sheet media-generation-expression-and-talk-pose-sheet-0-fe52aa7f-5b75-4ae2-8d6e-3ee3fe877265.webp",
+   "src_bbox": [
+    85,
+    568,
+    432,
+    975
+   ],
+   "scale": 1.1499,
+   "registration": "waistline (crop bottom) y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     242,
+     438
+    ],
+    "eye_screen_left": [
+     160,
+     292
+    ],
+    "eye_screen_right": [
+     298,
+     262
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     235,
+     305
+    ],
+    "head_top_y": 144,
+    "feet": null,
+    "waistline_y": 612
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": ""
+  },
+  "talk-06-side-eye": {
+   "file": "poses/talk-06-side-eye.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    20,
+    152,
+    425,
+    612
+   ],
+   "height": 460,
+   "width": 405,
+   "source": "talk sheet media-generation-expression-and-talk-pose-sheet-0-fe52aa7f-5b75-4ae2-8d6e-3ee3fe877265.webp",
+   "src_bbox": [
+    583,
+    575,
+    935,
+    975
+   ],
+   "scale": 1.1499,
+   "registration": "waistline (crop bottom) y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     248,
+     432
+    ],
+    "eye_screen_left": [
+     168,
+     282
+    ],
+    "eye_screen_right": [
+     312,
+     272
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     242,
+     302
+    ],
+    "head_top_y": 152,
+    "feet": null,
+    "waistline_y": 612
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": ""
+  },
+  "talk-07-blink": {
+   "file": "poses/talk-07-blink.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    26,
+    155,
+    427,
+    612
+   ],
+   "height": 457,
+   "width": 401,
+   "source": "talk sheet media-generation-expression-and-talk-pose-sheet-0-fe52aa7f-5b75-4ae2-8d6e-3ee3fe877265.webp",
+   "src_bbox": [
+    1094,
+    578,
+    1443,
+    975
+   ],
+   "scale": 1.1499,
+   "registration": "waistline (crop bottom) y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     240,
+     435
+    ],
+    "eye_screen_left": [
+     168,
+     272
+    ],
+    "eye_screen_right": [
+     312,
+     272
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     240,
+     300
+    ],
+    "head_top_y": 155,
+    "feet": null,
+    "waistline_y": 612
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": "eyes fully closed; anchors = closed-eye line"
+  },
+  "talk-08-surprise": {
+   "file": "poses/talk-08-surprise.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    42,
+    135,
+    454,
+    612
+   ],
+   "height": 477,
+   "width": 412,
+   "source": "talk sheet media-generation-expression-and-talk-pose-sheet-0-fe52aa7f-5b75-4ae2-8d6e-3ee3fe877265.webp",
+   "src_bbox": [
+    1596,
+    560,
+    1954,
+    975
+   ],
+   "scale": 1.1499,
+   "registration": "waistline (crop bottom) y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     248,
+     442
+    ],
+    "eye_screen_left": [
+     185,
+     262
+    ],
+    "eye_screen_right": [
+     325,
+     262
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     252,
+     300
+    ],
+    "head_top_y": 135,
+    "feet": null,
+    "waistline_y": 612
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": "ears perked, eyes wide; broader than deadpan baseline"
+  },
+  "talk-09-concern": {
+   "file": "poses/talk-09-concern.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    23,
+    152,
+    454,
+    612
+   ],
+   "height": 460,
+   "width": 431,
+   "source": "talk sheet media-generation-expression-and-talk-pose-sheet-0-fe52aa7f-5b75-4ae2-8d6e-3ee3fe877265.webp",
+   "src_bbox": [
+    84,
+    1070,
+    459,
+    1470
+   ],
+   "scale": 1.1499,
+   "registration": "waistline (crop bottom) y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     240,
+     445
+    ],
+    "eye_screen_left": [
+     168,
+     272
+    ],
+    "eye_screen_right": [
+     308,
+     278
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     240,
+     305
+    ],
+    "head_top_y": 152,
+    "feet": null,
+    "waistline_y": 612
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": ""
+  },
+  "talk-10-laugh": {
+   "file": "poses/talk-10-laugh.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    14,
+    153,
+    430,
+    612
+   ],
+   "height": 459,
+   "width": 416,
+   "source": "talk sheet media-generation-expression-and-talk-pose-sheet-0-fe52aa7f-5b75-4ae2-8d6e-3ee3fe877265.webp",
+   "src_bbox": [
+    576,
+    1071,
+    938,
+    1470
+   ],
+   "scale": 1.1499,
+   "registration": "waistline (crop bottom) y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     245,
+     448
+    ],
+    "eye_screen_left": [
+     175,
+     272
+    ],
+    "eye_screen_right": [
+     315,
+     268
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     243,
+     302
+    ],
+    "head_top_y": 153,
+    "feet": null,
+    "waistline_y": 612
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 13,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": "open chuckle, tongue out; broader than deadpan baseline"
+  },
+  "talk-11-yawn": {
+   "file": "poses/talk-11-yawn.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    32,
+    146,
+    434,
+    612
+   ],
+   "height": 466,
+   "width": 402,
+   "source": "talk sheet media-generation-expression-and-talk-pose-sheet-0-fe52aa7f-5b75-4ae2-8d6e-3ee3fe877265.webp",
+   "src_bbox": [
+    1097,
+    1066,
+    1447,
+    1471
+   ],
+   "scale": 1.1499,
+   "registration": "waistline (crop bottom) y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     235,
+     425
+    ],
+    "eye_screen_left": [
+     165,
+     208
+    ],
+    "eye_screen_right": [
+     308,
+     208
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     238,
+     280
+    ],
+    "head_top_y": 146,
+    "feet": null,
+    "waistline_y": 612
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 12,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": "GLASSES MISSING/slipped off in yawn (-1 glasses); eyes squeezed shut, anchor = closed-eye line"
+  },
+  "talk-12-head-tilt": {
+   "file": "poses/talk-12-head-tilt.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    5,
+    138,
+    473,
+    612
+   ],
+   "height": 474,
+   "width": 468,
+   "source": "talk sheet media-generation-expression-and-talk-pose-sheet-0-fe52aa7f-5b75-4ae2-8d6e-3ee3fe877265.webp",
+   "src_bbox": [
+    1571,
+    1059,
+    1978,
+    1471
+   ],
+   "scale": 1.1499,
+   "registration": "waistline (crop bottom) y=612, common sheet scale, upper-body median x->240 (clamped to canvas), binary alpha",
+   "semi_transparent_px": 0,
+   "anchors": {
+    "mouth": [
+     232,
+     452
+    ],
+    "eye_screen_left": [
+     185,
+     262
+    ],
+    "eye_screen_right": [
+     322,
+     322
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     250,
+     320
+    ],
+    "head_top_y": 138,
+    "feet": null,
+    "waistline_y": 612
+   },
+   "identity": "PASS",
+   "qa13": {
+    "total": 12,
+    "ship_threshold": 11,
+    "verdict": "proof-pass"
+   },
+   "notes": "glasses askew with tilt (-1 glasses); eyes diagonal by design of tilt"
+  }
+ }
+}

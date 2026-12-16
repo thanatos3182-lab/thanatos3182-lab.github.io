@@ -1,0 +1,923 @@
+{
+ "library": "maximus-proof-v1 batch-b (NOT published)",
+ "canvas": "480x640",
+ "gesture_registration": "feet baseline y=612, common sheet scale per sheet, median figure height 360 (matches approved v2 turnaround height ~356); bbox centred x=240",
+ "tea_registration": "chair base y=612, normalised by median chair-scene width 350 across both tea sheets so chair size matches; scene heights 328-436 (sleepy/steam naturally lower)",
+ "anchor_method": "40px grid overlay read per pose (work/grid-gesture.jpg, work/grid-tea.jpg), verified with dot overlay (work/anchor-overlay.jpg); null = occluded/not visible",
+ "identity": "athletic dark brindle dog, broad head, dark muzzle, grey chin, round glasses low on nose, blue collar + red/yellow S shield, white chest + white toes, long tail, exactly 4 dog legs, dog paws only - no human hands/fingers",
+ "reference": "approved v2 turnaround poses/01-front + 03-side-l; cover 1000071325_0_fpj3.jpg for real look. NOTE blue eyes inherited from v2 turnaround (cover eyes read dark) - Fred's call",
+ "poses": {
+  "g01-paw-point": {
+   "bbox": [
+    101,
+    250,
+    377,
+    611
+   ],
+   "w": 277,
+   "h": 362,
+   "feet_y": 612,
+   "semi_transparent_px": 0,
+   "blue_collar_pct": 0.8,
+   "green_pct": 0.0,
+   "white_pct": 1.08,
+   "anchors": {
+    "head_center": [
+     185,
+     290
+    ],
+    "eye_screen_left": [
+     175,
+     285
+    ],
+    "eye_screen_right": [
+     215,
+     285
+    ],
+    "nose": [
+     225,
+     320
+    ],
+    "mouth": [
+     220,
+     340
+    ],
+    "shield": [
+     190,
+     365
+    ],
+    "raised_paw_or_prop": [
+     345,
+     350
+    ],
+    "feet_y": 612
+   },
+   "qa_score": "13/13",
+   "notes": "pointing paw extended, white toes, no fingers"
+  },
+  "g02-wave-paw": {
+   "bbox": [
+    138,
+    250,
+    340,
+    611
+   ],
+   "w": 203,
+   "h": 362,
+   "feet_y": 612,
+   "semi_transparent_px": 0,
+   "blue_collar_pct": 0.82,
+   "green_pct": 0.0,
+   "white_pct": 1.26,
+   "anchors": {
+    "head_center": [
+     225,
+     290
+    ],
+    "eye_screen_left": [
+     205,
+     285
+    ],
+    "eye_screen_right": [
+     245,
+     285
+    ],
+    "nose": [
+     230,
+     325
+    ],
+    "mouth": [
+     230,
+     345
+    ],
+    "shield": [
+     230,
+     370
+    ],
+    "raised_paw_or_prop": [
+     310,
+     275
+    ],
+    "feet_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "close silhouette to g03 stop; separated by smile + open waving paw"
+  },
+  "g03-paw-up-stop": {
+   "bbox": [
+    140,
+    251,
+    338,
+    611
+   ],
+   "w": 199,
+   "h": 361,
+   "feet_y": 612,
+   "semi_transparent_px": 0,
+   "blue_collar_pct": 0.92,
+   "green_pct": 0.0,
+   "white_pct": 0.97,
+   "anchors": {
+    "head_center": [
+     235,
+     290
+    ],
+    "eye_screen_left": [
+     215,
+     285
+    ],
+    "eye_screen_right": [
+     255,
+     285
+    ],
+    "nose": [
+     240,
+     325
+    ],
+    "mouth": [
+     240,
+     350
+    ],
+    "shield": [
+     240,
+     370
+    ],
+    "raised_paw_or_prop": [
+     320,
+     300
+    ],
+    "feet_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "close silhouette to g02 wave; separated by serious face + pad-forward paw"
+  },
+  "g04-head-tilt": {
+   "bbox": [
+    142,
+    257,
+    336,
+    611
+   ],
+   "w": 195,
+   "h": 355,
+   "feet_y": 612,
+   "semi_transparent_px": 0,
+   "blue_collar_pct": 1.84,
+   "green_pct": 0.0,
+   "white_pct": 1.77,
+   "anchors": {
+    "head_center": [
+     235,
+     300
+    ],
+    "eye_screen_left": [
+     215,
+     295
+    ],
+    "eye_screen_right": [
+     255,
+     285
+    ],
+    "nose": [
+     250,
+     335
+    ],
+    "mouth": [
+     245,
+     355
+    ],
+    "shield": [
+     235,
+     385
+    ],
+    "raised_paw_or_prop": null,
+    "feet_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "tail mostly hidden behind body, tip visible right"
+  },
+  "g05-ear-perk": {
+   "bbox": [
+    115,
+    260,
+    364,
+    611
+   ],
+   "w": 250,
+   "h": 352,
+   "feet_y": 612,
+   "semi_transparent_px": 0,
+   "blue_collar_pct": 2.02,
+   "green_pct": 0.0,
+   "white_pct": 0.68,
+   "anchors": {
+    "head_center": [
+     145,
+     320
+    ],
+    "eye_screen_left": [
+     130,
+     315
+    ],
+    "eye_screen_right": [
+     165,
+     315
+    ],
+    "nose": [
+     118,
+     345
+    ],
+    "mouth": [
+     125,
+     365
+    ],
+    "shield": [
+     150,
+     395
+    ],
+    "raised_paw_or_prop": null,
+    "feet_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "near ear perked, far ear still flopped; alert head-up read clear"
+  },
+  "g06-sniff": {
+   "bbox": [
+    53,
+    332,
+    425,
+    611
+   ],
+   "w": 373,
+   "h": 280,
+   "feet_y": 612,
+   "semi_transparent_px": 0,
+   "blue_collar_pct": 2.61,
+   "green_pct": 0.0,
+   "white_pct": 0.31,
+   "anchors": {
+    "head_center": [
+     105,
+     505
+    ],
+    "eye_screen_left": null,
+    "eye_screen_right": null,
+    "nose": [
+     75,
+     545
+    ],
+    "mouth": [
+     90,
+     560
+    ],
+    "shield": null,
+    "raised_paw_or_prop": null,
+    "feet_y": 612
+   },
+   "qa_score": "11/13",
+   "notes": "side profile: S shield hidden (blue collar visible), glasses slipped down muzzle, eyes not readable; nose-to-ground sniff clear, 4 legs, long tail"
+  },
+  "g07-bark": {
+   "bbox": [
+    123,
+    253,
+    355,
+    611
+   ],
+   "w": 233,
+   "h": 359,
+   "feet_y": 612,
+   "semi_transparent_px": 0,
+   "blue_collar_pct": 2.23,
+   "green_pct": 0.0,
+   "white_pct": 0.88,
+   "anchors": {
+    "head_center": [
+     185,
+     300
+    ],
+    "eye_screen_left": [
+     165,
+     285
+    ],
+    "eye_screen_right": [
+     205,
+     285
+    ],
+    "nose": [
+     175,
+     320
+    ],
+    "mouth": [
+     185,
+     350
+    ],
+    "shield": [
+     190,
+     400
+    ],
+    "raised_paw_or_prop": null,
+    "feet_y": 612
+   },
+   "qa_score": "13/13",
+   "notes": "open bark mouth, teeth/tongue, tail up"
+  },
+  "g08-yawn": {
+   "bbox": [
+    154,
+    255,
+    325,
+    611
+   ],
+   "w": 172,
+   "h": 357,
+   "feet_y": 612,
+   "semi_transparent_px": 0,
+   "blue_collar_pct": 1.29,
+   "green_pct": 0.0,
+   "white_pct": 2.32,
+   "anchors": {
+    "head_center": [
+     240,
+     310
+    ],
+    "eye_screen_left": [
+     215,
+     285
+    ],
+    "eye_screen_right": [
+     265,
+     285
+    ],
+    "nose": [
+     240,
+     315
+    ],
+    "mouth": [
+     240,
+     350
+    ],
+    "shield": [
+     240,
+     400
+    ],
+    "raised_paw_or_prop": null,
+    "feet_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "eyes squeezed shut (anchors = closed-eye positions), glasses pushed high"
+  },
+  "g09-shake": {
+   "bbox": [
+    58,
+    264,
+    421,
+    611
+   ],
+   "w": 364,
+   "h": 348,
+   "feet_y": 612,
+   "semi_transparent_px": 0,
+   "blue_collar_pct": 3.67,
+   "green_pct": 0.0,
+   "white_pct": 0.69,
+   "anchors": {
+    "head_center": [
+     155,
+     375
+    ],
+    "eye_screen_left": [
+     140,
+     365
+    ],
+    "eye_screen_right": [
+     175,
+     355
+    ],
+    "nose": [
+     165,
+     405
+    ],
+    "mouth": [
+     170,
+     425
+    ],
+    "shield": [
+     165,
+     450
+    ],
+    "raised_paw_or_prop": null,
+    "feet_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "clay droplets kept in alpha; glasses askew mid-shake, ears flapping"
+  },
+  "g10-play-bow": {
+   "bbox": [
+    90,
+    256,
+    388,
+    611
+   ],
+   "w": 299,
+   "h": 356,
+   "feet_y": 612,
+   "semi_transparent_px": 0,
+   "blue_collar_pct": 0.57,
+   "green_pct": 0.0,
+   "white_pct": 1.16,
+   "anchors": {
+    "head_center": [
+     285,
+     430
+    ],
+    "eye_screen_left": [
+     265,
+     420
+    ],
+    "eye_screen_right": [
+     305,
+     420
+    ],
+    "nose": [
+     300,
+     455
+    ],
+    "mouth": [
+     295,
+     475
+    ],
+    "shield": [
+     270,
+     515
+    ],
+    "raised_paw_or_prop": [
+     350,
+     595
+    ],
+    "feet_y": 612
+   },
+   "qa_score": "13/13",
+   "notes": "elbows down, rear up, tail up; raised_paw anchor = front paw"
+  },
+  "g11-look-left": {
+   "bbox": [
+    104,
+    252,
+    374,
+    611
+   ],
+   "w": 271,
+   "h": 360,
+   "feet_y": 612,
+   "semi_transparent_px": 0,
+   "blue_collar_pct": 2.45,
+   "green_pct": 0.0,
+   "white_pct": 0.79,
+   "anchors": {
+    "head_center": [
+     185,
+     320
+    ],
+    "eye_screen_left": [
+     185,
+     320
+    ],
+    "eye_screen_right": null,
+    "nose": [
+     135,
+     355
+    ],
+    "mouth": [
+     150,
+     375
+    ],
+    "shield": [
+     195,
+     400
+    ],
+    "raised_paw_or_prop": null,
+    "feet_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "head in profile, single visible eye"
+  },
+  "g12-look-right": {
+   "bbox": [
+    121,
+    251,
+    357,
+    611
+   ],
+   "w": 237,
+   "h": 361,
+   "feet_y": 612,
+   "semi_transparent_px": 0,
+   "blue_collar_pct": 0.79,
+   "green_pct": 0.0,
+   "white_pct": 2.42,
+   "anchors": {
+    "head_center": [
+     330,
+     320
+    ],
+    "eye_screen_left": [
+     320,
+     320
+    ],
+    "eye_screen_right": [
+     355,
+     315
+    ],
+    "nose": [
+     365,
+     345
+    ],
+    "mouth": [
+     355,
+     365
+    ],
+    "shield": [
+     320,
+     395
+    ],
+    "raised_paw_or_prop": null,
+    "feet_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "head turned right, tail tip visible left"
+  },
+  "t01-armchair-front-cup-paw": {
+   "bbox": [
+    68,
+    178,
+    410,
+    611
+   ],
+   "w": 343,
+   "h": 434,
+   "feet_y": 612,
+   "semi_transparent_px": 0,
+   "blue_collar_pct": 0.92,
+   "green_pct": 21.34,
+   "white_pct": 1.01,
+   "anchors": {
+    "head_center": [
+     240,
+     215
+    ],
+    "eye_screen_left": [
+     220,
+     210
+    ],
+    "eye_screen_right": [
+     260,
+     210
+    ],
+    "nose": [
+     240,
+     250
+    ],
+    "mouth": [
+     240,
+     270
+    ],
+    "shield": [
+     240,
+     305
+    ],
+    "raised_paw_or_prop": [
+     295,
+     345
+    ],
+    "feet_y": 612
+   },
+   "qa_score": "13/13",
+   "notes": "front armchair, cup balanced on raised front paw"
+  },
+  "t02-sip-tea": {
+   "bbox": [
+    68,
+    181,
+    411,
+    611
+   ],
+   "w": 344,
+   "h": 431,
+   "feet_y": 612,
+   "semi_transparent_px": 0,
+   "blue_collar_pct": 0.43,
+   "green_pct": 24.15,
+   "white_pct": 1.24,
+   "anchors": {
+    "head_center": [
+     240,
+     220
+    ],
+    "eye_screen_left": [
+     220,
+     225
+    ],
+    "eye_screen_right": [
+     260,
+     225
+    ],
+    "nose": [
+     240,
+     275
+    ],
+    "mouth": [
+     240,
+     290
+    ],
+    "shield": [
+     240,
+     325
+    ],
+    "raised_paw_or_prop": [
+     240,
+     290
+    ],
+    "feet_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "cup occludes muzzle + top of shield; nose/mouth anchors estimated behind cup"
+  },
+  "t03-hold-saucer": {
+   "bbox": [
+    64,
+    179,
+    415,
+    611
+   ],
+   "w": 352,
+   "h": 433,
+   "feet_y": 612,
+   "semi_transparent_px": 0,
+   "blue_collar_pct": 1.03,
+   "green_pct": 19.12,
+   "white_pct": 1.73,
+   "anchors": {
+    "head_center": [
+     240,
+     215
+    ],
+    "eye_screen_left": [
+     220,
+     220
+    ],
+    "eye_screen_right": [
+     260,
+     220
+    ],
+    "nose": [
+     240,
+     255
+    ],
+    "mouth": [
+     240,
+     275
+    ],
+    "shield": [
+     240,
+     305
+    ],
+    "raised_paw_or_prop": [
+     115,
+     320
+    ],
+    "feet_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "saucer balanced on paw; white toes under saucer slightly finger-like, still a dog paw"
+  },
+  "t04-armchair-side": {
+   "bbox": [
+    61,
+    176,
+    417,
+    611
+   ],
+   "w": 357,
+   "h": 436,
+   "feet_y": 612,
+   "semi_transparent_px": 0,
+   "blue_collar_pct": 1.42,
+   "green_pct": 28.02,
+   "white_pct": 0.55,
+   "anchors": {
+    "head_center": [
+     185,
+     225
+    ],
+    "eye_screen_left": [
+     175,
+     225
+    ],
+    "eye_screen_right": null,
+    "nose": [
+     135,
+     250
+    ],
+    "mouth": [
+     150,
+     270
+    ],
+    "shield": [
+     202,
+     310
+    ],
+    "raised_paw_or_prop": [
+     345,
+     395
+    ],
+    "feet_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "side armchair profile, shield edge-on, tail draped over chair side, cup on arm"
+  },
+  "t05-tea-steam": {
+   "bbox": [
+    67,
+    240,
+    411,
+    611
+   ],
+   "w": 345,
+   "h": 372,
+   "feet_y": 612,
+   "semi_transparent_px": 0,
+   "blue_collar_pct": 0.04,
+   "green_pct": 19.22,
+   "white_pct": 1.73,
+   "anchors": {
+    "head_center": [
+     205,
+     300
+    ],
+    "eye_screen_left": null,
+    "eye_screen_right": [
+     225,
+     315
+    ],
+    "nose": [
+     250,
+     355
+    ],
+    "mouth": [
+     245,
+     375
+    ],
+    "shield": [
+     205,
+     385
+    ],
+    "raised_paw_or_prop": [
+     330,
+     385
+    ],
+    "feet_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "steam swirls in alpha; collar in shadow (blue low), shield visible"
+  },
+  "t06-book-and-tea": {
+   "bbox": [
+    64,
+    218,
+    414,
+    611
+   ],
+   "w": 351,
+   "h": 394,
+   "feet_y": 612,
+   "semi_transparent_px": 0,
+   "blue_collar_pct": 0.59,
+   "green_pct": 19.09,
+   "white_pct": 2.73,
+   "anchors": {
+    "head_center": [
+     240,
+     280
+    ],
+    "eye_screen_left": [
+     220,
+     295
+    ],
+    "eye_screen_right": [
+     260,
+     295
+    ],
+    "nose": [
+     240,
+     330
+    ],
+    "mouth": [
+     240,
+     350
+    ],
+    "shield": [
+     240,
+     375
+    ],
+    "raised_paw_or_prop": [
+     240,
+     420
+    ],
+    "feet_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "blank book pages, no text; paws on book edges, cup on chair arm"
+  },
+  "t07-toast-cheers": {
+   "bbox": [
+    67,
+    230,
+    411,
+    611
+   ],
+   "w": 345,
+   "h": 382,
+   "feet_y": 612,
+   "semi_transparent_px": 0,
+   "blue_collar_pct": 0.73,
+   "green_pct": 16.37,
+   "white_pct": 1.47,
+   "anchors": {
+    "head_center": [
+     265,
+     295
+    ],
+    "eye_screen_left": [
+     245,
+     290
+    ],
+    "eye_screen_right": [
+     285,
+     290
+    ],
+    "nose": [
+     270,
+     325
+    ],
+    "mouth": [
+     270,
+     350
+    ],
+    "shield": [
+     260,
+     385
+    ],
+    "raised_paw_or_prop": [
+     105,
+     265
+    ],
+    "feet_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "toast cup tipped sideways on raised paw (cheers read clear, tea would spill - flagged quirk)"
+  },
+  "t08-sleepy-chair": {
+   "bbox": [
+    62,
+    284,
+    416,
+    611
+   ],
+   "w": 355,
+   "h": 328,
+   "feet_y": 612,
+   "semi_transparent_px": 0,
+   "blue_collar_pct": 0.96,
+   "green_pct": 25.48,
+   "white_pct": 1.32,
+   "anchors": {
+    "head_center": [
+     185,
+     365
+    ],
+    "eye_screen_left": null,
+    "eye_screen_right": null,
+    "nose": [
+     175,
+     425
+    ],
+    "mouth": [
+     185,
+     445
+    ],
+    "shield": [
+     232,
+     425
+    ],
+    "raised_paw_or_prop": [
+     390,
+     400
+    ],
+    "feet_y": 612
+   },
+   "qa_score": "12/13",
+   "notes": "eyes closed, head drooped, glasses slipped on muzzle; eye anchors null"
+  }
+ }
+}
