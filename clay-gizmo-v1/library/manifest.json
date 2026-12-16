@@ -1,0 +1,3103 @@
+{
+ "library": "gizmo",
+ "version": "1.0.0-proof",
+ "version_pin": "gizmo-v1.0.0-proof",
+ "canvas": [
+  480,
+  640
+ ],
+ "feet_baseline_y": 612,
+ "figure_height_px": 520,
+ "alpha": "binary",
+ "canonical": "grey raccoon, small rounded ears (never gremlin), black eye mask, white muzzle, tan explorer hat, light belly, brown backpack with wooden spoon over viewer-left shoulder, ringed tail, 2 arms/2 legs; blank silver toaster prop, no text",
+ "source": "approved canonical turnaround (Fred approved 2026-12-16)",
+ "poses": {
+  "walk-contact-L": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/walk-contact-L.png",
+    "kind": "walk",
+    "source_sheet": "media-generation-claymation-character-animation-0-deb9b324-a567-45b4-befb-a0129a09d263.webp",
+    "scale": 1.104,
+    "bbox": [
+     35,
+     92,
+     370,
+     612
+    ],
+    "height": 520,
+    "width": 335,
+    "anchors": {
+     "mouth": [
+      334,
+      258
+     ],
+     "eye_screen_left": [
+      320,
+      218
+     ],
+     "eye_screen_right": null,
+     "head_centre": [
+      256,
+      215
+     ],
+     "head_top_y": 92,
+     "feet": [
+      {
+       "x": 166,
+       "y": 604,
+       "x_range": [
+        143,
+        191
+       ],
+       "lowest_y": 604
+      },
+      {
+       "x": 318,
+       "y": 612,
+       "x_range": [
+        277,
+        361
+       ],
+       "lowest_y": 612
+      }
+     ],
+     "waist_y": null,
+     "eye_note": "profile facing right: screen-left eye entry is the near (left) eye; far eye occluded = null"
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 0,
+    "notes": "wide stride, near foot forward flat heel strike, far toe trailing"
+   }
+  },
+  "walk-down-L": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/walk-down-L.png",
+    "kind": "walk",
+    "source_sheet": "media-generation-claymation-character-animation-0-deb9b324-a567-45b4-befb-a0129a09d263.webp",
+    "scale": 1.104,
+    "bbox": [
+     39,
+     93,
+     353,
+     612
+    ],
+    "height": 519,
+    "width": 314,
+    "anchors": {
+     "mouth": [
+      336,
+      255
+     ],
+     "eye_screen_left": [
+      322,
+      215
+     ],
+     "eye_screen_right": null,
+     "head_centre": [
+      258,
+      212
+     ],
+     "head_top_y": 93,
+     "feet": [
+      {
+       "x": 180,
+       "y": 605,
+       "x_range": [
+        156,
+        205
+       ],
+       "lowest_y": 605
+      },
+      {
+       "x": 301,
+       "y": 612,
+       "x_range": [
+        260,
+        343
+       ],
+       "lowest_y": 612
+      }
+     ],
+     "waist_y": null,
+     "eye_note": "profile facing right: screen-left eye entry is the near (left) eye; far eye occluded = null"
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 0,
+    "notes": "feet close under body; down/absorb distinction subtle, trailing toe still near ground (-1 phase)"
+   }
+  },
+  "walk-passing-L": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/walk-passing-L.png",
+    "kind": "walk",
+    "source_sheet": "media-generation-claymation-character-animation-0-deb9b324-a567-45b4-befb-a0129a09d263.webp",
+    "scale": 1.104,
+    "bbox": [
+     47,
+     88,
+     354,
+     612
+    ],
+    "height": 524,
+    "width": 307,
+    "anchors": {
+     "mouth": [
+      328,
+      258
+     ],
+     "eye_screen_left": [
+      314,
+      218
+     ],
+     "eye_screen_right": null,
+     "head_centre": [
+      250,
+      215
+     ],
+     "head_top_y": 88,
+     "feet": [
+      {
+       "x": 244,
+       "y": 612,
+       "x_range": [
+        184,
+        300
+       ],
+       "lowest_y": 612
+      }
+     ],
+     "waist_y": null,
+     "eye_note": "profile facing right: screen-left eye entry is the near (left) eye; far eye occluded = null"
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 0,
+    "notes": "standing leg straight, far foot low passing ahead of ankle rather than tucked beside it (-1 phase); feet merge into one alpha cluster"
+   }
+  },
+  "walk-up-L": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/walk-up-L.png",
+    "kind": "walk",
+    "source_sheet": "media-generation-claymation-character-animation-0-deb9b324-a567-45b4-befb-a0129a09d263.webp",
+    "scale": 1.104,
+    "bbox": [
+     38,
+     92,
+     371,
+     612
+    ],
+    "height": 520,
+    "width": 333,
+    "anchors": {
+     "mouth": [
+      331,
+      258
+     ],
+     "eye_screen_left": [
+      317,
+      218
+     ],
+     "eye_screen_right": null,
+     "head_centre": [
+      253,
+      215
+     ],
+     "head_top_y": 92,
+     "feet": [
+      {
+       "x": 159,
+       "y": 608,
+       "x_range": [
+        139,
+        180
+       ],
+       "lowest_y": 608
+      },
+      {
+       "x": 316,
+       "y": 612,
+       "x_range": [
+        278,
+        355
+       ],
+       "lowest_y": 612
+      }
+     ],
+     "waist_y": null,
+     "eye_note": "profile facing right: screen-left eye entry is the near (left) eye; far eye occluded = null"
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 0,
+    "notes": "wide stride reads close to contact-L; up/contact distinction weak (-1 phase)"
+   }
+  },
+  "walk-contact-R": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/walk-contact-R.png",
+    "kind": "walk",
+    "source_sheet": "media-generation-claymation-character-animation-0-deb9b324-a567-45b4-befb-a0129a09d263.webp",
+    "scale": 1.104,
+    "bbox": [
+     32,
+     91,
+     367,
+     612
+    ],
+    "height": 521,
+    "width": 335,
+    "anchors": {
+     "mouth": [
+      331,
+      255
+     ],
+     "eye_screen_left": [
+      317,
+      215
+     ],
+     "eye_screen_right": null,
+     "head_centre": [
+      253,
+      212
+     ],
+     "head_top_y": 91,
+     "feet": [
+      {
+       "x": 162,
+       "y": 605,
+       "x_range": [
+        138,
+        187
+       ],
+       "lowest_y": 605
+      },
+      {
+       "x": 316,
+       "y": 612,
+       "x_range": [
+        277,
+        355
+       ],
+       "lowest_y": 612
+      }
+     ],
+     "waist_y": null,
+     "eye_note": "profile facing right: screen-left eye entry is the near (left) eye; far eye occluded = null"
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 0,
+    "notes": "wide stride, legs swapped vs contact-L but near/far layering weak \u2014 forward leg still reads near (-1 phase)"
+   }
+  },
+  "walk-down-R": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/walk-down-R.png",
+    "kind": "walk",
+    "source_sheet": "media-generation-claymation-character-animation-0-deb9b324-a567-45b4-befb-a0129a09d263.webp",
+    "scale": 1.104,
+    "bbox": [
+     41,
+     94,
+     357,
+     612
+    ],
+    "height": 518,
+    "width": 316,
+    "anchors": {
+     "mouth": [
+      334,
+      258
+     ],
+     "eye_screen_left": [
+      320,
+      218
+     ],
+     "eye_screen_right": null,
+     "head_centre": [
+      256,
+      215
+     ],
+     "head_top_y": 94,
+     "feet": [
+      {
+       "x": 172,
+       "y": 605,
+       "x_range": [
+        149,
+        197
+       ],
+       "lowest_y": 605
+      },
+      {
+       "x": 302,
+       "y": 612,
+       "x_range": [
+        262,
+        344
+       ],
+       "lowest_y": 612
+      }
+     ],
+     "waist_y": null,
+     "eye_note": "profile facing right: screen-left eye entry is the near (left) eye; far eye occluded = null"
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 11,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 0,
+    "notes": "down distinction subtle and near/far L/R layering weak (-2 phase)"
+   }
+  },
+  "walk-passing-R": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/walk-passing-R.png",
+    "kind": "walk",
+    "source_sheet": "media-generation-claymation-character-animation-0-deb9b324-a567-45b4-befb-a0129a09d263.webp",
+    "scale": 1.104,
+    "bbox": [
+     45,
+     90,
+     353,
+     612
+    ],
+    "height": 522,
+    "width": 308,
+    "anchors": {
+     "mouth": [
+      326,
+      262
+     ],
+     "eye_screen_left": [
+      312,
+      222
+     ],
+     "eye_screen_right": null,
+     "head_centre": [
+      248,
+      218
+     ],
+     "head_top_y": 90,
+     "feet": [
+      {
+       "x": 238,
+       "y": 612,
+       "x_range": [
+        178,
+        299
+       ],
+       "lowest_y": 612
+      }
+     ],
+     "waist_y": null,
+     "eye_note": "profile facing right: screen-left eye entry is the near (left) eye; far eye occluded = null"
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 11,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 0,
+    "notes": "passing foot ahead of ankle and near/far L/R layering weak (-2 phase); feet merge into one alpha cluster"
+   }
+  },
+  "walk-up-R": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/walk-up-R.png",
+    "kind": "walk",
+    "source_sheet": "media-generation-claymation-character-animation-0-deb9b324-a567-45b4-befb-a0129a09d263.webp",
+    "scale": 1.104,
+    "bbox": [
+     34,
+     93,
+     366,
+     612
+    ],
+    "height": 519,
+    "width": 332,
+    "anchors": {
+     "mouth": [
+      328,
+      260
+     ],
+     "eye_screen_left": [
+      314,
+      220
+     ],
+     "eye_screen_right": null,
+     "head_centre": [
+      250,
+      218
+     ],
+     "head_top_y": 93,
+     "feet": [
+      {
+       "x": 157,
+       "y": 609,
+       "x_range": [
+        135,
+        180
+       ],
+       "lowest_y": 609
+      },
+      {
+       "x": 316,
+       "y": 612,
+       "x_range": [
+        280,
+        352
+       ],
+       "lowest_y": 612
+      }
+     ],
+     "waist_y": null,
+     "eye_note": "profile facing right: screen-left eye entry is the near (left) eye; far eye occluded = null"
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 11,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 0,
+    "notes": "reads close to contact-R and near/far L/R layering weak (-2 phase)"
+   }
+  },
+  "walk-toward-L": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/walk-toward-L.png",
+    "kind": "walk",
+    "source_sheet": "media-generation-claymation-character-animation-0-2c75f703-6772-40af-b6de-f500b5172d75.webp",
+    "scale": 0.9083,
+    "bbox": [
+     117,
+     92,
+     414,
+     612
+    ],
+    "height": 520,
+    "width": 297,
+    "anchors": {
+     "mouth": [
+      240,
+      267
+     ],
+     "eye_screen_left": [
+      205,
+      205
+     ],
+     "eye_screen_right": [
+      275,
+      205
+     ],
+     "head_centre": [
+      240,
+      205
+     ],
+     "head_top_y": 92,
+     "feet": [
+      {
+       "x": 206,
+       "y": 592,
+       "x_range": [
+        185,
+        228
+       ],
+       "lowest_y": 592
+      },
+      {
+       "x": 294,
+       "y": 612,
+       "x_range": [
+        262,
+        328
+       ],
+       "lowest_y": 612
+      }
+     ],
+     "waist_y": null
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 0,
+    "notes": "left foot (viewer right) forward toward camera, larger/lower; ringed tail curls out viewer-right; spoon viewer-left"
+   }
+  },
+  "walk-toward-R": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/walk-toward-R.png",
+    "kind": "walk",
+    "source_sheet": "media-generation-claymation-character-animation-0-2c75f703-6772-40af-b6de-f500b5172d75.webp",
+    "scale": 0.9083,
+    "bbox": [
+     119,
+     92,
+     418,
+     612
+    ],
+    "height": 520,
+    "width": 299,
+    "anchors": {
+     "mouth": [
+      237,
+      267
+     ],
+     "eye_screen_left": [
+      202,
+      205
+     ],
+     "eye_screen_right": [
+      272,
+      205
+     ],
+     "head_centre": [
+      237,
+      205
+     ],
+     "head_top_y": 92,
+     "feet": [
+      {
+       "x": 200,
+       "y": 612,
+       "x_range": [
+        168,
+        234
+       ],
+       "lowest_y": 612
+      },
+      {
+       "x": 290,
+       "y": 590,
+       "x_range": [
+        265,
+        316
+       ],
+       "lowest_y": 590
+      }
+     ],
+     "waist_y": null
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 0,
+    "notes": "right foot (viewer left) forward toward camera, larger/lower; spoon stays viewer-left, not mirrored"
+   }
+  },
+  "talk-neutral": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/talk-neutral.png",
+    "kind": "talk-hip",
+    "source_sheet": "media-generation-claymation-character-animation-0-2c75f703-6772-40af-b6de-f500b5172d75.webp",
+    "scale": 0.9083,
+    "bbox": [
+     50,
+     93,
+     396,
+     629
+    ],
+    "height": 536,
+    "width": 346,
+    "anchors": {
+     "mouth": [
+      300,
+      312
+     ],
+     "eye_screen_left": [
+      225,
+      240
+     ],
+     "eye_screen_right": [
+      315,
+      240
+     ],
+     "head_centre": [
+      260,
+      238
+     ],
+     "head_top_y": 93,
+     "feet": null,
+     "waist_y": 562
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 0,
+    "notes": "three-quarter neutral; crop runs to hips below waistline (bbox bottom 629) unlike flat waist crop of other talk poses (-1 registration)"
+   }
+  },
+  "talk-smile": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/talk-smile.png",
+    "kind": "talk",
+    "source_sheet": "media-generation-claymation-character-animation-0-2c75f703-6772-40af-b6de-f500b5172d75.webp",
+    "scale": 0.9083,
+    "bbox": [
+     30,
+     89,
+     404,
+     562
+    ],
+    "height": 473,
+    "width": 374,
+    "anchors": {
+     "mouth": [
+      240,
+      298
+     ],
+     "eye_screen_left": [
+      195,
+      238
+     ],
+     "eye_screen_right": [
+      285,
+      238
+     ],
+     "head_centre": [
+      240,
+      238
+     ],
+     "head_top_y": 89,
+     "feet": null,
+     "waist_y": 562
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 0,
+    "notes": "wave + open smile; spoon over viewer-left shoulder"
+   }
+  },
+  "talk-laugh": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/talk-laugh.png",
+    "kind": "talk",
+    "source_sheet": "media-generation-claymation-character-animation-0-2c75f703-6772-40af-b6de-f500b5172d75.webp",
+    "scale": 0.9083,
+    "bbox": [
+     59,
+     93,
+     413,
+     562
+    ],
+    "height": 469,
+    "width": 354,
+    "anchors": {
+     "mouth": [
+      245,
+      307
+     ],
+     "eye_screen_left": [
+      205,
+      238
+     ],
+     "eye_screen_right": [
+      285,
+      235
+     ],
+     "head_centre": [
+      245,
+      235
+     ],
+     "head_top_y": 93,
+     "feet": null,
+     "waist_y": 562
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 0,
+    "notes": "head back, mouth wide open, eyes squinted happy"
+   }
+  },
+  "talk-surprised": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/talk-surprised.png",
+    "kind": "talk",
+    "source_sheet": "media-generation-claymation-character-animation-0-2c75f703-6772-40af-b6de-f500b5172d75.webp",
+    "scale": 0.9083,
+    "bbox": [
+     50,
+     91,
+     424,
+     562
+    ],
+    "height": 471,
+    "width": 374,
+    "anchors": {
+     "mouth": [
+      260,
+      330
+     ],
+     "eye_screen_left": [
+      205,
+      245
+     ],
+     "eye_screen_right": [
+      290,
+      245
+     ],
+     "head_centre": [
+      248,
+      245
+     ],
+     "head_top_y": 91,
+     "feet": null,
+     "waist_y": 562
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 0,
+    "notes": "wide eyes, round O mouth, paws at cheeks"
+   }
+  },
+  "talk-thinking": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/talk-thinking.png",
+    "kind": "talk",
+    "source_sheet": "media-generation-claymation-character-animation-0-b071b062-4be7-4356-a069-10f53300625a.webp",
+    "scale": 1.0588,
+    "bbox": [
+     32,
+     41,
+     396,
+     562
+    ],
+    "height": 521,
+    "width": 364,
+    "anchors": {
+     "mouth": [
+      232,
+      322
+     ],
+     "eye_screen_left": [
+      175,
+      232
+     ],
+     "eye_screen_right": [
+      273,
+      245
+     ],
+     "head_centre": [
+      220,
+      238
+     ],
+     "head_top_y": 41,
+     "feet": null,
+     "waist_y": 562
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 0,
+    "notes": "paw to chin, eyes up-side; figure taller in sheet so head sits ~25px higher than other talk poses at waist 562 (-1 registration)"
+   }
+  },
+  "talk-listening": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/talk-listening.png",
+    "kind": "talk",
+    "source_sheet": "media-generation-claymation-character-animation-0-b071b062-4be7-4356-a069-10f53300625a.webp",
+    "scale": 1.0588,
+    "bbox": [
+     79,
+     56,
+     435,
+     562
+    ],
+    "height": 506,
+    "width": 356,
+    "anchors": {
+     "mouth": [
+      288,
+      307
+     ],
+     "eye_screen_left": [
+      225,
+      232
+     ],
+     "eye_screen_right": [
+      305,
+      215
+     ],
+     "head_centre": [
+      265,
+      225
+     ],
+     "head_top_y": 56,
+     "feet": null,
+     "waist_y": 562
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 0,
+    "notes": "head tilt, paw cupped at ear, attentive"
+   }
+  },
+  "talk-explaining": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/talk-explaining.png",
+    "kind": "talk",
+    "source_sheet": "media-generation-claymation-character-animation-0-b071b062-4be7-4356-a069-10f53300625a.webp",
+    "scale": 1.0588,
+    "bbox": [
+     4,
+     64,
+     415,
+     562
+    ],
+    "height": 498,
+    "width": 411,
+    "anchors": {
+     "mouth": [
+      198,
+      303
+     ],
+     "eye_screen_left": [
+      155,
+      212
+     ],
+     "eye_screen_right": [
+      245,
+      218
+     ],
+     "head_centre": [
+      200,
+      215
+     ],
+     "head_top_y": 64,
+     "feet": null,
+     "waist_y": 562
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 3,
+    "notes": "finger-up point + open palm; head centre x=200, clamped dx=3 to keep finger in canvas (-1 registration)"
+   }
+  },
+  "talk-emphatic": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/talk-emphatic.png",
+    "kind": "talk",
+    "source_sheet": "media-generation-claymation-character-animation-0-b071b062-4be7-4356-a069-10f53300625a.webp",
+    "scale": 1.0588,
+    "bbox": [
+     9,
+     71,
+     458,
+     562
+    ],
+    "height": 491,
+    "width": 449,
+    "anchors": {
+     "mouth": [
+      232,
+      312
+     ],
+     "eye_screen_left": [
+      185,
+      222
+     ],
+     "eye_screen_right": [
+      275,
+      225
+     ],
+     "head_centre": [
+      230,
+      222
+     ],
+     "head_top_y": 71,
+     "feet": null,
+     "waist_y": 562
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 0,
+    "notes": "leaning in, both paws gesturing, mouth wide"
+   }
+  },
+  "talk-shrug": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/talk-shrug.png",
+    "kind": "talk",
+    "source_sheet": "media-generation-claymation-character-animation-0-b071b062-4be7-4356-a069-10f53300625a.webp",
+    "scale": 1.0588,
+    "bbox": [
+     4,
+     68,
+     476,
+     562
+    ],
+    "height": 494,
+    "width": 472,
+    "anchors": {
+     "mouth": [
+      240,
+      318
+     ],
+     "eye_screen_left": [
+      185,
+      242
+     ],
+     "eye_screen_right": [
+      270,
+      255
+     ],
+     "head_centre": [
+      228,
+      248
+     ],
+     "head_top_y": 68,
+     "feet": null,
+     "waist_y": 562
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 12,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 25,
+    "notes": "shoulders up palms up; widest pose (472px), clamped dx=25, head centre x=228, viewer-left paw near canvas edge (-1 registration)"
+   }
+  },
+  "talk-worried": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/talk-worried.png",
+    "kind": "talk",
+    "source_sheet": "media-generation-claymation-character-animation-0-b071b062-4be7-4356-a069-10f53300625a.webp",
+    "scale": 1.0588,
+    "bbox": [
+     20,
+     76,
+     388,
+     562
+    ],
+    "height": 486,
+    "width": 368,
+    "anchors": {
+     "mouth": [
+      258,
+      335
+     ],
+     "eye_screen_left": [
+      215,
+      262
+     ],
+     "eye_screen_right": [
+      300,
+      272
+     ],
+     "head_centre": [
+      250,
+      268
+     ],
+     "head_top_y": 76,
+     "feet": null,
+     "waist_y": 562
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 0,
+    "notes": "brows up-middle, clasped paws, wavy mouth"
+   }
+  },
+  "talk-proud": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/talk-proud.png",
+    "kind": "talk",
+    "source_sheet": "media-generation-claymation-character-animation-0-b071b062-4be7-4356-a069-10f53300625a.webp",
+    "scale": 1.0588,
+    "bbox": [
+     53,
+     66,
+     425,
+     562
+    ],
+    "height": 496,
+    "width": 372,
+    "anchors": {
+     "mouth": [
+      245,
+      270
+     ],
+     "eye_screen_left": [
+      185,
+      212
+     ],
+     "eye_screen_right": [
+      275,
+      212
+     ],
+     "head_centre": [
+      230,
+      212
+     ],
+     "head_top_y": 66,
+     "feet": null,
+     "waist_y": 562
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 0,
+    "notes": "chin up, half-closed eyes, paws on hips"
+   }
+  },
+  "talk-signoff-grin": {
+   "batch": "batch-a",
+   "meta": {
+    "file": "poses/talk-signoff-grin.png",
+    "kind": "talk",
+    "source_sheet": "media-generation-claymation-character-animation-0-b071b062-4be7-4356-a069-10f53300625a.webp",
+    "scale": 1.0588,
+    "bbox": [
+     20,
+     75,
+     465,
+     562
+    ],
+    "height": 487,
+    "width": 445,
+    "anchors": {
+     "mouth": [
+      250,
+      305
+     ],
+     "eye_screen_left": [
+      205,
+      238
+     ],
+     "eye_screen_right": [
+      295,
+      245
+     ],
+     "head_centre": [
+      250,
+      240
+     ],
+     "head_top_y": 75,
+     "feet": null,
+     "waist_y": 562
+    },
+    "identity": "PASS",
+    "qa13": {
+     "total": 13,
+     "ship_threshold": 11,
+     "verdict": "ship"
+    },
+    "semi_transparent_px": 0,
+    "magenta_fringe_px": 0,
+    "centre_dx_clamp": 0,
+    "notes": "toothy grin, thumbs-up + wave"
+   }
+  },
+  "g01-point": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/g01-point.png",
+    "bbox": [
+     98,
+     100,
+     382,
+     612
+    ],
+    "height": 512,
+    "width": 284,
+    "anchors": {
+     "mouth": [
+      238,
+      272
+     ],
+     "eyes": [
+      [
+       205,
+       218
+      ],
+      [
+       272,
+       218
+      ]
+     ],
+     "head_centre": [
+      238,
+      205
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 12,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "Tail mostly behind leg, ringed tip visible; spoon viewer-left."
+   }
+  },
+  "g02-wave": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/g02-wave.png",
+    "bbox": [
+     80,
+     95,
+     400,
+     612
+    ],
+    "height": 517,
+    "width": 320,
+    "anchors": {
+     "mouth": [
+      248,
+      270
+     ],
+     "eyes": [
+      [
+       222,
+       215
+      ],
+      [
+       285,
+       218
+      ]
+     ],
+     "head_centre": [
+      252,
+      200
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 12,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "Spoon hidden behind raised arm/backpack; tail ringed."
+   }
+  },
+  "g03-celebrate-paws-up": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/g03-celebrate-paws-up.png",
+    "bbox": [
+     33,
+     102,
+     447,
+     612
+    ],
+    "height": 510,
+    "width": 414,
+    "anchors": {
+     "mouth": [
+      240,
+      272
+     ],
+     "eyes": [
+      [
+       208,
+       220
+      ],
+      [
+       275,
+       220
+      ]
+     ],
+     "head_centre": [
+      240,
+      205
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 12,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "Spoon hidden behind arm; both paws up."
+   }
+  },
+  "g04-arms-crossed": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/g04-arms-crossed.png",
+    "bbox": [
+     104,
+     104,
+     375,
+     612
+    ],
+    "height": 508,
+    "width": 271,
+    "anchors": {
+     "mouth": [
+      238,
+      270
+     ],
+     "eyes": [
+      [
+       202,
+       222
+      ],
+      [
+       272,
+       222
+      ]
+     ],
+     "head_centre": [
+      238,
+      205
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 13,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "Clean; spoon left, ringed tail right."
+   }
+  },
+  "g05-open-paws-welcome": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/g05-open-paws-welcome.png",
+    "bbox": [
+     14,
+     105,
+     466,
+     612
+    ],
+    "height": 507,
+    "width": 452,
+    "anchors": {
+     "mouth": [
+      240,
+      278
+     ],
+     "eyes": [
+      [
+       208,
+       220
+      ],
+      [
+       275,
+       220
+      ]
+     ],
+     "head_centre": [
+      240,
+      205
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 12,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "Spoon largely hidden behind backpack/arm."
+   }
+  },
+  "g06-facepalm": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/g06-facepalm.png",
+    "bbox": [
+     100,
+     117,
+     379,
+     612
+    ],
+    "height": 495,
+    "width": 279,
+    "anchors": {
+     "mouth": null,
+     "eyes": [
+      null,
+      null
+     ],
+     "head_centre": [
+      240,
+      215
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 12,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "Face covered by paw + low hat brim (intentional); mouth/eyes null."
+   }
+  },
+  "g07-scratch-head": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/g07-scratch-head.png",
+    "bbox": [
+     101,
+     89,
+     378,
+     612
+    ],
+    "height": 523,
+    "width": 277,
+    "anchors": {
+     "mouth": [
+      240,
+      262
+     ],
+     "eyes": [
+      [
+       205,
+       205
+      ],
+      [
+       268,
+       200
+      ]
+     ],
+     "head_centre": [
+      235,
+      190
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 13,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "Scratch + chin paw; spoon left, tail ringed."
+   }
+  },
+  "g08-spoon-draw": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/g08-spoon-draw.png",
+    "bbox": [
+     61,
+     95,
+     418,
+     612
+    ],
+    "height": 517,
+    "width": 357,
+    "anchors": {
+     "mouth": [
+      245,
+      270
+     ],
+     "eyes": [
+      [
+       215,
+       215
+      ],
+      [
+       275,
+       212
+      ]
+     ],
+     "head_centre": [
+      245,
+      200
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 13,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "Wooden spoon held out like a tool, backpack still on."
+   }
+  },
+  "t01-toaster-hold-front": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/t01-toaster-hold-front.png",
+    "bbox": [
+     99,
+     92,
+     381,
+     612
+    ],
+    "height": 520,
+    "width": 282,
+    "anchors": {
+     "mouth": [
+      255,
+      270
+     ],
+     "eyes": [
+      [
+       235,
+       218
+      ],
+      [
+       300,
+       215
+      ]
+     ],
+     "head_centre": [
+      265,
+      205
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 12,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "Blank silver toaster, no text; spoon hidden, tail curls viewer-left."
+   }
+  },
+  "t02-toaster-up": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/t02-toaster-up.png",
+    "bbox": [
+     103,
+     47,
+     376,
+     612
+    ],
+    "height": 565,
+    "width": 273,
+    "anchors": {
+     "mouth": [
+      240,
+      262
+     ],
+     "eyes": [
+      [
+       205,
+       222
+      ],
+      [
+       272,
+       222
+      ]
+     ],
+     "head_centre": [
+      240,
+      205
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 11,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "Toaster rests on hat, ears obscured by prop (not wrong); spoon hidden; blank toaster."
+   }
+  },
+  "t03-toaster-listen": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/t03-toaster-listen.png",
+    "bbox": [
+     34,
+     92,
+     445,
+     612
+    ],
+    "height": 520,
+    "width": 411,
+    "anchors": {
+     "mouth": [
+      278,
+      292
+     ],
+     "eyes": [
+      [
+       245,
+       238
+      ],
+      [
+       305,
+       250
+      ]
+     ],
+     "head_centre": [
+      265,
+      225
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 11,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "Toaster beside cheek rather than ear pressed to it; one eye partly obscured; blank toaster, spoon left."
+   }
+  },
+  "t04-toaster-scan": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/t04-toaster-scan.png",
+    "bbox": [
+     21,
+     97,
+     458,
+     612
+    ],
+    "height": 515,
+    "width": 437,
+    "anchors": {
+     "mouth": [
+      200,
+      260
+     ],
+     "eyes": [
+      [
+       170,
+       225
+      ],
+      [
+       215,
+       205
+      ]
+     ],
+     "head_centre": [
+      170,
+      195
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 12,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "Scanning hold clear; blank toaster with lever, spoon left, ringed tail."
+   }
+  },
+  "t05-toast-pop-surprised": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/t05-toast-pop-surprised.png",
+    "bbox": [
+     107,
+     90,
+     373,
+     612
+    ],
+    "height": 522,
+    "width": 266,
+    "anchors": {
+     "mouth": [
+      240,
+      275
+     ],
+     "eyes": [
+      [
+       205,
+       215
+      ],
+      [
+       272,
+       215
+      ]
+     ],
+     "head_centre": [
+      240,
+      200
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 13,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "Plain toast popping, startled open mouth; blank toaster."
+   }
+  },
+  "t06-toaster-hug": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/t06-toaster-hug.png",
+    "bbox": [
+     100,
+     91,
+     380,
+     612
+    ],
+    "height": 521,
+    "width": 280,
+    "anchors": {
+     "mouth": [
+      240,
+      285
+     ],
+     "eyes": [
+      [
+       215,
+       230
+      ],
+      [
+       272,
+       235
+      ]
+     ],
+     "head_centre": [
+      242,
+      210
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 12,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "Eyes closed hugging blank toaster; tail hidden behind body."
+   }
+  },
+  "d01-disco-point": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/d01-disco-point.png",
+    "bbox": [
+     52,
+     93,
+     427,
+     612
+    ],
+    "height": 519,
+    "width": 375,
+    "anchors": {
+     "mouth": [
+      255,
+      275
+     ],
+     "eyes": [
+      [
+       240,
+       222
+      ],
+      [
+       305,
+       228
+      ]
+     ],
+     "head_centre": [
+      270,
+      205
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 12,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "Classic disco diagonal; spoon hidden behind raised arm."
+   }
+  },
+  "d02-hip-shake-L": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/d02-hip-shake-L.png",
+    "bbox": [
+     0,
+     122,
+     480,
+     612
+    ],
+    "height": 490,
+    "width": 480,
+    "anchors": {
+     "mouth": [
+      176,
+      294
+     ],
+     "eyes": [
+      [
+       127,
+       262
+      ],
+      [
+       181,
+       236
+      ]
+     ],
+     "head_centre": [
+      157,
+      238
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 11,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "REGEN by coordinator (2 calls): head/shoulders lean viewer-left, hips right, spoon viewer-left correct, tail sweeping right. Height 490 vs d03 522 (wide diagonal pose width-capped; ~6% scale step in pair). Ear/tail tips at canvas edge."
+   }
+  },
+  "d03-hip-shake-R": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/d03-hip-shake-R.png",
+    "bbox": [
+     25,
+     90,
+     454,
+     612
+    ],
+    "height": 522,
+    "width": 429,
+    "anchors": {
+     "mouth": [
+      312,
+      285
+     ],
+     "eyes": [
+      [
+       262,
+       235
+      ],
+      [
+       345,
+       240
+      ]
+     ],
+     "head_centre": [
+      305,
+      215
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 12,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "Mirror lean of d02 with spoon correctly viewer-left; ringed tail sweeping."
+   }
+  },
+  "d04-spin": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/d04-spin.png",
+    "bbox": [
+     32,
+     108,
+     447,
+     612
+    ],
+    "height": 504,
+    "width": 415,
+    "anchors": {
+     "mouth": [
+      303,
+      280
+     ],
+     "eyes": [
+      [
+       265,
+       232
+      ],
+      [
+       330,
+       230
+      ]
+     ],
+     "head_centre": [
+      298,
+      215
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 11,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "Reads more side-step than mid-spin; backpack seen side/front, face still front; spoon left, tail sweeping. Mouth/eyes visible so anchored (not null)."
+   }
+  },
+  "d05-toe-stand": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/d05-toe-stand.png",
+    "bbox": [
+     84,
+     67,
+     395,
+     612
+    ],
+    "height": 545,
+    "width": 311,
+    "anchors": {
+     "mouth": [
+      238,
+      238
+     ],
+     "eyes": [
+      [
+       205,
+       192
+      ],
+      [
+       272,
+       195
+      ]
+     ],
+     "head_centre": [
+      240,
+      175
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 11,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "Body/legs elongated, pointed feet read as jump rather than planted toe-stand; identity clean."
+   }
+  },
+  "d06-moonwalk-glide": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/d06-moonwalk-glide.png",
+    "bbox": [
+     63,
+     89,
+     416,
+     612
+    ],
+    "height": 523,
+    "width": 353,
+    "anchors": {
+     "mouth": null,
+     "eyes": [
+      [
+       320,
+       215
+      ],
+      null
+     ],
+     "head_centre": [
+      285,
+      185
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 12,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "True side view glide; mouth not clearly visible in profile (null), far eye null; ear flops over hat; spoon+ringed tail behind."
+   }
+  },
+  "d07-groove": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/d07-groove.png",
+    "bbox": [
+     99,
+     95,
+     380,
+     612
+    ],
+    "height": 517,
+    "width": 281,
+    "anchors": {
+     "mouth": [
+      262,
+      275
+     ],
+     "eyes": [
+      [
+       228,
+       228
+      ],
+      [
+       295,
+       232
+      ]
+     ],
+     "head_centre": [
+      260,
+      210
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 12,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "Half-closed groove; tail mostly hidden; spoon left."
+   }
+  },
+  "d08-finale-pose": {
+   "batch": "batch-b",
+   "meta": {
+    "file": "poses/d08-finale-pose.png",
+    "bbox": [
+     24,
+     111,
+     456,
+     612
+    ],
+    "height": 501,
+    "width": 432,
+    "anchors": {
+     "mouth": [
+      235,
+      268
+     ],
+     "eyes": [
+      [
+       200,
+       220
+      ],
+      [
+       272,
+       225
+      ]
+     ],
+     "head_centre": [
+      240,
+      205
+     ],
+     "feet": [
+      240,
+      612
+     ]
+    },
+    "identity": "pass",
+    "qa13": 13,
+    "ship": true,
+    "semi_transparent_px": 0,
+    "notes": "Grand finale, spoon left, ringed tail, clean limbs."
+   }
+  },
+  "turn-01-front": {
+   "batch": "batch-c",
+   "meta": {
+    "file": "poses/turn-01-front.png",
+    "bbox": [
+     110,
+     90,
+     368,
+     611
+    ],
+    "height": 522,
+    "width": 259,
+    "anchors": {
+     "head": [
+      240,
+      185
+     ],
+     "eye_left": [
+      208,
+      215
+     ],
+     "eye_right": [
+      278,
+      215
+     ],
+     "mouth": [
+      243,
+      274
+     ],
+     "foot_left": [
+      195,
+      600
+     ],
+     "foot_right": [
+      290,
+      600
+     ]
+    },
+    "identity": "PASS",
+    "qa13": 12,
+    "notes": "approved copy as-is; spoon reads large",
+    "feet_y": 612,
+    "semi_transparent_px": 0,
+    "canvas": [
+     480,
+     640
+    ]
+   }
+  },
+  "turn-02-three-quarter-front-l": {
+   "batch": "batch-c",
+   "meta": {
+    "file": "poses/turn-02-three-quarter-front-l.png",
+    "bbox": [
+     112,
+     89,
+     367,
+     611
+    ],
+    "height": 523,
+    "width": 256,
+    "anchors": {
+     "head": [
+      262,
+      185
+     ],
+     "eye_left": [
+      252,
+      212
+     ],
+     "eye_right": [
+      302,
+      215
+     ],
+     "mouth": [
+      292,
+      272
+     ],
+     "foot_left": [
+      200,
+      600
+     ],
+     "foot_right": [
+      285,
+      595
+     ]
+    },
+    "identity": "PASS",
+    "qa13": 13,
+    "notes": "approved copy as-is",
+    "feet_y": 612,
+    "semi_transparent_px": 0,
+    "canvas": [
+     480,
+     640
+    ]
+   }
+  },
+  "turn-03-side-l": {
+   "batch": "batch-c",
+   "meta": {
+    "file": "poses/turn-03-side-l.png",
+    "bbox": [
+     98,
+     94,
+     381,
+     611
+    ],
+    "height": 518,
+    "width": 284,
+    "anchors": {
+     "head": [
+      195,
+      185
+     ],
+     "eye_left": [
+      155,
+      222
+     ],
+     "eye_right": null,
+     "mouth": [
+      138,
+      272
+     ],
+     "foot_left": [
+      185,
+      600
+     ],
+     "foot_right": [
+      225,
+      605
+     ]
+    },
+    "identity": "PASS",
+    "qa13": 13,
+    "notes": "approved copy as-is; profile, far eye occluded",
+    "feet_y": 612,
+    "semi_transparent_px": 0,
+    "canvas": [
+     480,
+     640
+    ]
+   }
+  },
+  "turn-04-three-quarter-back-l": {
+   "batch": "batch-c",
+   "meta": {
+    "file": "poses/turn-04-three-quarter-back-l.png",
+    "bbox": [
+     80,
+     95,
+     398,
+     611
+    ],
+    "height": 517,
+    "width": 319,
+    "anchors": {
+     "head": [
+      240,
+      180
+     ],
+     "eye_left": null,
+     "eye_right": null,
+     "mouth": null,
+     "foot_left": [
+      185,
+      600
+     ],
+     "foot_right": [
+      265,
+      595
+     ]
+    },
+    "identity": "PASS",
+    "qa13": 12,
+    "notes": "approved copy as-is; back view, face anchors null",
+    "feet_y": 612,
+    "semi_transparent_px": 0,
+    "canvas": [
+     480,
+     640
+    ]
+   }
+  },
+  "turn-05-back": {
+   "batch": "batch-c",
+   "meta": {
+    "file": "poses/turn-05-back.png",
+    "bbox": [
+     69,
+     100,
+     410,
+     611
+    ],
+    "height": 512,
+    "width": 342,
+    "anchors": {
+     "head": [
+      240,
+      175
+     ],
+     "eye_left": null,
+     "eye_right": null,
+     "mouth": null,
+     "foot_left": [
+      175,
+      600
+     ],
+     "foot_right": [
+      260,
+      600
+     ]
+    },
+    "identity": "PASS",
+    "qa13": 12,
+    "notes": "approved copy as-is; true back, face anchors null",
+    "feet_y": 612,
+    "semi_transparent_px": 0,
+    "canvas": [
+     480,
+     640
+    ]
+   }
+  },
+  "turn-06-three-quarter-back-r": {
+   "batch": "batch-c",
+   "meta": {
+    "file": "poses/turn-06-three-quarter-back-r.png",
+    "bbox": [
+     86,
+     95,
+     393,
+     611
+    ],
+    "height": 517,
+    "width": 308,
+    "anchors": {
+     "head": [
+      245,
+      175
+     ],
+     "eye_left": null,
+     "eye_right": null,
+     "mouth": null,
+     "foot_left": [
+      185,
+      600
+     ],
+     "foot_right": [
+      270,
+      595
+     ]
+    },
+    "identity": "PASS",
+    "qa13": 12,
+    "notes": "approved copy as-is; back view, face anchors null",
+    "feet_y": 612,
+    "semi_transparent_px": 0,
+    "canvas": [
+     480,
+     640
+    ]
+   }
+  },
+  "turn-07-side-r": {
+   "batch": "batch-c",
+   "meta": {
+    "file": "poses/turn-07-side-r.png",
+    "bbox": [
+     95,
+     89,
+     383,
+     611
+    ],
+    "height": 523,
+    "width": 289,
+    "anchors": {
+     "head": [
+      270,
+      190
+     ],
+     "eye_left": null,
+     "eye_right": [
+      320,
+      225
+     ],
+     "mouth": [
+      345,
+      275
+     ],
+     "foot_left": [
+      250,
+      605
+     ],
+     "foot_right": [
+      295,
+      600
+     ]
+    },
+    "identity": "PASS",
+    "qa13": 13,
+    "notes": "approved copy as-is; profile, far eye occluded",
+    "feet_y": 612,
+    "semi_transparent_px": 0,
+    "canvas": [
+     480,
+     640
+    ]
+   }
+  },
+  "turn-08-three-quarter-front-r": {
+   "batch": "batch-c",
+   "meta": {
+    "file": "poses/turn-08-three-quarter-front-r.png",
+    "bbox": [
+     110,
+     89,
+     369,
+     611
+    ],
+    "height": 523,
+    "width": 260,
+    "anchors": {
+     "head": [
+      250,
+      185
+     ],
+     "eye_left": [
+      235,
+      215
+     ],
+     "eye_right": [
+      300,
+      215
+     ],
+     "mouth": [
+      275,
+      274
+     ],
+     "foot_left": [
+      215,
+      600
+     ],
+     "foot_right": [
+      300,
+      600
+     ]
+    },
+    "identity": "PASS",
+    "qa13": 13,
+    "notes": "approved copy as-is",
+    "feet_y": 612,
+    "semi_transparent_px": 0,
+    "canvas": [
+     480,
+     640
+    ]
+   }
+  },
+  "s01-sit-chair": {
+   "batch": "batch-c",
+   "meta": {
+    "file": "poses/s01-sit-chair.png",
+    "bbox": [
+     82,
+     65,
+     396,
+     611
+    ],
+    "height": 547,
+    "width": 315,
+    "anchors": {
+     "head": [
+      225,
+      155
+     ],
+     "eye_left": [
+      222,
+      175
+     ],
+     "eye_right": [
+      262,
+      180
+     ],
+     "mouth": [
+      258,
+      230
+     ],
+     "foot_left": [
+      245,
+      515
+     ],
+     "foot_right": [
+      325,
+      510
+     ]
+    },
+    "identity": "PASS",
+    "qa13": 12,
+    "notes": "REGEN: clear L-leg sit, no chair; feet dangle y522, tail tip on baseline 612",
+    "feet_y": 522,
+    "semi_transparent_px": 0,
+    "canvas": [
+     480,
+     640
+    ]
+   }
+  },
+  "s02-sit-floor": {
+   "batch": "batch-c",
+   "meta": {
+    "file": "poses/s02-sit-floor.png",
+    "bbox": [
+     79,
+     146,
+     400,
+     611
+    ],
+    "height": 466,
+    "width": 322,
+    "anchors": {
+     "head": [
+      240,
+      235
+     ],
+     "eye_left": [
+      205,
+      270
+     ],
+     "eye_right": [
+      275,
+      270
+     ],
+     "mouth": [
+      240,
+      335
+     ],
+     "foot_left": [
+      195,
+      565
+     ],
+     "foot_right": [
+      310,
+      560
+     ]
+    },
+    "identity": "PASS",
+    "qa13": 13,
+    "notes": "soles forward, paws planted beside hips, seat on baseline",
+    "feet_y": 612,
+    "semi_transparent_px": 0,
+    "canvas": [
+     480,
+     640
+    ]
+   }
+  },
+  "s03-crouch": {
+   "batch": "batch-c",
+   "meta": {
+    "file": "poses/s03-crouch.png",
+    "bbox": [
+     91,
+     194,
+     387,
+     611
+    ],
+    "height": 418,
+    "width": 297,
+    "anchors": {
+     "head": [
+      235,
+      320
+     ],
+     "eye_left": [
+      205,
+      355
+     ],
+     "eye_right": [
+      285,
+      368
+     ],
+     "mouth": [
+      232,
+      408
+     ],
+     "foot_left": [
+      160,
+      595
+     ],
+     "foot_right": [
+      325,
+      590
+     ]
+    },
+    "identity": "PASS",
+    "qa13": 12,
+    "notes": "deep crouch paws down; hat tilted, near ear prominent but small/rounded",
+    "feet_y": 612,
+    "semi_transparent_px": 0,
+    "canvas": [
+     480,
+     640
+    ]
+   }
+  },
+  "s04-kneel-examine": {
+   "batch": "batch-c",
+   "meta": {
+    "file": "poses/s04-kneel-examine.png",
+    "bbox": [
+     50,
+     204,
+     429,
+     611
+    ],
+    "height": 408,
+    "width": 380,
+    "anchors": {
+     "head": [
+      225,
+      300
+     ],
+     "eye_left": [
+      192,
+      378
+     ],
+     "eye_right": [
+      262,
+      382
+     ],
+     "mouth": [
+      202,
+      430
+     ],
+     "foot_left": [
+      200,
+      590
+     ],
+     "foot_right": [
+      285,
+      585
+     ]
+    },
+    "identity": "PASS",
+    "qa13": 12,
+    "notes": "kneeling head bowed paw reaching; spoon sticks out sideways viewer-left",
+    "feet_y": 612,
+    "semi_transparent_px": 0,
+    "canvas": [
+     480,
+     640
+    ]
+   }
+  },
+  "s05-climb-a": {
+   "batch": "batch-c",
+   "meta": {
+    "file": "poses/s05-climb-a.png",
+    "bbox": [
+     91,
+     61,
+     388,
+     599
+    ],
+    "height": 539,
+    "width": 298,
+    "anchors": {
+     "head": [
+      268,
+      155
+     ],
+     "eye_left": [
+      232,
+      162
+     ],
+     "eye_right": [
+      292,
+      172
+     ],
+     "mouth": [
+      252,
+      212
+     ],
+     "foot_left": [
+      125,
+      425
+     ],
+     "foot_right": [
+      225,
+      545
+     ]
+    },
+    "identity": "PASS",
+    "qa13": 12,
+    "notes": "right arm up viewer-left, opposite leg bent; tail merges with extended leg, spoon partly behind raised arm",
+    "feet_y": 560,
+    "semi_transparent_px": 0,
+    "canvas": [
+     480,
+     640
+    ]
+   }
+  },
+  "s06-climb-b": {
+   "batch": "batch-c",
+   "meta": {
+    "file": "poses/s06-climb-b.png",
+    "bbox": [
+     66,
+     64,
+     412,
+     599
+    ],
+    "height": 536,
+    "width": 347,
+    "anchors": {
+     "head": [
+      225,
+      145
+     ],
+     "eye_left": [
+      192,
+      160
+     ],
+     "eye_right": [
+      248,
+      152
+     ],
+     "mouth": [
+      238,
+      205
+     ],
+     "foot_left": [
+      205,
+      575
+     ],
+     "foot_right": [
+      385,
+      430
+     ]
+    },
+    "identity": "PASS",
+    "qa13": 13,
+    "notes": "REGEN: left arm up viewer-right, right knee up, spoon correct viewer-left; true opposite of climb-a",
+    "feet_y": 588,
+    "semi_transparent_px": 0,
+    "canvas": [
+     480,
+     640
+    ]
+   }
+  },
+  "s07-climb-top-perch": {
+   "batch": "batch-c",
+   "meta": {
+    "file": "poses/s07-climb-top-perch.png",
+    "bbox": [
+     73,
+     154,
+     405,
+     611
+    ],
+    "height": 458,
+    "width": 333,
+    "anchors": {
+     "head": [
+      240,
+      245
+     ],
+     "eye_left": [
+      210,
+      285
+     ],
+     "eye_right": [
+      280,
+      285
+     ],
+     "mouth": [
+      260,
+      338
+     ],
+     "foot_left": [
+      175,
+      590
+     ],
+     "foot_right": null
+    },
+    "identity": "PASS",
+    "qa13": 12,
+    "notes": "perched haunch crouch paws together tail wrapped; far foot occluded by tail",
+    "feet_y": 612,
+    "semi_transparent_px": 0,
+    "canvas": [
+     480,
+     640
+    ]
+   }
+  },
+  "s08-hang-one-paw": {
+   "batch": "batch-c",
+   "meta": {
+    "file": "poses/s08-hang-one-paw.png",
+    "bbox": [
+     106,
+     30,
+     372,
+     590
+    ],
+    "height": 561,
+    "width": 267,
+    "anchors": {
+     "head": [
+      292,
+      145
+     ],
+     "eye_left": [
+      260,
+      155
+     ],
+     "eye_right": [
+      315,
+      160
+     ],
+     "mouth": [
+      282,
+      210
+     ],
+     "foot_left": [
+      175,
+      495
+     ],
+     "foot_right": [
+      290,
+      520
+     ]
+    },
+    "identity": "PASS",
+    "qa13": 13,
+    "notes": "hanging by right paw, body dangling, tail between legs",
+    "feet_y": 530,
+    "semi_transparent_px": 0,
+    "canvas": [
+     480,
+     640
+    ]
+   }
+  },
+  "s09-jump": {
+   "batch": "batch-c",
+   "meta": {
+    "file": "poses/s09-jump.png",
+    "bbox": [
+     53,
+     58,
+     425,
+     574
+    ],
+    "height": 517,
+    "width": 373,
+    "anchors": {
+     "head": [
+      240,
+      145
+     ],
+     "eye_left": [
+      195,
+      170
+     ],
+     "eye_right": [
+      275,
+      170
+     ],
+     "mouth": [
+      240,
+      215
+     ],
+     "foot_left": [
+      180,
+      530
+     ],
+     "foot_right": [
+      245,
+      535
+     ]
+    },
+    "identity": "PASS",
+    "qa13": 12,
+    "notes": "arms overhead legs tucked open smile; spoon mostly hidden behind raised arm, backpack straps visible",
+    "feet_y": 548,
+    "semi_transparent_px": 0,
+    "canvas": [
+     480,
+     640
+    ]
+   }
+  },
+  "s10-run-a": {
+   "batch": "batch-c",
+   "meta": {
+    "file": "poses/s10-run-a.png",
+    "bbox": [
+     34,
+     120,
+     444,
+     601
+    ],
+    "height": 482,
+    "width": 411,
+    "anchors": {
+     "head": [
+      320,
+      200
+     ],
+     "eye_left": null,
+     "eye_right": [
+      375,
+      240
+     ],
+     "mouth": [
+      400,
+      285
+     ],
+     "foot_left": [
+      175,
+      580
+     ],
+     "foot_right": [
+      380,
+      555
+     ]
+    },
+    "identity": "PASS",
+    "qa13": 12,
+    "notes": "profile run facing right, near arm forward; far arm occluded by body",
+    "feet_y": 602,
+    "semi_transparent_px": 0,
+    "canvas": [
+     480,
+     640
+    ]
+   }
+  },
+  "s11-run-b": {
+   "batch": "batch-c",
+   "meta": {
+    "file": "poses/s11-run-b.png",
+    "bbox": [
+     14,
+     84,
+     464,
+     587
+    ],
+    "height": 504,
+    "width": 451,
+    "anchors": {
+     "head": [
+      300,
+      185
+     ],
+     "eye_left": null,
+     "eye_right": [
+      345,
+      225
+     ],
+     "mouth": [
+      375,
+      270
+     ],
+     "foot_left": [
+      145,
+      525
+     ],
+     "foot_right": [
+      360,
+      570
+     ]
+    },
+    "identity": "PASS",
+    "qa13": 13,
+    "notes": "REGEN: flight stride forward leg straight back heel kicked up, arms swapped vs run-a, not mirrored; width 451 near canvas edges",
+    "feet_y": 588,
+    "semi_transparent_px": 0,
+    "canvas": [
+     480,
+     640
+    ]
+   }
+  },
+  "s12-getting-up": {
+   "batch": "batch-c",
+   "meta": {
+    "file": "poses/s12-getting-up.png",
+    "bbox": [
+     64,
+     114,
+     415,
+     611
+    ],
+    "height": 498,
+    "width": 352,
+    "anchors": {
+     "head": [
+      262,
+      205
+     ],
+     "eye_left": [
+      232,
+      250
+     ],
+     "eye_right": [
+      290,
+      245
+     ],
+     "mouth": [
+      288,
+      292
+     ],
+     "foot_left": [
+      165,
+      575
+     ],
+     "foot_right": [
+      345,
+      595
+     ]
+    },
+    "identity": "PASS",
+    "qa13": 12,
+    "notes": "one knee down foot planted paw on knee rising; torso fairly upright",
+    "feet_y": 612,
+    "semi_transparent_px": 0,
+    "canvas": [
+     480,
+     640
+    ]
+   }
+  }
+ },
+ "status": "proof, Fred verdict pending",
+ "qa_summary": {
+  "min_score": 11,
+  "below_11": [],
+  "identity_fails": []
+ }
+}

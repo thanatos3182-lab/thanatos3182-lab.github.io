@@ -1,0 +1,873 @@
+{
+ "library": "gizmo-proof-v1 batch-a (NOT published)",
+ "canvas": [
+  480,
+  640
+ ],
+ "registration": "walk full-body ~520px, feet baseline y=612, centre x=240 on upper-body median (torso stays put, feet swing); talk waist-up waistline y=562, head centred x=240 except clamped explaining/shrug; common scale per sheet, no per-pose stretching; binary alpha",
+ "identity_lock": "grey raccoon, SMALL rounded ears, black eye mask, pale muzzle, tan explorer hat, light belly, brown backpack + wooden spoon (viewer-left in front view, trailing behind shoulder in profile), ringed tail, exactly 2 arms/2 legs, plasticine clay",
+ "anchor_method": "20px grid head closeups read per pose, verified/corrected on anchor-overlay-a.jpg (mouth on muzzle); feet from alpha bottom clusters; far eye null in profile; feet null for talk (waist_y given)",
+ "generation": "4 image-gen calls: side-walk 8 sheet, toward2+talk4 sheet, talk 8 sheet, reserve regen of R-row walk REJECTED (proportion drift) \u2014 original R row kept",
+ "poses": {
+  "walk-contact-L": {
+   "file": "poses/walk-contact-L.png",
+   "bbox": [
+    35,
+    92,
+    370,
+    612
+   ],
+   "height": 520,
+   "width": 335,
+   "anchors": {
+    "mouth": [
+     334,
+     258
+    ],
+    "eye_screen_left": [
+     320,
+     218
+    ],
+    "eye_screen_right": null,
+    "head_centre": [
+     256,
+     215
+    ],
+    "head_top_y": 92,
+    "feet": [
+     {
+      "x": 166,
+      "y": 604,
+      "x_range": [
+       143,
+       191
+      ],
+      "lowest_y": 604
+     },
+     {
+      "x": 318,
+      "y": 612,
+      "x_range": [
+       277,
+       361
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "waist_y": null,
+    "eye_note": "profile facing right: screen-left eye entry is the near (left) eye; far eye occluded = null"
+   }
+  },
+  "walk-down-L": {
+   "file": "poses/walk-down-L.png",
+   "bbox": [
+    39,
+    93,
+    353,
+    612
+   ],
+   "height": 519,
+   "width": 314,
+   "anchors": {
+    "mouth": [
+     336,
+     255
+    ],
+    "eye_screen_left": [
+     322,
+     215
+    ],
+    "eye_screen_right": null,
+    "head_centre": [
+     258,
+     212
+    ],
+    "head_top_y": 93,
+    "feet": [
+     {
+      "x": 180,
+      "y": 605,
+      "x_range": [
+       156,
+       205
+      ],
+      "lowest_y": 605
+     },
+     {
+      "x": 301,
+      "y": 612,
+      "x_range": [
+       260,
+       343
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "waist_y": null,
+    "eye_note": "profile facing right: screen-left eye entry is the near (left) eye; far eye occluded = null"
+   }
+  },
+  "walk-passing-L": {
+   "file": "poses/walk-passing-L.png",
+   "bbox": [
+    47,
+    88,
+    354,
+    612
+   ],
+   "height": 524,
+   "width": 307,
+   "anchors": {
+    "mouth": [
+     328,
+     258
+    ],
+    "eye_screen_left": [
+     314,
+     218
+    ],
+    "eye_screen_right": null,
+    "head_centre": [
+     250,
+     215
+    ],
+    "head_top_y": 88,
+    "feet": [
+     {
+      "x": 244,
+      "y": 612,
+      "x_range": [
+       184,
+       300
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "waist_y": null,
+    "eye_note": "profile facing right: screen-left eye entry is the near (left) eye; far eye occluded = null"
+   }
+  },
+  "walk-up-L": {
+   "file": "poses/walk-up-L.png",
+   "bbox": [
+    38,
+    92,
+    371,
+    612
+   ],
+   "height": 520,
+   "width": 333,
+   "anchors": {
+    "mouth": [
+     331,
+     258
+    ],
+    "eye_screen_left": [
+     317,
+     218
+    ],
+    "eye_screen_right": null,
+    "head_centre": [
+     253,
+     215
+    ],
+    "head_top_y": 92,
+    "feet": [
+     {
+      "x": 159,
+      "y": 608,
+      "x_range": [
+       139,
+       180
+      ],
+      "lowest_y": 608
+     },
+     {
+      "x": 316,
+      "y": 612,
+      "x_range": [
+       278,
+       355
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "waist_y": null,
+    "eye_note": "profile facing right: screen-left eye entry is the near (left) eye; far eye occluded = null"
+   }
+  },
+  "walk-contact-R": {
+   "file": "poses/walk-contact-R.png",
+   "bbox": [
+    32,
+    91,
+    367,
+    612
+   ],
+   "height": 521,
+   "width": 335,
+   "anchors": {
+    "mouth": [
+     331,
+     255
+    ],
+    "eye_screen_left": [
+     317,
+     215
+    ],
+    "eye_screen_right": null,
+    "head_centre": [
+     253,
+     212
+    ],
+    "head_top_y": 91,
+    "feet": [
+     {
+      "x": 162,
+      "y": 605,
+      "x_range": [
+       138,
+       187
+      ],
+      "lowest_y": 605
+     },
+     {
+      "x": 316,
+      "y": 612,
+      "x_range": [
+       277,
+       355
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "waist_y": null,
+    "eye_note": "profile facing right: screen-left eye entry is the near (left) eye; far eye occluded = null"
+   }
+  },
+  "walk-down-R": {
+   "file": "poses/walk-down-R.png",
+   "bbox": [
+    41,
+    94,
+    357,
+    612
+   ],
+   "height": 518,
+   "width": 316,
+   "anchors": {
+    "mouth": [
+     334,
+     258
+    ],
+    "eye_screen_left": [
+     320,
+     218
+    ],
+    "eye_screen_right": null,
+    "head_centre": [
+     256,
+     215
+    ],
+    "head_top_y": 94,
+    "feet": [
+     {
+      "x": 172,
+      "y": 605,
+      "x_range": [
+       149,
+       197
+      ],
+      "lowest_y": 605
+     },
+     {
+      "x": 302,
+      "y": 612,
+      "x_range": [
+       262,
+       344
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "waist_y": null,
+    "eye_note": "profile facing right: screen-left eye entry is the near (left) eye; far eye occluded = null"
+   }
+  },
+  "walk-passing-R": {
+   "file": "poses/walk-passing-R.png",
+   "bbox": [
+    45,
+    90,
+    353,
+    612
+   ],
+   "height": 522,
+   "width": 308,
+   "anchors": {
+    "mouth": [
+     326,
+     262
+    ],
+    "eye_screen_left": [
+     312,
+     222
+    ],
+    "eye_screen_right": null,
+    "head_centre": [
+     248,
+     218
+    ],
+    "head_top_y": 90,
+    "feet": [
+     {
+      "x": 238,
+      "y": 612,
+      "x_range": [
+       178,
+       299
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "waist_y": null,
+    "eye_note": "profile facing right: screen-left eye entry is the near (left) eye; far eye occluded = null"
+   }
+  },
+  "walk-up-R": {
+   "file": "poses/walk-up-R.png",
+   "bbox": [
+    34,
+    93,
+    366,
+    612
+   ],
+   "height": 519,
+   "width": 332,
+   "anchors": {
+    "mouth": [
+     328,
+     260
+    ],
+    "eye_screen_left": [
+     314,
+     220
+    ],
+    "eye_screen_right": null,
+    "head_centre": [
+     250,
+     218
+    ],
+    "head_top_y": 93,
+    "feet": [
+     {
+      "x": 157,
+      "y": 609,
+      "x_range": [
+       135,
+       180
+      ],
+      "lowest_y": 609
+     },
+     {
+      "x": 316,
+      "y": 612,
+      "x_range": [
+       280,
+       352
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "waist_y": null,
+    "eye_note": "profile facing right: screen-left eye entry is the near (left) eye; far eye occluded = null"
+   }
+  },
+  "walk-toward-L": {
+   "file": "poses/walk-toward-L.png",
+   "bbox": [
+    117,
+    92,
+    414,
+    612
+   ],
+   "height": 520,
+   "width": 297,
+   "anchors": {
+    "mouth": [
+     240,
+     267
+    ],
+    "eye_screen_left": [
+     205,
+     205
+    ],
+    "eye_screen_right": [
+     275,
+     205
+    ],
+    "head_centre": [
+     240,
+     205
+    ],
+    "head_top_y": 92,
+    "feet": [
+     {
+      "x": 206,
+      "y": 592,
+      "x_range": [
+       185,
+       228
+      ],
+      "lowest_y": 592
+     },
+     {
+      "x": 294,
+      "y": 612,
+      "x_range": [
+       262,
+       328
+      ],
+      "lowest_y": 612
+     }
+    ],
+    "waist_y": null
+   }
+  },
+  "walk-toward-R": {
+   "file": "poses/walk-toward-R.png",
+   "bbox": [
+    119,
+    92,
+    418,
+    612
+   ],
+   "height": 520,
+   "width": 299,
+   "anchors": {
+    "mouth": [
+     237,
+     267
+    ],
+    "eye_screen_left": [
+     202,
+     205
+    ],
+    "eye_screen_right": [
+     272,
+     205
+    ],
+    "head_centre": [
+     237,
+     205
+    ],
+    "head_top_y": 92,
+    "feet": [
+     {
+      "x": 200,
+      "y": 612,
+      "x_range": [
+       168,
+       234
+      ],
+      "lowest_y": 612
+     },
+     {
+      "x": 290,
+      "y": 590,
+      "x_range": [
+       265,
+       316
+      ],
+      "lowest_y": 590
+     }
+    ],
+    "waist_y": null
+   }
+  },
+  "talk-neutral": {
+   "file": "poses/talk-neutral.png",
+   "bbox": [
+    50,
+    93,
+    396,
+    629
+   ],
+   "height": 536,
+   "width": 346,
+   "anchors": {
+    "mouth": [
+     300,
+     312
+    ],
+    "eye_screen_left": [
+     225,
+     240
+    ],
+    "eye_screen_right": [
+     315,
+     240
+    ],
+    "head_centre": [
+     260,
+     238
+    ],
+    "head_top_y": 93,
+    "feet": null,
+    "waist_y": 562
+   }
+  },
+  "talk-smile": {
+   "file": "poses/talk-smile.png",
+   "bbox": [
+    30,
+    89,
+    404,
+    562
+   ],
+   "height": 473,
+   "width": 374,
+   "anchors": {
+    "mouth": [
+     240,
+     298
+    ],
+    "eye_screen_left": [
+     195,
+     238
+    ],
+    "eye_screen_right": [
+     285,
+     238
+    ],
+    "head_centre": [
+     240,
+     238
+    ],
+    "head_top_y": 89,
+    "feet": null,
+    "waist_y": 562
+   }
+  },
+  "talk-laugh": {
+   "file": "poses/talk-laugh.png",
+   "bbox": [
+    59,
+    93,
+    413,
+    562
+   ],
+   "height": 469,
+   "width": 354,
+   "anchors": {
+    "mouth": [
+     245,
+     307
+    ],
+    "eye_screen_left": [
+     205,
+     238
+    ],
+    "eye_screen_right": [
+     285,
+     235
+    ],
+    "head_centre": [
+     245,
+     235
+    ],
+    "head_top_y": 93,
+    "feet": null,
+    "waist_y": 562
+   }
+  },
+  "talk-surprised": {
+   "file": "poses/talk-surprised.png",
+   "bbox": [
+    50,
+    91,
+    424,
+    562
+   ],
+   "height": 471,
+   "width": 374,
+   "anchors": {
+    "mouth": [
+     260,
+     330
+    ],
+    "eye_screen_left": [
+     205,
+     245
+    ],
+    "eye_screen_right": [
+     290,
+     245
+    ],
+    "head_centre": [
+     248,
+     245
+    ],
+    "head_top_y": 91,
+    "feet": null,
+    "waist_y": 562
+   }
+  },
+  "talk-thinking": {
+   "file": "poses/talk-thinking.png",
+   "bbox": [
+    32,
+    41,
+    396,
+    562
+   ],
+   "height": 521,
+   "width": 364,
+   "anchors": {
+    "mouth": [
+     232,
+     322
+    ],
+    "eye_screen_left": [
+     175,
+     232
+    ],
+    "eye_screen_right": [
+     273,
+     245
+    ],
+    "head_centre": [
+     220,
+     238
+    ],
+    "head_top_y": 41,
+    "feet": null,
+    "waist_y": 562
+   }
+  },
+  "talk-listening": {
+   "file": "poses/talk-listening.png",
+   "bbox": [
+    79,
+    56,
+    435,
+    562
+   ],
+   "height": 506,
+   "width": 356,
+   "anchors": {
+    "mouth": [
+     288,
+     307
+    ],
+    "eye_screen_left": [
+     225,
+     232
+    ],
+    "eye_screen_right": [
+     305,
+     215
+    ],
+    "head_centre": [
+     265,
+     225
+    ],
+    "head_top_y": 56,
+    "feet": null,
+    "waist_y": 562
+   }
+  },
+  "talk-explaining": {
+   "file": "poses/talk-explaining.png",
+   "bbox": [
+    4,
+    64,
+    415,
+    562
+   ],
+   "height": 498,
+   "width": 411,
+   "anchors": {
+    "mouth": [
+     198,
+     303
+    ],
+    "eye_screen_left": [
+     155,
+     212
+    ],
+    "eye_screen_right": [
+     245,
+     218
+    ],
+    "head_centre": [
+     200,
+     215
+    ],
+    "head_top_y": 64,
+    "feet": null,
+    "waist_y": 562
+   }
+  },
+  "talk-emphatic": {
+   "file": "poses/talk-emphatic.png",
+   "bbox": [
+    9,
+    71,
+    458,
+    562
+   ],
+   "height": 491,
+   "width": 449,
+   "anchors": {
+    "mouth": [
+     232,
+     312
+    ],
+    "eye_screen_left": [
+     185,
+     222
+    ],
+    "eye_screen_right": [
+     275,
+     225
+    ],
+    "head_centre": [
+     230,
+     222
+    ],
+    "head_top_y": 71,
+    "feet": null,
+    "waist_y": 562
+   }
+  },
+  "talk-shrug": {
+   "file": "poses/talk-shrug.png",
+   "bbox": [
+    4,
+    68,
+    476,
+    562
+   ],
+   "height": 494,
+   "width": 472,
+   "anchors": {
+    "mouth": [
+     240,
+     318
+    ],
+    "eye_screen_left": [
+     185,
+     242
+    ],
+    "eye_screen_right": [
+     270,
+     255
+    ],
+    "head_centre": [
+     228,
+     248
+    ],
+    "head_top_y": 68,
+    "feet": null,
+    "waist_y": 562
+   }
+  },
+  "talk-worried": {
+   "file": "poses/talk-worried.png",
+   "bbox": [
+    20,
+    76,
+    388,
+    562
+   ],
+   "height": 486,
+   "width": 368,
+   "anchors": {
+    "mouth": [
+     258,
+     335
+    ],
+    "eye_screen_left": [
+     215,
+     262
+    ],
+    "eye_screen_right": [
+     300,
+     272
+    ],
+    "head_centre": [
+     250,
+     268
+    ],
+    "head_top_y": 76,
+    "feet": null,
+    "waist_y": 562
+   }
+  },
+  "talk-proud": {
+   "file": "poses/talk-proud.png",
+   "bbox": [
+    53,
+    66,
+    425,
+    562
+   ],
+   "height": 496,
+   "width": 372,
+   "anchors": {
+    "mouth": [
+     245,
+     270
+    ],
+    "eye_screen_left": [
+     185,
+     212
+    ],
+    "eye_screen_right": [
+     275,
+     212
+    ],
+    "head_centre": [
+     230,
+     212
+    ],
+    "head_top_y": 66,
+    "feet": null,
+    "waist_y": 562
+   }
+  },
+  "talk-signoff-grin": {
+   "file": "poses/talk-signoff-grin.png",
+   "bbox": [
+    20,
+    75,
+    465,
+    562
+   ],
+   "height": 487,
+   "width": 445,
+   "anchors": {
+    "mouth": [
+     250,
+     305
+    ],
+    "eye_screen_left": [
+     205,
+     238
+    ],
+    "eye_screen_right": [
+     295,
+     245
+    ],
+    "head_centre": [
+     250,
+     240
+    ],
+    "head_top_y": 75,
+    "feet": null,
+    "waist_y": 562
+   }
+  }
+ }
+}

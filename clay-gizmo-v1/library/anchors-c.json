@@ -1,0 +1,480 @@
+{
+ "turn-01-front": {
+  "head": [
+   240,
+   185
+  ],
+  "eye_left": [
+   208,
+   215
+  ],
+  "eye_right": [
+   278,
+   215
+  ],
+  "mouth": [
+   243,
+   274
+  ],
+  "foot_left": [
+   195,
+   600
+  ],
+  "foot_right": [
+   290,
+   600
+  ]
+ },
+ "turn-02-three-quarter-front-l": {
+  "head": [
+   262,
+   185
+  ],
+  "eye_left": [
+   252,
+   212
+  ],
+  "eye_right": [
+   302,
+   215
+  ],
+  "mouth": [
+   292,
+   272
+  ],
+  "foot_left": [
+   200,
+   600
+  ],
+  "foot_right": [
+   285,
+   595
+  ]
+ },
+ "turn-03-side-l": {
+  "head": [
+   195,
+   185
+  ],
+  "eye_left": [
+   155,
+   222
+  ],
+  "eye_right": null,
+  "mouth": [
+   138,
+   272
+  ],
+  "foot_left": [
+   185,
+   600
+  ],
+  "foot_right": [
+   225,
+   605
+  ]
+ },
+ "turn-04-three-quarter-back-l": {
+  "head": [
+   240,
+   180
+  ],
+  "eye_left": null,
+  "eye_right": null,
+  "mouth": null,
+  "foot_left": [
+   185,
+   600
+  ],
+  "foot_right": [
+   265,
+   595
+  ]
+ },
+ "turn-05-back": {
+  "head": [
+   240,
+   175
+  ],
+  "eye_left": null,
+  "eye_right": null,
+  "mouth": null,
+  "foot_left": [
+   175,
+   600
+  ],
+  "foot_right": [
+   260,
+   600
+  ]
+ },
+ "turn-06-three-quarter-back-r": {
+  "head": [
+   245,
+   175
+  ],
+  "eye_left": null,
+  "eye_right": null,
+  "mouth": null,
+  "foot_left": [
+   185,
+   600
+  ],
+  "foot_right": [
+   270,
+   595
+  ]
+ },
+ "turn-07-side-r": {
+  "head": [
+   270,
+   190
+  ],
+  "eye_left": null,
+  "eye_right": [
+   320,
+   225
+  ],
+  "mouth": [
+   345,
+   275
+  ],
+  "foot_left": [
+   250,
+   605
+  ],
+  "foot_right": [
+   295,
+   600
+  ]
+ },
+ "turn-08-three-quarter-front-r": {
+  "head": [
+   250,
+   185
+  ],
+  "eye_left": [
+   235,
+   215
+  ],
+  "eye_right": [
+   300,
+   215
+  ],
+  "mouth": [
+   275,
+   274
+  ],
+  "foot_left": [
+   215,
+   600
+  ],
+  "foot_right": [
+   300,
+   600
+  ]
+ },
+ "s01-sit-chair": {
+  "head": [
+   225,
+   155
+  ],
+  "eye_left": [
+   222,
+   175
+  ],
+  "eye_right": [
+   262,
+   180
+  ],
+  "mouth": [
+   258,
+   230
+  ],
+  "foot_left": [
+   245,
+   515
+  ],
+  "foot_right": [
+   325,
+   510
+  ]
+ },
+ "s02-sit-floor": {
+  "head": [
+   240,
+   235
+  ],
+  "eye_left": [
+   205,
+   270
+  ],
+  "eye_right": [
+   275,
+   270
+  ],
+  "mouth": [
+   240,
+   335
+  ],
+  "foot_left": [
+   195,
+   565
+  ],
+  "foot_right": [
+   310,
+   560
+  ]
+ },
+ "s03-crouch": {
+  "head": [
+   235,
+   320
+  ],
+  "eye_left": [
+   205,
+   355
+  ],
+  "eye_right": [
+   285,
+   368
+  ],
+  "mouth": [
+   232,
+   408
+  ],
+  "foot_left": [
+   160,
+   595
+  ],
+  "foot_right": [
+   325,
+   590
+  ]
+ },
+ "s04-kneel-examine": {
+  "head": [
+   225,
+   300
+  ],
+  "eye_left": [
+   192,
+   378
+  ],
+  "eye_right": [
+   262,
+   382
+  ],
+  "mouth": [
+   202,
+   430
+  ],
+  "foot_left": [
+   200,
+   590
+  ],
+  "foot_right": [
+   285,
+   585
+  ]
+ },
+ "s05-climb-a": {
+  "head": [
+   268,
+   155
+  ],
+  "eye_left": [
+   232,
+   162
+  ],
+  "eye_right": [
+   292,
+   172
+  ],
+  "mouth": [
+   252,
+   212
+  ],
+  "foot_left": [
+   125,
+   425
+  ],
+  "foot_right": [
+   225,
+   545
+  ]
+ },
+ "s06-climb-b": {
+  "head": [
+   225,
+   145
+  ],
+  "eye_left": [
+   192,
+   160
+  ],
+  "eye_right": [
+   248,
+   152
+  ],
+  "mouth": [
+   238,
+   205
+  ],
+  "foot_left": [
+   205,
+   575
+  ],
+  "foot_right": [
+   385,
+   430
+  ]
+ },
+ "s07-climb-top-perch": {
+  "head": [
+   240,
+   245
+  ],
+  "eye_left": [
+   210,
+   285
+  ],
+  "eye_right": [
+   280,
+   285
+  ],
+  "mouth": [
+   260,
+   338
+  ],
+  "foot_left": [
+   175,
+   590
+  ],
+  "foot_right": null
+ },
+ "s08-hang-one-paw": {
+  "head": [
+   292,
+   145
+  ],
+  "eye_left": [
+   260,
+   155
+  ],
+  "eye_right": [
+   315,
+   160
+  ],
+  "mouth": [
+   282,
+   210
+  ],
+  "foot_left": [
+   175,
+   495
+  ],
+  "foot_right": [
+   290,
+   520
+  ]
+ },
+ "s09-jump": {
+  "head": [
+   240,
+   145
+  ],
+  "eye_left": [
+   195,
+   170
+  ],
+  "eye_right": [
+   275,
+   170
+  ],
+  "mouth": [
+   240,
+   215
+  ],
+  "foot_left": [
+   180,
+   530
+  ],
+  "foot_right": [
+   245,
+   535
+  ]
+ },
+ "s10-run-a": {
+  "head": [
+   320,
+   200
+  ],
+  "eye_left": null,
+  "eye_right": [
+   375,
+   240
+  ],
+  "mouth": [
+   400,
+   285
+  ],
+  "foot_left": [
+   175,
+   580
+  ],
+  "foot_right": [
+   380,
+   555
+  ]
+ },
+ "s11-run-b": {
+  "head": [
+   300,
+   185
+  ],
+  "eye_left": null,
+  "eye_right": [
+   345,
+   225
+  ],
+  "mouth": [
+   375,
+   270
+  ],
+  "foot_left": [
+   145,
+   525
+  ],
+  "foot_right": [
+   360,
+   570
+  ]
+ },
+ "s12-getting-up": {
+  "head": [
+   262,
+   205
+  ],
+  "eye_left": [
+   232,
+   250
+  ],
+  "eye_right": [
+   290,
+   245
+  ],
+  "mouth": [
+   288,
+   292
+  ],
+  "foot_left": [
+   165,
+   575
+  ],
+  "foot_right": [
+   345,
+   595
+  ]
+ }
+}
