@@ -1,0 +1,1888 @@
+{
+ "library": "little-fred-proof-v1 batch-a (NOT published)",
+ "canvas": "480x640",
+ "walk_registration": "feet baseline y=612, common sheet scale, median height 560",
+ "talk_registration": "WAIST-UP closeup: jeans-top waistline y=562, bat/head centred x~240, cap-top y62-81; NOT feet baseline, head scale larger than full-body walk (closeup set)",
+ "anchor_method": "grid closeups (20px grid) read per pose, verified with dot overlay; feet from alpha bottom clusters",
+ "identity_flags": [
+  "drawstrings mostly black not green",
+  "head ~27% height vs bible 1/6, matching turnaround sheet"
+ ],
+ "poses": {
+  "walk-contact-L": {
+   "file": "poses/walk-contact-L.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    80,
+    51,
+    401,
+    612
+   ],
+   "height": 561,
+   "width": 321,
+   "registration": {
+    "mode": "feet-baseline",
+    "feet_y": 612,
+    "centre_x_source": 160.5
+   },
+   "source_sheet": "walk",
+   "anchors": {
+    "mouth": [
+     290,
+     168
+    ],
+    "eye_screen_left": [
+     277,
+     122
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile: single visible eye in eye_screen_left",
+    "head_centre": [
+     225,
+     125
+    ],
+    "cap_top_y": 51,
+    "feet": [
+     {
+      "x": 147,
+      "y": 607,
+      "x_range": [
+       80,
+       179
+      ],
+      "lowest_y": 607
+     },
+     {
+      "x": 318,
+      "y": 611,
+      "x_range": [
+       276,
+       400
+      ],
+      "lowest_y": 611
+     }
+    ],
+    "waist_y": null
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 10,
+    "ship_threshold": 11,
+    "verdict": "borderline 10/13 \u2014 systematic head/drawstring/bat-visibility items, see flags"
+   },
+   "stats": {
+    "fg_px": 74385,
+    "semi_alpha_px": 0,
+    "green_pct": 0.32,
+    "blue_pct": 16.51,
+    "skin_red_pct": 8.972,
+    "magenta_fringe_px": 14
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "bat only edge-visible in profile",
+    "drawstrings black, not green (copies turnaround)"
+   ]
+  },
+  "walk-down-L": {
+   "file": "poses/walk-down-L.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    128,
+    49,
+    353,
+    612
+   ],
+   "height": 563,
+   "width": 225,
+   "registration": {
+    "mode": "feet-baseline",
+    "feet_y": 612,
+    "centre_x_source": 112.5
+   },
+   "source_sheet": "walk",
+   "anchors": {
+    "mouth": [
+     296,
+     166
+    ],
+    "eye_screen_left": [
+     284,
+     120
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile: single visible eye in eye_screen_left",
+    "head_centre": [
+     232,
+     122
+    ],
+    "cap_top_y": 49,
+    "feet": [
+     {
+      "x": 273,
+      "y": 611,
+      "x_range": [
+       130,
+       327
+      ],
+      "lowest_y": 611
+     }
+    ],
+    "waist_y": null
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 10,
+    "ship_threshold": 11,
+    "verdict": "borderline 10/13 \u2014 systematic head/drawstring/bat-visibility items, see flags"
+   },
+   "stats": {
+    "fg_px": 64373,
+    "semi_alpha_px": 0,
+    "green_pct": 0.37,
+    "blue_pct": 11.17,
+    "skin_red_pct": 9.032,
+    "magenta_fringe_px": 6
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "bat only edge-visible in profile",
+    "drawstrings black, not green (copies turnaround)",
+    "down/passing distinction subtle"
+   ]
+  },
+  "walk-passing-L": {
+   "file": "poses/walk-passing-L.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    135,
+    47,
+    345,
+    612
+   ],
+   "height": 565,
+   "width": 210,
+   "registration": {
+    "mode": "feet-baseline",
+    "feet_y": 612,
+    "centre_x_source": 105.0
+   },
+   "source_sheet": "walk",
+   "anchors": {
+    "mouth": [
+     293,
+     164
+    ],
+    "eye_screen_left": [
+     280,
+     118
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile: single visible eye in eye_screen_left",
+    "head_centre": [
+     228,
+     120
+    ],
+    "cap_top_y": 47,
+    "feet": [
+     {
+      "x": 248,
+      "y": 611,
+      "x_range": [
+       144,
+       303
+      ],
+      "lowest_y": 611
+     }
+    ],
+    "waist_y": null
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 10,
+    "ship_threshold": 11,
+    "verdict": "borderline 10/13 \u2014 systematic head/drawstring/bat-visibility items, see flags"
+   },
+   "stats": {
+    "fg_px": 62478,
+    "semi_alpha_px": 0,
+    "green_pct": 0.41,
+    "blue_pct": 13.27,
+    "skin_red_pct": 9.973,
+    "magenta_fringe_px": 7
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "bat only edge-visible in profile",
+    "drawstrings black, not green (copies turnaround)",
+    "down/passing distinction subtle"
+   ]
+  },
+  "walk-up-L": {
+   "file": "poses/walk-up-L.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    107,
+    50,
+    373,
+    612
+   ],
+   "height": 562,
+   "width": 266,
+   "registration": {
+    "mode": "feet-baseline",
+    "feet_y": 612,
+    "centre_x_source": 133.0
+   },
+   "source_sheet": "walk",
+   "anchors": {
+    "mouth": [
+     296,
+     166
+    ],
+    "eye_screen_left": [
+     282,
+     120
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile: single visible eye in eye_screen_left",
+    "head_centre": [
+     230,
+     122
+    ],
+    "cap_top_y": 50,
+    "feet": [
+     {
+      "x": 180,
+      "y": 611,
+      "x_range": [
+       107,
+       206
+      ],
+      "lowest_y": 611
+     },
+     {
+      "x": 288,
+      "y": 592,
+      "x_range": [
+       260,
+       372
+      ],
+      "lowest_y": 592
+     }
+    ],
+    "waist_y": null
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 10,
+    "ship_threshold": 11,
+    "verdict": "borderline 10/13 \u2014 systematic head/drawstring/bat-visibility items, see flags"
+   },
+   "stats": {
+    "fg_px": 74498,
+    "semi_alpha_px": 0,
+    "green_pct": 0.32,
+    "blue_pct": 16.87,
+    "skin_red_pct": 8.645,
+    "magenta_fringe_px": 9
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "bat only edge-visible in profile",
+    "drawstrings black, not green (copies turnaround)",
+    "up reads stride-like, toe-rise weak"
+   ]
+  },
+  "walk-contact-R": {
+   "file": "poses/walk-contact-R.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    74,
+    55,
+    407,
+    612
+   ],
+   "height": 557,
+   "width": 333,
+   "registration": {
+    "mode": "feet-baseline",
+    "feet_y": 612,
+    "centre_x_source": 166.5
+   },
+   "source_sheet": "walk",
+   "anchors": {
+    "mouth": [
+     293,
+     170
+    ],
+    "eye_screen_left": [
+     280,
+     124
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile: single visible eye in eye_screen_left",
+    "head_centre": [
+     228,
+     127
+    ],
+    "cap_top_y": 55,
+    "feet": [
+     {
+      "x": 139,
+      "y": 608,
+      "x_range": [
+       74,
+       172
+      ],
+      "lowest_y": 608
+     },
+     {
+      "x": 328,
+      "y": 611,
+      "x_range": [
+       284,
+       406
+      ],
+      "lowest_y": 611
+     }
+    ],
+    "waist_y": null
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 10,
+    "ship_threshold": 11,
+    "verdict": "borderline 10/13 \u2014 systematic head/drawstring/bat-visibility items, see flags"
+   },
+   "stats": {
+    "fg_px": 70011,
+    "semi_alpha_px": 0,
+    "green_pct": 0.38,
+    "blue_pct": 17.8,
+    "skin_red_pct": 8.237,
+    "magenta_fringe_px": 8
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "bat only edge-visible in profile",
+    "drawstrings black, not green (copies turnaround)"
+   ]
+  },
+  "walk-down-R": {
+   "file": "poses/walk-down-R.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    101,
+    66,
+    379,
+    612
+   ],
+   "height": 546,
+   "width": 278,
+   "registration": {
+    "mode": "feet-baseline",
+    "feet_y": 612,
+    "centre_x_source": 139.0
+   },
+   "source_sheet": "walk",
+   "anchors": {
+    "mouth": [
+     263,
+     181
+    ],
+    "eye_screen_left": [
+     252,
+     138
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile: single visible eye in eye_screen_left",
+    "head_centre": [
+     200,
+     140
+    ],
+    "cap_top_y": 66,
+    "feet": [
+     {
+      "x": 173,
+      "y": 611,
+      "x_range": [
+       101,
+       193
+      ],
+      "lowest_y": 611
+     },
+     {
+      "x": 297,
+      "y": 605,
+      "x_range": [
+       260,
+       378
+      ],
+      "lowest_y": 605
+     }
+    ],
+    "waist_y": null
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "total": 9,
+    "ship_threshold": 11,
+    "verdict": "REJECT-flag (kept in proof, do not ship)"
+   },
+   "stats": {
+    "fg_px": 63423,
+    "semi_alpha_px": 0,
+    "green_pct": 0.44,
+    "blue_pct": 15.29,
+    "skin_red_pct": 8.897,
+    "magenta_fringe_px": 14
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "bat only edge-visible in profile",
+    "drawstrings black, not green (copies turnaround)",
+    "height 546 vs median 560 (-2.5%), pose reads stride not down \u2014 REJECT/do-not-ship, regen candidate"
+   ]
+  },
+  "walk-passing-R": {
+   "file": "poses/walk-passing-R.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    138,
+    56,
+    342,
+    612
+   ],
+   "height": 556,
+   "width": 204,
+   "registration": {
+    "mode": "feet-baseline",
+    "feet_y": 612,
+    "centre_x_source": 102.0
+   },
+   "source_sheet": "walk",
+   "anchors": {
+    "mouth": [
+     296,
+     168
+    ],
+    "eye_screen_left": [
+     284,
+     122
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile: single visible eye in eye_screen_left",
+    "head_centre": [
+     232,
+     125
+    ],
+    "cap_top_y": 56,
+    "feet": [
+     {
+      "x": 244,
+      "y": 611,
+      "x_range": [
+       150,
+       298
+      ],
+      "lowest_y": 611
+     }
+    ],
+    "waist_y": null
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 10,
+    "ship_threshold": 11,
+    "verdict": "borderline 10/13 \u2014 systematic head/drawstring/bat-visibility items, see flags"
+   },
+   "stats": {
+    "fg_px": 60259,
+    "semi_alpha_px": 0,
+    "green_pct": 0.49,
+    "blue_pct": 13.36,
+    "skin_red_pct": 9.532,
+    "magenta_fringe_px": 5
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "bat only edge-visible in profile",
+    "drawstrings black, not green (copies turnaround)",
+    "down/passing distinction subtle"
+   ]
+  },
+  "walk-up-R": {
+   "file": "poses/walk-up-R.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    92,
+    57,
+    388,
+    612
+   ],
+   "height": 555,
+   "width": 296,
+   "registration": {
+    "mode": "feet-baseline",
+    "feet_y": 612,
+    "centre_x_source": 148.0
+   },
+   "source_sheet": "walk",
+   "anchors": {
+    "mouth": [
+     295,
+     170
+    ],
+    "eye_screen_left": [
+     282,
+     124
+    ],
+    "eye_screen_right": null,
+    "eye_note": "profile: single visible eye in eye_screen_left",
+    "head_centre": [
+     230,
+     127
+    ],
+    "cap_top_y": 57,
+    "feet": [
+     {
+      "x": 158,
+      "y": 611,
+      "x_range": [
+       92,
+       183
+      ],
+      "lowest_y": 611
+     },
+     {
+      "x": 306,
+      "y": 585,
+      "x_range": [
+       278,
+       387
+      ],
+      "lowest_y": 585
+     }
+    ],
+    "waist_y": null
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 10,
+    "ship_threshold": 11,
+    "verdict": "borderline 10/13 \u2014 systematic head/drawstring/bat-visibility items, see flags"
+   },
+   "stats": {
+    "fg_px": 69661,
+    "semi_alpha_px": 0,
+    "green_pct": 0.38,
+    "blue_pct": 20.21,
+    "skin_red_pct": 8.467,
+    "magenta_fringe_px": 5
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "bat only edge-visible in profile",
+    "drawstrings black, not green (copies turnaround)",
+    "up reads stride-like, toe-rise weak"
+   ]
+  },
+  "walk-toward-L": {
+   "file": "poses/walk-toward-L.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    114,
+    52,
+    373,
+    612
+   ],
+   "height": 560,
+   "width": 259,
+   "registration": {
+    "mode": "feet-baseline",
+    "feet_y": 612,
+    "centre_x_source": 126.0
+   },
+   "source_sheet": "walk",
+   "anchors": {
+    "mouth": [
+     240,
+     178
+    ],
+    "eye_screen_left": [
+     218,
+     140
+    ],
+    "eye_screen_right": [
+     262,
+     140
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     240,
+     135
+    ],
+    "cap_top_y": 52,
+    "feet": [
+     {
+      "x": 261,
+      "y": 611,
+      "x_range": [
+       186,
+       291
+      ],
+      "lowest_y": 611
+     }
+    ],
+    "waist_y": null
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 11,
+    "ship_threshold": 11,
+    "verdict": "proof-pass with identity flags below"
+   },
+   "stats": {
+    "fg_px": 78041,
+    "semi_alpha_px": 0,
+    "green_pct": 2.79,
+    "blue_pct": 12.59,
+    "skin_red_pct": 11.312,
+    "magenta_fringe_px": 11
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "drawstrings black, not green (copies turnaround)"
+   ]
+  },
+  "walk-toward-R": {
+   "file": "poses/walk-toward-R.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    111,
+    52,
+    371,
+    612
+   ],
+   "height": 560,
+   "width": 260,
+   "registration": {
+    "mode": "feet-baseline",
+    "feet_y": 612,
+    "centre_x_source": 129.0
+   },
+   "source_sheet": "walk",
+   "anchors": {
+    "mouth": [
+     240,
+     178
+    ],
+    "eye_screen_left": [
+     218,
+     140
+    ],
+    "eye_screen_right": [
+     262,
+     140
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     240,
+     135
+    ],
+    "cap_top_y": 52,
+    "feet": [
+     {
+      "x": 218,
+      "y": 611,
+      "x_range": [
+       187,
+       276
+      ],
+      "lowest_y": 611
+     }
+    ],
+    "waist_y": null
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 11,
+    "ship_threshold": 11,
+    "verdict": "proof-pass with identity flags below"
+   },
+   "stats": {
+    "fg_px": 76246,
+    "semi_alpha_px": 0,
+    "green_pct": 2.73,
+    "blue_pct": 14.24,
+    "skin_red_pct": 11.401,
+    "magenta_fringe_px": 4
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "drawstrings black, not green (copies turnaround)"
+   ]
+  },
+  "talk-neutral": {
+   "file": "poses/talk-neutral.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    63,
+    65,
+    413,
+    592
+   ],
+   "height": 527,
+   "width": 350,
+   "registration": {
+    "mode": "waist-up waistline(jeans-top)=562, cap-top~65-90 (waist-up closeup scale, head consistent across talk set), NOT feet baseline",
+    "waist_y": 562,
+    "waist_src_y": 497,
+    "centre_x_source": 177.0
+   },
+   "source_sheet": "talk1",
+   "anchors": {
+    "mouth": [
+     238,
+     254
+    ],
+    "eye_screen_left": [
+     206,
+     196
+    ],
+    "eye_screen_right": [
+     270,
+     196
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     238,
+     190
+    ],
+    "cap_top_y": 65,
+    "feet": null,
+    "waist_y": 562
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 11,
+    "ship_threshold": 11,
+    "verdict": "proof-pass with identity flags below"
+   },
+   "stats": {
+    "fg_px": 122978,
+    "semi_alpha_px": 0,
+    "green_pct": 3.55,
+    "blue_pct": 2.3,
+    "skin_red_pct": 14.016,
+    "magenta_fringe_px": 1
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "drawstrings black, not green (copies turnaround)"
+   ]
+  },
+  "talk-smile": {
+   "file": "poses/talk-smile.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    46,
+    72,
+    394,
+    592
+   ],
+   "height": 520,
+   "width": 348,
+   "registration": {
+    "mode": "waist-up waistline(jeans-top)=562, cap-top~65-90 (waist-up closeup scale, head consistent across talk set), NOT feet baseline",
+    "waist_y": 562,
+    "waist_src_y": 490,
+    "centre_x_source": 194.0
+   },
+   "source_sheet": "talk1",
+   "anchors": {
+    "mouth": [
+     248,
+     258
+    ],
+    "eye_screen_left": [
+     212,
+     192
+    ],
+    "eye_screen_right": [
+     278,
+     206
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     245,
+     195
+    ],
+    "cap_top_y": 72,
+    "feet": null,
+    "waist_y": 562
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 11,
+    "ship_threshold": 11,
+    "verdict": "proof-pass with identity flags below"
+   },
+   "stats": {
+    "fg_px": 122889,
+    "semi_alpha_px": 0,
+    "green_pct": 3.34,
+    "blue_pct": 2.82,
+    "skin_red_pct": 14.47,
+    "magenta_fringe_px": 1
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "drawstrings black, not green (copies turnaround)"
+   ]
+  },
+  "talk-laugh": {
+   "file": "poses/talk-laugh.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    82,
+    62,
+    396,
+    588
+   ],
+   "height": 526,
+   "width": 314,
+   "registration": {
+    "mode": "waist-up waistline(jeans-top)=562, cap-top~65-90 (waist-up closeup scale, head consistent across talk set), NOT feet baseline",
+    "waist_y": 562,
+    "waist_src_y": 500,
+    "centre_x_source": 158.0
+   },
+   "source_sheet": "talk1",
+   "anchors": {
+    "mouth": [
+     246,
+     248
+    ],
+    "eye_screen_left": [
+     210,
+     180
+    ],
+    "eye_screen_right": [
+     282,
+     184
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     246,
+     185
+    ],
+    "cap_top_y": 62,
+    "feet": null,
+    "waist_y": 562
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 11,
+    "ship_threshold": 11,
+    "verdict": "proof-pass with identity flags below"
+   },
+   "stats": {
+    "fg_px": 118920,
+    "semi_alpha_px": 0,
+    "green_pct": 3.72,
+    "blue_pct": 1.62,
+    "skin_red_pct": 20.51,
+    "magenta_fringe_px": 1
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "drawstrings black, not green (copies turnaround)"
+   ]
+  },
+  "talk-surprised": {
+   "file": "poses/talk-surprised.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    29,
+    68,
+    456,
+    593
+   ],
+   "height": 525,
+   "width": 427,
+   "registration": {
+    "mode": "waist-up waistline(jeans-top)=562, cap-top~65-90 (waist-up closeup scale, head consistent across talk set), NOT feet baseline",
+    "waist_y": 562,
+    "waist_src_y": 494,
+    "centre_x_source": 211.0
+   },
+   "source_sheet": "talk1",
+   "anchors": {
+    "mouth": [
+     238,
+     266
+    ],
+    "eye_screen_left": [
+     204,
+     204
+    ],
+    "eye_screen_right": [
+     272,
+     204
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     238,
+     195
+    ],
+    "cap_top_y": 68,
+    "feet": null,
+    "waist_y": 562
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 11,
+    "ship_threshold": 11,
+    "verdict": "proof-pass with identity flags below"
+   },
+   "stats": {
+    "fg_px": 133400,
+    "semi_alpha_px": 0,
+    "green_pct": 3.23,
+    "blue_pct": 2.14,
+    "skin_red_pct": 21.735,
+    "magenta_fringe_px": 3
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "drawstrings black, not green (copies turnaround)"
+   ]
+  },
+  "talk-thinking": {
+   "file": "poses/talk-thinking.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    100,
+    68,
+    370,
+    589
+   ],
+   "height": 521,
+   "width": 270,
+   "registration": {
+    "mode": "waist-up waistline(jeans-top)=562, cap-top~65-90 (waist-up closeup scale, head consistent across talk set), NOT feet baseline",
+    "waist_y": 562,
+    "waist_src_y": 494,
+    "centre_x_source": 140
+   },
+   "source_sheet": "talk1",
+   "anchors": {
+    "mouth": [
+     252,
+     262
+    ],
+    "eye_screen_left": [
+     214,
+     202
+    ],
+    "eye_screen_right": [
+     276,
+     192
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     245,
+     195
+    ],
+    "cap_top_y": 68,
+    "feet": null,
+    "waist_y": 562
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 10,
+    "ship_threshold": 11,
+    "verdict": "borderline 10/13 \u2014 systematic head/drawstring/bat-visibility items, see flags"
+   },
+   "stats": {
+    "fg_px": 109799,
+    "semi_alpha_px": 0,
+    "green_pct": 2.12,
+    "blue_pct": 2.34,
+    "skin_red_pct": 19.574,
+    "magenta_fringe_px": 2
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "drawstrings black, not green (copies turnaround)",
+    "bat partly covered by crossed arm"
+   ]
+  },
+  "talk-listening": {
+   "file": "poses/talk-listening.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    47,
+    77,
+    425,
+    597
+   ],
+   "height": 520,
+   "width": 378,
+   "registration": {
+    "mode": "waist-up waistline(jeans-top)=562, cap-top~65-90 (waist-up closeup scale, head consistent across talk set), NOT feet baseline",
+    "waist_y": 562,
+    "waist_src_y": 485,
+    "centre_x_source": 193.0
+   },
+   "source_sheet": "talk1",
+   "anchors": {
+    "mouth": [
+     262,
+     268
+    ],
+    "eye_screen_left": [
+     218,
+     214
+    ],
+    "eye_screen_right": [
+     272,
+     200
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     245,
+     205
+    ],
+    "cap_top_y": 77,
+    "feet": null,
+    "waist_y": 562
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 11,
+    "ship_threshold": 11,
+    "verdict": "proof-pass with identity flags below"
+   },
+   "stats": {
+    "fg_px": 122261,
+    "semi_alpha_px": 0,
+    "green_pct": 3.63,
+    "blue_pct": 2.67,
+    "skin_red_pct": 16.32,
+    "magenta_fringe_px": 3
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "drawstrings black, not green (copies turnaround)"
+   ]
+  },
+  "talk-explaining": {
+   "file": "poses/talk-explaining.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    10,
+    72,
+    428,
+    594
+   ],
+   "height": 522,
+   "width": 418,
+   "registration": {
+    "mode": "waist-up waistline(jeans-top)=562, cap-top~65-90 (waist-up closeup scale, head consistent across talk set), NOT feet baseline",
+    "waist_y": 562,
+    "waist_src_y": 490,
+    "centre_x_source": 230.0
+   },
+   "source_sheet": "talk2",
+   "anchors": {
+    "mouth": [
+     237,
+     258
+    ],
+    "eye_screen_left": [
+     204,
+     198
+    ],
+    "eye_screen_right": [
+     270,
+     202
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     237,
+     195
+    ],
+    "cap_top_y": 72,
+    "feet": null,
+    "waist_y": 562
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 11,
+    "ship_threshold": 11,
+    "verdict": "proof-pass with identity flags below"
+   },
+   "stats": {
+    "fg_px": 120371,
+    "semi_alpha_px": 0,
+    "green_pct": 3.7,
+    "blue_pct": 2.47,
+    "skin_red_pct": 17.778,
+    "magenta_fringe_px": 3
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "one green + one black drawstring"
+   ]
+  },
+  "talk-emphatic": {
+   "file": "poses/talk-emphatic.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    28,
+    70,
+    420,
+    593
+   ],
+   "height": 523,
+   "width": 392,
+   "registration": {
+    "mode": "waist-up waistline(jeans-top)=562, cap-top~65-90 (waist-up closeup scale, head consistent across talk set), NOT feet baseline",
+    "waist_y": 562,
+    "waist_src_y": 492,
+    "centre_x_source": 212.0
+   },
+   "source_sheet": "talk2",
+   "anchors": {
+    "mouth": [
+     239,
+     258
+    ],
+    "eye_screen_left": [
+     206,
+     196
+    ],
+    "eye_screen_right": [
+     272,
+     196
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     239,
+     190
+    ],
+    "cap_top_y": 70,
+    "feet": null,
+    "waist_y": 562
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 11,
+    "ship_threshold": 11,
+    "verdict": "proof-pass with identity flags below"
+   },
+   "stats": {
+    "fg_px": 127803,
+    "semi_alpha_px": 0,
+    "green_pct": 3.69,
+    "blue_pct": 2.44,
+    "skin_red_pct": 17.646,
+    "magenta_fringe_px": 10
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "one green + one black drawstring"
+   ]
+  },
+  "talk-shrug": {
+   "file": "poses/talk-shrug.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    33,
+    81,
+    453,
+    604
+   ],
+   "height": 523,
+   "width": 420,
+   "registration": {
+    "mode": "waist-up waistline(jeans-top)=562, cap-top~65-90 (waist-up closeup scale, head consistent across talk set), NOT feet baseline",
+    "waist_y": 562,
+    "waist_src_y": 481,
+    "centre_x_source": 207.0
+   },
+   "source_sheet": "talk3-replacement",
+   "anchors": {
+    "mouth": [
+     250,
+     256
+    ],
+    "eye_screen_left": [
+     214,
+     196
+    ],
+    "eye_screen_right": [
+     280,
+     208
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     247,
+     200
+    ],
+    "cap_top_y": 81,
+    "feet": null,
+    "waist_y": 562
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 11,
+    "ship_threshold": 11,
+    "verdict": "proof-pass with identity flags below"
+   },
+   "stats": {
+    "fg_px": 118791,
+    "semi_alpha_px": 0,
+    "green_pct": 4.0,
+    "blue_pct": 3.58,
+    "skin_red_pct": 17.197,
+    "magenta_fringe_px": 0
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "green strings at sides + black centre pair (4 strings) \u2014 palette/drawstring drift"
+   ]
+  },
+  "talk-worried": {
+   "file": "poses/talk-worried.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    99,
+    80,
+    376,
+    603
+   ],
+   "height": 523,
+   "width": 277,
+   "registration": {
+    "mode": "waist-up waistline(jeans-top)=562, cap-top~65-90 (waist-up closeup scale, head consistent across talk set), NOT feet baseline",
+    "waist_y": 562,
+    "waist_src_y": 482,
+    "centre_x_source": 141.0
+   },
+   "source_sheet": "talk3-replacement",
+   "anchors": {
+    "mouth": [
+     246,
+     264
+    ],
+    "eye_screen_left": [
+     214,
+     202
+    ],
+    "eye_screen_right": [
+     278,
+     206
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     246,
+     200
+    ],
+    "cap_top_y": 80,
+    "feet": null,
+    "waist_y": 562
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 11,
+    "ship_threshold": 11,
+    "verdict": "proof-pass with identity flags below"
+   },
+   "stats": {
+    "fg_px": 106668,
+    "semi_alpha_px": 0,
+    "green_pct": 4.56,
+    "blue_pct": 3.09,
+    "skin_red_pct": 18.701,
+    "magenta_fringe_px": 0
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "green strings at sides + black centre pair (4 strings) \u2014 palette/drawstring drift"
+   ]
+  },
+  "talk-proud": {
+   "file": "poses/talk-proud.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    28,
+    63,
+    450,
+    595
+   ],
+   "height": 532,
+   "width": 422,
+   "registration": {
+    "mode": "waist-up waistline(jeans-top)=562, cap-top~65-90 (waist-up closeup scale, head consistent across talk set), NOT feet baseline",
+    "waist_y": 562,
+    "waist_src_y": 499,
+    "centre_x_source": 212.0
+   },
+   "source_sheet": "talk2",
+   "anchors": {
+    "mouth": [
+     237,
+     242
+    ],
+    "eye_screen_left": [
+     204,
+     188
+    ],
+    "eye_screen_right": [
+     270,
+     188
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     237,
+     182
+    ],
+    "cap_top_y": 63,
+    "feet": null,
+    "waist_y": 562
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 12,
+    "ship_threshold": 11,
+    "verdict": "proof-pass with identity flags below"
+   },
+   "stats": {
+    "fg_px": 122601,
+    "semi_alpha_px": 0,
+    "green_pct": 3.71,
+    "blue_pct": 2.6,
+    "skin_red_pct": 20.835,
+    "magenta_fringe_px": 9
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "green drawstrings present"
+   ]
+  },
+  "talk-signoff-grin": {
+   "file": "poses/talk-signoff-grin.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    11,
+    62,
+    415,
+    592
+   ],
+   "height": 530,
+   "width": 404,
+   "registration": {
+    "mode": "waist-up waistline(jeans-top)=562, cap-top~65-90 (waist-up closeup scale, head consistent across talk set), NOT feet baseline",
+    "waist_y": 562,
+    "waist_src_y": 500,
+    "centre_x_source": 229.0
+   },
+   "source_sheet": "talk2",
+   "anchors": {
+    "mouth": [
+     239,
+     244
+    ],
+    "eye_screen_left": [
+     206,
+     190
+    ],
+    "eye_screen_right": [
+     272,
+     190
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     239,
+     185
+    ],
+    "cap_top_y": 62,
+    "feet": null,
+    "waist_y": 562
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "total": 12,
+    "ship_threshold": 11,
+    "verdict": "proof-pass with identity flags below"
+   },
+   "stats": {
+    "fg_px": 137466,
+    "semi_alpha_px": 0,
+    "green_pct": 3.64,
+    "blue_pct": 2.45,
+    "skin_red_pct": 19.189,
+    "magenta_fringe_px": 11
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "green drawstrings present"
+   ]
+  },
+  "talk-determined-extra": {
+   "file": "poses/talk-determined-extra.png",
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    33,
+    62,
+    420,
+    626
+   ],
+   "height": 564,
+   "width": 387,
+   "registration": {
+    "mode": "waist-up waistline(jeans-top)=562, cap-top~65-90 (waist-up closeup scale, head consistent across talk set), NOT feet baseline",
+    "waist_y": 562,
+    "waist_src_y": 500,
+    "centre_x_source": 207.0
+   },
+   "source_sheet": "talk2",
+   "anchors": {
+    "mouth": [
+     239,
+     252
+    ],
+    "eye_screen_left": [
+     206,
+     194
+    ],
+    "eye_screen_right": [
+     272,
+     194
+    ],
+    "eye_note": "screen-left = character's right",
+    "head_centre": [
+     239,
+     190
+    ],
+    "cap_top_y": 62,
+    "feet": null,
+    "waist_y": 562
+   },
+   "qa13": {
+    "scores": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "total": 10,
+    "ship_threshold": 11,
+    "verdict": "borderline 10/13 \u2014 systematic head/drawstring/bat-visibility items, see flags"
+   },
+   "stats": {
+    "fg_px": 130632,
+    "semi_alpha_px": 0,
+    "green_pct": 3.6,
+    "blue_pct": 2.53,
+    "skin_red_pct": 16.548,
+    "magenta_fringe_px": 4
+   },
+   "notes": [
+    "head ~27% of height, not bible 1/6 (matches turnaround reference itself)",
+    "one green + one black drawstring",
+    "extra pose; height 564, low hand to y626 \u2014 height outlier"
+   ]
+  }
+ }
+}

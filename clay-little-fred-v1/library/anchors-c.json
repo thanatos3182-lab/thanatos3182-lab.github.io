@@ -1,0 +1,1623 @@
+{
+ "batch": "C",
+ "canvas": [
+  480,
+  640
+ ],
+ "feet_baseline": 612,
+ "anchor_method": "face/head/brim/shoulder/hip grid-measured on 80px grid overlays (+/-10px); bat/jeans-top/shoe clusters segmentation-measured; eyes/mouth null where face turned away",
+ "poses": {
+  "dance-01-disco-L": {
+   "file": "dance-01-disco-L.png",
+   "source": "reuse a-1",
+   "scale": 1.143,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    32,
+    35,
+    446,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     265,
+     145
+    ],
+    "eyes_screen": [
+     [
+      242,
+      145
+     ],
+     [
+      282,
+      142
+     ]
+    ],
+    "mouth": [
+     262,
+     190
+    ],
+    "cap_brim_tip": [
+     300,
+     108
+    ],
+    "shoulders_screen": [
+     [
+      200,
+      240
+     ],
+     [
+      330,
+      255
+     ]
+    ],
+    "hip_centre_grid": [
+     255,
+     400
+    ],
+    "hip_jeans_top_auto": [
+     209,
+     391
+    ],
+    "bat_centre_auto": [
+     222,
+     285
+    ],
+    "feet_shoe_clusters_auto": [
+     [
+      174,
+      604
+     ],
+     [
+      311,
+      612
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 2.29,
+    "blue_jeans": 16.1
+   }
+  },
+  "dance-02-disco-R": {
+   "file": "dance-02-disco-R.png",
+   "source": "reuse inter-2",
+   "scale": 1.094,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    23,
+    44,
+    456,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     185,
+     150
+    ],
+    "eyes_screen": [
+     [
+      168,
+      150
+     ],
+     [
+      205,
+      140
+     ]
+    ],
+    "mouth": [
+     188,
+     195
+    ],
+    "cap_brim_tip": [
+     215,
+     115
+    ],
+    "shoulders_screen": [
+     [
+      130,
+      255
+     ],
+     [
+      260,
+      230
+     ]
+    ],
+    "hip_centre_grid": [
+     205,
+     405
+    ],
+    "hip_jeans_top_auto": [
+     317,
+     386
+    ],
+    "bat_centre_auto": [
+     248,
+     282
+    ],
+    "feet_shoe_clusters_auto": [
+     [
+      154,
+      612
+     ],
+     [
+      188,
+      557
+     ],
+     [
+      324,
+      607
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 2.3,
+    "blue_jeans": 17.2
+   }
+  },
+  "dance-03-hip-L": {
+   "file": "dance-03-hip-L.png",
+   "source": "reuse a-6",
+   "scale": 1.143,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    98,
+    55,
+    382,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     250,
+     155
+    ],
+    "eyes_screen": [
+     [
+      228,
+      155
+     ],
+     [
+      268,
+      152
+     ]
+    ],
+    "mouth": [
+     248,
+     200
+    ],
+    "cap_brim_tip": [
+     285,
+     118
+    ],
+    "shoulders_screen": [
+     [
+      180,
+      250
+     ],
+     [
+      320,
+      255
+     ]
+    ],
+    "hip_centre_grid": [
+     250,
+     405
+    ],
+    "hip_jeans_top_auto": [
+     207,
+     393
+    ],
+    "bat_centre_auto": [
+     230,
+     288
+    ],
+    "feet_shoe_clusters_auto": [
+     [
+      178,
+      602
+     ],
+     [
+      316,
+      612
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 2.39,
+    "blue_jeans": 17.3
+   }
+  },
+  "dance-04-hip-R": {
+   "file": "dance-04-hip-R.png",
+   "source": "new sheet1 pose1",
+   "scale": 0.615,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    110,
+    53,
+    368,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     240,
+     145
+    ],
+    "eyes_screen": [
+     [
+      218,
+      145
+     ],
+     [
+      262,
+      145
+     ]
+    ],
+    "mouth": [
+     240,
+     188
+    ],
+    "cap_brim_tip": [
+     240,
+     110
+    ],
+    "shoulders_screen": [
+     [
+      175,
+      240
+     ],
+     [
+      310,
+      240
+     ]
+    ],
+    "hip_centre_grid": [
+     245,
+     400
+    ],
+    "hip_jeans_top_auto": [
+     296,
+     374
+    ],
+    "bat_centre_auto": [
+     232,
+     281
+    ],
+    "feet_shoe_clusters_auto": [
+     [
+      185,
+      596
+     ],
+     [
+      288,
+      607
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 2.59,
+    "blue_jeans": 19.2
+   }
+  },
+  "dance-05-moonwalk-L": {
+   "file": "dance-05-moonwalk-L.png",
+   "source": "reuse side-0",
+   "scale": 1.204,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    93,
+    43,
+    386,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     255,
+     130
+    ],
+    "eyes_screen": [
+     [
+      278,
+      128
+     ]
+    ],
+    "mouth": [
+     282,
+     168
+    ],
+    "cap_brim_tip": [
+     305,
+     95
+    ],
+    "shoulders_screen": [
+     [
+      205,
+      225
+     ]
+    ],
+    "hip_centre_grid": [
+     235,
+     385
+    ],
+    "hip_jeans_top_auto": [
+     219,
+     384
+    ],
+    "bat_centre_auto": [
+     254,
+     258
+    ],
+    "feet_shoe_clusters_auto": [
+     [
+      141,
+      605
+     ],
+     [
+      265,
+      567
+     ],
+     [
+      308,
+      612
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 0.93,
+    "blue_jeans": 18.0
+   }
+  },
+  "dance-06-moonwalk-R": {
+   "file": "dance-06-moonwalk-R.png",
+   "source": "reuse side-5",
+   "scale": 1.204,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    98,
+    58,
+    380,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     255,
+     140
+    ],
+    "eyes_screen": [
+     [
+      278,
+      135
+     ]
+    ],
+    "mouth": [
+     285,
+     175
+    ],
+    "cap_brim_tip": [
+     310,
+     105
+    ],
+    "shoulders_screen": [
+     [
+      210,
+      235
+     ]
+    ],
+    "hip_centre_grid": [
+     235,
+     390
+    ],
+    "hip_jeans_top_auto": [
+     175,
+     386
+    ],
+    "bat_centre_auto": [
+     229,
+     273
+    ],
+    "feet_shoe_clusters_auto": [
+     [
+      151,
+      612
+     ],
+     [
+      250,
+      556
+     ],
+     [
+      286,
+      601
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 0.83,
+    "blue_jeans": 22.0
+   }
+  },
+  "dance-07-elvis": {
+   "file": "dance-07-elvis.png",
+   "source": "new sheet2 elvis v2",
+   "scale": 0.652,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    50,
+    64,
+    430,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     255,
+     175
+    ],
+    "eyes_screen": [
+     [
+      232,
+      172
+     ],
+     [
+      272,
+      180
+     ]
+    ],
+    "mouth": [
+     255,
+     218
+    ],
+    "cap_brim_tip": [
+     290,
+     140
+    ],
+    "shoulders_screen": [
+     [
+      185,
+      255
+     ],
+     [
+      320,
+      270
+     ]
+    ],
+    "hip_centre_grid": [
+     250,
+     415
+    ],
+    "hip_jeans_top_auto": [
+     201,
+     410
+    ],
+    "bat_centre_auto": [
+     207,
+     296
+    ],
+    "feet_shoe_clusters_auto": [
+     [
+      98,
+      600
+     ],
+     [
+      300,
+      611
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 2.56,
+    "blue_jeans": 18.9
+   }
+  },
+  "dance-08-air-guitar": {
+   "file": "dance-08-air-guitar.png",
+   "source": "new solo v2",
+   "scale": 0.615,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    76,
+    36,
+    403,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     165,
+     130
+    ],
+    "eyes_screen": [
+     [
+      150,
+      125
+     ],
+     [
+      190,
+      115
+     ]
+    ],
+    "mouth": [
+     180,
+     168
+    ],
+    "cap_brim_tip": [
+     215,
+     95
+    ],
+    "shoulders_screen": [
+     [
+      110,
+      240
+     ],
+     [
+      255,
+      215
+     ]
+    ],
+    "hip_centre_grid": [
+     215,
+     400
+    ],
+    "hip_jeans_top_auto": [
+     284,
+     376
+    ],
+    "bat_centre_auto": [
+     220,
+     263
+    ],
+    "feet_shoe_clusters_auto": [
+     [
+      160,
+      602
+     ],
+     [
+      325,
+      600
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 2.64,
+    "blue_jeans": 17.7
+   }
+  },
+  "dance-09-spin": {
+   "file": "dance-09-spin.png",
+   "source": "reuse side-7",
+   "scale": 1.204,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    31,
+    66,
+    448,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     275,
+     150
+    ],
+    "eyes_screen": [
+     [
+      298,
+      145
+     ]
+    ],
+    "mouth": [
+     305,
+     185
+    ],
+    "cap_brim_tip": [
+     330,
+     118
+    ],
+    "shoulders_screen": [
+     [
+      235,
+      245
+     ]
+    ],
+    "hip_centre_grid": [
+     250,
+     400
+    ],
+    "hip_jeans_top_auto": [
+     233,
+     385
+    ],
+    "bat_centre_auto": [
+     271,
+     268
+    ],
+    "feet_shoe_clusters_auto": [
+     [
+      155,
+      605
+     ],
+     [
+      327,
+      612
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 1.04,
+    "blue_jeans": 18.1
+   }
+  },
+  "dance-10-toe-stand": {
+   "file": "dance-10-toe-stand.png",
+   "source": "new sheet1 pose4 toe v1",
+   "scale": 0.615,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    88,
+    44,
+    391,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     240,
+     140
+    ],
+    "eyes_screen": [
+     [
+      218,
+      140
+     ],
+     [
+      262,
+      140
+     ]
+    ],
+    "mouth": [
+     240,
+     185
+    ],
+    "cap_brim_tip": [
+     240,
+     108
+    ],
+    "shoulders_screen": [
+     [
+      185,
+      235
+     ],
+     [
+      300,
+      235
+     ]
+    ],
+    "hip_centre_grid": [
+     240,
+     395
+    ],
+    "hip_jeans_top_auto": [
+     229,
+     365
+    ],
+    "bat_centre_auto": [
+     230,
+     254
+    ],
+    "feet_shoe_clusters_auto": [
+     [
+      186,
+      611
+     ],
+     [
+      261,
+      612
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 2.57,
+    "blue_jeans": 19.0
+   }
+  },
+  "dance-11-lean": {
+   "file": "dance-11-lean.png",
+   "source": "reuse side-3",
+   "scale": 1.204,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    48,
+    67,
+    430,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     330,
+     160
+    ],
+    "eyes_screen": [
+     [
+      365,
+      155
+     ]
+    ],
+    "mouth": [
+     370,
+     195
+    ],
+    "cap_brim_tip": [
+     400,
+     118
+    ],
+    "shoulders_screen": [
+     [
+      285,
+      245
+     ]
+    ],
+    "hip_centre_grid": [
+     225,
+     375
+    ],
+    "hip_jeans_top_auto": [
+     185,
+     351
+    ],
+    "bat_centre_auto": [
+     291,
+     276
+    ],
+    "feet_shoe_clusters_auto": [
+     [
+      93,
+      612
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 0.73,
+    "blue_jeans": 17.6
+   }
+  },
+  "dance-12-crouch-point": {
+   "file": "dance-12-crouch-point.png",
+   "source": "reuse side-8",
+   "scale": 1.204,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    82,
+    176,
+    398,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     325,
+     285
+    ],
+    "eyes_screen": [
+     [
+      345,
+      280
+     ]
+    ],
+    "mouth": [
+     350,
+     318
+    ],
+    "cap_brim_tip": [
+     390,
+     270
+    ],
+    "shoulders_screen": [
+     [
+      275,
+      335
+     ]
+    ],
+    "hip_centre_grid": [
+     215,
+     435
+    ],
+    "hip_jeans_top_auto": [
+     152,
+     424
+    ],
+    "bat_centre_auto": null,
+    "feet_shoe_clusters_auto": [
+     [
+      183,
+      612
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 0.0,
+    "blue_jeans": 19.1
+   }
+  },
+  "dance-13-jump": {
+   "file": "dance-13-jump.png",
+   "source": "reuse front-8",
+   "scale": 1.155,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    38,
+    92,
+    440,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     245,
+     205
+    ],
+    "eyes_screen": [
+     [
+      222,
+      200
+     ],
+     [
+      262,
+      200
+     ]
+    ],
+    "mouth": [
+     242,
+     245
+    ],
+    "cap_brim_tip": [
+     280,
+     172
+    ],
+    "shoulders_screen": [
+     [
+      185,
+      285
+     ],
+     [
+      315,
+      275
+     ]
+    ],
+    "hip_centre_grid": [
+     245,
+     435
+    ],
+    "hip_jeans_top_auto": [
+     145,
+     418
+    ],
+    "bat_centre_auto": [
+     210,
+     326
+    ],
+    "feet_shoe_clusters_auto": [
+     [
+      69,
+      582
+     ],
+     [
+      365,
+      612
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 2.11,
+    "blue_jeans": 17.0
+   }
+  },
+  "dance-14-finale": {
+   "file": "dance-14-finale.png",
+   "source": "reuse b-7",
+   "scale": 1.109,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    41,
+    74,
+    438,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     215,
+     185
+    ],
+    "eyes_screen": [
+     [
+      192,
+      185
+     ],
+     [
+      232,
+      175
+     ]
+    ],
+    "mouth": [
+     215,
+     228
+    ],
+    "cap_brim_tip": [
+     245,
+     140
+    ],
+    "shoulders_screen": [
+     [
+      145,
+      275
+     ],
+     [
+      300,
+      260
+     ]
+    ],
+    "hip_centre_grid": [
+     225,
+     430
+    ],
+    "hip_jeans_top_auto": [
+     302,
+     407
+    ],
+    "bat_centre_auto": [
+     264,
+     306
+    ],
+    "feet_shoe_clusters_auto": [
+     [
+      147,
+      608
+     ],
+     [
+      383,
+      612
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 2.43,
+    "blue_jeans": 16.2
+   }
+  },
+  "turn-01-front": {
+   "file": "turn-01-front.png",
+   "source": "turnaround/01-front.png",
+   "scale": 1.0,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    118,
+    54,
+    361,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     240,
+     140
+    ],
+    "eyes_screen": [
+     [
+      215,
+      140
+     ],
+     [
+      268,
+      140
+     ]
+    ],
+    "mouth": [
+     240,
+     185
+    ],
+    "cap_brim_tip": [
+     240,
+     115
+    ],
+    "shoulders_screen": [
+     [
+      165,
+      235
+     ],
+     [
+      315,
+      235
+     ]
+    ],
+    "hip_centre_grid": [
+     240,
+     405
+    ],
+    "hip_jeans_top_auto": [
+     241,
+     400
+    ],
+    "bat_centre_auto": [
+     239,
+     284
+    ],
+    "feet_shoe_clusters_auto": [
+     [
+      183,
+      602
+     ],
+     [
+      292,
+      612
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 2.59,
+    "blue_jeans": 17.7
+   }
+  },
+  "turn-02-three-quarter-front-L": {
+   "file": "turn-02-three-quarter-front-L.png",
+   "source": "turnaround/02-three-quarter-front-L.png",
+   "scale": 1.0,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    132,
+    53,
+    347,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     265,
+     140
+    ],
+    "eyes_screen": [
+     [
+      250,
+      138
+     ],
+     [
+      285,
+      140
+     ]
+    ],
+    "mouth": [
+     272,
+     182
+    ],
+    "cap_brim_tip": [
+     305,
+     112
+    ],
+    "shoulders_screen": [
+     [
+      195,
+      235
+     ],
+     [
+      305,
+      240
+     ]
+    ],
+    "hip_centre_grid": [
+     250,
+     405
+    ],
+    "hip_jeans_top_auto": [
+     242,
+     397
+    ],
+    "bat_centre_auto": [
+     266,
+     278
+    ],
+    "feet_shoe_clusters_auto": [
+     [
+      197,
+      553
+     ],
+     [
+      202,
+      611
+     ],
+     [
+      266,
+      551
+     ],
+     [
+      292,
+      600
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 2.02,
+    "blue_jeans": 18.1
+   }
+  },
+  "turn-03-side-L": {
+   "file": "turn-03-side-L.png",
+   "source": "turnaround/03-side-L.png",
+   "scale": 1.0,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    141,
+    53,
+    339,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     205,
+     140
+    ],
+    "eyes_screen": [
+     [
+      185,
+      142
+     ]
+    ],
+    "mouth": [
+     178,
+     182
+    ],
+    "cap_brim_tip": [
+     148,
+     105
+    ],
+    "shoulders_screen": [
+     [
+      245,
+      240
+     ]
+    ],
+    "hip_centre_grid": [
+     240,
+     405
+    ],
+    "hip_jeans_top_auto": [
+     257,
+     397
+    ],
+    "bat_centre_auto": [
+     197,
+     280
+    ],
+    "feet_shoe_clusters_auto": [
+     [
+      221,
+      606
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 0.46,
+    "blue_jeans": 14.2
+   }
+  },
+  "turn-04-three-quarter-back-L": {
+   "file": "turn-04-three-quarter-back-L.png",
+   "source": "turnaround/04-three-quarter-back-L.png",
+   "scale": 1.0,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    132,
+    53,
+    348,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     205,
+     140
+    ],
+    "eyes_screen": null,
+    "mouth": [
+     185,
+     185
+    ],
+    "cap_brim_tip": [
+     145,
+     110
+    ],
+    "shoulders_screen": [
+     [
+      185,
+      240
+     ],
+     [
+      285,
+      250
+     ]
+    ],
+    "hip_centre_grid": [
+     235,
+     410
+    ],
+    "hip_jeans_top_auto": [
+     248,
+     397
+    ],
+    "bat_centre_auto": null,
+    "feet_shoe_clusters_auto": [
+     [
+      178,
+      604
+     ],
+     [
+      185,
+      564
+     ],
+     [
+      272,
+      605
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 0.0,
+    "blue_jeans": 21.2
+   }
+  },
+  "turn-05-back": {
+   "file": "turn-05-back.png",
+   "source": "turnaround/05-back.png",
+   "scale": 1.0,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    115,
+    53,
+    364,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     240,
+     140
+    ],
+    "eyes_screen": null,
+    "mouth": null,
+    "cap_brim_tip": [
+     240,
+     105
+    ],
+    "shoulders_screen": [
+     [
+      170,
+      245
+     ],
+     [
+      310,
+      245
+     ]
+    ],
+    "hip_centre_grid": [
+     240,
+     410
+    ],
+    "hip_jeans_top_auto": [
+     246,
+     395
+    ],
+    "bat_centre_auto": null,
+    "feet_shoe_clusters_auto": [
+     [
+      177,
+      612
+     ],
+     [
+      275,
+      568
+     ],
+     [
+      295,
+      612
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 0.0,
+    "blue_jeans": 21.7
+   }
+  },
+  "turn-06-three-quarter-back-R": {
+   "file": "turn-06-three-quarter-back-R.png",
+   "source": "turnaround/06-three-quarter-back-R.png",
+   "scale": 1.0,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    135,
+    53,
+    344,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     255,
+     140
+    ],
+    "eyes_screen": null,
+    "mouth": [
+     295,
+     180
+    ],
+    "cap_brim_tip": [
+     325,
+     110
+    ],
+    "shoulders_screen": [
+     [
+      195,
+      250
+     ],
+     [
+      300,
+      245
+     ]
+    ],
+    "hip_centre_grid": [
+     240,
+     410
+    ],
+    "hip_jeans_top_auto": [
+     233,
+     392
+    ],
+    "bat_centre_auto": null,
+    "feet_shoe_clusters_auto": [
+     [
+      182,
+      558
+     ],
+     [
+      189,
+      601
+     ],
+     [
+      287,
+      612
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 0.0,
+    "blue_jeans": 20.9
+   }
+  },
+  "turn-07-side-R": {
+   "file": "turn-07-side-R.png",
+   "source": "turnaround/07-side-R.png",
+   "scale": 1.0,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    135,
+    53,
+    343,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     270,
+     140
+    ],
+    "eyes_screen": [
+     [
+      300,
+      138
+     ]
+    ],
+    "mouth": [
+     305,
+     180
+    ],
+    "cap_brim_tip": [
+     330,
+     105
+    ],
+    "shoulders_screen": [
+     [
+      235,
+      240
+     ]
+    ],
+    "hip_centre_grid": [
+     245,
+     405
+    ],
+    "hip_jeans_top_auto": [
+     232,
+     389
+    ],
+    "bat_centre_auto": [
+     283,
+     268
+    ],
+    "feet_shoe_clusters_auto": [
+     [
+      255,
+      612
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 0.43,
+    "blue_jeans": 14.5
+   }
+  },
+  "turn-08-three-quarter-front-R": {
+   "file": "turn-08-three-quarter-front-R.png",
+   "source": "turnaround/08-three-quarter-front-R.png",
+   "scale": 1.0,
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    123,
+    53,
+    355,
+    612
+   ],
+   "feet_baseline_y": 612,
+   "semi_alpha_px": 0,
+   "anchors": {
+    "head_centre": [
+     255,
+     140
+    ],
+    "eyes_screen": [
+     [
+      238,
+      140
+     ],
+     [
+      278,
+      142
+     ]
+    ],
+    "mouth": [
+     258,
+     182
+    ],
+    "cap_brim_tip": [
+     300,
+     112
+    ],
+    "shoulders_screen": [
+     [
+      190,
+      240
+     ],
+     [
+      310,
+      240
+     ]
+    ],
+    "hip_centre_grid": [
+     245,
+     405
+    ],
+    "hip_jeans_top_auto": [
+     236,
+     392
+    ],
+    "bat_centre_auto": [
+     257,
+     277
+    ],
+    "feet_shoe_clusters_auto": [
+     [
+      182,
+      612
+     ],
+     [
+      287,
+      601
+     ]
+    ]
+   },
+   "palette_pct": {
+    "green": 2.28,
+    "blue_jeans": 18.8
+   }
+  }
+ }
+}

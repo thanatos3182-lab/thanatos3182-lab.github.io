@@ -1,0 +1,855 @@
+{
+ "library": "little-fred-proof-v1 batch-b",
+ "canvas": [
+  480,
+  640
+ ],
+ "feet_baseline_y": 612,
+ "anchor_method": "face anchors grid-read on 40px overlay + skin-cluster bbox cross-check; feet/bbox automated from alpha; eye null = occluded/profile",
+ "poses": {
+  "g01-finger-pistols": {
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    125,
+    52,
+    354,
+    611
+   ],
+   "head_center": [
+    242,
+    121
+   ],
+   "eye_left_viewer": [
+    218,
+    143
+   ],
+   "eye_right_viewer": [
+    266,
+    143
+   ],
+   "mouth": [
+    242,
+    181
+   ],
+   "feet_contact": [
+    [
+     187,
+     612
+    ],
+    [
+     302,
+     612
+    ]
+   ],
+   "feet_baseline_y": 612,
+   "scale": 0.8383,
+   "width_capped": false,
+   "sheet": "gesture-a.webp"
+  },
+  "g02-point-camera": {
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    131,
+    50,
+    348,
+    611
+   ],
+   "head_center": [
+    245,
+    119
+   ],
+   "eye_left_viewer": [
+    221,
+    141
+   ],
+   "eye_right_viewer": [
+    269,
+    141
+   ],
+   "mouth": [
+    245,
+    179
+   ],
+   "feet_contact": [
+    [
+     173,
+     612
+    ],
+    [
+     296,
+     612
+    ]
+   ],
+   "feet_baseline_y": 612,
+   "scale": 0.8383,
+   "width_capped": false,
+   "sheet": "gesture-a.webp"
+  },
+  "g03-point-left": {
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    38,
+    56,
+    441,
+    611
+   ],
+   "head_center": [
+    292,
+    119
+   ],
+   "eye_left_viewer": [
+    268,
+    141
+   ],
+   "eye_right_viewer": [
+    292,
+    141
+   ],
+   "mouth": [
+    272,
+    179
+   ],
+   "feet_contact": [
+    [
+     255,
+     612
+    ],
+    [
+     375,
+     612
+    ]
+   ],
+   "feet_baseline_y": 612,
+   "scale": 0.8383,
+   "width_capped": false,
+   "sheet": "gesture-a.webp"
+  },
+  "g04-point-right": {
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    37,
+    59,
+    441,
+    611
+   ],
+   "head_center": [
+    198,
+    113
+   ],
+   "eye_left_viewer": [
+    192,
+    135
+   ],
+   "eye_right_viewer": [
+    218,
+    135
+   ],
+   "mouth": [
+    222,
+    173
+   ],
+   "feet_contact": [
+    [
+     106,
+     612
+    ],
+    [
+     228,
+     612
+    ]
+   ],
+   "feet_baseline_y": 612,
+   "scale": 0.8383,
+   "width_capped": false,
+   "sheet": "gesture-a.webp"
+  },
+  "g05-wave": {
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    83,
+    46,
+    397,
+    611
+   ],
+   "head_center": [
+    283,
+    119
+   ],
+   "eye_left_viewer": [
+    259,
+    141
+   ],
+   "eye_right_viewer": [
+    307,
+    141
+   ],
+   "mouth": [
+    283,
+    179
+   ],
+   "feet_contact": [
+    [
+     211,
+     612
+    ],
+    [
+     333,
+     612
+    ]
+   ],
+   "feet_baseline_y": 612,
+   "scale": 0.8383,
+   "width_capped": false,
+   "sheet": "gesture-a.webp"
+  },
+  "g06-thumbs-up": {
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    79,
+    56,
+    399,
+    611
+   ],
+   "head_center": [
+    283,
+    117
+   ],
+   "eye_left_viewer": [
+    259,
+    139
+   ],
+   "eye_right_viewer": [
+    307,
+    139
+   ],
+   "mouth": [
+    283,
+    177
+   ],
+   "feet_contact": [
+    [
+     217,
+     612
+    ],
+    [
+     337,
+     612
+    ]
+   ],
+   "feet_baseline_y": 612,
+   "scale": 0.8383,
+   "width_capped": false,
+   "sheet": "gesture-a.webp"
+  },
+  "g07-arms-crossed": {
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    142,
+    56,
+    337,
+    611
+   ],
+   "head_center": [
+    245,
+    113
+   ],
+   "eye_left_viewer": [
+    221,
+    135
+   ],
+   "eye_right_viewer": [
+    269,
+    135
+   ],
+   "mouth": [
+    245,
+    173
+   ],
+   "feet_contact": [
+    [
+     173,
+     612
+    ],
+    [
+     299,
+     612
+    ]
+   ],
+   "feet_baseline_y": 612,
+   "scale": 0.8092,
+   "width_capped": false,
+   "sheet": "gesture-b.webp"
+  },
+  "g08-hands-pockets": {
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    131,
+    56,
+    348,
+    611
+   ],
+   "head_center": [
+    249,
+    115
+   ],
+   "eye_left_viewer": [
+    225,
+    137
+   ],
+   "eye_right_viewer": [
+    273,
+    137
+   ],
+   "mouth": [
+    249,
+    175
+   ],
+   "feet_contact": [
+    [
+     176,
+     612
+    ],
+    [
+     304,
+     612
+    ]
+   ],
+   "feet_baseline_y": 612,
+   "scale": 0.8092,
+   "width_capped": false,
+   "sheet": "gesture-b.webp"
+  },
+  "g09-open-palms": {
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    5,
+    120,
+    474,
+    611
+   ],
+   "head_center": [
+    248,
+    163
+   ],
+   "eye_left_viewer": [
+    228,
+    183
+   ],
+   "eye_right_viewer": [
+    268,
+    183
+   ],
+   "mouth": [
+    248,
+    215
+   ],
+   "feet_contact": [
+    [
+     175,
+     612
+    ],
+    [
+     296,
+     612
+    ]
+   ],
+   "feet_baseline_y": 612,
+   "scale": 0.7173,
+   "width_capped": true,
+   "sheet": "gesture-b.webp"
+  },
+  "g10-hold-tea": {
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    127,
+    53,
+    352,
+    611
+   ],
+   "head_center": [
+    251,
+    113
+   ],
+   "eye_left_viewer": [
+    227,
+    135
+   ],
+   "eye_right_viewer": [
+    275,
+    135
+   ],
+   "mouth": [
+    251,
+    173
+   ],
+   "feet_contact": [
+    [
+     182,
+     612
+    ],
+    [
+     305,
+     612
+    ]
+   ],
+   "feet_baseline_y": 612,
+   "scale": 0.8092,
+   "width_capped": false,
+   "sheet": "gesture-b.webp"
+  },
+  "g11-hold-phone": {
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    119,
+    51,
+    360,
+    611
+   ],
+   "head_center": [
+    238,
+    123
+   ],
+   "eye_left_viewer": [
+    214,
+    147
+   ],
+   "eye_right_viewer": [
+    256,
+    147
+   ],
+   "mouth": [
+    238,
+    185
+   ],
+   "feet_contact": [
+    [
+     174,
+     612
+    ],
+    [
+     297,
+     612
+    ]
+   ],
+   "feet_baseline_y": 612,
+   "scale": 0.8092,
+   "width_capped": false,
+   "sheet": "gesture-b.webp"
+  },
+  "g12-facepalm": {
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    113,
+    52,
+    365,
+    611
+   ],
+   "head_center": [
+    238,
+    121
+   ],
+   "eye_left_viewer": null,
+   "eye_right_viewer": null,
+   "mouth": [
+    244,
+    197
+   ],
+   "feet_contact": [
+    [
+     172,
+     612
+    ],
+    [
+     301,
+     612
+    ]
+   ],
+   "feet_baseline_y": 612,
+   "scale": 0.8092,
+   "width_capped": false,
+   "sheet": "gesture-b.webp"
+  },
+  "s01-sit-chair": {
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    133,
+    132,
+    347,
+    611
+   ],
+   "head_center": [
+    248,
+    197
+   ],
+   "eye_left_viewer": [
+    224,
+    219
+   ],
+   "eye_right_viewer": [
+    272,
+    219
+   ],
+   "mouth": [
+    248,
+    257
+   ],
+   "feet_contact": [
+    [
+     182,
+     612
+    ],
+    [
+     298,
+     612
+    ]
+   ],
+   "feet_baseline_y": 612,
+   "scale": 0.812,
+   "width_capped": false,
+   "sheet": "sit-action.webp"
+  },
+  "s02-sit-desk": {
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    45,
+    131,
+    433,
+    611
+   ],
+   "head_center": [
+    244,
+    203
+   ],
+   "eye_left_viewer": [
+    220,
+    225
+   ],
+   "eye_right_viewer": [
+    268,
+    225
+   ],
+   "mouth": [
+    244,
+    263
+   ],
+   "feet_contact": [
+    [
+     71,
+     612
+    ],
+    [
+     183,
+     612
+    ],
+    [
+     288,
+     612
+    ],
+    [
+     404,
+     612
+    ]
+   ],
+   "feet_baseline_y": 612,
+   "scale": 0.812,
+   "width_capped": false,
+   "sheet": "sit-action.webp",
+   "feet_note": "feet_contact includes desk legs (outer clusters); shoes are inner clusters"
+  },
+  "s03-stand-from-sit": {
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    109,
+    134,
+    370,
+    611
+   ],
+   "head_center": [
+    300,
+    215
+   ],
+   "eye_left_viewer": [
+    292,
+    239
+   ],
+   "eye_right_viewer": [
+    326,
+    239
+   ],
+   "mouth": [
+    312,
+    273
+   ],
+   "feet_contact": [
+    [
+     176,
+     612
+    ],
+    [
+     331,
+     612
+    ]
+   ],
+   "feet_baseline_y": 612,
+   "scale": 0.812,
+   "width_capped": false,
+   "sheet": "sit-action.webp"
+  },
+  "s04-crouch": {
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    121,
+    177,
+    358,
+    611
+   ],
+   "head_center": [
+    244,
+    249
+   ],
+   "eye_left_viewer": [
+    220,
+    271
+   ],
+   "eye_right_viewer": [
+    268,
+    271
+   ],
+   "mouth": [
+    244,
+    309
+   ],
+   "feet_contact": [
+    [
+     163,
+     612
+    ],
+    [
+     317,
+     612
+    ]
+   ],
+   "feet_baseline_y": 612,
+   "scale": 0.812,
+   "width_capped": false,
+   "sheet": "sit-action.webp"
+  },
+  "s05-kneel": {
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    87,
+    161,
+    392,
+    611
+   ],
+   "head_center": [
+    252,
+    221
+   ],
+   "eye_left_viewer": [
+    240,
+    243
+   ],
+   "eye_right_viewer": [
+    272,
+    243
+   ],
+   "mouth": [
+    262,
+    281
+   ],
+   "feet_contact": [
+    [
+     108,
+     612
+    ],
+    [
+     182,
+     612
+    ],
+    [
+     347,
+     612
+    ]
+   ],
+   "feet_baseline_y": 612,
+   "scale": 0.812,
+   "width_capped": false,
+   "sheet": "sit-action.webp",
+   "feet_note": "middle cluster is kneeling knee/shin contact"
+  },
+  "s06-faceplant": {
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    5,
+    472,
+    474,
+    611
+   ],
+   "head_center": [
+    158,
+    541
+   ],
+   "eye_left_viewer": [
+    158,
+    553
+   ],
+   "eye_right_viewer": [
+    182,
+    541
+   ],
+   "mouth": [
+    196,
+    577
+   ],
+   "feet_contact": [
+    [
+     34,
+     612
+    ],
+    [
+     189,
+     612
+    ],
+    [
+     371,
+     612
+    ]
+   ],
+   "feet_baseline_y": 612,
+   "scale": 0.6733,
+   "width_capped": true,
+   "sheet": "sit-action.webp",
+   "feet_note": "bottom contacts are hand/head/shoe; no standing feet"
+  },
+  "s07-run-a": {
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    39,
+    154,
+    440,
+    611
+   ],
+   "head_center": [
+    348,
+    215
+   ],
+   "eye_left_viewer": null,
+   "eye_right_viewer": [
+    372,
+    241
+   ],
+   "mouth": [
+    378,
+    283
+   ],
+   "feet_contact": [
+    [
+     347,
+     612
+    ]
+   ],
+   "feet_baseline_y": 612,
+   "scale": 0.812,
+   "width_capped": false,
+   "sheet": "sit-action.webp",
+   "feet_note": "only front foot in bottom band; rear foot raised"
+  },
+  "s08-run-b": {
+   "canvas": [
+    480,
+    640
+   ],
+   "bbox": [
+    29,
+    158,
+    449,
+    611
+   ],
+   "head_center": [
+    354,
+    223
+   ],
+   "eye_left_viewer": null,
+   "eye_right_viewer": [
+    378,
+    249
+   ],
+   "mouth": [
+    384,
+    291
+   ],
+   "feet_contact": [
+    [
+     44,
+     612
+    ],
+    [
+     250,
+     612
+    ]
+   ],
+   "feet_baseline_y": 612,
+   "scale": 0.812,
+   "width_capped": false,
+   "sheet": "sit-action.webp"
+  }
+ }
+}
