@@ -19,6 +19,7 @@
     ["The Raisin Royals — Frozen Wrinkles Live (Penguin Edition)", "music/raisin-royals/06-frozen-wrinkles-live.mp3", "Music — The Raisin Royals"],
     ["The Raisin Royals — Moist Is a Banned Word", "music/raisin-royals/07-moist-is-a-banned-word.mp3", "Music — The Raisin Royals"],
     ["The Raisin Royals — Raisin' Hell (Featuring the Grapes of Wrath)", "music/raisin-royals/08-raisin-hell-featuring-the-grapes-of-wrath.mp3", "Music — The Raisin Royals"],
+    ["The Raisin Royals — I'm Becoming Artisanal", "music/raisin-royals/09-im-becoming-artisanal.mp3", "Music — The Raisin Royals"],
     ["The Peeling Dead — Rot From The Inside (Take 2)", "radio/peeling-dead-rot-from-the-inside-take2.mp3", "Music — The Peeling Dead"],
     ["Shattered Cycle — Tectonic Heartbeat", "radio/shattered-cycle-tectonic-heartbeat.mp3", "Music — Shattered Cycle"],
     ["Shattered Cycle — Hold Me As We Burn", "radio/shattered-cycle-hold-me-as-we-burn.mp3", "Music — Shattered Cycle"],
