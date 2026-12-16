@@ -1,6 +1,8 @@
-# Little Fred Proof Library v1.0.0-proof
-Version pin: little-fred-v1.0.0-proof (scenes must pin this exact version)
+# Little Fred Library v1.0.0 — LOCKED
+Version pin: little-fred-v1.0.0 (scenes must pin this exact version)
+Locked by Fred 2026-12-16.
 Poses: 64 (turnaround 8, walk 10, talk 12, gesture 12, sit/action 8, dance 14)
 Canvas 480x640, feet y=612 (talk waist-up closeup scale), binary alpha.
-Canonical: blue jeans, black shoes no red, black cap S blue outline, black hoodie one neon green bat, long wavy hair, goatee.
-Known quirks: drawstrings mostly black not green (turnaround reference lacks green); head ~27% height matching turnaround vs bible 1/6; walk-down-R 9/13 flagged; finger-pistols/g07/g09/s02/s06/air-guitar/toe-stand 10 or below; bow deferred (facepalm chosen).
+Canonical: blue jeans, black shoes no red, black cap S blue outline, black hoodie one neon green bat, BLACK drawstrings.
+Head+cap proportion: ~27% of figure height, as-built consistent across turnaround + library. Do not use retired 1/6 target.
+Known quirks kept honest: walk-down-R flagged; finger-pistols reads partly double-thumbs-up; some poses below old ship line for non-lock reasons (see manifest qa13, scored pre-lock); bow deferred (facepalm chosen). Never mix legacy generations in a scene.

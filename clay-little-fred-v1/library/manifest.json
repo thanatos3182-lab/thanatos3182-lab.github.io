@@ -1,7 +1,7 @@
 {
  "library": "little-fred",
- "version": "1.0.0-proof",
- "version_pin": "little-fred-v1.0.0-proof",
+ "version": "1.0.0",
+ "version_pin": "little-fred-v1.0.0",
  "canvas": [
   480,
   640
@@ -9,7 +9,7 @@
  "feet_baseline_y": 612,
  "figure_height_px": 560,
  "alpha": "binary",
- "canonical_outfit": "blue jeans, black shoes, black S cap blue outline, black hoodie one neon green bat",
+ "canonical_outfit": "blue jeans, black shoes no red, black S cap blue outline, black hoodie one neon green bat, black drawstrings",
  "poses": {
   "walk-contact-L": {
    "batch": "batch-a",
@@ -4457,5 +4457,15 @@
     }
    }
   }
- }
+ },
+ "status": "LOCKED",
+ "locked_date": "2026-12-16",
+ "locked_by": "Fred",
+ "canonical_drawstrings": "black",
+ "head_proportion": {
+  "head_plus_cap_pct_of_figure_height": 27,
+  "tolerance_percentage_points": 3,
+  "note": "As-built consistent proportion from approved turnaround and all 64 poses; retired 1/6 target must not be used."
+ },
+ "qa_note": "Per-pose qa13 scores were recorded pre-lock against green-drawstring and 1/6-head targets; those two criteria are superseded by Fred's 2026-12-16 lock decisions above. Other flagged quirks remain as noted."
 }
