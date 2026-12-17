@@ -80,7 +80,11 @@
     ["Shattered Cycle — Unbound / Becoming", "radio/unbound-becoming.mp3", "Music — Shattered Cycle"],
     ["Shattered Cycle — War Inside the Bone", "radio/war-inside-the-bone.mp3", "Music — Shattered Cycle"],
     ["Shattered Cycle — Weight of Three", "radio/weight-of-three.mp3", "Music — Shattered Cycle"],
-    ["Shattered Cycle — Where the Light Begins", "radio/where-the-light-begins.mp3", "Music — Shattered Cycle"]
+    ["Shattered Cycle — Where the Light Begins", "radio/where-the-light-begins.mp3", "Music — Shattered Cycle"],
+    ["Shattered Cycle — I Can't Unmake the Winter", "radio/i-cant-unmake-the-winter.mp3", "Music — Shattered Cycle"],
+    ["Shattered Cycle — Learning to Live Below", "radio/learning-to-live-below.mp3", "Music — Shattered Cycle"],
+    ["Shattered Cycle — The Floor Don't Judge", "radio/the-floor-dont-judge.mp3", "Music — Shattered Cycle"],
+    ["Shattered Cycle — Where I Fell (Alternate Take)", "radio/where-i-fell.mp3", "Music — Shattered Cycle"]
   ];
 
   var EPISODES = [
