@@ -59,6 +59,7 @@
   <button data-tab="edugames">Educational Games</button>
   <button data-tab="stories">Interactive Stories</button>
   <button data-tab="investigations">Interactive Investigations</button>
+  <button data-tab="teu-investigations">TEU Investigations</button>
   <button data-tab="coloring">Coloring</button>
   <button data-tab="recovery">Recovery Tech</button>
   <button data-tab="dev">Development</button>
@@ -80,6 +81,7 @@
       <div class="card tap" data-tab="edugames" tabindex="0"><h3>🕹️ Educational Games</h3><p>Learn by playing — Thought Detective, Emotion Lab, Identity Patch, System Restore, The Connection Crew, The Trigger Map, The Slip &amp; Return, The Body Battery, The Next Chapter, Recovery Quest, Recovery Life, Recovery Run, Clay Kombat, The Hollow Temple, Trigger Runner, Neural Network: Root Access, The Craving Firewall, SOC SIM, Linux Quest, Node-7 Breach, Specter Lab, BLACKSITE: The Last Signal, GHOSTWIRE: Freelance, Maximus Adventures, and more coming.</p></div>
       <div class="card tap" data-tab="stories" tabindex="0"><h3>📖 Interactive Stories</h3><p>Stories you steer — Clockwork Manor, The Last Crossing, Aphelion, Sable Ridge, Relay 9, Blackout Heist, Floor 58, The Deep Station. Every choice changes where it goes.</p></div>
       <div class="card tap" data-tab="investigations" tabindex="0"><h3>🔎 Interactive Investigations</h3><p>Stories you don't just read. Mysteries you don't just watch. Investigations you have to solve. Night Shift, Dead Air, The Lighthouse and Deep End — beginner CTFs with decoder toolkits.</p></div>
+      <div class="card tap" data-tab="teu-investigations" tabindex="0"><h3>🩸 TEU Investigations — NEW</h3><p>The Blood Code series lives here. By day you're a forensic investigator. By night, you hunt the killers your own department couldn't convict. Book 1: The Blood Code. Book 2: The Hollow Verdict. Tap to open the case files.</p></div>
       <div class="card tap" data-tab="coloring" tabindex="0"><h3>🎨 Coloring Studio</h3><p>Lineless, intricate adult coloring pages — paint them right here, print them blank or colored. Your work is saved on your device.</p></div>
       <div class="card tap" data-tab="productions" tabindex="0"><h3>🎬 Productions</h3><p>Cartoon episodes — NEW claymation: Gizmo's TEU Talk Curiosity Is a Spoon, The Toaster Explains — Affect Labeling: Name It to Tame It, Dottie's TEU Talk Brave In Your Own Shape, Dottie &amp; Chuck — The Doorway, Chuck's Wrong Way — The Shortcut, Chuck's Clay Kombat kung-fu interview, Clay Fred's TEU Talk, We're Clay Now, The Toaster Explains (Clay), and Chuck's Wrong Way (Clay), plus Behind the Scenes: The Maximus Interview, The Brain Arcade (3 episodes), Chuck's Wrong Way, and The Toaster Explains. Tap to open Productions.</p></div>
       <div class="card tap" data-tab="recovery" tabindex="0"><h3>🌱 Recovery Tech</h3><p>Chrysalis &amp; tools — one day at a time.</p></div>
@@ -776,6 +778,29 @@
       </div>
     </div>
   </section>
+  <section class="tab" id="tab-teu-investigations"><h2>🩸 TEU Investigations</h2>
+    <p>Case files from the dark side of the Universe. Killers the law already failed, evidence that has to be read right, and rooms that have to speak.</p>
+    <p>Prove it. Track them. Don't answer the taunts.</p>
+    <h3>The Blood Code series</h3>
+    <p>By day you're a forensic investigator. By night, you hunt the killers your own department couldn't convict — the ones who escaped justice and kept killing. Lately, they've started leaving you messages. They know you know. They're enjoying it.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>🩸 The Blood Code — Book 1</h3>
+        <p>Three cases. One night. Don't get caught being right. Open each dossier, tag only the evidence that truly proves guilt, then stage the room so their crimes are the last thing they see.</p>
+        <p>Watch your meters: tagging junk raises Heat — at 70, you're burned. And whatever they send you, don't answer the taunts. A fourth case sits sealed on the board…</p>
+        <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">Series Book 1</span><span class="pill">Horror / mature themes</span><span class="pill">One sitting — no save yet</span>
+        <p><a href="teu-investigations/blood-code/">▶ Begin the night shift →</a></p>
+      </div>
+      <div class="card">
+        <h3>🩸 Blood Code: The Hollow Verdict — Book 2</h3>
+        <p>Four killers the law already failed. One man auditing your Code from the dark. This time the scenes lie, the killers talk back, and every wrong read costs you.</p>
+        <p>Read all three details in each scene — one true interpretation each, and a wrong read locks it forever. Cruel answers work. They also hollow you out. Suspicion at 100 ends the run. There are no second reads.</p>
+        <span class="pill">Plays in the browser</span><span class="pill">No install</span><span class="pill">Series Book 2</span><span class="pill">Horror / mature themes</span><span class="pill">One sitting — no save yet</span>
+        <p><a href="teu-investigations/blood-code-hollow-verdict/">▶ Open File 01 →</a></p>
+      </div>
+    </div>
+    <p class="note">Start with Book 1 — The Hollow Verdict assumes the department is already asking questions about you. More case files in this series are coming; this tab is their home. A work of fiction: every killer, victim, and room in these games is invented.</p>
+  </section>
   <section class="tab" id="tab-coloring"><h2>Coloring Studio</h2>
     <p>Lineless, intricate adult coloring pages. Paint them right here in the browser — your work is saved on your device, so you can close the page and pick up where you left off. Print any page blank, or print your coloured version.</p>
     <p><a href="coloring/">▶ Open the Studio — see all 51 pictures →</a></p>
@@ -1181,6 +1206,11 @@
   document.querySelectorAll('#tabs button').forEach(function(btn){
     btn.addEventListener('click', function(){ showTab(btn.dataset.tab); });
   });
+  // Deep link: #tab-name opens that tab (used by game back-buttons)
+  (function(){
+    var h = (location.hash || '').replace('#','');
+    if(h && document.getElementById('tab-' + h)) showTab(h);
+  })();
   // Home cards: tap a card to open its tab
   document.querySelectorAll('.card.tap[data-tab]').forEach(function(card){
     card.addEventListener('click', function(){ showTab(card.dataset.tab); });
