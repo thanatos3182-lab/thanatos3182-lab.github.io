@@ -1,7 +1,7 @@
 // THANATOS RADIO — Concentrated Conversations · The official TEU broadcast
 // Persistent player for the hub: daily programming announcements, spoken
 // Concentrated Conversations episodes (per-character pitch/rate from voices.js),
-// and Shattered Cycle music. Illustrative player concept, not a live broadcast.
+// and Shattered Cycle music. Real rendered audio, 140 programs in rotation.
 // Keeps playing while visitors switch hub tabs (same page). It pauses if a
 // visitor opens a separate reader page, because that leaves this page.
 // No autoplay — nothing plays until the visitor presses play.
@@ -122,32 +122,10 @@
     ["Story Reading — The Dark Demeterd Hammer", "read-the-dark-demeterd-hammer.html"]
   ];
 
-  function announcementText() {
-    var today = new Date().toLocaleDateString(undefined, {
-      weekday: "long", year: "numeric", month: "long", day: "numeric"
-    });
-    return [
-      "You're listening to Thanatos Radio. Concentrated Conversations, the official broadcast of the Thanatos Entertainment Universe.",
-      "Daily programming for " + today + ": announcements, interviews, new releases, production updates, and special episodes.",
-      "New releases on the hub now: Concentrated Conversations Episode 68, Right This Way, Everybody, Again, with the whole studio and new Season Two friends.",
-      "Also new: Terrence the Toilet, all three parts, and The Cathedral of Static, the complete book.",
-      "Story readings are available if you want them: tick the story readings box in the player and Terrence, the Cathedral, the horror books and the short stories join the lineup.",
-      "In music: Shattered Cycle, the twelve track debut album, plus extras, is in the playlist below.",
-      "Use the program selector to pick an episode or a track. The player keeps playing while you browse the hub tabs. Background listening, no losing the conversation.",
-      "Build. Learn. Create. Recover."
-    ].join(" ");
-  }
 
   // Radio station + podcast: Radio mode interleaves episodes, station IDs
   // and music like a broadcast day. Podcast mode is episodes back to back.
   // Story readings are OPTIONAL: off by default, listener opts in.
-  var BUMPERS = [
-    "You're listening to Thanatos Radio. Concentrated Conversations, the official broadcast of the Thanatos Entertainment Universe.",
-    "Thanatos Radio. Build. Learn. Create. Recover.",
-    "This is Thanatos Radio, where the sock is load-bearing and nobody goes alone.",
-    "Thanatos Radio. Sessions are five minutes. No crying after flush.",
-    "You're on Thanatos Radio. Keep to the path, and keep it weird."
-  ];
   var mode = "radio";       // "radio" | "podcast"
   var includeStories = false;
   var SHOWS = [
@@ -329,7 +307,7 @@
         '<label class="tr-sub"><input type="checkbox" id="tr-stories"> 📖 Story readings (optional)</label>' +
       "</div>" +
       '<div class="tr-row"><select id="tr-select" aria-label="Choose a program"></select></div>' +
-      '<div class="tr-note">Illustrative player concept, not a live broadcast. Background listening: ' +
+      '<div class="tr-note">Thanatos Radio — 140 programs, real rendered audio. Background listening: ' +
       "keeps playing while you switch hub tabs. Opening a separate reader page pauses it. " +
       'Voices: <a href="voice-catalog.html" style="color:#2bff6a">TEU Voice Catalog</a>.</div>' +
     "</div>";

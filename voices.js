@@ -352,7 +352,7 @@ window.TEU_VOICES = [
     "pitch": 1.0,
     "rate": 1.0,
     "line": "[hum] [can drops]",
-    "status": "proposed",
+    "status": "sound-only",
     "aliases": [
       "VANCE"
     ]
