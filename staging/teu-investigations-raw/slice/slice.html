@@ -1,0 +1,1685 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SLICE: Case File 04</title>
+<style>
+  /* === RESET & BASE VARIABLES === */
+  :root {
+    --bg-obsidian: #07080a;
+    --bg-panel: rgba(14, 16, 20, 0.92);
+    --bg-card: #12151b;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --crimson: #b91c1c;
+    --crimson-glow: #ef4444;
+    --uv-violet: #7c3aed;
+    --uv-glow: #c084fc;
+    --amber: #d97706;
+    --teal-noir: #0f2e34;
+    --text-main: #e5e7eb;
+    --text-muted: #9ca3af;
+    --font-serif: "Georgia", "Times New Roman", serif;
+    --font-mono: "Courier New", Courier, monospace;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg-obsidian);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* === FILM GRAIN OVERLAY === */
+  .film-grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 90;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  }
+
+  .vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 85;
+    background: radial-gradient(circle at center, transparent 40%, rgba(0,0,0,0.82) 100%);
+  }
+
+  /* === LAYOUT WRAPPER === */
+  #app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* === TOP HUD === */
+  #hud {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: linear-gradient(to bottom, rgba(7,8,10,0.95), rgba(7,8,10,0.4), transparent);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    gap: 10px;
+    flex-wrap: wrap;
+    transition: opacity 0.4s ease;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .hud-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hud-badge strong { color: var(--text-main); font-weight: 700; }
+
+  .meter-wrap {
+    width: 86px;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 99px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .meter-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    transition: width 0.5s ease, background-color 0.5s ease;
+  }
+
+  .hud-btn {
+    background: rgba(20, 24, 30, 0.85);
+    border: 1px solid var(--border-strong);
+    color: var(--text-main);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hud-btn:hover { background: rgba(40, 46, 56, 0.95); border-color: rgba(255,255,255,0.35); }
+  .hud-btn.active { border-color: var(--crimson-glow); color: #fff; box-shadow: 0 0 12px rgba(239,68,68,0.35); }
+
+  /* === SCENES CONTAINER === */
+  .scene {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    overflow-y: auto;
+    padding: 64px 16px 84px;
+  }
+
+  .scene.active {
+    display: flex;
+    opacity: 1;
+  }
+
+  /* === TITLE SCENE === */
+  #scene-title {
+    padding: 24px;
+    overflow: hidden;
+  }
+
+  #title-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+
+  .dossier-hero {
+    position: relative;
+    z-index: 10;
+    max-width: 560px;
+    width: 100%;
+    background: rgba(10, 12, 16, 0.82);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(185, 28, 28, 0.35);
+    border-radius: 12px;
+    padding: 36px 28px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.85), inset 0 0 40px rgba(185,28,28,0.06);
+    text-align: center;
+  }
+
+  .stamp-red {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--crimson-glow);
+    border: 1.5px solid var(--crimson-glow);
+    padding: 3px 10px;
+    border-radius: 3px;
+    transform: rotate(-2deg);
+    margin-bottom: 18px;
+    text-transform: uppercase;
+    animation: pulseNeon 3.2s infinite ease-in-out;
+  }
+
+  @keyframes pulseNeon {
+    0%, 100% { box-shadow: 0 0 8px rgba(239,68,68,0.25); opacity: 0.88; }
+    50% { box-shadow: 0 0 22px rgba(239,68,68,0.65); opacity: 1; }
+  }
+
+  .hero-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2.4rem, 7vw, 3.8rem);
+    letter-spacing: 0.08em;
+    color: #fff;
+    text-shadow: 0 2px 24px rgba(185,28,28,0.55);
+    margin-bottom: 6px;
+  }
+
+  .hero-sub {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.25em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 22px;
+  }
+
+  .hero-desc {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #d1d5db;
+    margin-bottom: 28px;
+    font-family: var(--font-serif);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #991b1b, #dc2626);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 14px 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 8px 28px rgba(185,28,28,0.45);
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 36px rgba(239,68,68,0.65);
+    background: linear-gradient(135deg, #b91c1c, #ef4444);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  /* === SCENE 1: GREENHOUSE === */
+  #scene-greenhouse {
+    padding: 0;
+    overflow: hidden;
+    justify-content: flex-start;
+  }
+
+  #greenhouse-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: none;
+    touch-action: none;
+  }
+
+  .scene-overlay-bar {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(10, 12, 16, 0.9);
+    border: 1px solid var(--border-strong);
+    padding: 10px 14px;
+    border-radius: 12px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    max-width: 94vw;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .mode-btn {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: #141820;
+    color: var(--text-muted);
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+
+  .mode-btn.active-flash {
+    border-color: #fde68a;
+    color: #fef3c7;
+    box-shadow: 0 0 14px rgba(251,191,36,0.35);
+    background: rgba(217,119,6,0.18);
+  }
+
+  .mode-btn.active-uv {
+    border-color: var(--uv-glow);
+    color: #f3e8ff;
+    box-shadow: 0 0 16px rgba(192,132,252,0.45);
+    background: rgba(124,58,237,0.22);
+  }
+
+  .scene-narrative-toast {
+    position: fixed;
+    top: 64px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 40;
+    max-width: 680px;
+    width: 92vw;
+    background: rgba(10, 12, 16, 0.88);
+    border-left: 3px solid var(--crimson-glow);
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-family: var(--font-serif);
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #e5e7eb;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.7);
+    pointer-events: none;
+  }
+
+  /* === GENERIC PANEL (LAB, MARINA, ENDING) === */
+  .panel {
+    width: 100%;
+    max-width: 920px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.8);
+    position: relative;
+    z-index: 10;
+  }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .panel-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--crimson-glow);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .panel-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    color: #fff;
+  }
+
+  /* === SCENE 2: LAB === */
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 760px) {
+    .lab-grid { grid-template-columns: 1fr; }
+  }
+
+  .lab-card {
+    background: #0c0f14;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .lab-card h3 {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #d1d5db;
+    margin-bottom: 12px;
+  }
+
+  #spatter-canvas {
+    width: 100%;
+    height: 210px;
+    background: #080a0d;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    display: block;
+    margin-bottom: 12px;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  input[type="range"] {
+    flex: 1;
+    accent-color: var(--crimson-glow);
+    cursor: pointer;
+  }
+
+  .clue-board {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .clue-node {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #131720;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .clue-node:hover { border-color: rgba(255,255,255,0.3); }
+  .clue-node.linked {
+    border-color: var(--crimson-glow);
+    background: rgba(185,28,28,0.12);
+    box-shadow: 0 0 14px rgba(185,28,28,0.2);
+  }
+
+  .clue-node-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 6px;
+    background: #0a0c10;
+    border: 1px solid rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .clue-node-title {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .clue-node-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .status-pill {
+    display: inline-block;
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.06);
+    color: var(--text-muted);
+  }
+
+  .status-pill.ok {
+    background: rgba(16,185,129,0.18);
+    color: #6ee7b7;
+    border: 1px solid rgba(16,185,129,0.4);
+  }
+
+  /* === SCENE 3: MARINA === */
+  .marina-backdrop {
+    width: 100%;
+    height: 180px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.12);
+    overflow: hidden;
+    margin-bottom: 18px;
+    position: relative;
+    background: #060a10;
+  }
+
+  #marina-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .speaker-tag {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    background: rgba(7,8,10,0.88);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: #fde68a;
+    text-transform: uppercase;
+  }
+
+  .dialogue-box {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    line-height: 1.6;
+    color: #f3f4f6;
+    margin-bottom: 20px;
+    min-height: 60px;
+  }
+
+  .choices-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .choice-btn {
+    text-align: left;
+    background: #12161d;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 13px 16px;
+    color: #e5e7eb;
+    font-size: 13.5px;
+    line-height: 1.45;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .choice-btn:hover {
+    background: #1b212c;
+    border-color: var(--crimson-glow);
+    transform: translateX(4px);
+  }
+
+  .choice-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    white-space: nowrap;
+    padding: 2px 6px;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 4px;
+  }
+
+  /* === EVIDENCE DRAWER === */
+  #evidence-drawer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    background: rgba(11, 13, 17, 0.97);
+    border-top: 1px solid var(--border-strong);
+    box-shadow: 0 -16px 48px rgba(0,0,0,0.85);
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    max-height: 55vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #evidence-drawer.open { transform: translateY(0); }
+
+  .drawer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .drawer-head h4 {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  .drawer-body {
+    padding: 16px 18px;
+    overflow-x: auto;
+    display: flex;
+    gap: 14px;
+  }
+
+  .polaroid {
+    flex: 0 0 180px;
+    background: #eae6dc;
+    color: #111;
+    padding: 8px 8px 18px;
+    border-radius: 3px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    position: relative;
+  }
+
+  .polaroid:hover { transform: translateY(-4px) rotate(-1deg); }
+
+  .polaroid-img {
+    width: 100%;
+    height: 110px;
+    background: #14171d;
+    border-radius: 2px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .polaroid-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #1f2937;
+    text-transform: uppercase;
+  }
+
+  .polaroid-time {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: #6b7280;
+    margin-top: 2px;
+  }
+
+  /* === INSPECTION MODAL === */
+  #modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0,0,0,0.82);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+
+  #modal-backdrop.open { display: flex; }
+
+  .modal-card {
+    max-width: 460px;
+    width: 100%;
+    background: #11141a;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.9);
+  }
+
+  .modal-preview {
+    width: 100%;
+    height: 160px;
+    background: #080a0d;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+
+  /* === ENDING STATS === */
+  .ending-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  .stat-box {
+    background: #0c0f14;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .stat-lbl {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .toast-msg {
+    position: fixed;
+    top: 64px;
+    right: 16px;
+    z-index: 95;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid var(--crimson-glow);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.25s ease;
+    pointer-events: none;
+  }
+
+  .toast-msg.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="film-grain"></div>
+<div class="vignette"></div>
+
+<div id="app">
+  <!-- TOP HUD -->
+  <header id="hud" style="opacity:0; pointer-events:none;">
+    <div class="hud-group">
+      <div class="hud-badge">FILE <strong>04</strong></div>
+      <div class="hud-badge">
+        SUSPICION
+        <div class="meter-wrap"><div id="suspicion-bar" class="meter-fill" style="width:12%; background:#ef4444;"></div></div>
+        <strong id="suspicion-val">12%</strong>
+      </div>
+      <div class="hud-badge">EVIDENCE <strong id="evidence-count">0/6</strong></div>
+      <div class="hud-badge">CODE <strong id="alignment-label">BALANCED</strong></div>
+    </div>
+    <div class="hud-group">
+      <button id="btn-audio" class="hud-btn" onclick="toggleAudio()">AUDIO: OFF</button>
+      <button id="btn-drawer" class="hud-btn" onclick="toggleDrawer()">DOSSIER (0)</button>
+    </div>
+  </header>
+
+  <!-- SCENE 0: TITLE -->
+  <section id="scene-title" class="scene active">
+    <canvas id="title-canvas"></canvas>
+    <div class="dossier-hero">
+      <div class="stamp-red">Miami Metro • Restricted</div>
+      <h1 class="hero-title">SLICE</h1>
+      <div class="hero-sub">Case File 04 — The Greenhouse</div>
+      <p class="hero-desc">
+        Tonight's rain washes away the easy mistakes. You are a blood-spatter analyst with a darker hobby—and someone just left a signature that looks dangerously like yours. Sweep the scene, bend the lab data, and survive the detective who smells blood in the water.
+      </p>
+      <button class="btn-primary" onclick="startGame()">Open Case File</button>
+    </div>
+  </section>
+
+  <!-- SCENE 1: GREENHOUSE -->
+  <section id="scene-greenhouse" class="scene">
+    <canvas id="greenhouse-canvas"></canvas>
+    <div class="scene-narrative-toast" id="gh-toast">
+      <strong>01 / THE GREENHOUSE (02:14 AM):</strong> Move your light across the wet concrete and glass table. Toggle <strong>UV Blacklight</strong> to expose hidden luminol spatter. Collect all 3 clues.
+    </div>
+    <div class="scene-overlay-bar">
+      <button id="btn-flash" class="mode-btn active-flash" onclick="setLightMode('flash')">Flashlight</button>
+      <button id="btn-uv" class="mode-btn" onclick="setLightMode('uv')">UV Blacklight</button>
+      <button id="btn-gh-next" class="mode-btn" style="display:none; border-color:#ef4444; color:#fff;" onclick="openGreenhouseExitChoice()">Proceed to Lab →</button>
+    </div>
+  </section>
+
+  <!-- SCENE 2: FORENSICS LAB -->
+  <section id="scene-lab" class="scene">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-kicker">Scene 02 • Miami Metro Lab</div>
+          <h2 class="panel-title">Blood-Spatter & Correlation Board</h2>
+        </div>
+        <button class="hud-btn" id="btn-lab-continue" disabled style="opacity:0.45;" onclick="goToMarina()">Confront Suspect Lead →</button>
+      </div>
+      <div class="lab-grid">
+        <!-- Blood Spatter Angle Puzzle -->
+        <div class="lab-card">
+          <h3>1. Impact Angle Analysis</h3>
+          <canvas id="spatter-canvas"></canvas>
+          <div class="slider-row">
+            <span>ANGLE:</span>
+            <input type="range" id="angle-slider" min="15" max="75" value="22" oninput="updateSpatterAngle(this.value)">
+            <strong id="angle-readout" style="width:36px; text-align:right;">22°</strong>
+          </div>
+          <div id="angle-status" class="status-pill">Align trajectory vector with the droplet ellipse (target ~38°–42°).</div>
+        </div>
+
+        <!-- Evidence Correlation Board -->
+        <div class="lab-card">
+          <h3>2. Link 3 Suspect Clues</h3>
+          <div class="clue-board" id="clue-board">
+            <div class="clue-node" data-id="receipt" onclick="toggleLabClue('receipt')">
+              <div class="clue-node-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.8"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+              </div>
+              <div>
+                <div class="clue-node-title">Hardware Store Receipt</div>
+                <div class="clue-node-sub">6-mil plastic sheeting • Card ending 4409</div>
+              </div>
+            </div>
+            <div class="clue-node" data-id="fiber" onclick="toggleLabClue('fiber')">
+              <div class="clue-node-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.8"><path d="M3 12c3-6 6 6 9 0s6 6 9 0"/></svg>
+              </div>
+              <div>
+                <div class="clue-node-title">Blue Nylon Fiber</div>
+                <div class="clue-node-sub">Marine-grade mooring rope • Slip 14 residue</div>
+              </div>
+            </div>
+            <div class="clue-node" data-id="timecard" onclick="toggleLabClue('timecard')">
+              <div class="clue-node-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M12 9v3l2 1"/></svg>
+              </div>
+              <div>
+                <div class="clue-node-title">Marina Timecard</div>
+                <div class="clue-node-sub">Arthur Vance • Clocked out 11:42 PM</div>
+              </div>
+            </div>
+          </div>
+          <div id="board-status" class="status-pill">Select all 3 matching artifacts to unmask the killer.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 3: MARINA CONFRONTATION -->
+  <section id="scene-marina" class="scene">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-kicker">Scene 03 • Bayfront Marina • 03:48 AM</div>
+          <h2 class="panel-title">The Interrogation on Pier 7</h2>
+        </div>
+        <div class="hud-badge">SUSPECT: <strong>ARTHUR VANCE</strong></div>
+      </div>
+
+      <div class="marina-backdrop">
+        <canvas id="marina-canvas"></canvas>
+        <div class="speaker-tag" id="marina-speaker">Det. Miller</div>
+      </div>
+
+      <div class="dialogue-box" id="marina-dialogue">
+        "Funny seeing a lab tech down at the slips this late. Rain's washing the deck clean, almost like somebody wants to hide a trail. Care to explain why your prints were on the greenhouse latch?"
+      </div>
+
+      <div class="choices-list" id="marina-choices"></div>
+    </div>
+  </section>
+
+  <!-- SCENE 4: ENDING -->
+  <section id="scene-ending" class="scene">
+    <div class="panel" style="max-width:680px; text-align:center;">
+      <div class="stamp-red" id="ending-stamp">Case Closed</div>
+      <h2 class="hero-title" id="ending-title" style="font-size:clamp(2rem,5vw,3rem); margin-bottom:10px;">The Code Holds</h2>
+      <p class="hero-desc" id="ending-desc" style="margin-bottom:20px;"></p>
+      <div class="ending-stats">
+        <div class="stat-box">
+          <div class="stat-val" id="end-suspicion">12%</div>
+          <div class="stat-lbl">Final Suspicion</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="end-integrity">90%</div>
+          <div class="stat-lbl">Forensic Integrity</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="end-code">Code</div>
+          <div class="stat-lbl">Alignment</div>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="location.reload()">Reopen Case File</button>
+    </div>
+  </section>
+</div>
+
+<!-- EVIDENCE DRAWER -->
+<aside id="evidence-drawer">
+  <div class="drawer-head">
+    <h4>Evidence Dossier & Polaroids</h4>
+    <button class="hud-btn" onclick="toggleDrawer()">Close ✕</button>
+  </div>
+  <div class="drawer-body" id="drawer-body">
+    <div style="font-family:var(--font-mono); font-size:12px; color:var(--text-muted); padding:14px;">No evidence logged yet. Sweep The Greenhouse to collect forensic artifacts.</div>
+  </div>
+</aside>
+
+<!-- INSPECTION MODAL -->
+<div id="modal-backdrop" onclick="closeModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="panel-kicker" id="modal-tag">TAG #00</div>
+    <h3 id="modal-title" style="font-family:var(--font-serif); font-size:20px; margin-bottom:10px;">Evidence</h3>
+    <div class="modal-preview" id="modal-svg"></div>
+    <p id="modal-notes" style="font-size:13.5px; line-height:1.55; color:#d1d5db; margin-bottom:16px;"></p>
+    <div id="modal-actions" style="display:flex; gap:10px; flex-wrap:wrap;"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast-msg">Evidence logged.</div>
+
+<script>
+/* =========================================
+   GAME STATE
+========================================= */
+const state = {
+  scene: 'title',
+  suspicion: 12,
+  integrity: 85,
+  alignment: 0, // negative = Code (methodical), positive = Impulse (reckless)
+  lightMode: 'flash',
+  evidence: [],
+  ghFound: { spatter: false, plastic: false, scalpel: false },
+  angleSolved: false,
+  linkedClues: new Set(),
+  marinaStep: 0,
+  audioEnabled: false,
+  drawerOpen: false,
+  pointer: { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 }
+};
+
+/* =========================================
+   AUDIO ENGINE (Web Audio API - No URLs)
+========================================= */
+let audioCtx = null;
+let rainGain = null;
+let droneGain = null;
+let heartbeatTimer = null;
+
+function initAudio() {
+  if (audioCtx) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  audioCtx = new AC();
+
+  // Soft rain hiss (filtered white noise)
+  const bufferSize = audioCtx.sampleRate * 2;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buffer;
+  noise.loop = true;
+
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = 900;
+  filter.Q.value = 0.6;
+
+  rainGain = audioCtx.createGain();
+  rainGain.gain.value = 0.04;
+
+  noise.connect(filter);
+  filter.connect(rainGain);
+  rainGain.connect(audioCtx.destination);
+  noise.start();
+
+  // Low ambient tension drone
+  const osc1 = audioCtx.createOscillator();
+  const osc2 = audioCtx.createOscillator();
+  osc1.type = 'sawtooth';
+  osc2.type = 'triangle';
+  osc1.frequency.value = 55;
+  osc2.frequency.value = 55.6;
+
+  const droneFilter = audioCtx.createBiquadFilter();
+  droneFilter.type = 'lowpass';
+  droneFilter.frequency.value = 130;
+
+  droneGain = audioCtx.createGain();
+  droneGain.gain.value = 0.035;
+
+  osc1.connect(droneFilter);
+  osc2.connect(droneFilter);
+  droneFilter.connect(droneGain);
+  droneGain.connect(audioCtx.destination);
+  osc1.start();
+  osc2.start();
+
+  startHeartbeatLoop();
+}
+
+function toggleAudio() {
+  state.audioEnabled = !state.audioEnabled;
+  const btn = document.getElementById('btn-audio');
+  if (state.audioEnabled) {
+    initAudio();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    rainGain.gain.value = 0.04;
+    droneGain.gain.value = 0.035;
+    btn.textContent = 'AUDIO: ON';
+    btn.classList.add('active');
+  } else {
+    if (rainGain) rainGain.gain.value = 0;
+    if (droneGain) droneGain.gain.value = 0;
+    btn.textContent = 'AUDIO: OFF';
+    btn.classList.remove('active');
+  }
+}
+
+function playShutter() {
+  if (!state.audioEnabled || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(1200, now);
+  osc.frequency.exponentialRampToValueAtTime(180, now + 0.06);
+  g.gain.setValueAtTime(0.08, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+  osc.connect(g);
+  g.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.08);
+}
+
+function startHeartbeatLoop() {
+  if (heartbeatTimer) clearInterval(heartbeatTimer);
+  heartbeatTimer = setInterval(() => {
+    if (!state.audioEnabled || !audioCtx || state.suspicion < 45) return;
+    const now = audioCtx.currentTime;
+    [0, 0.18].forEach(offset => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(62, now + offset);
+      osc.frequency.exponentialRampToValueAtTime(32, now + offset + 0.12);
+      g.gain.setValueAtTime(0.09, now + offset);
+      g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.15);
+    });
+  }, 1150);
+}
+
+/* =========================================
+   UI HELPERS & HUD
+========================================= */
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function updateHUD() {
+  state.suspicion = Math.max(0, Math.min(100, state.suspicion));
+  state.integrity = Math.max(0, Math.min(100, state.integrity));
+
+  document.getElementById('suspicion-val').textContent = state.suspicion + '%';
+  const bar = document.getElementById('suspicion-bar');
+  bar.style.width = state.suspicion + '%';
+  bar.style.backgroundColor = state.suspicion > 70 ? '#ef4444' : state.suspicion > 40 ? '#f59e0b' : '#10b981';
+
+  document.getElementById('evidence-count').textContent = state.evidence.length + '/6';
+  document.getElementById('btn-drawer').textContent = `DOSSIER (${state.evidence.length})`;
+
+  const alignEl = document.getElementById('alignment-label');
+  if (state.alignment <= -2) alignEl.textContent = 'CODE';
+  else if (state.alignment >= 2) alignEl.textContent = 'IMPULSE';
+  else alignEl.textContent = 'BALANCED';
+}
+
+function switchScene(id) {
+  document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+  document.getElementById('scene-' + id).classList.add('active');
+  state.scene = id;
+  if (id === 'lab') {
+    resizeSpatterCanvas();
+    drawSpatter();
+  }
+}
+
+function startGame() {
+  document.getElementById('hud').style.opacity = '1';
+  document.getElementById('hud').style.pointerEvents = 'auto';
+  switchScene('greenhouse');
+  resizeGreenhouse();
+  updateHUD();
+}
+
+function toggleDrawer() {
+  state.drawerOpen = !state.drawerOpen;
+  document.getElementById('evidence-drawer').classList.toggle('open', state.drawerOpen);
+}
+
+function addEvidence(item) {
+  if (state.evidence.some(e => e.id === item.id)) return;
+  state.evidence.push(item);
+  playShutter();
+  showToast('Logged: ' + item.title);
+  renderDrawer();
+  updateHUD();
+}
+
+function renderDrawer() {
+  const body = document.getElementById('drawer-body');
+  if (!state.evidence.length) return;
+  body.innerHTML = '';
+  state.evidence.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'polaroid';
+    card.innerHTML = `
+      <div class="polaroid-img">${item.svg}</div>
+      <div class="polaroid-label">${item.title}</div>
+      <div class="polaroid-time">${item.time}</div>
+    `;
+    card.onclick = () => inspectEvidence(item);
+    body.appendChild(card);
+  });
+}
+
+function inspectEvidence(item) {
+  document.getElementById('modal-tag').textContent = item.tag;
+  document.getElementById('modal-title').textContent = item.title;
+  document.getElementById('modal-svg').innerHTML = item.svg;
+  document.getElementById('modal-notes').textContent = item.notes;
+  document.getElementById('modal-actions').innerHTML = `<button class="hud-btn" onclick="closeModal()">Close Inspection</button>`;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target.id === 'modal-backdrop') {
+    document.getElementById('modal-backdrop').classList.remove('open');
+  }
+}
+
+/* =========================================
+   SCENE 0: TITLE RAIN CANVAS
+========================================= */
+const titleCanvas = document.getElementById('title-canvas');
+const tCtx = titleCanvas.getContext('2d');
+let rainDrops = [];
+
+function resizeTitleCanvas() {
+  titleCanvas.width = window.innerWidth;
+  titleCanvas.height = window.innerHeight;
+  rainDrops = Array.from({ length: 130 }, () => ({
+    x: Math.random() * titleCanvas.width,
+    y: Math.random() * titleCanvas.height,
+    len: 14 + Math.random() * 24,
+    speed: 7 + Math.random() * 9,
+    alpha: 0.1 + Math.random() * 0.28
+  }));
+}
+
+function drawTitleLoop() {
+  if (state.scene === 'title') {
+    const w = titleCanvas.width, h = titleCanvas.height;
+    const grad = tCtx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#050608');
+    grad.addColorStop(0.55, '#0b141a');
+    grad.addColorStop(1, '#18090c');
+    tCtx.fillStyle = grad;
+    tCtx.fillRect(0, 0, w, h);
+
+    // Subtle red neon reflection pool
+    const rGrad = tCtx.createRadialGradient(w * 0.5, h * 0.65, 20, w * 0.5, h * 0.65, w * 0.45);
+    rGrad.addColorStop(0, 'rgba(185, 28, 28, 0.22)');
+    rGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    tCtx.fillStyle = rGrad;
+    tCtx.fillRect(0, 0, w, h);
+
+    tCtx.strokeStyle = 'rgba(180, 210, 230, 0.35)';
+    tCtx.lineWidth = 1;
+    for (const d of rainDrops) {
+      tCtx.globalAlpha = d.alpha;
+      tCtx.beginPath();
+      tCtx.moveTo(d.x, d.y);
+      tCtx.lineTo(d.x - 2, d.y + d.len);
+      tCtx.stroke();
+      d.y += d.speed;
+      d.x -= 0.8;
+      if (d.y > h) { d.y = -30; d.x = Math.random() * w; }
+    }
+    tCtx.globalAlpha = 1;
+  }
+  requestAnimationFrame(drawTitleLoop);
+}
+
+/* =========================================
+   SCENE 1: GREENHOUSE (FLASHLIGHT / UV)
+========================================= */
+const ghCanvas = document.getElementById('greenhouse-canvas');
+const gCtx = ghCanvas.getContext('2d');
+
+const ghHotspots = [
+  {
+    id: 'spatter', rx: 0.28, ry: 0.58, r: 44, requiresUV: true,
+    tag: 'EXHIBIT A-01', title: 'Luminol Blood Spatter', time: '02:18 AM • UV Scan',
+    notes: 'Cast-off pattern across the wet concrete. Velocity indicates a single decisive strike from roughly 39 degrees above the potting table.',
+    svg: `<svg width="90" height="70" viewBox="0 0 90 70"><circle cx="30" cy="40" r="14" fill="#a855f7" opacity="0.65"/><circle cx="52" cy="28" r="6" fill="#c084fc"/><circle cx="65" cy="18" r="3" fill="#e9d5ff"/><circle cx="48" cy="48" r="4" fill="#a855f7"/></svg>`
+  },
+  {
+    id: 'plastic', rx: 0.54, ry: 0.48, r: 46, requiresUV: false,
+    tag: 'EXHIBIT A-02', title: 'Plastic Sheeting Residue', time: '02:21 AM • Table Edge',
+    notes: 'Clear 6-mil polyethylene edge caught on a rusted bolt. Someone lined this greenhouse like an operating room—just like your method.',
+    svg: `<svg width="90" height="70" viewBox="0 0 90 70"><path d="M15 20 L70 14 L78 52 L22 58 Z" fill="rgba(220,235,255,0.22)" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/></svg>`
+  },
+  {
+    id: 'scalpel', rx: 0.75, ry: 0.66, r: 42, requiresUV: true,
+    tag: 'EXHIBIT A-03', title: 'Discarded Scalpel Tag', time: '02:25 AM • Floor Drain',
+    notes: 'Surgical supply lot #904-M. Stamped with a faint marina grease smudge matching Bayfront Slip 14.',
+    svg: `<svg width="90" height="70" viewBox="0 0 90 70"><rect x="20" y="22" width="50" height="26" rx="3" fill="#fde68a" opacity="0.85"/><line x1="28" y1="32" x2="62" y2="32" stroke="#111" stroke-width="2"/><line x1="28" y1="40" x2="50" y2="40" stroke="#7f1d1d" stroke-width="2"/></svg>`
+  }
+];
+
+function resizeGreenhouse() {
+  ghCanvas.width = window.innerWidth;
+  ghCanvas.height = window.innerHeight;
+}
+
+function setLightMode(mode) {
+  state.lightMode = mode;
+  document.getElementById('btn-flash').className = 'mode-btn' + (mode === 'flash' ? ' active-flash' : '');
+  document.getElementById('btn-uv').className = 'mode-btn' + (mode === 'uv' ? ' active-uv' : '');
+}
+
+function updatePointer(clientX, clientY) {
+  state.pointer.x = clientX;
+  state.pointer.y = clientY;
+}
+
+ghCanvas.addEventListener('mousemove', e => updatePointer(e.clientX, e.clientY));
+ghCanvas.addEventListener('touchmove', e => {
+  if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: true });
+
+ghCanvas.addEventListener('click', e => checkGreenhouseClick(e.clientX, e.clientY));
+ghCanvas.addEventListener('touchstart', e => {
+  if (e.touches[0]) {
+    updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+    checkGreenhouseClick(e.touches[0].clientX, e.touches[0].clientY);
+  }
+}, { passive: true });
+
+function checkGreenhouseClick(x, y) {
+  const w = ghCanvas.width, h = ghCanvas.height;
+  for (const spot of ghHotspots) {
+    if (state.ghFound[spot.id]) continue;
+    const sx = spot.rx * w, sy = spot.ry * h;
+    const dist = Math.hypot(x - sx, y - sy);
+    if (dist <= spot.r + 18) {
+      if (spot.requiresUV && state.lightMode !== 'uv') {
+        showToast('Switch to UV Blacklight to expose hidden trace!');
+        return;
+      }
+      state.ghFound[spot.id] = true;
+      addEvidence(spot);
+      const count = Object.values(state.ghFound).filter(Boolean).length;
+      if (count === 3) {
+        document.getElementById('btn-gh-next').style.display = 'inline-block';
+        document.getElementById('gh-toast').innerHTML = '<strong>ALL 3 CLUES RECOVERED.</strong> Tap <em>Proceed to Lab</em> to run blood-spatter analysis.';
+      }
+      return;
+    }
+  }
+}
+
+function drawGreenhouseLoop() {
+  if (state.scene === 'greenhouse') {
+    const w = ghCanvas.width, h = ghCanvas.height;
+    // Base dark greenhouse room
+    gCtx.fillStyle = '#070b0d';
+    gCtx.fillRect(0, 0, w, h);
+
+    // Glass roof grid lines
+    gCtx.strokeStyle = 'rgba(45, 78, 88, 0.25)';
+    gCtx.lineWidth = 2;
+    for (let i = 0; i < 8; i++) {
+      gCtx.beginPath();
+      gCtx.moveTo((w / 7) * i, 0);
+      gCtx.lineTo((w / 7) * i + 40, h * 0.4);
+      gCtx.stroke();
+    }
+
+    // Potting table silhouette
+    gCtx.fillStyle = '#111619';
+    gCtx.fillRect(w * 0.22, h * 0.42, w * 0.56, h * 0.14);
+    gCtx.strokeStyle = 'rgba(255,255,255,0.08)';
+    gCtx.strokeRect(w * 0.22, h * 0.42, w * 0.56, h * 0.14);
+
+    // Foliage silhouettes
+    gCtx.fillStyle = '#0a1412';
+    gCtx.beginPath();
+    gCtx.ellipse(w * 0.1, h * 0.35, 90, 140, 0.3, 0, Math.PI * 2);
+    gCtx.ellipse(w * 0.9, h * 0.4, 110, 160, -0.35, 0, Math.PI * 2);
+    gCtx.fill();
+
+    // Draw hotspots revealed inside light radius
+    const px = state.pointer.x, py = state.pointer.y;
+    const isUV = state.lightMode === 'uv';
+
+    for (const spot of ghHotspots) {
+      if (state.ghFound[spot.id]) continue;
+      const sx = spot.rx * w, sy = spot.ry * h;
+      const dist = Math.hypot(px - sx, py - sy);
+      if (dist < 170) {
+        gCtx.save();
+        if (spot.id === 'spatter') {
+          gCtx.fillStyle = isUV ? 'rgba(192, 132, 252, 0.78)' : 'rgba(120, 20, 20, 0.15)';
+          gCtx.beginPath(); gCtx.arc(sx, sy, 22, 0, Math.PI * 2); gCtx.fill();
+          gCtx.beginPath(); gCtx.arc(sx + 26, sy - 18, 7, 0, Math.PI * 2); gCtx.fill();
+          gCtx.beginPath(); gCtx.arc(sx - 18, sy + 20, 5, 0, Math.PI * 2); gCtx.fill();
+        } else if (spot.id === 'plastic') {
+          gCtx.fillStyle = 'rgba(220, 235, 255, 0.18)';
+          gCtx.strokeStyle = 'rgba(226, 232, 240, 0.65)';
+          gCtx.lineWidth = 1.5;
+          gCtx.fillRect(sx - 28, sy - 18, 56, 36);
+          gCtx.strokeRect(sx - 28, sy - 18, 56, 36);
+        } else if (spot.id === 'scalpel') {
+          gCtx.fillStyle = isUV ? 'rgba(250, 204, 21, 0.7)' : 'rgba(120, 120, 120, 0.15)';
+          gCtx.fillRect(sx - 22, sy - 10, 44, 20);
+        }
+        gCtx.strokeStyle = isUV ? '#c084fc' : '#fde68a';
+        gCtx.lineWidth = 1.2;
+        gCtx.setLineDash([4, 4]);
+        gCtx.beginPath();
+        gCtx.arc(sx, sy, spot.r * 0.78, 0, Math.PI * 2);
+        gCtx.stroke();
+        gCtx.restore();
+      }
+    }
+
+    // Flashlight / UV Mask
+    const mask = gCtx.createRadialGradient(px, py, 20, px, py, 190);
+    if (isUV) {
+      mask.addColorStop(0, 'rgba(124, 58, 237, 0.28)');
+      mask.addColorStop(0.55, 'rgba(25, 10, 45, 0.72)');
+      mask.addColorStop(1, 'rgba(4, 5, 8, 0.96)');
+    } else {
+      mask.addColorStop(0, 'rgba(255, 245, 210, 0.22)');
+      mask.addColorStop(0.55, 'rgba(10, 12, 16, 0.74)');
+      mask.addColorStop(1, 'rgba(4, 5, 8, 0.96)');
+    }
+    gCtx.fillStyle = mask;
+    gCtx.fillRect(0, 0, w, h);
+
+    // Subtle cursor ring
+    gCtx.strokeStyle = isUV ? 'rgba(192,132,252,0.5)' : 'rgba(253,230,138,0.45)';
+    gCtx.lineWidth = 1.5;
+    gCtx.beginPath();
+    gCtx.arc(px, py, 18, 0, Math.PI * 2);
+    gCtx.stroke();
+  }
+  requestAnimationFrame(drawGreenhouseLoop);
+}
+
+function openGreenhouseExitChoice() {
+  document.getElementById('modal-tag').textContent = 'MORAL CHOICE';
+  document.getElementById('modal-title').textContent = 'Leaving the Greenhouse';
+  document.getElementById('modal-svg').innerHTML = `<svg width="110" height="70" viewBox="0 0 110 70"><path d="M20 55 L55 15 L90 55 Z" fill="none" stroke="#ef4444" stroke-width="2"/><text x="55" y="48" text-anchor="middle" fill="#fff" font-size="22" font-family="Georgia">!</text></svg>`;
+  document.getElementById('modal-notes').textContent = 'Before Det. Miller arrives, how do you handle the plastic sheeting residue?';
+  document.getElementById('modal-actions').innerHTML = `
+    <button class="choice-btn" style="width:100%" onclick="chooseGhExit('code')">
+      <span>Bag it cleanly & log standard chain of custody</span>
+      <span class="choice-tag">Code</span>
+    </button>
+    <button class="choice-btn" style="width:100%" onclick="chooseGhExit('impulse')">
+      <span>Pocket the sample to bury any link to your own kit</span>
+      <span class="choice-tag">Impulse</span>
+    </button>
+  `;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+
+function chooseGhExit(type) {
+  if (type === 'code') {
+    state.alignment -= 1;
+    state.integrity += 10;
+    state.suspicion += 4;
+  } else {
+    state.alignment += 2;
+    state.integrity -= 18;
+    state.suspicion += 14;
+  }
+  closeModal();
+  updateHUD();
+  switchScene('lab');
+}
+
+/* =========================================
+   SCENE 2: FORENSICS LAB
+========================================= */
+const spCanvas = document.getElementById('spatter-canvas');
+const sCtx = spCanvas.getContext('2d');
+let currentAngle = 22;
+
+function resizeSpatterCanvas() {
+  const rect = spCanvas.getBoundingClientRect();
+  spCanvas.width = rect.width || 380;
+  spCanvas.height = rect.height || 210;
+}
+
+function updateSpatterAngle(val) {
+  currentAngle = parseInt(val, 10);
+  document.getElementById('angle-readout').textContent = currentAngle + '°';
+  drawSpatter();
+
+  const status = document.getElementById('angle-status');
+  if (currentAngle >= 37 && currentAngle <= 43) {
+    state.angleSolved = true;
+    status.textContent = 'MATCH LOCKED (40°): Origin confirms standing strike from Slip 14 suspect height.';
+    status.className = 'status-pill ok';
+  } else {
+    state.angleSolved = false;
+    status.textContent = 'Vector mismatch. Adjust angle to align with the droplet ellipse.';
+    status.className = 'status-pill';
+  }
+  checkLabComplete();
+}
+
+function drawSpatter() {
+  const w = spCanvas.width, h = spCanvas.height;
+  sCtx.fillStyle = '#080a0d';
+  sCtx.fillRect(0, 0, w, h);
+
+  // Subtle grid
+  sCtx.strokeStyle = 'rgba(255,255,255,0.06)';
+  sCtx.lineWidth = 1;
+  for (let x = 0; x < w; x += 28) {
+    sCtx.beginPath(); sCtx.moveTo(x, 0); sCtx.lineTo(x, h); sCtx.stroke();
+  }
+  for (let y = 0; y < h; y += 28) {
+    sCtx.beginPath(); sCtx.moveTo(0, y); sCtx.lineTo(w, y); sCtx.stroke();
+  }
+
+  // Target blood droplet ellipse
+  const cx = w * 0.25, cy = h * 0.78;
+  sCtx.save();
+  sCtx.translate(cx, cy);
+  sCtx.rotate(-40 * Math.PI / 180);
+  sCtx.fillStyle = 'rgba(185, 28, 28, 0.85)';
+  sCtx.beginPath();
+  sCtx.ellipse(0, 0, 32, 16, 0, 0, Math.PI * 2);
+  sCtx.fill();
+  sCtx.restore();
+
+  // Target ghost vector (40 deg)
+  const radT = 40 * Math.PI / 180;
+  sCtx.strokeStyle = 'rgba(255,255,255,0.18)';
+  sCtx.setLineDash([5, 5]);
+  sCtx.beginPath();
+  sCtx.moveTo(cx, cy);
+  sCtx.lineTo(cx + Math.cos(radT) * 200, cy - Math.sin(radT) * 200);
+  sCtx.stroke();
+  sCtx.setLineDash([]);
+
+  // Player adjustable vector
+  const rad = currentAngle * Math.PI / 180;
+  sCtx.strokeStyle = state.angleSolved ? '#10b981' : '#ef4444';
+  sCtx.lineWidth = 2.5;
+  sCtx.beginPath();
+  sCtx.moveTo(cx, cy);
+  sCtx.lineTo(cx + Math.cos(rad) * 210, cy - Math.sin(rad) * 210);
+  sCtx.stroke();
+}
+
+function toggleLabClue(id) {
+  const node = document.querySelector(`.clue-node[data-id="${id}"]`);
+  if (state.linkedClues.has(id)) {
+    state.linkedClues.delete(id);
+    node.classList.remove('linked');
+  } else {
+    state.linkedClues.add(id);
+    node.classList.add('linked');
+    const info = {
+      receipt: { id: 'receipt', tag: 'LAB #B-01', title: 'Hardware Receipt', time: '02:51 AM', notes: 'Purchased 6-mil plastic sheeting and duct tape 3 hours before the attack.', svg: `<svg width="80" height="60" viewBox="0 0 80 60"><rect x="20" y="6" width="40" height="48" fill="#e5e7eb" rx="2"/><line x1="26" y1="16" x2="54" y2="16" stroke="#111" stroke-width="2"/><line x1="26" y1="26" x2="50" y2="26" stroke="#374151" stroke-width="2"/></svg>` },
+      fiber: { id: 'fiber', tag: 'LAB #B-02', title: 'Blue Nylon Fiber', time: '02:54 AM', notes: 'Matches marine-grade mooring rope used at Bayfront Marina Slip 14.', svg: `<svg width="80" height="60" viewBox="0 0 80 60"><path d="M12 30 Q26 10 40 30 T68 30" fill="none" stroke="#60a5fa" stroke-width="4"/></svg>` },
+      timecard: { id: 'timecard', tag: 'LAB #B-03', title: 'Marina Timecard', time: '02:59 AM', notes: 'Arthur Vance punched out at 11:42 PM—40 minutes before the greenhouse strike.', svg: `<svg width="80" height="60" viewBox="0 0 80 60"><rect x="14" y="12" width="52" height="36" fill="#fef3c7" rx="3"/><circle cx="40" cy="30" r="10" fill="none" stroke="#991b1b" stroke-width="2"/></svg>` }
+    }[id];
+    addEvidence(info);
+  }
+  const bStatus = document.getElementById('board-status');
+  if (state.linkedClues.size === 3) {
+    bStatus.textContent = 'SUSPECT MATCH: Arthur Vance (Bayfront Marina, Slip 14).';
+    bStatus.className = 'status-pill ok';
+  } else {
+    bStatus.textContent = `Linked ${state.linkedClues.size}/3 artifacts. Connect all 3 to unmask the killer.`;
+    bStatus.className = 'status-pill';
+  }
+  checkLabComplete();
+}
+
+function checkLabComplete() {
+  const btn = document.getElementById('btn-lab-continue');
+  if (state.angleSolved && state.linkedClues.size === 3) {
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    btn.classList.add('active');
+  }
+}
+
+function goToMarina() {
+  switchScene('marina');
+  drawMarinaBackdrop();
+  renderMarinaStep();
+}
+
+/* =========================================
+   SCENE 3: MARINA CONFRONTATION
+========================================= */
+function drawMarinaBackdrop() {
+  const c = document.getElementById('marina-canvas');
+  const rect = c.getBoundingClientRect();
+  c.width = rect.width || 600;
+  c.height = rect.height || 180;
+  const ctx = c.getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 0, c.height);
+  grad.addColorStop(0, '#05080d');
+  grad.addColorStop(0.6, '#0d1b24');
+  grad.addColorStop(1, '#070a0e');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  // Pier lamp glow
+  const glow = ctx.createRadialGradient(c.width * 0.78, 30, 8, c.width * 0.78, 30, 180);
+  glow.addColorStop(0, 'rgba(251, 191, 36, 0.35)');
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  // Silhouette pier pilings
+  ctx.fillStyle = '#090c10';
+  for (let i = 0; i < 6; i++) {
+    ctx.fillRect(60 + i * 130, 70, 18, 120);
+  }
+  ctx.fillRect(0, 148, c.width, 32);
+}
+
+const marinaScript = [
+  {
+    speaker: 'Det. Miller',
+    text: '"Funny seeing a lab tech down at the slips at 3:48 AM. The rain is already washing the deck clean. Why were you at the greenhouse before my squad even got the call?"',
+    choices: [
+      { label: '"Routine off-hours call. I logged the luminol sweep and left the scene untouched."', tag: 'Deflect / Code', sus: 8, int: 8, align: -1 },
+      { label: '"I was tracking the blue nylon fiber before the tide could ruin it."', tag: 'Bluff / Sharp', sus: 16, int: 5, align: 0 },
+      { label: '"Maybe you should stop questioning me and check Slip 14."', tag: 'Push Back / Impulse', sus: 26, int: -10, align: 2 }
+    ]
+  },
+  {
+    speaker: 'Det. Miller',
+    text: '"Slip 14? Arthur Vance\'s boat. Problem is, the plastic sheeting matches a brand only a handful of people in Miami know how to prep cleanly. Give me one reason I shouldn\'t pull a warrant on your apartment too."',
+    choices: [
+      { label: 'Present the correlated receipt, fiber, and 40° trajectory report cleanly.', tag: 'Forensic Proof', sus: -14, int: 15, align: -2 },
+      { label: 'Plant a subtle doubt pointing exclusively at Vance\'s hardware card.', tag: 'Calculated Plant', sus: 6, int: -12, align: 1 },
+      { label: 'Throw a distracted comment about the marina security cameras.', tag: 'Reckless Bluff', sus: 30, int: -15, align: 2 }
+    ]
+  }
+];
+
+function renderMarinaStep() {
+  const step = marinaScript[state.marinaStep];
+  document.getElementById('marina-speaker').textContent = step.speaker;
+  document.getElementById('marina-dialogue').textContent = step.text;
+  const list = document.getElementById('marina-choices');
+  list.innerHTML = '';
+  step.choices.forEach(ch => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span>${ch.label}</span><span class="choice-tag">${ch.tag}</span>`;
+    btn.onclick = () => {
+      state.suspicion += ch.sus;
+      state.integrity += ch.int;
+      state.alignment += ch.align;
+      updateHUD();
+      if (state.suspicion >= 95) {
+        triggerEnding('ia');
+      } else if (state.marinaStep < marinaScript.length - 1) {
+        state.marinaStep++;
+        renderMarinaStep();
+      } else {
+        evaluateEnding();
+      }
+    };
+    list.appendChild(btn);
+  });
+}
+
+/* =========================================
+   SCENE 4: MULTIPLE ENDINGS
+========================================= */
+function evaluateEnding() {
+  if (state.suspicion >= 80) triggerEnding('ia');
+  else if (state.integrity < 60) triggerEnding('wrong');
+  else if (state.alignment >= 2) triggerEnding('exposed');
+  else triggerEnding('code');
+}
+
+function triggerEnding(type) {
+  const endings = {
+    code: {
+      stamp: 'Clean Escape',
+      title: 'The Code Holds',
+      desc: 'Det. Miller takes the bait—and the warrant for Slip 14 closes the book on Arthur Vance. Your lab report is immaculate, your hands stay clean, and Miami sleeps through the rain unaware of the monster who balances its scales.'
+    },
+    exposed: {
+      stamp: 'Cliffhanger',
+      title: 'Exposed Monster',
+      desc: 'Vance goes down, but Miller never stops staring at your badge. As squad cars flash red across the wet asphalt, you realize the blood trail might be closed—but the hunt for you has just begun.'
+    },
+    ia: {
+      stamp: 'Arrest Warrant',
+      title: 'Internal Affairs',
+      desc: 'Too many contradictions, too much blood on your own timeline. Before the sun rises over Biscayne Bay, two IA detectives wait by your sedan with a silver pair of handcuffs.'
+    },
+    wrong: {
+      stamp: 'Tragic Error',
+      title: 'The Wrong Man',
+      desc: 'Compromised evidence sends the wrong suspect into interrogation while the real killer slips past the breakwater. The Code demands certainty—and tonight, you failed it.'
+    }
+  };
+  const e = endings[type];
+  document.getElementById('ending-stamp').textContent = e.stamp;
+  document.getElementById('ending-title').textContent = e.title;
+  document.getElementById('ending-desc').textContent = e.desc;
+  document.getElementById('end-suspicion').textContent = state.suspicion + '%';
+  document.getElementById('end-integrity').textContent = state.integrity + '%';
+  document.getElementById('end-code').textContent = state.alignment <= -1 ? 'Code' : state.alignment >= 2 ? 'Impulse' : 'Balanced';
+  switchScene('ending');
+}
+
+/* =========================================
+   INIT
+========================================= */
+window.addEventListener('resize', () => {
+  resizeTitleCanvas();
+  resizeGreenhouse();
+  if (state.scene === 'lab') { resizeSpatterCanvas(); drawSpatter(); }
+  if (state.scene === 'marina') drawMarinaBackdrop();
+});
+
+window.onload = () => {
+  resizeTitleCanvas();
+  resizeGreenhouse();
+  drawTitleLoop();
+  drawGreenhouseLoop();
+};
+</script>
+</body>
+</html>
+```

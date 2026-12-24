@@ -1,0 +1,1351 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE GLASS ALIBI — Psychological Thriller Detective Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #0a0c10;
+      --bg-panel: #12161d;
+      --ember: #e07a38;
+      --steel: #4d7c9b;
+      --crimson: #8f2d2d;
+      --uv: #9d5cff;
+    }
+
+    * { box-sizing: border-box; user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-void);
+      color: #e6e8ec;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-title { font-family: 'Cinzel', serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+
+    /* Film Grain Overlay */
+    .film-grain {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: grainShift 0.6s steps(4) infinite;
+    }
+    @keyframes grainShift {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-1%, 1%); }
+      50% { transform: translate(1%, -1%); }
+      75% { transform: translate(-1%, -1%); }
+    }
+
+    /* Cinematic Vignette */
+    .vignette {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, transparent 38%, rgba(4, 6, 9, 0.72) 82%, rgba(2, 3, 5, 0.94) 100%);
+      z-index: 15;
+    }
+
+    /* Parallax Stage */
+    #scene-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 68vh;
+      min-height: 360px;
+      overflow: hidden;
+      background: #07090d;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+      cursor: crosshair;
+    }
+
+    .parallax-layer {
+      position: absolute;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
+      transition: transform 0.14s ease-out;
+      will-change: transform;
+    }
+
+    /* Atmospheric Canvas */
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    /* Flashlight / UV Overlay */
+    #light-mask {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .mode-flashlight #light-mask {
+      opacity: 1;
+      background: radial-gradient(circle 160px at var(--mx, 50%) var(--my, 50%), transparent 0%, rgba(4, 6, 10, 0.55) 55%, rgba(2, 3, 6, 0.95) 100%);
+    }
+    .mode-uv #light-mask {
+      opacity: 1;
+      background: radial-gradient(circle 150px at var(--mx, 50%) var(--my, 50%), rgba(157, 92, 255, 0.22) 0%, rgba(65, 22, 120, 0.52) 48%, rgba(6, 5, 16, 0.93) 100%);
+      mix-blend-mode: hard-light;
+    }
+
+    /* Hotspots */
+    .hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 25;
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(18, 22, 29, 0.45);
+      border: 1.5px solid rgba(224, 122, 56, 0.65);
+      box-shadow: 0 0 18px rgba(224, 122, 56, 0.35);
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.25s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      backdrop-filter: blur(2px);
+    }
+    .hotspot::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 1px solid rgba(224, 122, 56, 0.35);
+      animation: pulseRing 2.6s ease-out infinite;
+    }
+    .hotspot:hover {
+      transform: translate(-50%, -50%) scale(1.18);
+      border-color: #fff;
+      box-shadow: 0 0 24px rgba(224, 122, 56, 0.85);
+    }
+    .hotspot.collected {
+      border-color: rgba(77, 124, 155, 0.5);
+      background: rgba(12, 18, 24, 0.4);
+      opacity: 0.55;
+      box-shadow: none;
+    }
+    .hotspot.collected::after { display: none; }
+
+    /* UV-only hotspots */
+    .hotspot.uv-secret {
+      opacity: 0.06;
+      border-color: rgba(157, 92, 255, 0.9);
+      box-shadow: 0 0 22px rgba(157, 92, 255, 0.75);
+      pointer-events: none;
+    }
+    .mode-uv .hotspot.uv-secret {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .hotspot.uv-secret::after {
+      border-color: rgba(157, 92, 255, 0.65);
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.8; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+
+    /* Lightning Flash */
+    @keyframes lightning {
+      0%, 92%, 96%, 100% { opacity: 0; }
+      93% { opacity: 0.65; }
+      95% { opacity: 0.15; }
+      97% { opacity: 0.45; }
+    }
+    .lightning-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(190, 220, 255, 0.4), transparent 70%);
+      pointer-events: none;
+      z-index: 14;
+      opacity: 0;
+      animation: lightning 11s infinite;
+    }
+
+    /* Choice Button Styling */
+    .choice-btn {
+      background: linear-gradient(180deg, rgba(24, 30, 40, 0.95), rgba(14, 18, 24, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.2s ease;
+    }
+    .choice-btn:hover {
+      border-color: var(--ember);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(224, 122, 56, 0.15);
+    }
+
+    /* Smooth Fade */
+    .fade-in {
+      animation: fadeIn 0.45s ease forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0c10; }
+    ::-webkit-scrollbar-thumb { background: #262e3d; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #e07a38; }
+  </style>
+</head>
+<body class="bg-[#0a0c10] text-slate-200 selection:bg-[#e07a38]/30">
+  <div class="film-grain"></div>
+
+  <!-- TITLE SCREEN -->
+  <div id="title-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#07090d] px-4 text-center overflow-hidden">
+    <div class="absolute inset-0 opacity-35" style="background: radial-gradient(circle at 50% 35%, rgba(77,124,155,0.28), transparent 55%), radial-gradient(circle at 80% 80%, rgba(143,45,45,0.22), transparent 45%);"></div>
+    <div class="relative z-10 max-w-2xl space-y-6 fade-in">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#e07a38]/40 bg-[#12161d]/80 text-[11px] uppercase tracking-[0.25em] text-[#e07a38] font-mono-tech">
+        <span>Case File #412</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-[#e07a38] animate-pulse"></span>
+        <span>Blackwood Coastal Estate</span>
+      </div>
+      <h1 class="font-title text-4xl sm:text-6xl md:text-7xl font-bold tracking-[0.14em] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">
+        THE GLASS<br/><span class="text-[#e07a38]">ALIBI</span>
+      </h1>
+      <p class="text-sm sm:text-base text-slate-400 leading-relaxed max-w-lg mx-auto">
+        You are Detective <strong class="text-slate-200">Elena Vance</strong>. Dr. Julian Mercer vanished during a violent coastal storm. Search the estate, expose hidden evidence under UV light, and decide who is truly trapped behind the glass.
+      </p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
+        <button id="start-game-btn" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#e07a38] to-[#c45b22] text-white font-semibold tracking-wider uppercase text-sm shadow-[0_10px_30px_rgba(224,122,56,0.35)] hover:brightness-110 transition">
+          Begin Investigation
+        </button>
+        <button id="title-audio-btn" class="w-full sm:w-auto px-6 py-3.5 rounded-xl border border-slate-700 bg-[#12161d]/80 text-slate-300 text-sm hover:border-[#4d7c9b] transition font-mono-tech">
+          Audio: Off
+        </button>
+      </div>
+      <p class="text-[11px] text-slate-500 pt-2">Headphones recommended • 4 Panoramic Scenes • 10 Clues • 5 Endings</p>
+    </div>
+  </div>
+
+  <!-- MAIN GAME UI -->
+  <div id="game-ui" class="hidden min-h-screen flex flex-col">
+    <!-- Top HUD -->
+    <header class="sticky top-0 z-30 border-b border-white/10 bg-[#0a0c10]/90 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#e07a38] to-[#8f2d2d] flex items-center justify-center font-title font-bold text-white text-sm shadow">G</div>
+          <div>
+            <div class="font-title text-sm sm:text-base tracking-widest text-white leading-none">THE GLASS ALIBI</div>
+            <div id="scene-subtitle" class="text-[11px] text-[#4d7c9b] font-mono-tech mt-0.5">SCENE 1/4 — THE STORM-LIT STUDY</div>
+          </div>
+        </div>
+
+        <!-- Meters & Controls -->
+        <div class="flex items-center gap-2 sm:gap-4 flex-wrap">
+          <div class="hidden md:flex items-center gap-3 text-[11px] font-mono-tech bg-[#12161d] px-3 py-1.5 rounded-lg border border-white/5">
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-400">SANITY</span>
+              <div class="w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="sanity-bar" class="h-full bg-[#4d7c9b] transition-all duration-500" style="width: 92%"></div>
+              </div>
+              <span id="sanity-val" class="text-slate-200 w-7">92%</span>
+            </div>
+            <div class="w-px h-3 bg-slate-700"></div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-400">SUSPICION</span>
+              <div class="w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="suspicion-bar" class="h-full bg-[#8f2d2d] transition-all duration-500" style="width: 15%"></div>
+              </div>
+              <span id="suspicion-val" class="text-slate-200 w-7">15%</span>
+            </div>
+          </div>
+
+          <!-- Inspection Mode Toggle -->
+          <div class="flex items-center bg-[#12161d] p-1 rounded-lg border border-white/10 text-[11px] font-mono-tech">
+            <button data-mode="normal" class="mode-btn px-2.5 py-1 rounded-md bg-white/10 text-white transition">Normal</button>
+            <button data-mode="flashlight" class="mode-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">Torch</button>
+            <button data-mode="uv" class="mode-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-[#b784ff] transition">UV Light</button>
+          </div>
+
+          <!-- Case Board Button -->
+          <button id="open-board-btn" class="px-3 py-1.5 rounded-lg bg-[#12161d] border border-[#e07a38]/50 text-[#e07a38] text-xs font-mono-tech hover:bg-[#e07a38]/15 transition flex items-center gap-1.5">
+            <span>Evidence</span>
+            <span id="clue-count-badge" class="px-1.5 py-0.5 rounded bg-[#e07a38] text-black font-bold text-[10px]">0/10</span>
+          </button>
+
+          <!-- Audio Toggle -->
+          <button id="hud-audio-btn" title="Toggle Audio" class="p-1.5 rounded-lg bg-[#12161d] border border-white/10 text-slate-300 hover:border-[#4d7c9b] transition">
+            <svg id="audio-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
+      <!-- Scene Navigation Pills -->
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap" id="scene-nav">
+          <!-- Populated by JS -->
+        </div>
+        <div class="text-[11px] font-mono-tech text-slate-400">
+          Hint: Switch to <span class="text-[#b784ff]">UV Light</span> to uncover hidden forensic traces.
+        </div>
+      </div>
+
+      <!-- Panoramic Scene Stage -->
+      <section id="scene-stage" class="relative w-full">
+        <div id="scene-svg-container" class="parallax-layer"></div>
+        <canvas id="fx-canvas"></canvas>
+        <div id="lightning-fx" class="lightning-overlay hidden"></div>
+        <div class="vignette"></div>
+        <div id="light-mask"></div>
+        <div id="hotspots-layer" class="absolute inset-0 z-25"></div>
+
+        <!-- Scene Corner Label -->
+        <div class="absolute bottom-3 left-3 z-30 pointer-events-none bg-[#0a0c10]/80 backdrop-blur border border-white/10 rounded-lg px-3 py-1.5">
+          <div id="stage-location" class="font-title text-sm text-white tracking-wider">THE STORM-LIT STUDY</div>
+          <div id="stage-time" class="text-[10px] font-mono-tech text-[#e07a38]">11:48 PM • BAROMETRIC PRESSURE FALLING</div>
+        </div>
+      </section>
+
+      <!-- Narrative & Branching Choices Panel -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-[#12161d] border border-white/10 rounded-xl p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono-tech uppercase tracking-widest text-[#e07a38]">Detective's Log</span>
+              <span id="twist-alert" class="hidden text-[10px] font-mono-tech px-2 py-0.5 rounded bg-[#8f2d2d]/40 border border-[#8f2d2d] text-red-200 animate-pulse">ANOMALY DETECTED</span>
+            </div>
+            <p id="narrative-text" class="text-sm sm:text-[15px] text-slate-300 leading-relaxed"></p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px] font-mono-tech text-slate-500">
+            <span>Last action: <span id="last-action" class="text-slate-300">Arrived at Blackwood Estate</span></span>
+            <button id="open-final-btn" class="px-3 py-1 rounded bg-[#8f2d2d]/30 border border-[#8f2d2d]/60 text-red-200 hover:bg-[#8f2d2d]/50 transition">
+              Conclude Case →
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-[#12161d] border border-white/10 rounded-xl p-4 sm:p-5">
+          <div class="text-[11px] font-mono-tech uppercase tracking-widest text-[#4d7c9b] mb-3">Scenario Choices</div>
+          <div id="choices-container" class="space-y-2.5"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- EVIDENCE INSPECTION MODAL -->
+  <div id="evidence-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#12161d] border border-white/15 rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl fade-in">
+      <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between bg-[#0c0f15]">
+        <div>
+          <span id="modal-tag" class="text-[10px] font-mono-tech uppercase tracking-widest text-[#e07a38]">EVIDENCE LOGGED</span>
+          <h3 id="modal-title" class="font-title text-lg text-white"></h3>
+        </div>
+        <button id="close-evidence-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div id="modal-visual" class="w-full h-44 rounded-xl bg-[#07090d] border border-white/10 flex items-center justify-center overflow-hidden"></div>
+        <p id="modal-desc" class="text-sm text-slate-300 leading-relaxed"></p>
+        <div class="bg-[#0a0c10] border border-[#4d7c9b]/30 rounded-xl p-3">
+          <div class="text-[10px] font-mono-tech text-[#4d7c9b] uppercase mb-1">Forensic Deduction</div>
+          <p id="modal-deduction" class="text-xs text-slate-300 leading-relaxed"></p>
+        </div>
+        <button id="collect-btn" class="w-full py-2.5 rounded-xl bg-[#e07a38] text-black font-semibold text-sm hover:brightness-110 transition">
+          Add to Case Board & Continue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE BOARD MODAL -->
+  <div id="board-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+    <div class="bg-[#12161d] border border-white/15 rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl fade-in">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-[#0c0f15]">
+        <div>
+          <h3 class="font-title text-xl text-white tracking-wider">CASE BOARD — FILE #412</h3>
+          <p class="text-xs text-slate-400 font-mono-tech">Review collected evidence, sanity profile, and psychological deductions.</p>
+        </div>
+        <button id="close-board-btn" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-[#0a0c10] border border-white/10 rounded-xl p-3">
+            <div class="text-[10px] font-mono-tech text-slate-400">EVIDENCE SECURED</div>
+            <div id="board-count" class="text-2xl font-bold text-[#e07a38] mt-1">0 / 10</div>
+          </div>
+          <div class="bg-[#0a0c10] border border-white/10 rounded-xl p-3">
+            <div class="text-[10px] font-mono-tech text-slate-400">SANITY INDEX</div>
+            <div id="board-sanity" class="text-2xl font-bold text-[#4d7c9b] mt-1">92%</div>
+          </div>
+          <div class="bg-[#0a0c10] border border-white/10 rounded-xl p-3">
+            <div class="text-[10px] font-mono-tech text-slate-400">SELF-SUSPICION</div>
+            <div id="board-suspicion" class="text-2xl font-bold text-[#8f2d2d] mt-1">15%</div>
+          </div>
+        </div>
+        <div id="board-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINAL CONFRONTATION MODAL -->
+  <div id="confront-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-md p-4">
+    <div class="bg-[#12161d] border border-[#8f2d2d]/50 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl fade-in">
+      <div class="px-6 py-4 bg-[#0c0f15] border-b border-white/10">
+        <span class="text-[10px] font-mono-tech uppercase tracking-widest text-[#e07a38]">Final Reckoning</span>
+        <h3 class="font-title text-2xl text-white mt-0.5">The Verdict Behind the Glass</h3>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Rain hammers the skylight. Your pocket watch ticks quietly in your palm—frozen at <strong class="text-white">11:42 PM</strong>. You have gathered <span id="confront-clue-count" class="text-[#e07a38] font-bold">0</span> pieces of evidence. Choose how to close Case File #412.
+        </p>
+        <div id="ending-choices" class="space-y-2.5"></div>
+        <button id="cancel-confront-btn" class="w-full py-2 rounded-lg text-xs font-mono-tech text-slate-400 hover:text-white transition">← Return to Investigation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENDING SCREEN -->
+  <div id="ending-screen" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#06080b] p-4 overflow-y-auto">
+    <div class="max-w-2xl w-full bg-[#12161d] border border-white/15 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6 fade-in text-center">
+      <div id="ending-badge" class="inline-block px-3 py-1 rounded-full text-[11px] font-mono-tech uppercase tracking-widest border"></div>
+      <h2 id="ending-title" class="font-title text-3xl sm:text-5xl text-white tracking-wider"></h2>
+      <p id="ending-text" class="text-sm sm:text-base text-slate-300 leading-relaxed text-left bg-[#0a0c10] p-4 rounded-xl border border-white/5"></p>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-left">
+        <div class="bg-[#0a0c10] p-3 rounded-xl border border-white/10">
+          <div class="text-[10px] font-mono-tech text-slate-500">EVIDENCE FOUND</div>
+          <div id="end-stat-evidence" class="text-xl font-bold text-[#e07a38]">0%</div>
+        </div>
+        <div class="bg-[#0a0c10] p-3 rounded-xl border border-white/10">
+          <div class="text-[10px] font-mono-tech text-slate-500">FINAL SANITY</div>
+          <div id="end-stat-sanity" class="text-xl font-bold text-[#4d7c9b]">0%</div>
+        </div>
+        <div class="bg-[#0a0c10] p-3 rounded-xl border border-white/10 col-span-2 sm:col-span-1">
+          <div class="text-[10px] font-mono-tech text-slate-500">SUSPICION</div>
+          <div id="end-stat-suspicion" class="text-xl font-bold text-[#8f2d2d]">0%</div>
+        </div>
+      </div>
+      <div class="text-left bg-[#0a0c10] p-4 rounded-xl border border-white/5">
+        <div class="text-[10px] font-mono-tech uppercase text-slate-500 mb-2">Decision Path Summary</div>
+        <ul id="end-path-list" class="text-xs text-slate-400 space-y-1 font-mono-tech list-disc pl-4"></ul>
+      </div>
+      <button id="replay-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#e07a38] to-[#c45b22] text-white font-semibold uppercase tracking-wider text-sm hover:brightness-110 transition">
+        Replay from Start
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-[#12161d] border border-[#e07a38]/60 text-slate-100 text-xs font-mono-tech px-4 py-2.5 rounded-xl shadow-2xl"></div>
+
+  <script>
+    /*************************************************************
+     * AUDIO SYNTHESIZER (Web Audio API — zero external audio URLs)
+     *************************************************************/
+    const AudioSys = {
+      ctx: null,
+      enabled: false,
+      rainNode: null,
+      droneNode: null,
+      init() {
+        if (this.ctx) return;
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioContext();
+      },
+      toggle() {
+        this.init();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        this.enabled = !this.enabled;
+        if (this.enabled) {
+          this.startAmbience();
+        } else {
+          this.stopAmbience();
+        }
+        return this.enabled;
+      },
+      startAmbience() {
+        if (!this.ctx || this.rainNode) return;
+        // Filtered pink/white noise for rain
+        const bufSize = this.ctx.sampleRate * 2;
+        const buffer = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * 0.15;
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 650;
+
+        const gain = this.ctx.createGain();
+        gain.gain.value = 0.18;
+
+        noise.connect(filter).connect(gain).connect(this.ctx.destination);
+        noise.start();
+        this.rainNode = noise;
+
+        // Low noir drone
+        const osc = this.ctx.createOscillator();
+        const oscGain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 55;
+        oscGain.gain.value = 0.045;
+        osc.connect(oscGain).connect(this.ctx.destination);
+        osc.start();
+        this.droneNode = osc;
+      },
+      stopAmbience() {
+        if (this.rainNode) { this.rainNode.stop(); this.rainNode = null; }
+        if (this.droneNode) { this.droneNode.stop(); this.droneNode = null; }
+      },
+      playChime() {
+        if (!this.enabled || !this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(783.99, this.ctx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.55);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.55);
+      },
+      playHeartbeat() {
+        if (!this.enabled || !this.ctx) return;
+        const beat = (delay, freq) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          osc.frequency.exponentialRampToValueAtTime(32, this.ctx.currentTime + delay + 0.22);
+          gain.gain.setValueAtTime(0.28, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + 0.25);
+          osc.connect(gain).connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + 0.25);
+        };
+        beat(0, 68);
+        beat(0.26, 58);
+      }
+    };
+
+    /*************************************************************
+     * GAME DATA: 10 Clues, 4 Scenes, 5 Endings
+     *************************************************************/
+    const CLUES = [
+      {
+        id: 'intake_form',
+        scene: 'study',
+        title: 'Torn Intake Form #412',
+        uvOnly: false,
+        x: 36, y: 66,
+        desc: 'A damp clinical intake sheet wedged beneath the mahogany desk blotter. The patient initials read "E.V." — identical to yours.',
+        deduction: 'Dr. Mercer opened a psychiatric file with your initials two weeks ago, listing "fugue episodes & temporal blackouts."'
+      },
+      {
+        id: 'pocket_watch',
+        scene: 'study',
+        title: 'Stopped Pocket Watch (11:42 PM)',
+        uvOnly: false,
+        x: 68, y: 58,
+        desc: 'A brass pocket watch cracked near the spilled whiskey glass. Its hands are permanently jammed at 11:42 PM.',
+        deduction: 'The storm knocked out the estate generator at 11:45 PM. This watch stopped three minutes before the blackout.'
+      },
+      {
+        id: 'keycard_b',
+        scene: 'study',
+        title: 'Keycard to Suite B',
+        uvOnly: true,
+        x: 82, y: 38,
+        desc: 'Hidden behind the portrait frame, invisible without UV luminescence marking a fresh fingerprint smudge.',
+        deduction: 'Grants unrestricted access to the Mirror Suite observation corridor. Mercer expected someone to follow him here.'
+      },
+      {
+        id: 'boot_cast',
+        scene: 'conservatory',
+        title: 'Muddy Workboot Cast',
+        uvOnly: false,
+        x: 42, y: 78,
+        desc: 'Deep tread marks stamped across the mossy tiles leading from the shattered orchid toward the back exit.',
+        deduction: 'Size 11 heavy workboot — matches caretaker Arthur Cole, though the stride is unusually hurried.'
+      },
+      {
+        id: 'burnt_photo',
+        scene: 'conservatory',
+        title: 'Burnt Photograph Half',
+        uvOnly: false,
+        x: 66, y: 62,
+        desc: 'Half a Polaroid tucked inside the broken terracotta pot. It shows Dr. Mercer standing beside a woman in a trench coat.',
+        deduction: 'The woman’s silver locket matches the one you wore on the night of your sister’s disappearance.'
+      },
+      {
+        id: 'tape_reel',
+        scene: 'darkroom',
+        title: 'Reel-to-Reel Audio Tape',
+        uvOnly: false,
+        x: 74, y: 56,
+        desc: 'A magnetic tape still threaded on the player. You hear a spliced voice repeating: "I didn’t mean to hurt Julian."',
+        deduction: 'Under close inspection, there is a razor-blade splice mark right before the confession. Someone fabricated your voice.'
+      },
+      {
+        id: 'psych_note',
+        scene: 'darkroom',
+        title: 'Red-Stained Psychiatric Note',
+        uvOnly: true,
+        x: 28, y: 36,
+        desc: 'Revealed only under UV light: invisible ink written between the developer trays. "Erase Vance before Tuesday’s hearing."',
+        deduction: 'This proves Dr. Mercer wasn’t treating you—he was actively building a frame to discredit your testimony.'
+      },
+      {
+        id: 'pill_vial',
+        scene: 'suite',
+        title: 'Prescription Vial (Scopolamine)',
+        uvOnly: false,
+        x: 34, y: 71,
+        desc: 'A half-empty amber bottle rolled beneath the overturned chair. Labelled for Elena Vance.',
+        deduction: 'High doses induce acute amnesia and suggestibility—explaining your fragmented memories of the storm.'
+      },
+      {
+        id: 'cufflink',
+        scene: 'suite',
+        title: 'Stained Silver Cufflink',
+        uvOnly: false,
+        x: 61, y: 68,
+        desc: 'Found beside the shattered vanity glass. Engraved "J.M." with a faint rust-brown smear along the edge.',
+        deduction: 'Not blood—it’s darkroom iron oxide developer mixed with theatrical dye. Mercer staged a struggle.'
+      },
+      {
+        id: 'mirror_blueprint',
+        scene: 'suite',
+        title: 'Rigged Two-Way Mirror Blueprint',
+        uvOnly: true,
+        x: 50, y: 34,
+        desc: 'UV-reactive ink etched directly across the glass corner reveals a hidden ventilation shaft behind the observation suite.',
+        deduction: 'Mercer is still inside the estate walls, watching every move you make through the glass.'
+      }
+    ];
+
+    const SCENES = [
+      {
+        id: 'study',
+        title: 'The Storm-Lit Study',
+        subtitle: 'SCENE 1/4 — THE STORM-LIT STUDY',
+        time: '11:48 PM • FIREPLACE EMBERS FADING',
+        fx: 'rain_embers',
+        narrative: 'Rain slashes against arched mahogany windows. A spilled whiskey glass glistens beside a damp desk blotter. The silence feels staged—like a play waiting for its lead actress to remember her lines.',
+        choices: [
+          {
+            label: 'Examine the fireplace ashes',
+            sanity: -5, suspicion: +5,
+            result: 'You find charred edges of a subpoena bearing Dr. Mercer’s name. He was about to be indicted.',
+            goScene: 'conservatory'
+          },
+          {
+            label: 'Cross to the Locked Conservatory',
+            sanity: 0, suspicion: 0,
+            result: 'You push open the heavy French doors into the humid, lightning-lit glasshouse.',
+            goScene: 'conservatory'
+          },
+          {
+            label: 'Call out for caretaker Arthur Cole',
+            sanity: -4, suspicion: +10,
+            result: 'Only thunder answers. Your own voice sounds strangely hollow against the paneling.',
+            goScene: 'darkroom'
+          }
+        ]
+      },
+      {
+        id: 'conservatory',
+        title: 'The Locked Conservatory',
+        subtitle: 'SCENE 2/4 — THE LOCKED CONSERVATORY',
+        time: '11:57 PM • LIGHTNING OVERHEAD',
+        fx: 'rain_fog',
+        narrative: 'Overgrown ferns tremble beneath a leaking glass ceiling. Every lightning flash carves long skeletal shadows across muddy stone tiles. Someone ran out of here in a hurry.',
+        choices: [
+          {
+            label: 'Follow the muddy footprints downstairs',
+            sanity: 0, suspicion: +5,
+            result: 'The trail ends at a steel door painted matte black: the Basement Darkroom.',
+            goScene: 'darkroom'
+          },
+          {
+            label: 'Force open the brass cabinet',
+            sanity: -6, suspicion: +4,
+            result: 'Inside lies an empty sedative box and a receipt for a one-way ferry ticket booked tomorrow.',
+            goScene: 'suite'
+          },
+          {
+            label: 'Return to the Study to rethink',
+            sanity: +3, suspicion: -2,
+            result: 'You step back inside to catch your breath before the storm intensifies.',
+            goScene: 'study'
+          }
+        ]
+      },
+      {
+        id: 'darkroom',
+        title: 'The Basement Darkroom',
+        subtitle: 'SCENE 3/4 — THE BASEMENT DARKROOM',
+        time: '12:09 AM • CRIMSON SAFELIGHT ACTIVE',
+        fx: 'dust_crimson',
+        narrative: 'A deep crimson glow washes over hanging wet photographs and chemical trays. The acrid smell of fixer fills your lungs. A reel-to-reel tape machine hums faintly in the corner.',
+        choices: [
+          {
+            label: 'Play the spliced audio tape aloud',
+            sanity: -10, suspicion: +12,
+            result: 'Hearing your own voice confess sends a cold tremor down your spine. Wait—is that a splice click?',
+            twist: true,
+            goScene: 'suite'
+          },
+          {
+            label: 'Proceed to the Mirror Suite',
+            sanity: 0, suspicion: 0,
+            result: 'You climb the narrow service stairs toward the quietest wing of the estate.',
+            goScene: 'suite'
+          },
+          {
+            label: 'Smash the hanging photographs',
+            sanity: -12, suspicion: +15,
+            result: 'Glass and chemicals splatter the floor. Acting on panic only makes Mercer’s narrative stronger.',
+            goScene: 'suite'
+          }
+        ]
+      },
+      {
+        id: 'suite',
+        title: 'The Mirror Suite',
+        subtitle: 'SCENE 4/4 — THE MIRROR SUITE',
+        time: '12:22 AM • SILENCE BEHIND THE GLASS',
+        fx: 'dust_blue',
+        narrative: 'An overturned chair rests before a towering two-way mirror. A shattered vanity reflects your pale face in a dozen fractured angles. You feel watched—as if the glass itself is breathing.',
+        choices: [
+          {
+            label: 'Tap the glass and demand Mercer come out',
+            sanity: -4, suspicion: -5,
+            result: 'A faint metallic click echoes from inside the wall vent. You’re closer than he thinks.',
+            twist: true,
+            goScene: null
+          },
+          {
+            label: 'Open the Final Verdict',
+            sanity: 0, suspicion: 0,
+            result: 'It is time to close Case File #412.',
+            openConfront: true
+          }
+        ]
+      }
+    ];
+
+    /*************************************************************
+     * PROCEDURAL SCENE SVG ARTWORK
+     *************************************************************/
+    function getSceneSVG(sceneId) {
+      if (sceneId === 'study') {
+        return `
+        <svg viewBox="0 0 1280 720" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="stBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0d131d"/>
+              <stop offset="100%" stop-color="#06080c"/>
+            </linearGradient>
+            <radialGradient id="fireGlow" cx="18%" cy="62%" r="38%">
+              <stop offset="0%" stop-color="#e07a38" stop-opacity="0.55"/>
+              <stop offset="60%" stop-color="#8f2d2d" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+            <linearGradient id="winGlow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#355873" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#0a111a" stop-opacity="0.2"/>
+            </linearGradient>
+          </defs>
+          <rect width="1280" height="720" fill="url(#stBg)"/>
+          <rect width="1280" height="720" fill="url(#fireGlow)"/>
+          <!-- Arched Windows -->
+          <path d="M520 440 V190 A120 120 0 0 1 760 190 V440 Z" fill="url(#winGlow)" stroke="#1e2733" stroke-width="14"/>
+          <path d="M810 440 V210 A100 100 0 0 1 1010 210 V440 Z" fill="url(#winGlow)" stroke="#1e2733" stroke-width="12"/>
+          <line x1="640" y1="70" x2="640" y2="440" stroke="#18202b" stroke-width="8"/>
+          <line x1="520" y1="280" x2="760" y2="280" stroke="#18202b" stroke-width="8"/>
+          <!-- Fireplace -->
+          <rect x="70" y="310" width="240" height="290" rx="6" fill="#151921" stroke="#242b38" stroke-width="4"/>
+          <rect x="115" y="395" width="150" height="190" rx="4" fill="#07080a"/>
+          <path d="M140 570 Q175 470 190 520 Q215 445 245 570 Z" fill="#e07a38" opacity="0.85"/>
+          <path d="M160 570 Q190 500 220 570 Z" fill="#ffd28c" opacity="0.7"/>
+          <!-- Portrait -->
+          <rect x="970" y="200" width="160" height="200" rx="4" fill="#161b24" stroke="#614a2f" stroke-width="6"/>
+          <ellipse cx="1050" cy="285" rx="34" ry="42" fill="#222a36"/>
+          <path d="M995 390 Q1050 325 1105 390 Z" fill="#1c232d"/>
+          <!-- Mahogany Desk -->
+          <polygon points="320,500 940,500 1020,660 240,660" fill="#1b1512" stroke="#362820" stroke-width="3"/>
+          <rect x="340" y="655" width="56" height="65" fill="#120e0c"/>
+          <rect x="860" y="655" width="56" height="65" fill="#120e0c"/>
+          <!-- Desk Lamp -->
+          <rect x="430" y="420" width="10" height="80" fill="#4b3d2b"/>
+          <polygon points="385,420 485,420 465,380 405,380" fill="#e07a38" opacity="0.9"/>
+          <!-- Spilled Glass & Paper -->
+          <rect x="415" y="545" width="110" height="75" transform="rotate(-6 415 545)" fill="#c9c3b8" opacity="0.85"/>
+          <rect x="820" y="535" width="42" height="24" rx="4" transform="rotate(24 820 535)" fill="#7fa8c4" opacity="0.5"/>
+          <!-- Bookshelf -->
+          <rect x="340" y="130" width="140" height="310" fill="#11151d" stroke="#1e2430" stroke-width="3"/>
+          <line x1="340" y1="210" x2="480" y2="210" stroke="#1e2430" stroke-width="4"/>
+          <line x1="340" y1="290" x2="480" y2="290" stroke="#1e2430" stroke-width="4"/>
+          <line x1="340" y1="370" x2="480" y2="370" stroke="#1e2430" stroke-width="4"/>
+        </svg>`;
+      }
+      if (sceneId === 'conservatory') {
+        return `
+        <svg viewBox="0 0 1280 720" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="conSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#192838"/>
+              <stop offset="55%" stop-color="#0d1720"/>
+              <stop offset="100%" stop-color="#070a0d"/>
+            </linearGradient>
+          </defs>
+          <rect width="1280" height="720" fill="url(#conSky)"/>
+          <!-- Glass Roof Grid -->
+          <g stroke="#2a3d4f" stroke-width="4" opacity="0.7">
+            <line x1="0" y1="180" x2="1280" y2="180"/>
+            <line x1="200" y1="0" x2="100" y2="520"/>
+            <line x1="480" y1="0" x2="440" y2="520"/>
+            <line x1="780" y1="0" x2="840" y2="520"/>
+            <line x1="1080" y1="0" x2="1180" y2="520"/>
+          </g>
+          <!-- Wet Stone Floor -->
+          <polygon points="0,470 1280,470 1280,720 0,720" fill="#0d1216"/>
+          <path d="M120 470 L0 720 M380 470 L280 720 M640 470 L640 720 M900 470 L1000 720 M1160 470 L1280 720" stroke="#182229" stroke-width="2"/>
+          <!-- Overgrown Ferns -->
+          <path d="M80 650 Q160 320 340 420 Q180 480 120 650 Z" fill="#182e24"/>
+          <path d="M1200 660 Q1080 280 900 400 Q1060 460 1160 660 Z" fill="#142920"/>
+          <path d="M220 520 Q300 220 460 350 Q310 380 240 520 Z" fill="#1f3b2e" opacity="0.8"/>
+          <!-- Brass Cabinet -->
+          <rect x="860" y="290" width="170" height="230" rx="6" fill="#171b1f" stroke="#7d6641" stroke-width="6"/>
+          <line x1="945" y1="290" x2="945" y2="520" stroke="#7d6641" stroke-width="4"/>
+          <circle cx="930" cy="410" r="5" fill="#e07a38"/>
+          <circle cx="960" cy="410" r="5" fill="#e07a38"/>
+          <!-- Broken Potted Orchid -->
+          <polygon points="780,530 855,530 838,605 798,605" fill="#5e3222"/>
+          <path d="M820 530 Q840 430 890 420" stroke="#2d593e" stroke-width="5" fill="none"/>
+          <circle cx="890" cy="420" r="14" fill="#d8c7d4" opacity="0.8"/>
+          <!-- Muddy Footprints -->
+          <ellipse cx="480" cy="590" rx="18" ry="8" fill="#060708" opacity="0.85"/>
+          <ellipse cx="535" cy="560" rx="18" ry="8" fill="#060708" opacity="0.85"/>
+          <ellipse cx="590" cy="530" rx="18" ry="8" fill="#060708" opacity="0.8"/>
+        </svg>`;
+      }
+      if (sceneId === 'darkroom') {
+        return `
+        <svg viewBox="0 0 1280 720" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="redSafe" cx="50%" cy="22%" r="65%">
+              <stop offset="0%" stop-color="#a82a2a" stop-opacity="0.72"/>
+              <stop offset="60%" stop-color="#471114" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#070507"/>
+            </radialGradient>
+          </defs>
+          <rect width="1280" height="720" fill="#090608"/>
+          <rect width="1280" height="720" fill="url(#redSafe)"/>
+          <!-- Safelight Fixture -->
+          <line x1="640" y1="0" x2="640" y2="90" stroke="#1f1f24" stroke-width="6"/>
+          <circle cx="640" cy="115" r="32" fill="#d93b3b"/>
+          <circle cx="640" cy="115" r="16" fill="#ff9e9e" opacity="0.8"/>
+          <!-- Hanging Line & Photos -->
+          <path d="M120 200 Q640 245 1160 200" stroke="#2d1a1d" stroke-width="4" fill="none"/>
+          <rect x="240" y="218" width="90" height="115" fill="#1c0d10" stroke="#612228" stroke-width="4"/>
+          <rect x="410" y="226" width="90" height="115" fill="#241014" stroke="#612228" stroke-width="4"/>
+          <rect x="590" y="232" width="90" height="115" fill="#1a0b0d" stroke="#612228" stroke-width="4"/>
+          <rect x="780" y="225" width="90" height="115" fill="#210e12" stroke="#612228" stroke-width="4"/>
+          <!-- Work Bench -->
+          <rect x="100" y="470" width="1080" height="200" fill="#120d0f" stroke="#2a191c" stroke-width="3"/>
+          <!-- Chemical Trays -->
+          <rect x="190" y="510" width="190" height="55" rx="6" fill="#291216" stroke="#6e2a33" stroke-width="3"/>
+          <rect x="430" y="510" width="190" height="55" rx="6" fill="#291216" stroke="#6e2a33" stroke-width="3"/>
+          <!-- Reel-to-Reel Tape Machine -->
+          <rect x="850" y="380" width="220" height="160" rx="10" fill="#1d1a1c" stroke="#4a4044" stroke-width="4"/>
+          <circle cx="910" cy="435" r="36" fill="#0d0b0c" stroke="#75686e" stroke-width="4"/>
+          <circle cx="1010" cy="435" r="36" fill="#0d0b0c" stroke="#75686e" stroke-width="4"/>
+          <rect x="910" y="495" width="100" height="22" rx="4" fill="#3a1c20"/>
+        </svg>`;
+      }
+      return `
+      <svg viewBox="0 0 1280 720" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="suiteBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#111923"/>
+            <stop offset="100%" stop-color="#070a0f"/>
+          </linearGradient>
+          <linearGradient id="mirrorGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#2c4356" stop-opacity="0.7"/>
+            <stop offset="45%" stop-color="#121e29"/>
+            <stop offset="100%" stop-color="#0b1117"/>
+          </linearGradient>
+        </defs>
+        <rect width="1280" height="720" fill="url(#suiteBg)"/>
+        <!-- Two-Way Mirror -->
+        <rect x="290" y="95" width="700" height="360" rx="6" fill="url(#mirrorGrad)" stroke="#3e566b" stroke-width="10"/>
+        <!-- Cracks in glass -->
+        <path d="M640 240 L710 180 M640 240 L740 260 M640 240 L590 310 M640 240 L605 165" stroke="#a6c7de" stroke-width="2" opacity="0.55"/>
+        <!-- Subtle Silhouette behind glass -->
+        <ellipse cx="640" cy="240" rx="34" ry="44" fill="#06090e" opacity="0.45"/>
+        <path d="M560 440 Q640 300 720 440 Z" fill="#06090e" opacity="0.42"/>
+        <!-- Floor & Vanity -->
+        <rect x="0" y="495" width="1280" height="225" fill="#090c12"/>
+        <rect x="270" y="455" width="740" height="70" fill="#151b24" stroke="#283444" stroke-width="3"/>
+        <!-- Overturned Chair -->
+        <g transform="translate(340 530) rotate(-32)">
+          <rect x="0" y="0" width="90" height="16" fill="#232c38"/>
+          <rect x="8" y="16" width="10" height="75" fill="#1b222c"/>
+          <rect x="72" y="16" width="10" height="75" fill="#1b222c"/>
+        </g>
+        <!-- Amber Pill Vial -->
+        <rect x="430" y="502" width="22" height="40" rx="4" transform="rotate(78 430 502)" fill="#e07a38" opacity="0.9"/>
+        <!-- Cufflink Glint -->
+        <circle cx="775" cy="495" r="7" fill="#d9e4ed"/>
+      </svg>`;
+    }
+
+    function getClueSVG(clueId) {
+      return `
+      <svg viewBox="0 0 320 150" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <rect width="320" height="150" fill="#090c12"/>
+        <circle cx="160" cy="75" r="56" fill="none" stroke="#e07a38" stroke-opacity="0.28" stroke-dasharray="4 4"/>
+        <rect x="95" y="38" width="130" height="74" rx="6" fill="#141922" stroke="#4d7c9b" stroke-width="2"/>
+        <text x="160" y="70" text-anchor="middle" fill="#e07a38" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.5">EXHIBIT</text>
+        <text x="160" y="92" text-anchor="middle" fill="#e6e8ec" font-family="Cinzel, serif" font-size="13">${clueId.replace('_', ' ').toUpperCase()}</text>
+      </svg>`;
+    }
+
+    /*************************************************************
+     * GAME STATE
+     *************************************************************/
+    let state = {
+      currentScene: 'study',
+      mode: 'normal',
+      collected: new Set(),
+      sanity: 92,
+      suspicion: 15,
+      pathLog: ['Arrived at Blackwood Estate'],
+      pendingClue: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function updateHUD() {
+      $('sanity-bar').style.width = `${state.sanity}%`;
+      $('sanity-val').textContent = `${state.sanity}%`;
+      $('suspicion-bar').style.width = `${state.suspicion}%`;
+      $('suspicion-val').textContent = `${state.suspicion}%`;
+      $('clue-count-badge').textContent = `${state.collected.size}/${CLUES.length}`;
+    }
+
+    function renderSceneNav() {
+      const nav = $('scene-nav');
+      nav.innerHTML = '';
+      SCENES.forEach(s => {
+        const btn = document.createElement('button');
+        const active = s.id === state.currentScene;
+        btn.className = `px-3 py-1.5 rounded-lg text-[11px] font-mono-tech transition border ${
+          active
+            ? 'bg-[#e07a38]/20 border-[#e07a38] text-white'
+            : 'bg-[#12161d] border-white/10 text-slate-400 hover:text-white hover:border-white/25'
+        }`;
+        btn.textContent = s.title;
+        btn.onclick = () => loadScene(s.id);
+        nav.appendChild(btn);
+      });
+    }
+
+    function loadScene(sceneId) {
+      state.currentScene = sceneId;
+      const scene = SCENES.find(s => s.id === sceneId);
+      $('scene-subtitle').textContent = scene.subtitle;
+      $('stage-location').textContent = scene.title.toUpperCase();
+      $('stage-time').textContent = scene.time;
+      $('narrative-text').textContent = scene.narrative;
+      $('scene-svg-container').innerHTML = getSceneSVG(sceneId);
+      $('lightning-fx').classList.toggle('hidden', sceneId !== 'conservatory');
+      $('twist-alert').classList.add('hidden');
+
+      renderSceneNav();
+      renderHotspots(sceneId);
+      renderChoices(scene);
+      updateHUD();
+    }
+
+    function renderHotspots(sceneId) {
+      const layer = $('hotspots-layer');
+      layer.innerHTML = '';
+      CLUES.filter(c => c.scene === sceneId).forEach(clue => {
+        const btn = document.createElement('button');
+        const isDone = state.collected.has(clue.id);
+        btn.className = `hotspot ${clue.uvOnly ? 'uv-secret' : ''} ${isDone ? 'collected' : ''}`;
+        btn.style.left = `${clue.x}%`;
+        btn.style.top = `${clue.y}%`;
+        btn.title = clue.uvOnly ? 'Hidden UV Clue' : clue.title;
+        btn.innerHTML = isDone
+          ? '<span class="text-[11px] text-[#4d7c9b] font-bold">✓</span>'
+          : clue.uvOnly
+            ? '<span class="text-[11px] text-[#d6bcff]">✦</span>'
+            : '<span class="text-[11px] text-[#e07a38]">◎</span>';
+        btn.onclick = () => openEvidenceModal(clue);
+        layer.appendChild(btn);
+      });
+    }
+
+    function renderChoices(scene) {
+      const container = $('choices-container');
+      container.innerHTML = '';
+      scene.choices.forEach(ch => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn w-full text-left px-4 py-3 rounded-xl text-sm text-slate-200 flex items-center justify-between gap-2';
+        btn.innerHTML = `<span>${ch.label}</span><span class="text-[#e07a38] text-xs font-mono-tech">→</span>`;
+        btn.onclick = () => {
+          state.sanity = Math.max(0, Math.min(100, state.sanity + (ch.sanity || 0)));
+          state.suspicion = Math.max(0, Math.min(100, state.suspicion + (ch.suspicion || 0)));
+          state.pathLog.push(ch.label);
+          $('last-action').textContent = ch.label;
+          if (ch.twist) {
+            $('twist-alert').classList.remove('hidden');
+            AudioSys.playHeartbeat();
+          }
+          showToast(ch.result);
+          updateHUD();
+          if (ch.openConfront) {
+            openConfrontModal();
+          } else if (ch.goScene) {
+            loadScene(ch.goScene);
+          }
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function openEvidenceModal(clue) {
+      state.pendingClue = clue;
+      $('modal-tag').textContent = clue.uvOnly ? 'UV SECRET DISCOVERED' : 'EVIDENCE INSPECTED';
+      $('modal-title').textContent = clue.title;
+      $('modal-visual').innerHTML = getClueSVG(clue.id);
+      $('modal-desc').textContent = clue.desc;
+      $('modal-deduction').textContent = clue.deduction;
+      $('collect-btn').textContent = state.collected.has(clue.id) ? 'Close Evidence File' : 'Add to Case Board & Continue';
+      $('evidence-modal').classList.remove('hidden');
+      $('evidence-modal').classList.add('flex');
+      AudioSys.playChime();
+    }
+
+    function openCaseBoard() {
+      $('board-count').textContent = `${state.collected.size} / ${CLUES.length}`;
+      $('board-sanity').textContent = `${state.sanity}%`;
+      $('board-suspicion').textContent = `${state.suspicion}%`;
+      const grid = $('board-grid');
+      grid.innerHTML = '';
+      if (state.collected.size === 0) {
+        grid.innerHTML = '<div class="col-span-2 text-center py-8 text-sm text-slate-500 font-mono-tech">No evidence collected yet. Click glowing hotspots or switch to UV Light mode.</div>';
+      } else {
+        CLUES.filter(c => state.collected.has(c.id)).forEach(c => {
+          const card = document.createElement('div');
+          card.className = 'bg-[#0a0c10] border border-white/10 rounded-xl p-3.5 space-y-1.5';
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="font-title text-sm text-white">${c.title}</span>
+              <span class="text-[10px] font-mono-tech uppercase text-[#4d7c9b]">${c.scene}</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">${c.deduction}</p>
+          `;
+          grid.appendChild(card);
+        });
+      }
+      $('board-modal').classList.remove('hidden');
+      $('board-modal').classList.add('flex');
+    }
+
+    function openConfrontModal() {
+      $('confront-clue-count').textContent = state.collected.size;
+      const box = $('ending-choices');
+      box.innerHTML = '';
+
+      const hasSecret = state.collected.has('mirror_blueprint') && state.collected.has('tape_reel');
+
+      const options = [
+        {
+          id: 'confession',
+          label: 'Turn yourself in — accept Mercer’s psychiatric file (#412).',
+          tag: 'Ending 1 • Tragic',
+          enabled: true
+        },
+        {
+          id: 'erasure',
+          label: 'Burn the estate files and walk back into the storm.',
+          tag: 'Ending 2 • Converging',
+          enabled: true
+        },
+        {
+          id: 'scapegoat',
+          label: 'Pin the disappearance on caretaker Arthur Cole.',
+          tag: 'Ending 3 • Ironic',
+          enabled: true
+        },
+        {
+          id: 'witness',
+          label: 'Expose the spliced audio and stained cufflink to force Mercer out.',
+          tag: 'Ending 4 • True Twist',
+          enabled: state.collected.size >= 4
+        },
+        {
+          id: 'pact',
+          label: 'Confront Mercer through the hidden shaft with the UV blueprint & tape.',
+          tag: 'Ending 5 • Secret',
+          enabled: hasSecret
+        }
+      ];
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.disabled = !opt.enabled;
+        btn.className = `w-full text-left px-4 py-3 rounded-xl border transition flex items-center justify-between gap-2 ${
+          opt.enabled
+            ? 'choice-btn text-slate-100'
+            : 'bg-[#0a0c10] border-white/5 text-slate-600 cursor-not-allowed'
+        }`;
+        btn.innerHTML = `
+          <span class="text-sm">${opt.label}</span>
+          <span class="text-[10px] font-mono-tech uppercase shrink-0 ${opt.enabled ? 'text-[#e07a38]' : 'text-slate-600'}">${opt.enabled ? opt.tag : 'Locked'}</span>
+        `;
+        btn.onclick = () => triggerEnding(opt.id);
+        box.appendChild(btn);
+      });
+
+      $('confront-modal').classList.remove('hidden');
+      $('confront-modal').classList.add('flex');
+    }
+
+    function triggerEnding(id) {
+      $('confront-modal').classList.add('hidden');
+      $('game-ui').classList.add('hidden');
+      $('ending-screen').classList.remove('hidden');
+      $('ending-screen').classList.add('flex');
+      AudioSys.playHeartbeat();
+
+      const endings = {
+        confession: {
+          badge: 'TRAGIC / BAD ENDING',
+          color: 'border-[#8f2d2d] text-red-300 bg-[#8f2d2d]/20',
+          title: 'The Confession',
+          text: 'Under the crushing weight of Mercer’s curated file, you hand your badge across the desk at dawn. Months later, inside the quiet wing of Mercer’s clinic, you catch a glimpse of a newspaper headline: Dr. Julian Mercer cleared of all malpractice charges.'
+        },
+        erasure: {
+          badge: 'DARK / CONVERGING ENDING',
+          color: 'border-slate-500 text-slate-300 bg-slate-800/40',
+          title: 'The Erasure',
+          text: 'You pour kerosene across the desk and strike a single match. By the time the coastal sirens crest the ridge, Case File #412 is only ash swirling into the Atlantic rain. You survive—but you never truly know what happened inside the glasshouse.'
+        },
+        scapegoat: {
+          badge: 'IRONIC / BAD ENDING',
+          color: 'border-[#e07a38] text-[#e07a38] bg-[#e07a38]/15',
+          title: 'The Scapegoat',
+          text: 'The muddy workboots give you an easy headline. Caretaker Arthur Cole is arrested before sunrise, insisting he was only following Mercer’s orders. As the squad car pulls away, a pale figure watches calmly from the second-floor observation glass.'
+        },
+        witness: {
+          badge: 'TRUE / TWIST ENDING',
+          color: 'border-[#4d7c9b] text-sky-200 bg-[#4d7c9b]/25',
+          title: 'The Unreliable Witness',
+          text: 'You play the spliced tape against the microphone and hold up the dye-stained cufflink. A lock clicks inside the wall. Dr. Julian Mercer steps out from behind the two-way mirror, caught in his own theatrical trap. The storm breaks—and your memory returns intact.'
+        },
+        pact: {
+          badge: 'SECRET / AMBIGUOUS ENDING',
+          color: 'border-[#9d5cff] text-purple-200 bg-[#9d5cff]/20',
+          title: 'The Silent Pact',
+          text: 'Using the UV blueprint, you slip behind the mirror before Mercer expects you. Face to face in the dark shaft, he offers a chilling truth: the hearings would have buried you both. You pocket the master tape and seal the vent. Some glass is never meant to be shattered.'
+        }
+      };
+
+      const e = endings[id];
+      $('ending-badge').textContent = e.badge;
+      $('ending-badge').className = `inline-block px-3 py-1 rounded-full text-[11px] font-mono-tech uppercase tracking-widest border ${e.color}`;
+      $('ending-title').textContent = e.title;
+      $('ending-text').textContent = e.text;
+
+      $('end-stat-evidence').textContent = `${Math.round((state.collected.size / CLUES.length) * 100)}%`;
+      $('end-stat-sanity').textContent = `${state.sanity}%`;
+      $('end-stat-suspicion').textContent = `${state.suspicion}%`;
+
+      const list = $('end-path-list');
+      list.innerHTML = state.pathLog.slice(-6).map(p => `<li>${p}</li>`).join('');
+    }
+
+    /*************************************************************
+     * CANVAS ATMOSPHERE (Rain, Dust Motes, Embers)
+     *************************************************************/
+    const canvas = $('fx-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      const stage = $('scene-stage');
+      canvas.width = stage.clientWidth;
+      canvas.height = stage.clientHeight;
+      particles = Array.from({ length: 75 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2 + 0.6,
+        vy: Math.random() * 4 + 2.5,
+        vx: Math.random() * 1.2 - 0.6,
+        alpha: Math.random() * 0.55 + 0.15
+      }));
+    }
+
+    function animateFX() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const isRain = state.currentScene === 'study' || state.currentScene === 'conservatory';
+      const isCrimson = state.currentScene === 'darkroom';
+
+      particles.forEach(p => {
+        if (isRain) {
+          ctx.strokeStyle = `rgba(170, 205, 230, ${p.alpha * 0.5})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x - 4, p.y + 18);
+          ctx.stroke();
+          p.y += p.vy * 2.2;
+          p.x -= 1.2;
+          if (p.y > canvas.height) { p.y = -20; p.x = Math.random() * (canvas.width + 60); }
+        } else {
+          ctx.fillStyle = isCrimson
+            ? `rgba(224, 90, 90, ${p.alpha * 0.65})`
+            : `rgba(190, 215, 235, ${p.alpha * 0.45})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          p.y -= p.vy * 0.12;
+          p.x += p.vx * 0.35;
+          if (p.y < 0) p.y = canvas.height;
+          if (p.x < 0) p.x = canvas.width;
+          if (p.x > canvas.width) p.x = 0;
+        }
+      });
+
+      requestAnimationFrame(animateFX);
+    }
+
+    /*************************************************************
+     * EVENT LISTENERS
+     *************************************************************/
+    $('start-game-btn').onclick = () => {
+      $('title-screen').classList.add('hidden');
+      $('game-ui').classList.remove('hidden');
+      loadScene('study');
+      resizeCanvas();
+    };
+
+    const toggleAudioUI = () => {
+      const on = AudioSys.toggle();
+      $('title-audio-btn').textContent = `Audio: ${on ? 'On' : 'Off'}`;
+      $('hud-audio-btn').classList.toggle('text-[#e07a38]', on);
+    };
+    $('title-audio-btn').onclick = toggleAudioUI;
+    $('hud-audio-btn').onclick = toggleAudioUI;
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.onclick = () => {
+        const mode = btn.dataset.mode;
+        state.mode = mode;
+        const stage = $('scene-stage');
+        stage.classList.remove('mode-flashlight', 'mode-uv');
+        if (mode === 'flashlight') stage.classList.add('mode-flashlight');
+        if (mode === 'uv') stage.classList.add('mode-uv');
+
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          b.className = 'mode-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition';
+        });
+        btn.className = 'mode-btn px-2.5 py-1 rounded-md bg-white/15 text-white transition';
+      };
+    });
+
+    // Parallax + Flashlight/UV tracking
+    $('scene-stage').addEventListener('mousemove', (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      e.currentTarget.style.setProperty('--mx', `${x}%`);
+      e.currentTarget.style.setProperty('--my', `${y}%`);
+
+      const px = ((x - 50) / 50) * -1.8;
+      const py = ((y - 50) / 50) * -1.4;
+      $('scene-svg-container').style.transform = `translate(${px}%, ${py}%)`;
+    });
+
+    $('close-evidence-modal').onclick = () => $('evidence-modal').classList.add('hidden');
+    $('collect-btn').onclick = () => {
+      if (state.pendingClue && !state.collected.has(state.pendingClue.id)) {
+        state.collected.add(state.pendingClue.id);
+        state.pathLog.push(`Collected: ${state.pendingClue.title}`);
+        showToast(`Logged: ${state.pendingClue.title}`);
+        renderHotspots(state.currentScene);
+        updateHUD();
+      }
+      $('evidence-modal').classList.add('hidden');
+    };
+
+    $('open-board-btn').onclick = openCaseBoard;
+    $('close-board-btn').onclick = () => $('board-modal').classList.add('hidden');
+    $('open-final-btn').onclick = openConfrontModal;
+    $('cancel-confront-btn').onclick = () => $('confront-modal').classList.add('hidden');
+
+    $('replay-btn').onclick = () => {
+      state = {
+        currentScene: 'study',
+        mode: 'normal',
+        collected: new Set(),
+        sanity: 92,
+        suspicion: 15,
+        pathLog: ['Arrived at Blackwood Estate'],
+        pendingClue: null
+      };
+      $('ending-screen').classList.add('hidden');
+      $('game-ui').classList.remove('hidden');
+      loadScene('study');
+      resizeCanvas();
+    };
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('load', () => {
+      resizeCanvas();
+      animateFX();
+    });
+  </script>
+</body>
+</html>
+```

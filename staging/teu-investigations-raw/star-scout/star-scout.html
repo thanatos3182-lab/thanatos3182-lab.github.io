@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌟 Star Scout · problem solving adventure</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    body {
+      background: linear-gradient(145deg, #0b1a2e, #1b2f44);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+      margin: 0;
+      padding: 16px;
+    }
+    .game-container {
+      background: #1e3b4f;
+      border-radius: 48px 48px 32px 32px;
+      padding: 24px 24px 30px;
+      box-shadow: 0 20px 30px rgba(0, 0, 0, 0.6), inset 0 0 8px #4e7f9c;
+      border: 2px solid #7fa9c2;
+    }
+    canvas {
+      display: block;
+      width: 600px;
+      height: 600px;
+      border-radius: 24px;
+      box-shadow: inset 0 0 20px #0a1a22, 0 12px 18px #0b1a1f;
+      cursor: pointer;
+      background: #162b38;
+    }
+    .info-panel {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 18px 12px 8px 12px;
+      color: #d9edf7;
+      text-shadow: 2px 2px 0 #0b1a2e;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .score-box {
+      background: #1f4b5e;
+      padding: 8px 24px;
+      border-radius: 50px;
+      border: 2px solid #8fc9e0;
+      box-shadow: inset 0 2px 5px #0d2c3a, 0 5px 0 #0e2f3f;
+      font-size: 22px;
+      color: #ffefb2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .score-box span {
+      font-size: 28px;
+      line-height: 1;
+    }
+    .status {
+      background: #1f4b5e;
+      padding: 8px 26px;
+      border-radius: 40px;
+      border: 2px solid #8fc9e0;
+      font-size: 19px;
+      text-transform: uppercase;
+      box-shadow: inset 0 2px 5px #0d2c3a;
+    }
+    button {
+      background: #f6c445;
+      border: none;
+      font-weight: 700;
+      font-size: 22px;
+      padding: 12px 32px;
+      border-radius: 40px;
+      color: #1a2e3b;
+      box-shadow: 0 8px 0 #a06b1a, 0 10px 16px #0d1f2b;
+      cursor: pointer;
+      transition: all 0.07s ease;
+      letter-spacing: 1px;
+      border: 2px solid #fde48c;
+    }
+    button:active {
+      transform: translateY(6px);
+      box-shadow: 0 2px 0 #a06b1a, 0 8px 14px #0d1f2b;
+    }
+    .controls {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+<div class="game-container">
+  <canvas id="gameCanvas" width="600" height="600"></canvas>
+  <div class="info-panel">
+    <div class="score-box">⭐ <span id="scoreDisplay">0</span> / 5</div>
+    <div class="status" id="statusMessage">🔍 FIND STARS</div>
+  </div>
+  <div class="controls">
+    <button id="resetButton">⟳ NEW QUEST</button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const scoreSpan = document.getElementById('scoreDisplay');
+    const statusDiv = document.getElementById('statusMessage');
+
+    // ---------- GRID WORLD ----------
+    // 0 = empty, 1 = wall, 2 = star (collectible), 3 = goal
+    // player always starts at (1,1)
+    const MAP = [
+      [1,1,1,1,1,1,1,1,1,1,1,1],
+      [1,0,0,0,0,1,0,2,0,0,0,1],
+      [1,0,1,1,0,1,0,1,1,0,0,1],
+      [1,0,1,0,0,0,0,0,1,0,2,1],
+      [1,0,1,0,1,1,1,0,1,0,1,1],
+      [1,0,0,0,1,2,0,0,0,0,0,1],
+      [1,1,1,0,1,1,1,1,1,0,1,1],
+      [1,2,0,0,0,0,0,1,0,0,0,1],
+      [1,0,1,1,1,0,1,1,0,1,0,1],
+      [1,0,0,0,1,0,0,2,0,1,0,1],
+      [1,1,1,0,0,0,1,0,0,0,0,1],
+      [1,1,1,1,1,1,1,1,1,1,1,1]
+    ];
+
+    const ROWS = MAP.length;
+    const COLS = MAP[0].length;
+    const CELL_SIZE = 50; // 600/12 = 50
+
+    // Player state
+    let player = { x: 1, y: 1 };
+    let starsCollected = 0;
+    const TOTAL_STARS = 5;
+    let gameWon = false;
+
+    // ---------- HELPER: deep copy of map ----------
+    function getInitialMap() {
+      return MAP.map(row => [...row]);
+    }
+
+    let world = getInitialMap(); // mutable copy
+
+    // ---------- UPDATE DISPLAY ----------
+    function updateScoreAndStatus() {
+      scoreSpan.textContent = starsCollected;
+      if (gameWon) {
+        statusDiv.textContent = '🏆 VICTORY!';
+      } else {
+        statusDiv.textContent = starsCollected === TOTAL_STARS ? '🚪 GO TO EXIT' : '🔍 FIND STARS';
+      }
+    }
+
+    // ---------- CHECK WIN CONDITION (only after collecting all stars) ----------
+    function checkWinCondition() {
+      // exit is at (10, 10) in our map (0-indexed, row 10, col 10)
+      // but ensure we only win if all stars are collected
+      if (!gameWon && starsCollected === TOTAL_STARS && player.x === 10 && player.y === 10) {
+        gameWon = true;
+        // change status, but we'll also update via redraw
+        statusDiv.textContent = '🏆 VICTORY!';
+        // optionally play a sound (not needed)
+      }
+    }
+
+    // ---------- MOVE PLAYER ----------
+    function tryMove(dx, dy) {
+      if (gameWon) return; // no moves after win
+
+      const newX = player.x + dx;
+      const newY = player.y + dy;
+
+      // boundary check
+      if (newX < 0 || newX >= COLS || newY < 0 || newY >= ROWS) return;
+
+      const cell = world[newY][newX];
+
+      // wall = 1 → can't move
+      if (cell === 1) return;
+
+      // move player
+      player.x = newX;
+      player.y = newY;
+
+      // check if star (2)
+      if (cell === 2) {
+        // collect star
+        world[newY][newX] = 0;   // remove star from map
+        starsCollected++;
+        updateScoreAndStatus();
+
+        // check if all stars collected → we can now win if on exit (but exit is elsewhere)
+        // if all stars collected, change status message
+        if (starsCollected === TOTAL_STARS) {
+          statusDiv.textContent = '🚪 GO TO EXIT';
+        }
+      }
+
+      // check win condition (after moving, if all stars and standing on exit)
+      checkWinCondition();
+
+      // if game just won, update status
+      if (gameWon) {
+        statusDiv.textContent = '🏆 VICTORY!';
+      }
+
+      // always redraw after move
+      draw();
+    }
+
+    // ---------- RESET GAME ----------
+    function resetGame() {
+      world = getInitialMap();
+      player = { x: 1, y: 1 };
+      starsCollected = 0;
+      gameWon = false;
+      updateScoreAndStatus();
+      statusDiv.textContent = '🔍 FIND STARS';
+      draw();
+    }
+
+    // ---------- DRAWING ----------
+    function draw() {
+      ctx.clearRect(0, 0, 600, 600);
+
+      // draw background grid & tiles
+      for (let row = 0; row < ROWS; row++) {
+        for (let col = 0; col < COLS; col++) {
+          const x = col * CELL_SIZE;
+          const y = row * CELL_SIZE;
+          const cellType = world[row][col];
+
+          // base tile style
+          if (cellType === 1) { // wall
+            ctx.fillStyle = '#3e2b1a';
+            ctx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
+            // wall bricks effect
+            ctx.fillStyle = '#5a3f28';
+            ctx.fillRect(x+4, y+4, CELL_SIZE-8, CELL_SIZE-8);
+            ctx.fillStyle = '#2f1f12';
+            ctx.fillRect(x+8, y+8, 8, 8);
+            ctx.fillRect(x+34, y+8, 8, 8);
+            ctx.fillRect(x+20, y+34, 8, 8);
+          } else {
+            // floor (path)
+            const gradient = ctx.createRadialGradient(x+15, y+15, 5, x+25, y+25, 40);
+            gradient.addColorStop(0, '#2e5f6e');
+            gradient.addColorStop(1, '#1d4452');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
+            // subtle grid line
+            ctx.strokeStyle = '#1e4b58';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x+0.5, y+0.5, CELL_SIZE, CELL_SIZE);
+          }
+
+          // draw stars (collectible)
+          if (cellType === 2) {
+            // starry background glow
+            ctx.shadowColor = '#f9f3b0';
+            ctx.shadowBlur = 18;
+            ctx.fillStyle = '#FFDF7E';
+            ctx.beginPath();
+            // draw a 5-point star
+            const cx = x + CELL_SIZE/2;
+            const cy = y + CELL_SIZE/2;
+            const outerR = 18;
+            const innerR = 8;
+            let rot = Math.PI / 2 * 3;
+            const step = Math.PI / 5;
+            ctx.moveTo(cx, cy - outerR);
+            for (let i = 0; i < 5; i++) {
+              const x1 = cx + Math.cos(rot) * outerR;
+              const y1 = cy + Math.sin(rot) * outerR;
+              ctx.lineTo(x1, y1);
+              rot += step;
+              const x2 = cx + Math.cos(rot) * innerR;
+              const y2 = cy + Math.sin(rot) * innerR;
+              ctx.lineTo(x2, y2);
+              rot += step;
+            }
+            ctx.closePath();
+            ctx.fillStyle = '#FFD966';
+            ctx.fill();
+            ctx.fillStyle = '#FFEAA7';
+            ctx.beginPath();
+            ctx.arc(cx-4, cy-4, 4, 0, 2*Math.PI);
+            ctx.fill();
+            ctx.shadowBlur = 0; // reset
+            ctx.shadowColor = 'transparent';
+          }
+
+          // draw exit (goal) at (10,10) — only if not a wall? our map has 0 at (10,10)
+          if (row === 10 && col === 10) {
+            // exit portal
+            ctx.shadowColor = '#6ef0b0';
+            ctx.shadowBlur = 20;
+            ctx.fillStyle = '#2ecc71';
+            ctx.beginPath();
+            ctx.arc(x+CELL_SIZE/2, y+CELL_SIZE/2, 18, 0, 2*Math.PI);
+            ctx.fill();
+            ctx.fillStyle = '#1e9b5a';
+            ctx.beginPath();
+            ctx.arc(x+CELL_SIZE/2, y+CELL_SIZE/2, 12, 0, 2*Math.PI);
+            ctx.fill();
+            ctx.fillStyle = '#a3e4c7';
+            ctx.beginPath();
+            ctx.arc(x+CELL_SIZE/2-4, y+CELL_SIZE/2-4, 5, 0, 2*Math.PI);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.shadowColor = 'transparent';
+            // label
+            ctx.font = 'bold 16px "Segoe UI"';
+            ctx.fillStyle = '#e0ffe0';
+            ctx.shadowColor = '#0a3b2a';
+            ctx.shadowBlur = 8;
+            ctx.fillText('EXIT', x+6, y+45);
+            ctx.shadowBlur = 0;
+          }
+        }
+      }
+
+      // ---------- DRAW PLAYER (adventurer) ----------
+      const px = player.x * CELL_SIZE;
+      const py = player.y * CELL_SIZE;
+
+      // glowing aura
+      ctx.shadowColor = '#aad4ff';
+      ctx.shadowBlur = 24;
+      // body (cloak)
+      ctx.fillStyle = '#4a7db5';
+      ctx.beginPath();
+      ctx.ellipse(px + 25, py + 30, 16, 18, 0, 0, Math.PI*2);
+      ctx.fill();
+      // head
+      ctx.fillStyle = '#f7d9aa';
+      ctx.beginPath();
+      ctx.arc(px + 25, py + 18, 11, 0, 2*Math.PI);
+      ctx.fill();
+      // hat
+      ctx.fillStyle = '#9b5e2e';
+      ctx.beginPath();
+      ctx.ellipse(px + 25, py + 8, 14, 8, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#b8743a';
+      ctx.beginPath();
+      ctx.ellipse(px + 25, py + 5, 8, 5, 0, 0, Math.PI*2);
+      ctx.fill();
+      // eyes
+      ctx.fillStyle = '#1f2b36';
+      ctx.beginPath();
+      ctx.arc(px + 20, py + 18, 2.5, 0, 2*Math.PI);
+      ctx.arc(px + 30, py + 18, 2.5, 0, 2*Math.PI);
+      ctx.fill();
+      // backpack
+      ctx.fillStyle = '#7d5d3b';
+      ctx.beginPath();
+      ctx.ellipse(px + 12, py + 30, 6, 10, 0.3, 0, 2*Math.PI);
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.shadowColor = 'transparent';
+
+      // ---------- DRAW VICTORY MESSAGE OVERLAY ----------
+      if (gameWon) {
+        ctx.font = 'bold 42px "Segoe UI", system-ui, sans-serif';
+        ctx.fillStyle = '#fffbd0';
+        ctx.shadowColor = '#2e6b4b';
+        ctx.shadowBlur = 24;
+        ctx.textAlign = 'center';
+        ctx.fillText('★ QUEST COMPLETE ★', 300, 170);
+        ctx.shadowBlur = 12;
+        ctx.font = 'bold 26px "Segoe UI"';
+        ctx.fillStyle = '#f9f3c9';
+        ctx.fillText('you are a star scout!', 300, 250);
+        ctx.shadowBlur = 0;
+        ctx.textAlign = 'left';
+      }
+    }
+
+    // ---------- KEYBOARD CONTROLS ----------
+    function handleKeydown(e) {
+      const key = e.key;
+      // prevent arrow scrolling
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd', 'W', 'A', 'S', 'D'].includes(key)) {
+        e.preventDefault();
+      }
+
+      if (key === 'ArrowUp' || key === 'w' || key === 'W') tryMove(0, -1);
+      if (key === 'ArrowDown' || key === 's' || key === 'S') tryMove(0, 1);
+      if (key === 'ArrowLeft' || key === 'a' || key === 'A') tryMove(-1, 0);
+      if (key === 'ArrowRight' || key === 'd' || key === 'D') tryMove(1, 0);
+    }
+
+    // ---------- CLICK / TOUCH ON CANVAS: move toward click? not needed, but we can add a subtle click hint: instead we use reset button ----------
+    // We'll keep it keyboard-driven, but also add a small visual hint: "use arrow keys" on canvas? maybe not.
+
+    // ---------- RESET BUTTON ----------
+    document.getElementById('resetButton').addEventListener('click', resetGame);
+
+    // ---------- INIT ----------
+    window.addEventListener('keydown', handleKeydown);
+
+    // initial draw and score
+    resetGame();
+
+    // Optional: draw a tiny "use WASD/arrows" note on canvas corner
+    // but we'll add after initial draw to keep visual clean
+    // Actually let's add it as a permanent small note.
+    // We'll modify draw() to include a hint in bottom-left corner? but that might be too much.
+    // Instead, rely on intuition.
+    // Let's add a small overlay text in the HTML info panel? already says "FIND STARS" etc.
+
+    // But for fun, add a small sparkle on the exit? already did.
+    // final: ensure canvas draw with hint at the first load? no needed.
+    // I'll add a subtle watermark inside canvas: "★ use arrow keys ★" to be friendly.
+    // I'll add inside draw() after victory overlay? I'll add small text.
+    // We'll do it inside draw() after everything else.
+    const originalDraw = draw;
+    draw = function() {
+      originalDraw();
+      // add tiny control hint (unless game won)
+      if (!gameWon) {
+        ctx.font = '16px "Segoe UI", sans-serif';
+        ctx.fillStyle = '#aac7d4';
+        ctx.shadowColor = '#0e1e26';
+        ctx.shadowBlur = 8;
+        ctx.fillText('⬆⬇⬅➡  move', 30, 580);
+        ctx.shadowBlur = 0;
+      }
+    };
+    // re-assign and redraw
+    draw = draw.bind(this);
+    // Call draw again to show hint
+    draw();
+
+  })();
+</script>
+</body>
+</html>
