@@ -457,6 +457,24 @@
         gb.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.7);
         ob.connect(gb); gb.connect(audioCtx.destination);
         ob.start(); ob.stop(audioCtx.currentTime + 0.75);
+      } else if (kind === "vance") { // Vance: vending hum, then a can drops
+        var ov = audioCtx.createOscillator(), gv = audioCtx.createGain();
+        ov.type = "sawtooth"; ov.frequency.value = 120;
+        gv.gain.setValueAtTime(0.0001, t);
+        gv.gain.exponentialRampToValueAtTime(0.06, t + 0.1);
+        gv.gain.setValueAtTime(0.06, t + 0.7);
+        gv.gain.exponentialRampToValueAtTime(0.001, t + 0.85);
+        ov.connect(gv); gv.connect(audioCtx.destination);
+        ov.start(t); ov.stop(t + 0.9);
+        var oc = audioCtx.createOscillator(), gc = audioCtx.createGain();
+        oc.type = "square";
+        oc.frequency.setValueAtTime(320, t + 0.85);
+        oc.frequency.exponentialRampToValueAtTime(90, t + 1.0);
+        gc.gain.setValueAtTime(0.0001, t + 0.85);
+        gc.gain.exponentialRampToValueAtTime(0.18, t + 0.87);
+        gc.gain.exponentialRampToValueAtTime(0.001, t + 1.15);
+        oc.connect(gc); gc.connect(audioCtx.destination);
+        oc.start(t + 0.85); oc.stop(t + 1.2);
       } else { // gurgle
         var osc = audioCtx.createOscillator(); osc.type = "sine";
         osc.frequency.setValueAtTime(180, t);
@@ -534,6 +552,7 @@
     if (/shirley/i.test(entry.name)) return "drip";
     if (/bath mat/i.test(entry.name)) return "squish";
     if (/toaster/i.test(entry.name)) return "bing";
+    if (/vance/i.test(entry.name)) return "vance";
     return "gurgle";
   }
 
