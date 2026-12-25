@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NIGHTWATCH: Operation Ghostline — Test Beta</title>
+<meta name="description" content="NIGHTWATCH: Operation Ghostline (Test Beta) — a Linux network and forensics academy case in 10 jobs and 27 tasks.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070b14;color:#cfe;font-family:system-ui,Segoe UI,sans-serif}
+#app{max-width:1200px;margin:auto;padding:10px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+h1{font-size:20px;margin:4px 0;color:#4ff;letter-spacing:2px}
+.bar{background:#123;border-radius:8px;height:12px;width:220px;overflow:hidden;display:inline-block;vertical-align:middle}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#0f8,#4cf);width:0}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:850px){#grid{grid-template-columns:1fr}}
+.card{background:#0d1626;border:1px solid #1d3a55;border-radius:10px;padding:10px}
+canvas{width:100%;border-radius:8px;background:#000;display:block}
+#story{font-size:14px;line-height:1.5;margin-top:8px}
+#story b{color:#fc6}
+#tasks{margin:8px 0 0;padding-left:18px;font-size:13px}
+#tasks li.done{color:#6f9;text-decoration:line-through}#tasks li.cur{color:#ff8;font-weight:bold}
+#term{background:#02060c;border:1px solid #1a4;border-radius:8px;height:340px;overflow:auto;padding:8px;font:13px/1.35 Consolas,monospace;color:#9f9;white-space:pre-wrap}
+#term .c{color:#4cf}#term .e{color:#f66}#term .s{color:#fc6}
+#inrow{display:flex;gap:6px;margin-top:6px;font-family:monospace}
+#inrow span{color:#4f8;padding-top:6px}
+#in{flex:1;min-width:170px;background:#02060c;color:#fff;border:1px solid #1a4;border-radius:6px;padding:6px;font:16px monospace}
+#inrow{flex-wrap:wrap}
+button{background:#14507a;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font-size:13px}
+button:hover{background:#1a70a8}
+#learn{font-size:13px;background:#0a1f1a;border-left:3px solid #0f8;padding:8px;margin-top:8px;line-height:1.45}
+#quiz{display:none;margin-top:8px;background:#1b1530;border:1px solid #86f;border-radius:8px;padding:10px}
+#quiz button{display:block;width:100%;text-align:left;margin:4px 0;background:#2a2260}
+#quiz button:hover{background:#40359a}
+#modal{position:fixed;inset:0;background:#000d;display:flex;align-items:center;justify-content:center;z-index:9}
+#modal div{max-width:560px;background:#0d1626;border:1px solid #4cf;border-radius:12px;padding:22px;line-height:1.55}
+.hidden{display:none!important}
+</style></head><body><div id="app">
+<p style="margin:4px 0"><a href="../#investigations" style="color:#4ff">← Interactive Investigations</a> <span style="border:1px solid #4ff;border-radius:999px;padding:1px 8px;font-size:12px">Test Beta</span></p>
+<header><h1>▮ NIGHTWATCH // OPERATION GHOSTLINE</h1>
+<div>Rank: <b id="rank"></b> &nbsp; XP <b id="xp">0</b> &nbsp;<span class="bar"><i id="pb"></i></span></div></header>
+<div id="grid">
+<div class="card"><canvas id="cv" width="560" height="300"></canvas>
+<div id="story"></div><ol id="tasks"></ol><div id="learn"></div>
+<div style="margin-top:8px"><button onclick="hint()">💡 Hint (-5 XP)</button> <button onclick="showJobs()">📋 Job Board</button> <button onclick="resetAll()">Reset</button></div></div>
+<div class="card"><div id="term"></div>
+<div id="inrow"><span>analyst@nightwatch:~$</span><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="type a command... (try: help)"></div>
+<div id="quiz"></div></div></div></div>
+<div id="modal"><div id="mbody"></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const IP4="203.0.113.50",IP6="2001:db8:bad::1";
+const JOBS=[
+{t:"Day One: The Shell",scene:"office",story:"<b>Dec 24, 03:12.</b> Welcome to NIGHTWATCH, rookie. Pier 9 Logistics says someone is siphoning data from their network. The attacker calls themselves <b>GHOSTLINE</b>. Before we hunt, learn to move around the Linux shell and read the case brief.",
+learn:"<b>pwd</b> prints your location. <b>ls -la</b> lists everything (long format, including hidden dot-files): permissions, owner, size, date. <b>cat</b> prints a file.",
+tasks:[
+{d:"Find out where you are (pwd)",m:["^pwd$"],o:["/home/analyst"],hint:"Print working directory",
+ q:{t:"What does the output tell you?",o:["You are in analyst's home directory","You are root","The disk is full"],a:0,w:"/home/<user> is a user's home. Root's home would be /root."}},
+{d:"List all files incl. hidden (ls -la)",m:["^ls\\s+(-la|-al|-a\\s+-l|-l\\s+-a)$"],o:["total 24","drwxr-xr-x 3 analyst analyst 4096 Dec 24 03:10 .","drwxr-xr-x 1 root    root    4096 Dec 24 02:00 ..","-rw------- 1 analyst analyst  212 Dec 24 03:10 .ghost_notes","-rw-r--r-- 1 analyst analyst  398 Dec 24 03:09 case_brief.txt","-rw-r--r-- 1 analyst analyst 8821 Dec 24 03:05 capture.pcap","-rwxr-xr-x 1 analyst analyst 5120 Dec 24 03:06 invoice.pdf.exe"],hint:"ls with the -l and -a flags: ls -la",
+ q:{t:"Why is .ghost_notes shown only with -a, and what does -rw------- mean?",o:["Dot-files are hidden; only the owner can read/write it","It is deleted; nobody can read it","It is a directory; everyone can run it"],a:0,w:"Leading dot = hidden. rw------- = owner read/write, group and others nothing."}},
+{d:"Read the case brief (cat case_brief.txt)",m:["^cat\\s+(\\./)?case_brief\\.txt$"],o:["CASE: GHOSTLINE / Pier 9 Logistics","Suspect infra: "+IP4+"  and  "+IP6,"Internal LAN: 192.168.10.0/24   Victim host: 192.168.10.20","Symptoms: odd night traffic, failed SSH logins, fake Wi-Fi."],hint:"cat <filename>",
+ q:{t:"Which one is the IPv6 attacker address?",o:[IP4,IP6,"192.168.10.0/24"],a:1,w:"IPv6 uses 128-bit hex groups separated by colons. 2001:db8::/32 is the documentation range used here."}}]},
+{t:"IPv4 Recon: Know Your Network",scene:"net",story:"Map the victim's LAN first. You must know your own address, your gateway, and whether you can reach the victim host.",
+learn:"IPv4 is 32-bit (e.g. 192.168.10.5). <b>/24</b> means the first 24 bits are the network (255.255.255.0 = 254 usable hosts). <b>ip route</b> shows where packets go; <i>default via</i> is the gateway.",
+tasks:[
+{d:"Show IPv4 addresses (ip -4 addr)",m:["^ip\\s+(-4\\s+a(ddr)?|a(ddr)?\\s+show\\s+-4|-4\\s+address)( show)?$","^ip\\s+-4\\s+a(ddr)?\\s+show$"],o:["1: lo: <LOOPBACK,UP> mtu 65536","    inet 127.0.0.1/8 scope host lo","2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500","    inet 192.168.10.5/24 brd 192.168.10.255 scope global eth0"],hint:"ip -4 addr",
+ q:{t:"What is /24 in 192.168.10.5/24?",o:["Network is first 24 bits (255.255.255.0), up to 254 hosts","The host has 24 ports","TTL is 24"],a:0,w:"Prefix length = how many leading bits identify the network."}},
+{d:"Show the routing table (ip route)",m:["^ip\\s+(-4\\s+)?r(oute)?(\\s+show)?$"],o:["default via 192.168.10.1 dev eth0 proto dhcp","192.168.10.0/24 dev eth0 proto kernel scope link src 192.168.10.5"],hint:"ip route",
+ q:{t:"Which address is your gateway to the internet?",o:["192.168.10.5","192.168.10.1","192.168.10.0"],a:1,w:"'default via' names the next hop for anything not on the local subnet."}},
+{d:"Ping the victim 3 times (ping -c 3 192.168.10.20)",m:["^ping\\s+-c\\s*3\\s+192\\.168\\.10\\.20$"],o:["PING 192.168.10.20 56(84) bytes of data.","64 bytes from 192.168.10.20: icmp_seq=1 ttl=64 time=0.41 ms","64 bytes from 192.168.10.20: icmp_seq=2 ttl=64 time=0.38 ms","64 bytes from 192.168.10.20: icmp_seq=3 ttl=64 time=0.40 ms","--- 192.168.10.20 ping statistics ---","3 packets transmitted, 3 received, 0% packet loss, time 2003ms","rtt min/avg/max/mdev = 0.380/0.397/0.410/0.013 ms"],hint:"ping -c 3 <ip>  (-c = count)",
+ q:{t:"What does '0% packet loss, time ~0.4 ms' suggest?",o:["Host is up and on the local LAN","Host is down","Packets are being dropped by a firewall"],a:0,w:"Sub-millisecond replies and no loss = healthy, local. ttl=64 hints at a Linux host."}}]},
+{t:"IPv6: The Other Internet",scene:"net6",story:"GHOSTLINE hides in IPv6, which many admins forget to monitor. Learn to read those long addresses.",
+learn:"IPv6 is 128-bit, written in hex; <b>::</b> replaces one run of zero groups. <b>fe80::/10</b> = link-local (never routed). <b>2000::/3</b> = global. Instead of ARP, IPv6 uses Neighbor Discovery (<b>ip -6 neigh</b>).",
+tasks:[
+{d:"Show IPv6 addresses (ip -6 addr)",m:["^ip\\s+-6\\s+a(ddr)?(\\s+show)?$"],o:["2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500","    inet6 2001:db8:10::5/64 scope global dynamic","    inet6 fe80::a00:27ff:fe4e:66a1/64 scope link"],hint:"ip -6 addr",
+ q:{t:"Which address can NOT be routed beyond this LAN?",o:["2001:db8:10::5","fe80::a00:27ff:fe4e:66a1","Both"],a:1,w:"fe80:: is link-local, valid on one link only."}},
+{d:"Ping the attacker over IPv6 (ping -6 -c 2 "+IP6+")",m:["^ping6?\\s+(-6\\s+)?-c\\s*2\\s+(-6\\s+)?"+IP6.replace(/:/g,"\\:")+"$"],o:["PING "+IP6+"(" +IP6+") 56 data bytes","64 bytes from "+IP6+": icmp_seq=1 ttl=59 time=88.2 ms","64 bytes from "+IP6+": icmp_seq=2 ttl=59 time=87.9 ms","--- ping statistics ---","2 packets transmitted, 2 received, 0% packet loss"],hint:"ping -6 -c 2 "+IP6,
+ q:{t:"In IPv6 output, 'ttl=59' is really called...",o:["Hop Limit","Time Zone","Timestamp"],a:0,w:"IPv6 replaced TTL with Hop Limit. 59 means it crossed roughly 5 hops from 64, matching the traceroute you will run in the finale."}},
+{d:"Show IPv6 neighbours (ip -6 neigh)",m:["^ip\\s+-6\\s+n(eigh(bou?r)?)?(\\s+show)?$"],o:["fe80::1 dev eth0 lladdr 52:54:00:12:34:56 router REACHABLE","2001:db8:10::20 dev eth0 lladdr 08:00:27:aa:bb:cc STALE","2001:db8:10::66 dev eth0 lladdr 08:00:27:de:ad:01 REACHABLE"],hint:"ip -6 neigh",
+ q:{t:"2001:db8:10::66 is not in our asset list. What is it?",o:["An unknown device on our LAN to investigate","The router","A printer"],a:0,w:"Neighbour tables are great rogue-device detectors; note the MAC 08:00:27:de:ad:01."}}]},
+{t:"Port Scan: Find the Open Doors",scene:"ports",story:"The victim host 192.168.10.20 is leaking. Check which services listen and what is exposed.",
+learn:"Run on the victim host in this simulation. <b>sudo ss -tulpn</b>: TCP/UDP, listening, process, numeric — sudo is needed to see other users' process names. <b>nmap -sV</b> probes ports and service versions. Only scan systems you are authorised to test.",
+tasks:[
+{d:"List listening sockets (sudo ss -tulpn)",m:["^sudo\\s+ss\\s+-(tulpn|tulnp|ltunp|lntup|tunlp)$","^sudo\\s+netstat\\s+-tulpn$"],o:["Netid State  Local Address:Port  Process","tcp   LISTEN 0.0.0.0:22     users:((\"sshd\",pid=811))","tcp   LISTEN 0.0.0.0:80     users:((\"nginx\",pid=902))","tcp   LISTEN 0.0.0.0:23     users:((\"telnetd\",pid=1337))","tcp   LISTEN [::]:4444     users:((\"nc\",pid=2201))"],hint:"sudo ss -tulpn (sudo shows other users' processes)",
+ q:{t:"Which listener is most suspicious?",o:["22 sshd","80 nginx","[::]:4444 nc (netcat) on IPv6"],a:2,w:"Netcat on 4444 is a classic backdoor/reverse shell port, listening on IPv6 [::] only — which is why the IPv4 nmap scan next does not list it (you would need nmap -6). Telnet (23) is also bad."}},
+{d:"Scan the victim (nmap -sV 192.168.10.20)",m:["^(sudo\\s+)?nmap\\s+-sV\\s+192\\.168\\.10\\.20$"],o:["Starting Nmap 7.94","Nmap scan report for 192.168.10.20","PORT   STATE SERVICE VERSION","22/tcp open  ssh     OpenSSH 7.2p2 (protocol 2.0)","23/tcp open  telnet  Linux telnetd","80/tcp open  http    nginx 1.14.0","Nmap done: 1 IP address (1 host up) scanned in 6.21 seconds"],hint:"nmap -sV <ip>",
+ q:{t:"What is the main finding?",o:["Telnet is open and OpenSSH/nginx are outdated","All ports are closed","Host is offline"],a:0,w:"Plaintext telnet and old software versions are easy targets. Note 4444 is missing here: this was an IPv4 scan and that listener is IPv6-only."}}]},
+{t:"Packet Analysis",scene:"packets",story:"A capture was taken during the incident. Find the beacon: malware that calls home on a schedule.",
+learn:"<b>tcpdump -nn -r file</b> reads a capture without resolving names. Flags: <b>[S]</b> SYN, <b>[S.]</b> SYN-ACK, <b>[.]</b> ACK, <b>[P.]</b> data, <b>[F.]</b> FIN, <b>[R]</b> reset. Regular timing = beaconing. (Timestamps simplified; real tcpdump shows microseconds.)",
+tasks:[
+{d:"Read the capture (tcpdump -nn -r capture.pcap)",m:["^(sudo\\s+)?tcpdump\\s+-nn\\s+-r\\s+capture\\.pcap$","^(sudo\\s+)?tcpdump\\s+-r\\s+capture\\.pcap\\s+-nn$"],o:["03:00:00.1 IP 192.168.10.20.51514 > "+IP4+".443: Flags [S], seq 1, win 64240","03:00:00.2 IP "+IP4+".443 > 192.168.10.20.51514: Flags [S.], seq 9, ack 2","03:00:00.2 IP 192.168.10.20.51514 > "+IP4+".443: Flags [.], ack 10","03:01:00.1 IP 192.168.10.20.51530 > "+IP4+".443: Flags [S], seq 1","03:02:00.1 IP 192.168.10.20.51544 > "+IP4+".443: Flags [S], seq 1","03:02:00.3 IP6 2001:db8:10::20.40222 > "+IP6+".4444: Flags [P.], length 312"],hint:"tcpdump -nn -r capture.pcap",
+ q:{t:"What pattern shows the malware beacon?",o:["A new SYN to "+IP4+":443 exactly every 60 seconds","Random DNS lookups","ARP broadcasts"],a:0,w:"Evenly spaced connections to one external host = C2 beaconing. Note also the IPv6 data to port 4444."}},
+{d:"Filter to IPv6 only (tcpdump -nn -r capture.pcap ip6)",m:["^(sudo\\s+)?tcpdump\\s+-nn\\s+-r\\s+capture\\.pcap\\s+ip6$"],o:["03:02:00.3 IP6 2001:db8:10::20.40222 > "+IP6+".4444: Flags [P.], length 312","03:02:05.9 IP6 2001:db8:10::20.40222 > "+IP6+".4444: Flags [P.], length 1440","03:02:06.1 IP6 2001:db8:10::20.40222 > "+IP6+".4444: Flags [P.], length 1440"],hint:"append the BPF filter ip6",
+ q:{t:"Large repeated 1440-byte [P.] packets going OUT suggest...",o:["Data exfiltration","A ping test","DHCP renewal"],a:0,w:"1440 bytes fills a typical MTU: bulk data leaving the network."}}]},
+{t:"Log Hunting",scene:"logs",story:"The SSH logs hold the story of how GHOSTLINE got in. Learn to pipe, count, and sort.",
+learn:"/var/log/auth.log usually needs sudo or membership of the adm group (your analyst account has it here). <b>grep</b> filters lines, <b>awk '{print $N}'</b> picks the Nth column — field numbers depend on the exact log format: 'for invalid user X' lines shift the IP from $11 to $13, so verify before trusting a count. <b>sort | uniq -c | sort -nr</b> counts and ranks. Pipes (|) chain small tools into powerful ones.",
+tasks:[
+{d:"Show failed logins (grep \"Failed password\" /var/log/auth.log | head -3)",m:["^grep\\s+[\"']Failed password[\"']\\s+/var/log/auth\\.log\\s*\\|\\s*head(\\s+-n?\\s*3)?$"],o:["Dec 24 02:11:01 pier9 sshd[811]: Failed password for root from "+IP4+" port 40112 ssh2","Dec 24 02:11:02 pier9 sshd[811]: Failed password for root from "+IP4+" port 40114 ssh2","Dec 24 02:11:03 pier9 sshd[811]: Failed password for admin from "+IP4+" port 40116 ssh2"],hint:"grep \"Failed password\" /var/log/auth.log | head -3",
+ q:{t:"What is happening?",o:["Brute-force guessing of root/admin passwords","Normal logins","Disk errors"],a:0,w:"Many failures within seconds against common usernames = brute force."}},
+{d:"Rank attacker IPs (grep \"Failed password\" /var/log/auth.log | awk '{print $11}' | sort | uniq -c | sort -nr)",m:["^grep\\s+[\"']Failed password[\"']\\s+/var/log/auth\\.log\\s*\\|\\s*awk\\s+[\"']\\{print\\s+\\$11\\}[\"']\\s*\\|\\s*sort\\s*\\|\\s*uniq\\s+-c\\s*\\|\\s*sort\\s+-nr$"],o:["   842 "+IP4,"    12 198.51.100.7","     3 192.168.10.33"],hint:"awk field 11 is the IP. Pipe: sort | uniq -c | sort -nr",
+ q:{t:"Which IP is the brute-forcer?",o:[IP4,"198.51.100.7","192.168.10.33"],a:0,w:"842 failures dwarfs the others."}},
+{d:"Check who actually got in (last -n 5)",m:["^last\\s+-n?\\s*5$","^last\\s+-5$"],o:["root   pts/0  "+IP4+"  Dec 24 02:19 - still logged in","analyst pts/1 192.168.10.5  Dec 24 03:08 - still logged in","reboot system boot 5.15.0   Dec 20 09:00"],hint:"last -n 5",
+ q:{t:"What is the critical finding?",o:["root is logged in from the attacker IP","Nobody is logged in","A reboot happened today"],a:0,w:"Brute force succeeded at 02:19. Root session from "+IP4+" is still live."}}]},
+{t:"OSINT: Who Is Behind It?",scene:"globe",story:"Time to look outward. Use public information (OSINT) to learn about the attacker's infrastructure. Only public sources, no hacking back.",
+learn:"<b>whois</b> shows registration/owner and abuse contacts. <b>dig</b> queries DNS: A = IPv4, AAAA = IPv6, TXT, MX. A very low <b>TTL</b> is typical of fast-flux malicious domains.",
+tasks:[
+{d:"Whois the attacker IP (whois "+IP4+")",m:["^whois\\s+"+IP4.replace(/\./g,"\\.")+"$"],o:["NetRange: 203.0.113.0 - 203.0.113.255","NetName:  BULLETPROOF-HOST-NET","Country:  XX","OrgName:  GreyHarbor Hosting Ltd","RegDate:  2026-11-30","OrgAbuseEmail: abuse@greyharbor.example"],hint:"whois <ip>",
+ q:{t:"Which detail is the red flag?",o:["Range registered just 3 weeks ago to a bulletproof host","It has an abuse email","It has a NetName"],a:0,w:"New registration + bulletproof hosting = throwaway attacker infrastructure. Report to the abuse contact."}},
+{d:"Resolve their domain (dig +short update-pier9.example A)",m:["^dig\\s+\\+short\\s+[Uu][Pp][Dd][Aa][Tt][Ee]-[Pp][Ii][Ee][Rr]9\\.[Ee][Xx][Aa][Mm][Pp][Ll][Ee](\\s+[Aa])?$","^host\\s+update-pier9\\.example$"],o:[IP4],hint:"dig +short update-pier9.example A",
+ q:{t:"What does this tell you?",o:["The fake 'update' domain points to the attacker's IPv4","The domain is safe","The domain has no IP"],a:0,w:"Domain -> IP pivot links the phishing site to the brute-forcing host."}},
+{d:"Check IPv6 and TTL (dig update-pier9.example AAAA)",m:["^dig\\s+update-pier9\\.example\\s+[Aa]{4}$","^dig\\s+[Aa]{4}\\s+update-pier9\\.example$"],o:[";; ANSWER SECTION:","update-pier9.example.  60  IN  AAAA  "+IP6,";; Query time: 31 msec"],hint:"dig <domain> AAAA",
+ q:{t:"The 60 in the answer is the TTL (seconds). Why is it notable?",o:["Very short TTL lets attackers move servers quickly","It is the port","It is the packet count"],a:0,w:"Normal sites use 300-86400s. 60s suggests fast-flux style agility. Same domain, both IPv4 and IPv6."}}]},
+{t:"Digital Forensics",scene:"forensic",story:"The victim's staff downloaded invoice.pdf.exe. Examine it safely, without running it.",
+learn:"<b>file</b> identifies by content, not extension. <b>sha256sum</b> makes a fingerprint to compare with threat databases. <b>strings</b> pulls readable text. Always handle malware in a sandbox and never execute it.",
+tasks:[
+{d:"Identify the file (file invoice.pdf.exe)",m:["^file\\s+invoice\\.pdf\\.exe$"],o:["invoice.pdf.exe: ELF 64-bit LSB executable, x86-64, statically linked, stripped"],hint:"file <name>",
+ q:{t:"What stands out?",o:["It claims to be a PDF but is a Linux executable (double extension trick)","It is a real PDF","It is a text file"],a:0,w:"Double extensions disguise executables. 'file' reads magic bytes, not names."}},
+{d:"Hash it (sha256sum invoice.pdf.exe)",m:["^sha256sum\\s+invoice\\.pdf\\.exe$"],o:["9f2c7a41e0b3d5c8a6f1034be7d92c55a1b8e6f04c73d29a85e1b7c0d4f3a688  invoice.pdf.exe"],hint:"sha256sum <file>",
+ q:{t:"Why do we record this hash?",o:["To prove file integrity and look it up in malware databases","To encrypt the file","To delete the file"],a:0,w:"Hashes are evidence fingerprints; a single changed bit changes the whole hash."}},
+{d:"Pull readable text (strings invoice.pdf.exe | grep -iE \"http|user-agent\")",m:["^strings\\s+invoice\\.pdf\\.exe\\s*\\|\\s*grep\\s+-iE\\s+[\"']http\\|user-agent[\"']$"],o:["https://update-pier9.example/stage2","User-Agent: Mozilla/5.0 (compatible; Ghostline/1.0)","POST http://["+IP6+"]:4444/up"],hint:"strings <file> | grep -iE \"http|user-agent\"  (-E allows the | alternation)",
+ q:{t:"What did we learn?",o:["The malware's download and exfil URLs link to our OSINT findings","Nothing","It only edits PDFs"],a:0,w:"Strings tied the sample to the domain and the IPv6 4444 channel, a strong attribution link."}}]},
+{t:"RF: Wireless Threats",scene:"rf",story:"Staff report the guest Wi-Fi acting weird. Check the airwaves for an evil twin and odd sensor signals. Passive listening only, on your own authorised site.",
+learn:"<b>iw dev wlan0 scan</b> lists nearby Wi-Fi. <b>signal</b> is in dBm (closer to 0 = stronger; -30 very strong, -80 weak). Same SSID with different BSSID (MAC) can be an <b>evil twin</b>. <b>rtl_433</b> decodes 433 MHz devices with a cheap SDR dongle.",
+tasks:[
+{d:"Scan Wi-Fi (sudo iw dev wlan0 scan | grep -E \"SSID|signal\")",m:["^sudo\\s+iw\\s+dev\\s+wlan0\\s+scan\\s*\\|\\s*grep\\s+(-E|-e)\\s+[\"']SSID\\|signal[\"']$","^sudo\\s+iw\\s+dev\\s+wlan0\\s+scan\\s*\\|\\s*grep\\s+-E\\s+[\"']signal\\|SSID[\"']$"],o:["signal: -61.00 dBm","SSID: Pier9-Guest","signal: -27.00 dBm","SSID: Pier9-Guest","signal: -70.00 dBm","SSID: Pier9-Staff"],hint:"sudo iw dev wlan0 scan | grep -E \"SSID|signal\"",
+ q:{t:"What is suspicious?",o:["Two Pier9-Guest networks; one is unusually strong at -27 dBm (likely a rogue AP right next to us)","-70 dBm is too strong","Staff Wi-Fi exists"],a:0,w:"Duplicate SSID with a much stronger signal = classic evil twin. Compare BSSIDs/channels to the legit AP."}},
+{d:"Decode 433 MHz sensors (rtl_433 -f 433.92M)",m:["^(sudo\\s+)?rtl_433\\s+-f\\s+433\\.92M$"],o:["rtl_433 version 23.11 - tuned to 433.920 MHz","time : 2026-12-24 03:30:12","model : Acurite-Tower  id : 5521  Temperature: 4.2 C","time : 2026-12-24 03:30:40","model : Generic-Remote  id : 0xA7F3  Button: 8  (repeat x12)"],hint:"rtl_433 -f 433.92M",
+ q:{t:"What deserves attention?",o:["An unknown remote sending repeated button codes (possible replay attack on gates/doors)","The thermometer","Both are fine"],a:0,w:"Weather sensors are normal. Repeated identical remote codes near a warehouse gate may be a captured-and-replayed key fob."}}]},
+{t:"Finale: Shut Down GHOSTLINE",scene:"shield",story:"You've traced the attacker across IPv4, IPv6, logs, DNS, malware and radio. Trace the route, then block both address families and write up the report.",
+learn:"<b>traceroute</b> shows the hop path. <b>sudo iptables</b> filters IPv4; <b>sudo ip6tables</b> filters IPv6. Block both, otherwise the attacker simply switches protocol! A DROP rule stops new packets; it does not kill a live session or remove a backdoor.",
+tasks:[
+{d:"Trace the path (traceroute -n "+IP4+")",m:["^(sudo\\s+)?traceroute\\s+-n\\s+"+IP4.replace(/\./g,"\\.")+"$"],o:["traceroute to "+IP4+", 30 hops max","1  192.168.10.1  0.5 ms","2  10.20.0.1  3.1 ms","3  198.51.100.1  9.8 ms","4  * * *","5  "+IP4+"  88.0 ms"],hint:"traceroute -n <ip>",
+ q:{t:"What do the '* * *' on hop 4 mean?",o:["A router didn't answer probes (filtered), but traffic still passed","The attacker was found","The network is down"],a:0,w:"Stars = no reply (often ICMP filtering). The path still completed at hop 5."}},
+{d:"Block the attacker's IPv4 (sudo iptables -A INPUT -s "+IP4+" -j DROP)",m:["^sudo\\s+iptables\\s+-A\\s+INPUT\\s+-s\\s+203\\.0\\.113\\.50(/32)?\\s+-j\\s+DROP$"],o:["[rule added: INPUT drop from "+IP4+"]"],hint:"iptables -A INPUT -s <ip> -j DROP",
+ q:{t:"What does -A INPUT ... -j DROP do?",o:["Appends a rule that silently discards incoming packets from that source","Deletes the host","Allows the traffic"],a:0,w:"-A appends, so an earlier ACCEPT rule could still win — check rule order (iptables -L -n). INPUT chain = inbound, -j DROP = discard silently. Many modern systems use nftables or ufw instead; the idea is the same."}},
+{d:"Block the IPv6 address (sudo ip6tables -A INPUT -s "+IP6+" -j DROP)",m:["^sudo\\s+ip6tables\\s+-A\\s+INPUT\\s+-s\\s+2001:db8:bad::1(/128)?\\s+-j\\s+DROP$"],o:["[rule added: INPUT6 drop from "+IP6+"]","New inbound packets from that address will now be dropped on both families. Existing sessions are NOT killed by this rule, the backdoor still needs removing, and rules must be saved to survive a reboot — all of that goes in the report."],hint:"Same as before but ip6tables and the IPv6 address",
+ q:{t:"Why did we need two commands?",o:["IPv4 and IPv6 have separate firewall rule sets","iptables is broken","One was a typo"],a:0,w:"Dual-stack means dual rules. Forgetting IPv6 is a very common real-world gap."}}]}
+];
+const RANKS=["Rookie","Analyst","Hunter","Investigator","Senior Analyst","Commander"];
+let S={xp:0,job:0,task:0};
+try{const v=JSON.parse(localStorage.getItem("nw_save")||"null");
+ if(v&&typeof v==="object"){S.xp=Math.max(0,Number(v.xp)||0);
+  S.job=Math.min(JOBS.length,Math.max(0,Math.floor(Number(v.job)||0)));
+  S.task=S.job<JOBS.length?Math.min(JOBS[S.job].tasks.length-1,Math.max(0,Math.floor(Number(v.task)||0))):0;}}catch(e){S={xp:0,job:0,task:0}}
+let cur=null,awaiting=null,hist=[],hi=0;
+const term=$("term"),inp=$("in");
+function save(){localStorage.setItem("nw_save",JSON.stringify(S))}
+function out(t,c){const d=document.createElement("div");if(c)d.className=c;d.textContent=t;term.appendChild(d);term.scrollTop=1e9}
+const TOTAL=JOBS.reduce((a,j)=>a+j.tasks.length,0);
+function hud(){$("xp").textContent=S.xp;$("rank").textContent=RANKS[Math.min(5,Math.floor(S.job/2))];const done=JOBS.slice(0,S.job).reduce((a,j)=>a+j.tasks.length,0)+(S.job<JOBS.length?S.task:0);$("pb").style.width=Math.min(100,done/TOTAL*100)+"%"}
+function loadJob(){
+ if(S.job>=JOBS.length){win();return}
+ const j=JOBS[S.job];$("story").innerHTML="<h3 style='margin:4px 0;color:#4ff'>JOB "+(S.job+1)+"/10: "+j.t+"</h3>"+j.story;
+ $("learn").innerHTML="📘 "+j.learn;renderTasks();hud();
+ out("=== JOB "+(S.job+1)+": "+j.t+" ===","s");}
+function renderTasks(){const j=JOBS[S.job];$("tasks").innerHTML=j.tasks.map((t,i)=>"<li class='"+(i<S.task?"done":i==S.task?"cur":"")+"'>"+t.d.replace(/</g,"&lt;")+"</li>").join("");}
+function hint(){if(S.job>=JOBS.length)return;if(awaiting){out("No hint charge during the question — read the output above.","s");return}const t=JOBS[S.job].tasks[S.task];S.xp=Math.max(0,S.xp-5);save();hud();out("HINT: "+t.hint,"s")}
+function quiz(t){awaiting=t;const q=t.q;const z=$("quiz");z.style.display="block";z.innerHTML="<b>🔎 Read the output: "+q.t+"</b>";
+ q.o.map((o,i)=>[o,i]).sort(()=>Math.random()-.5).forEach(([o,i],k)=>{const b=document.createElement("button");b.textContent=String.fromCharCode(65+k)+") "+o;b.onclick=()=>answer(i);z.appendChild(b)})}
+function answer(i){const t=awaiting;if(i==t.q.a){out("✔ Correct! "+t.q.w+"  (+30 XP)","s");S.xp+=30;S.task++;awaiting=null;$("quiz").style.display="none";
+  if(S.task>=JOBS[S.job].tasks.length){S.xp+=50;out("★ JOB COMPLETE! +50 XP","s");S.job++;S.task=0;save();setTimeout(()=>{if(S.job<JOBS.length)modal("Job complete!","Rank: "+RANKS[Math.min(5,Math.floor(S.job/2))]+"<br>Next: <b>"+JOBS[S.job].t+"</b>",()=>{term.innerHTML="";loadJob()});else win()},400)}
+  else{save();renderTasks()}hud()}else{out("✘ Not quite. Look at the output again and retry (-2 XP).","e");S.xp=Math.max(0,S.xp-2);save();hud()}}
+function modal(h,b,f){$("mbody").innerHTML="<h2 style='color:#4ff;margin-top:0'>"+h+"</h2>"+b+"<br><br><button id='mb'>Continue ▶</button>";$("modal").classList.remove("hidden");$("mb").onclick=()=>{$("modal").classList.add("hidden");f&&f()}}
+function win(){hud();$("quiz").style.display="none";awaiting=null;$("learn").innerHTML="";$("tasks").innerHTML="";$("story").innerHTML="<h3 style='color:#4f8'>CASE CLOSED</h3>GHOSTLINE is blocked on IPv4 and IPv6.";modal("🏆 Operation Ghostline Complete","Final XP: <b>"+S.xp+"</b><br>You analysed IPv4/IPv6, ports, packets, logs, OSINT, forensics and RF, and wrote the incident report. You're a NIGHTWATCH Commander.<br><br>Keep practising on your own Linux VM or a lab like TryHackMe/HackTheBox.")}
+function showJobs(){modal("Job Board",JOBS.map((j,i)=>(i<S.job?"✅ ":i==S.job?"▶ ":"🔒 ")+(i+1)+". "+j.t).join("<br>"))}
+function resetAll(){if(confirm("Reset progress?")){S={xp:0,job:0,task:0};save();awaiting=null;$("quiz").style.display="none";$("quiz").innerHTML="";$("modal").classList.add("hidden");hist=[];hi=0;inp.value="";term.innerHTML="";loadJob();inp.focus()}}
+const HELP="Commands are real Linux/network tools with simulated output. Linux is case-sensitive: pwd works, PWD does not.\nFollow the yellow task on the left. Special: help, hint, clear, whoami, date, man <cmd>.\nAfter each command you answer a question about reading the output.";
+function run(raw){const c=raw.trim().replace(/\s+/g," ");out("analyst@nightwatch:~$ "+raw,"c");if(!c)return;
+ if(awaiting){out("Answer the question below first (click an option).","e");return}
+ if(c=="help"){out(HELP);return}if(c=="hint"){hint();return}if(c=="clear"){term.innerHTML="";return}
+ if(c=="whoami"){out("analyst");return}if(c=="date"){out("Thu Dec 24 03:15:00 EST 2026");return}
+ if(c==="cat .ghost_notes"){out("note to self: check IPv6 too. they always forget IPv6. — previous analyst");return}
+ if(/^man /.test(c)){out("(simulated man page — on a real system: man "+c.slice(4)+" shows the full manual) Read the green '📘' box on the left for this job.");return}
+ if(S.job>=JOBS.length)return;
+ const t=JOBS[S.job].tasks[S.task];
+ if(t.m.some(r=>new RegExp(r).test(c))){t.o.forEach(l=>out(l));quiz(t)}
+ else{const tool=c.split(" ")[0];out(/[A-Z]/.test(tool)&&tool.toLowerCase()!==tool?"bash: "+tool+": command not found — Linux commands are case-sensitive, try lowercase.":"That isn't the command for this task (simulated terminal). Try 'hint'.","e")}}
+inp.addEventListener("keydown",e=>{if(e.key=="Enter"){hist.push(inp.value);hi=hist.length;run(inp.value);inp.value=""}
+ else if(e.key=="ArrowUp"&&hi>0){inp.value=hist[--hi]}else if(e.key=="ArrowDown"){inp.value=hist[++hi]||"";}});
+function intro(){modal("OPERATION GHOSTLINE","It is Christmas Eve, 03:12. Pier 9 Logistics is being robbed in silence by a hacker called <b>GHOSTLINE</b>. You are a new NIGHTWATCH analyst. Over 10 jobs you'll learn real Linux commands, read their results, and trace the attacker across IPv4, IPv6, packets, logs, OSINT, forensics and radio.<br><br><i>Educational use only: run these on systems you own or are authorised to test.</i>",()=>inp.focus())}
+// ---------- graphics ----------
+const cv=$("cv"),g=cv.getContext("2d");let T=0;
+function node(x,y,l,col){g.fillStyle="#0a2236";g.strokeStyle=col;g.lineWidth=2;g.beginPath();if(g.roundRect)g.roundRect(x-28,y-18,56,36,6);else g.rect(x-28,y-18,56,36);g.fill();g.stroke();g.fillStyle=col;g.font="10px monospace";g.textAlign="center";g.fillText(l,x,y+4)}
+function link(a,b,col,off){g.strokeStyle="#1d4a6a";g.lineWidth=1;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();const p=((T/80)+off)%1;g.fillStyle=col;g.beginPath();g.arc(a[0]+(b[0]-a[0])*p,a[1]+(b[1]-a[1])*p,4,0,7);g.fill()}
+function draw(){if(document.hidden){requestAnimationFrame(draw);return}T++;const sc=S.job<JOBS.length?JOBS[S.job].scene:"shield";const W=560,H=300;
+ const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#050a1c");gr.addColorStop(1,"#0b1d33");g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.fillStyle="#fff";for(let i=0;i<40;i++){g.globalAlpha=.3+.3*Math.sin(T/20+i);g.fillRect((i*97)%W,(i*53)%120,1.5,1.5)}g.globalAlpha=1;
+ g.textAlign="center";
+ if(sc=="office"){g.fillStyle="#13202e";g.fillRect(0,210,W,90);for(let i=0;i<3;i++){const x=90+i*170;g.fillStyle="#0c1b2a";g.fillRect(x,100,130,85);g.fillStyle="#031";g.fillRect(x+6,106,118,68);g.fillStyle="#0f8";g.font="9px monospace";g.textAlign="left";for(let k=0;k<5;k++)g.fillText("$ "+"ls -la  cat  pwd".slice(k,k+9)+(k==4&&T%40<20?"_":""),x+10,120+k*12);g.fillStyle="#345";g.fillRect(x+55,185,20,25)}g.textAlign="center";g.fillStyle="#fc6";g.font="14px monospace";g.fillText("NIGHTWATCH SOC - 03:12",W/2,50)}
+ else if(sc=="net"||sc=="net6"){const v6=sc=="net6",col=v6?"#c8f":"#4cf";const R=[280,150],A=[110,80],B=[110,220],C=[450,80],D=[450,220],X=[280,40];
+  [A,B,C,D].forEach((p,i)=>link(R,p,col,i/4));link(R,[280,270],"#f66",.5);node(R[0],R[1],"ROUTER",col);node(A[0],A[1],v6?"::10":"192.168.10.5",col);node(B[0],B[1],v6?"::20":".20",col);node(C[0],C[1],v6?"fe80::1":"NAS",col);node(D[0],D[1],v6?"::66 ?":".33",v6?"#f66":col);node(280,270,"INTERNET","#fc6");
+  g.fillStyle=col;g.font="12px monospace";g.fillText(v6?"IPv6  128-bit":"IPv4  32-bit",W/2,20)}
+ else if(sc=="ports"){node(280,150,"192.168.10.20","#4cf");[[22,"#4f8"],[80,"#4f8"],[23,"#f66"],[4444,"#f66"]].forEach((p,i)=>{const x=80+i*135;g.fillStyle=p[1];g.globalAlpha=.5+.5*Math.sin(T/15+i);g.fillRect(x-20,230,40,50);g.globalAlpha=1;g.fillStyle="#000";g.fillRect(x-14,240,28,40);g.fillStyle="#fff";g.font="12px monospace";g.fillText(p[0],x,222);g.strokeStyle=p[1];g.beginPath();g.moveTo(280,168);g.lineTo(x,215);g.stroke()});g.fillStyle="#fc6";g.fillText("OPEN PORTS",W/2,40)}
+ else if(sc=="packets"){for(let r=0;r<4;r++){const y=70+r*55;g.strokeStyle="#1d4a6a";g.beginPath();g.moveTo(30,y);g.lineTo(530,y);g.stroke();for(let k=0;k<4;k++){const x=(T*(1.5+r*.4)+k*130+r*40)%520+20;g.fillStyle=r==3?"#f66":["#4cf","#4f8","#fc6"][r%3];g.fillRect(x,y-8,24,16);g.fillStyle="#000";g.font="9px monospace";g.fillText(["SYN","ACK","DNS","DATA"][r],x+12,y+3)}}g.fillStyle="#fff";g.fillText("tcpdump: packets in flight",W/2,30)}
+ else if(sc=="logs"){g.font="11px monospace";g.textAlign="left";for(let i=0;i<14;i++){const y=(T*1.2+i*24)%300;g.fillStyle=i%4==0?"#f66":"#0a6";g.globalAlpha=.8;g.fillText(i%4==0?"Failed password for root from 203.0.113.50":"Accepted publickey for analyst",20+(i*37)%160,y)}g.globalAlpha=1}
+ else if(sc=="globe"){g.strokeStyle="#4cf";g.lineWidth=1;g.beginPath();g.arc(280,150,110,0,7);g.stroke();for(let i=-2;i<=2;i++){g.beginPath();g.ellipse(280,150,110*Math.abs(Math.cos(T/90+i*.6)),110,0,0,7);g.stroke()}g.beginPath();g.ellipse(280,150,110,40,0,0,7);g.stroke();const a=T/30;g.fillStyle="#f66";g.beginPath();g.arc(280+Math.cos(a)*90,150+Math.sin(a)*30,6,0,7);g.fill();g.fillStyle="#fc6";g.font="12px monospace";g.fillText("WHOIS / DNS / OSINT",W/2,25)}
+ else if(sc=="forensic"){g.fillStyle="#cde";g.fillRect(180,60,120,160);g.fillStyle="#f66";g.font="bold 14px monospace";g.fillText("invoice",240,120);g.fillStyle="#345";g.font="11px monospace";g.fillText(".pdf.exe",240,140);g.fillText("9f2c7a41...",240,190);const mx=300+Math.sin(T/40)*60;g.strokeStyle="#fc6";g.lineWidth=5;g.beginPath();g.arc(mx,140,45,0,7);g.stroke();g.beginPath();g.moveTo(mx+32,172);g.lineTo(mx+75,215);g.stroke();g.fillStyle="#fc64";g.beginPath();g.arc(mx,140,45,0,7);g.fill()}
+ else if(sc=="rf"){g.fillStyle="#789";g.beginPath();g.moveTo(280,250);g.lineTo(255,270);g.lineTo(305,270);g.closePath();g.fill();g.fillRect(277,100,6,150);g.fillStyle="#f66";g.beginPath();g.arc(280,95,6,0,7);g.fill();for(let i=0;i<4;i++){const r=(T/2+i*25)%100;g.strokeStyle="rgba(76,200,255,"+(1-r/100)+")";g.beginPath();g.arc(280,95,r,-2.6,-.5);g.stroke();g.beginPath();g.arc(280,95,r,3.6,5.7);g.stroke()}g.fillStyle="#fc6";g.font="12px monospace";g.fillText("2.4 GHz  /  433.92 MHz",W/2,25);g.fillStyle="#0f8";for(let i=0;i<40;i++){const h=10+Math.abs(Math.sin(T/10+i)*30)+(i==27?60:0);g.fillStyle=i==27?"#f66":"#0f8";g.fillRect(40+i*12,295-h,8,h)}}
+ else{g.strokeStyle="#4f8";g.lineWidth=4;g.fillStyle="#0a3";g.globalAlpha=.4+.2*Math.sin(T/15);g.beginPath();g.moveTo(280,40);g.lineTo(370,70);g.lineTo(360,180);g.quadraticCurveTo(280,260,280,260);g.quadraticCurveTo(200,220,200,180);g.lineTo(190,70);g.closePath();g.fill();g.globalAlpha=1;g.stroke();g.fillStyle="#fff";g.font="28px monospace";g.fillText("v4 + v6",280,150)}
+ requestAnimationFrame(draw)}
+loadJob();if(S.job<JOBS.length)intro();draw();
+</script></body></html>
