@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>NIGHTWATCH: Operation Ghostline — Test Beta</title>
 <meta name="description" content="NIGHTWATCH: Operation Ghostline (Test Beta) — a Linux network and forensics academy case in 10 jobs and 27 tasks.">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#070b14;color:#cfe;font-family:system-ui,Segoe UI,sans-serif}
-#app{max-width:1200px;margin:auto;padding:10px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}body{margin:0;min-height:100dvh;overscroll-behavior-y:auto;background:#070b14;color:#cfe;font-family:system-ui,Segoe UI,sans-serif}
+#app{max-width:1200px;margin:auto;padding:10px 10px calc(28px + env(safe-area-inset-bottom))}
 header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 h1{font-size:20px;margin:4px 0;color:#4ff;letter-spacing:2px}
 .bar{background:#123;border-radius:8px;height:12px;width:220px;overflow:hidden;display:inline-block;vertical-align:middle}
@@ -26,12 +26,28 @@ canvas{width:100%;border-radius:8px;background:#000;display:block}
 button{background:#14507a;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font-size:13px}
 button:hover{background:#1a70a8}
 #learn{font-size:13px;background:#0a1f1a;border-left:3px solid #0f8;padding:8px;margin-top:8px;line-height:1.45}
-#quiz{display:none;margin-top:8px;background:#1b1530;border:1px solid #86f;border-radius:8px;padding:10px}
-#quiz button{display:block;width:100%;text-align:left;margin:4px 0;background:#2a2260}
+#quiz{display:none;margin-top:8px;background:#1b1530;border:1px solid #86f;border-radius:8px;padding:10px;scroll-margin-top:8px;scroll-margin-bottom:24px}
+#quiz button{display:block;width:100%;text-align:left;margin:6px 0;background:#2a2260;min-height:48px;padding:11px 12px;line-height:1.35;touch-action:manipulation}
 #quiz button:hover{background:#40359a}
 #modal{position:fixed;inset:0;background:#000d;display:flex;align-items:center;justify-content:center;z-index:9}
 #modal div{max-width:560px;background:#0d1626;border:1px solid #4cf;border-radius:12px;padding:22px;line-height:1.55}
 .hidden{display:none!important}
+
+@media(max-width:850px){
+ #app{padding:6px 6px calc(42dvh + env(safe-area-inset-bottom))}
+ header{gap:4px}h1{font-size:16px;letter-spacing:1px}.bar{width:110px}
+ #grid{gap:6px}.card{padding:7px}
+ canvas{max-height:145px}
+ #story{font-size:13px;line-height:1.35;margin-top:5px}
+ #tasks{font-size:12px;line-height:1.3}
+ #learn{font-size:12px;line-height:1.35;padding:6px}
+ #term{height:min(300px,36dvh);min-height:190px;font-size:12px;line-height:1.3;padding:6px;touch-action:pan-y;overscroll-behavior:auto;-webkit-overflow-scrolling:touch}
+ #inrow{flex-wrap:nowrap;align-items:center}
+ #inrow span{font-size:11px;padding-top:0;white-space:nowrap}
+ #in{min-width:0;width:100%;min-height:44px}
+ #quiz{padding:8px}
+ #modal{padding:10px}#modal div{max-height:92dvh;overflow:auto;padding:16px}
+}
 </style></head><body><div id="app">
 <p style="margin:4px 0"><a href="../#investigations" style="color:#4ff">← Interactive Investigations</a> <span style="border:1px solid #4ff;border-radius:999px;padding:1px 8px;font-size:12px">Test Beta</span></p>
 <header><h1>▮ NIGHTWATCH // OPERATION GHOSTLINE</h1>
@@ -143,6 +159,7 @@ let cur=null,awaiting=null,hist=[],hi=0;
 const term=$("term"),inp=$("in");
 function save(){localStorage.setItem("nw_save",JSON.stringify(S))}
 function out(t,c){const d=document.createElement("div");if(c)d.className=c;d.textContent=t;term.appendChild(d);term.scrollTop=1e9}
+function showQuiz(){const z=$("quiz");if(window.innerWidth<=850)inp.blur();const go=()=>{const r=z.getBoundingClientRect(),vh=(window.visualViewport?window.visualViewport.height:window.innerHeight),top=window.scrollY+r.top;window.scrollTo({top:Math.max(0,r.height+16<vh?top+r.height-vh+16:top-8),behavior:"smooth"})};requestAnimationFrame(go);setTimeout(go,380)}
 const TOTAL=JOBS.reduce((a,j)=>a+j.tasks.length,0);
 function hud(){$("xp").textContent=S.xp;$("rank").textContent=RANKS[Math.min(5,Math.floor(S.job/2))];const done=JOBS.slice(0,S.job).reduce((a,j)=>a+j.tasks.length,0)+(S.job<JOBS.length?S.task:0);$("pb").style.width=Math.min(100,done/TOTAL*100)+"%"}
 function loadJob(){
@@ -153,17 +170,17 @@ function loadJob(){
 function renderTasks(){const j=JOBS[S.job];$("tasks").innerHTML=j.tasks.map((t,i)=>"<li class='"+(i<S.task?"done":i==S.task?"cur":"")+"'>"+t.d.replace(/</g,"&lt;")+"</li>").join("");}
 function hint(){if(S.job>=JOBS.length)return;if(awaiting){out("No hint charge during the question — read the output above.","s");return}const t=JOBS[S.job].tasks[S.task];S.xp=Math.max(0,S.xp-5);save();hud();out("HINT: "+t.hint,"s")}
 function quiz(t){awaiting=t;const q=t.q;const z=$("quiz");z.style.display="block";z.innerHTML="<b>🔎 Read the output: "+q.t+"</b>";
- q.o.map((o,i)=>[o,i]).sort(()=>Math.random()-.5).forEach(([o,i],k)=>{const b=document.createElement("button");b.textContent=String.fromCharCode(65+k)+") "+o;b.onclick=()=>answer(i);z.appendChild(b)})}
+ q.o.map((o,i)=>[o,i]).sort(()=>Math.random()-.5).forEach(([o,i],k)=>{const b=document.createElement("button");b.textContent=String.fromCharCode(65+k)+") "+o;b.onclick=()=>answer(i);z.appendChild(b)});showQuiz()}
 function answer(i){const t=awaiting;if(i==t.q.a){out("✔ Correct! "+t.q.w+"  (+30 XP)","s");S.xp+=30;S.task++;awaiting=null;$("quiz").style.display="none";
   if(S.task>=JOBS[S.job].tasks.length){S.xp+=50;out("★ JOB COMPLETE! +50 XP","s");S.job++;S.task=0;save();setTimeout(()=>{if(S.job<JOBS.length)modal("Job complete!","Rank: "+RANKS[Math.min(5,Math.floor(S.job/2))]+"<br>Next: <b>"+JOBS[S.job].t+"</b>",()=>{term.innerHTML="";loadJob()});else win()},400)}
-  else{save();renderTasks()}hud()}else{out("✘ Not quite. Look at the output again and retry (-2 XP).","e");S.xp=Math.max(0,S.xp-2);save();hud()}}
+  else{save();renderTasks()}hud()}else{out("✘ Not quite. Look at the output again and retry (-2 XP).","e");S.xp=Math.max(0,S.xp-2);save();hud();showQuiz()}}
 function modal(h,b,f){$("mbody").innerHTML="<h2 style='color:#4ff;margin-top:0'>"+h+"</h2>"+b+"<br><br><button id='mb'>Continue ▶</button>";$("modal").classList.remove("hidden");$("mb").onclick=()=>{$("modal").classList.add("hidden");f&&f()}}
 function win(){hud();$("quiz").style.display="none";awaiting=null;$("learn").innerHTML="";$("tasks").innerHTML="";$("story").innerHTML="<h3 style='color:#4f8'>CASE CLOSED</h3>GHOSTLINE is blocked on IPv4 and IPv6.";modal("🏆 Operation Ghostline Complete","Final XP: <b>"+S.xp+"</b><br>You analysed IPv4/IPv6, ports, packets, logs, OSINT, forensics and RF, and wrote the incident report. You're a NIGHTWATCH Commander.<br><br>Keep practising on your own Linux VM or a lab like TryHackMe/HackTheBox.")}
 function showJobs(){modal("Job Board",JOBS.map((j,i)=>(i<S.job?"✅ ":i==S.job?"▶ ":"🔒 ")+(i+1)+". "+j.t).join("<br>"))}
 function resetAll(){if(confirm("Reset progress?")){S={xp:0,job:0,task:0};save();awaiting=null;$("quiz").style.display="none";$("quiz").innerHTML="";$("modal").classList.add("hidden");hist=[];hi=0;inp.value="";term.innerHTML="";loadJob();inp.focus()}}
 const HELP="Commands are real Linux/network tools with simulated output. Linux is case-sensitive: pwd works, PWD does not.\nFollow the yellow task on the left. Special: help, hint, clear, whoami, date, man <cmd>.\nAfter each command you answer a question about reading the output.";
 function run(raw){const c=raw.trim().replace(/\s+/g," ");out("analyst@nightwatch:~$ "+raw,"c");if(!c)return;
- if(awaiting){out("Answer the question below first (click an option).","e");return}
+ if(awaiting){out("Answer the question below first (click an option).","e");showQuiz();return}
  if(c=="help"){out(HELP);return}if(c=="hint"){hint();return}if(c=="clear"){term.innerHTML="";return}
  if(c=="whoami"){out("analyst");return}if(c=="date"){out("Thu Dec 24 03:15:00 EST 2026");return}
  if(c==="cat .ghost_notes"){out("note to self: check IPv6 too. they always forget IPv6. — previous analyst");return}
