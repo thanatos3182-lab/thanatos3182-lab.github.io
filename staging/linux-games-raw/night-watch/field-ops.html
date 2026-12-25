@@ -1,0 +1,1605 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIGHTWATCH // Field Ops</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #07080a;
+      --bg-panel: #0e1015;
+      --bg-panel-elevated: #141720;
+      --border-dim: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(255, 90, 31, 0.35);
+      --accent-ember: #ff5a1f;
+      --accent-green: #18c97e;
+      --accent-purple: #9b5cff;
+      --accent-blue: #3b82f6;
+      --text-main: #e8ecf2;
+      --text-muted: #8a94a6;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Subtle cyber-gothic background grid */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Custom scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0c10; }
+    ::-webkit-scrollbar-thumb { background: #262b38; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b4254; }
+
+    /* CRT scanline overlay inside scene viewport */
+    .scanlines {
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+    }
+
+    .panel-glass {
+      background: rgba(14, 16, 21, 0.92);
+      border: 1px solid var(--border-dim);
+      backdrop-filter: blur(8px);
+    }
+
+    .glow-ember { box-shadow: 0 0 24px rgba(255, 90, 31, 0.16); }
+    .glow-green { box-shadow: 0 0 20px rgba(24, 201, 126, 0.16); }
+
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .animate-pulse-soft { animation: pulseSoft 2s ease-in-out infinite; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-in { animation: slideIn 0.25s ease-out forwards; }
+
+    .chip-btn {
+      transition: all 0.15s ease;
+    }
+    .chip-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 90, 31, 0.65);
+      background: rgba(255, 90, 31, 0.14);
+    }
+    .chip-btn.done {
+      border-color: rgba(24, 201, 126, 0.45);
+      background: rgba(24, 201, 126, 0.1);
+      color: #6ee7b7;
+    }
+
+    /* Terminal output colors */
+    .t-dim { color: #6c7689; }
+    .t-ember { color: #ff6e3a; }
+    .t-green { color: #2be092; }
+    .t-purple { color: #b78aff; }
+    .t-blue { color: #60a5fa; }
+    .t-amber { color: #fbbf24; }
+    .t-white { color: #f1f5f9; }
+    .t-cmd { color: #e2e8f0; font-weight: 600; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col relative">
+  <!-- TOP NAVIGATION BAR -->
+  <header class="relative z-20 panel-glass border-b border-white/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-[#ff5a1f]/15 border border-[#ff5a1f]/40 flex items-center justify-center">
+        <svg class="w-5 h-5 text-[#ff5a1f]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+          <circle cx="12" cy="11" r="2.5"/>
+          <path d="M12 13.5V17"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-wider text-white">
+            NIGHTWATCH <span class="text-[#ff5a1f]">//</span> FIELD OPS
+          </h1>
+          <span id="rank-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-[#9b5cff]/15 text-[#c49bff] border border-[#9b5cff]/35">
+            RECRUIT
+          </span>
+        </div>
+        <p class="text-[11px] text-[#8a94a6] font-mono-code">CASE: THE VESPERA SIGNAL &bull; <span id="header-job-title">Loading...</span></p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3 sm:gap-4">
+      <!-- Progress -->
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] text-[#8a94a6] font-mono-code hidden md:inline">JOBS</span>
+        <div class="w-24 sm:w-32 h-2 rounded-full bg-white/10 overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-[#ff5a1f] via-[#9b5cff] to-[#18c97e] transition-all duration-500" style="width: 0%;"></div>
+        </div>
+        <span id="progress-text" class="text-xs font-mono-code font-semibold text-white">0/10</span>
+      </div>
+
+      <!-- XP -->
+      <div class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 font-mono-code text-xs flex items-center gap-1.5">
+        <span class="text-[#18c97e]">XP</span>
+        <span id="xp-display" class="text-white font-bold">0</span>
+      </div>
+
+      <!-- Mute Toggle -->
+      <button id="mute-btn" title="Toggle Sound" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[#cbd5e1] transition">
+        <svg id="sound-on-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <svg id="sound-off-icon" class="w-4 h-4 hidden text-[#ff5a1f]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <line x1="23" y1="9" x2="17" y2="15"/>
+          <line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+      </button>
+
+      <!-- Job Selector -->
+      <button id="jobs-modal-btn" class="px-3 py-1.5 rounded-lg bg-[#ff5a1f]/15 hover:bg-[#ff5a1f]/25 border border-[#ff5a1f]/40 text-[#ff8a5b] text-xs font-bold tracking-wide transition">
+        MISSIONS
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="relative z-10 flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+    <!-- LEFT COLUMN: Visual Scene Viewport + Story & Checklist -->
+    <section class="lg:col-span-5 flex flex-col gap-3 sm:gap-4">
+      <!-- Dynamic Scene Viewport -->
+      <div class="panel-glass rounded-xl overflow-hidden flex flex-col glow-ember">
+        <div class="px-3.5 py-2 border-b border-white/10 flex items-center justify-between bg-[#0a0c10]">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#18c97e] animate-pulse-soft"></span>
+            <span id="scene-label" class="text-[11px] font-mono-code font-semibold tracking-wider text-[#cbd5e1] uppercase">SCENE // 01</span>
+          </div>
+          <span id="scene-domain-tag" class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-[#3b82f6]/15 text-[#60a5fa] border border-[#3b82f6]/30">
+            LOCAL RECON
+          </span>
+        </div>
+        <div class="relative w-full aspect-[16/9] bg-[#060709]">
+          <canvas id="scene-canvas" class="w-full h-full block"></canvas>
+          <div class="scanlines absolute inset-0"></div>
+          <!-- Subtle corner HUD -->
+          <div class="absolute bottom-2 left-3 right-3 flex items-center justify-between pointer-events-none">
+            <span id="hud-left" class="text-[10px] font-mono-code text-white/60 bg-black/50 px-2 py-0.5 rounded">NODE: vespera-ws01</span>
+            <span id="hud-right" class="text-[10px] font-mono-code text-[#18c97e]/80 bg-black/50 px-2 py-0.5 rounded">STATUS: LIVE</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Story & Max-9 Companion Card -->
+      <div class="panel-glass rounded-xl p-4 flex-1 flex flex-col gap-3">
+        <div class="flex items-start gap-3">
+          <!-- Max-9 Tactical Bulldog SVG Avatar -->
+          <div id="max9-avatar" class="w-16 h-16 shrink-0 rounded-xl bg-[#141720] border border-[#ff5a1f]/40 flex items-center justify-center relative overflow-hidden">
+            <svg viewBox="0 0 80 80" class="w-14 h-14">
+              <!-- Ears -->
+              <path d="M16 26 L10 12 L28 18 Z" fill="#2a2f3d" stroke="#ff5a1f" stroke-width="1.5"/>
+              <path d="M64 26 L70 12 L52 18 Z" fill="#2a2f3d" stroke="#ff5a1f" stroke-width="1.5"/>
+              <!-- Head -->
+              <rect x="16" y="18" width="48" height="44" rx="14" fill="#1e2330" stroke="#475569" stroke-width="1.5"/>
+              <!-- Tactical Visor -->
+              <rect x="20" y="29" width="40" height="12" rx="4" fill="#0b0e14" stroke="#ff5a1f" stroke-width="1.5"/>
+              <circle id="max9-eye-l" cx="31" cy="35" r="3" fill="#18c97e"/>
+              <circle id="max9-eye-r" cx="49" cy="35" r="3" fill="#18c97e"/>
+              <!-- Visor Glint -->
+              <line x1="23" y1="32" x2="29" y2="32" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+              <!-- Snout / Bulldog Jowls -->
+              <rect x="23" y="45" width="34" height="14" rx="6" fill="#2c3345"/>
+              <polygon points="36,47 44,47 40,52" fill="#090b0f"/>
+              <!-- Small tusks -->
+              <path d="M29 56 L31 52 L33 56" fill="#e2e8f0"/>
+              <path d="M47 56 L49 52 L51 56" fill="#e2e8f0"/>
+              <!-- Antenna -->
+              <line x1="60" y1="18" x2="66" y2="8" stroke="#9b5cff" stroke-width="1.5"/>
+              <circle id="max9-antenna" cx="66" cy="8" r="2.5" fill="#ff5a1f"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold tracking-wider text-[#ff5a1f]">MAX-9 <span class="text-[#8a94a6] font-normal">// TACTICAL AI</span></span>
+              <span id="job-num-pill" class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-white/5 text-[#cbd5e1] border border-white/10">JOB 01/10</span>
+            </div>
+            <h2 id="job-title" class="text-base sm:text-lg font-bold text-white mt-0.5">Orientation &amp; Local Recon</h2>
+            <p id="job-story" class="text-xs sm:text-sm text-[#b6c0cf] leading-relaxed mt-1.5"></p>
+          </div>
+        </div>
+
+        <!-- Objective Checklist -->
+        <div class="mt-1 pt-3 border-t border-white/10">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-mono-code font-bold uppercase tracking-wider text-[#8a94a6]">MISSION CHECKLIST</span>
+            <span id="checklist-count" class="text-[11px] font-mono-code text-[#18c97e]">0 / 4</span>
+          </div>
+          <ul id="mission-checklist" class="space-y-1.5"></ul>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="mt-auto pt-3 flex items-center justify-between gap-2 border-t border-white/10">
+          <button id="prev-job-btn" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-[#cbd5e1] disabled:opacity-30 transition">
+            &larr; Prev Job
+          </button>
+          <button id="next-job-btn" class="px-4 py-1.5 rounded-lg bg-[#18c97e]/20 hover:bg-[#18c97e]/30 border border-[#18c97e]/50 text-xs font-bold text-[#6ee7b7] disabled:opacity-30 transition">
+            Next Job &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Interactive Terminal + How to Read This Decoder -->
+    <section class="lg:col-span-7 flex flex-col gap-3 sm:gap-4">
+      <!-- Terminal Window -->
+      <div class="panel-glass rounded-xl overflow-hidden flex flex-col flex-1 min-h-[360px] lg:min-h-[420px]">
+        <!-- Terminal Title Bar -->
+        <div class="px-3.5 py-2 border-b border-white/10 bg-[#0a0c10] flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#ff5a1f]/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#fbbf24]/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#18c97e]/80"></span>
+            </div>
+            <span id="term-header" class="ml-2 text-[11px] font-mono-code text-[#8a94a6]">analyst@vespera:~</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="term-hint-btn" class="text-[11px] font-mono-code px-2 py-0.5 rounded bg-[#9b5cff]/15 hover:bg-[#9b5cff]/25 text-[#c49bff] border border-[#9b5cff]/30 transition">hint</button>
+            <button id="term-clear-btn" class="text-[11px] font-mono-code px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-[#cbd5e1] border border-white/10 transition">clear</button>
+          </div>
+        </div>
+
+        <!-- Terminal Output Stream -->
+        <div id="terminal-output" class="flex-1 p-3.5 sm:p-4 font-mono-code text-xs sm:text-[13px] leading-relaxed overflow-y-auto bg-[#08090d] max-h-[360px] lg:max-h-[400px] space-y-2.5"></div>
+
+        <!-- Beginner Clickable Command Hint Chips -->
+        <div class="px-3 py-2 bg-[#0c0e14] border-t border-white/10 flex flex-wrap items-center gap-1.5">
+          <span class="text-[10px] font-mono-code text-[#8a94a6] uppercase mr-1">Try:</span>
+          <div id="command-chips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Terminal Input Form -->
+        <form id="terminal-form" class="px-3.5 py-2.5 bg-[#0a0c10] border-t border-white/10 flex items-center gap-2">
+          <span id="terminal-prompt" class="font-mono-code text-xs sm:text-sm font-bold text-[#18c97e] shrink-0">analyst@vespera:~$</span>
+          <input
+            id="terminal-input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Type a command or click a chip above..."
+            class="flex-1 bg-transparent text-white font-mono-code text-xs sm:text-sm focus:outline-none placeholder-[#4f596b]"
+          />
+          <button type="submit" class="px-3 py-1 rounded bg-[#ff5a1f]/20 hover:bg-[#ff5a1f]/35 border border-[#ff5a1f]/40 text-[#ff8a5b] font-mono-code text-[11px] font-bold transition">
+            RUN
+          </button>
+        </form>
+      </div>
+
+      <!-- How to Read This Output Decoder Panel -->
+      <div class="panel-glass rounded-xl p-4 border-l-4 border-l-[#3b82f6]">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-[#3b82f6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              <line x1="11" y1="8" x2="11" y2="14"/>
+              <line x1="8" y1="11" x2="14" y2="11"/>
+            </svg>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#60a5fa]">How to Read This Output</h3>
+          </div>
+          <span id="decoder-cmd-badge" class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-[#3b82f6]/15 text-[#93c5fd] border border-[#3b82f6]/30">READY</span>
+        </div>
+        <div id="decoder-body" class="text-xs sm:text-[13px] text-[#cbd5e1] leading-relaxed space-y-2">
+          <p class="text-[#8a94a6]">Run any command above (or click a hint chip) and this decoder will break down the key fields, flags, and what to look for like a field analyst.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MISSIONS SELECTOR MODAL -->
+  <div id="jobs-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="panel-glass rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col border border-white/15 overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between bg-[#0a0c10]">
+        <div>
+          <h2 class="text-base font-extrabold text-white tracking-wide">MISSION SELECTOR // THE VESPERA SIGNAL</h2>
+          <p class="text-xs text-[#8a94a6]">Jump to any of the 10 field ops or reset your saved progress.</p>
+        </div>
+        <button id="close-jobs-modal" class="p-1.5 rounded-lg hover:bg-white/10 text-[#8a94a6] hover:text-white transition">✕</button>
+      </div>
+      <div id="jobs-grid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      <div class="px-5 py-3 border-t border-white/10 bg-[#0a0c10] flex items-center justify-between">
+        <button id="reset-progress-btn" class="px-3 py-1.5 rounded-lg bg-[#ff5a1f]/15 hover:bg-[#ff5a1f]/25 border border-[#ff5a1f]/40 text-[#ff8a5b] text-xs font-bold transition">
+          Reset Progress
+        </button>
+        <button id="close-jobs-modal-2" class="px-4 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs font-semibold transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE CLOSED SUMMARY MODAL -->
+  <div id="victory-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div class="panel-glass rounded-2xl max-w-xl w-full p-6 border border-[#18c97e]/40 glow-green text-center animate-slide-in">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-[#18c97e]/15 border border-[#18c97e]/50 flex items-center justify-center mb-4">
+        <svg class="w-9 h-9 text-[#18c97e]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+      </div>
+      <span class="text-[11px] font-mono-code font-bold uppercase tracking-widest text-[#18c97e]">OPERATION COMPLETE</span>
+      <h2 class="text-2xl font-extrabold text-white mt-1">CASE CLOSED: THE VESPERA SIGNAL</h2>
+      <p class="text-sm text-[#b6c0cf] mt-2 leading-relaxed">
+        Outstanding work, analyst. With Max-9 at your side, you traced the rogue beacon from a local safehouse terminal through IPv4/IPv6 routes, packet captures, OSINT records, binary forensics, auth logs, and the 433.92 MHz RF spectrum — then locked down the relay.
+      </p>
+      <div class="grid grid-cols-3 gap-2 my-5 text-left">
+        <div class="bg-white/5 border border-white/10 rounded-lg p-2.5">
+          <div class="text-[10px] font-mono-code text-[#8a94a6]">TOTAL XP</div>
+          <div id="victory-xp" class="text-lg font-extrabold text-[#18c97e]">1000</div>
+        </div>
+        <div class="bg-white/5 border border-white/10 rounded-lg p-2.5">
+          <div class="text-[10px] font-mono-code text-[#8a94a6]">JOBS CLEARED</div>
+          <div class="text-lg font-extrabold text-white">10 / 10</div>
+        </div>
+        <div class="bg-white/5 border border-white/10 rounded-lg p-2.5">
+          <div class="text-[10px] font-mono-code text-[#8a94a6]">FINAL RANK</div>
+          <div class="text-sm font-extrabold text-[#c49bff] mt-1">GHOST OPS</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap justify-center gap-1.5 mb-5">
+        <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-mono-code text-[#cbd5e1]">Linux CLI</span>
+        <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-mono-code text-[#cbd5e1]">IPv4</span>
+        <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-mono-code text-[#cbd5e1]">IPv6</span>
+        <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-mono-code text-[#cbd5e1]">Nmap &amp; Sockets</span>
+        <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-mono-code text-[#cbd5e1]">PCAP</span>
+        <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-mono-code text-[#cbd5e1]">OSINT/DNS</span>
+        <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-mono-code text-[#cbd5e1]">Forensics</span>
+        <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-mono-code text-[#cbd5e1]">Log Hunting</span>
+        <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-mono-code text-[#cbd5e1]">RF Spectrum</span>
+        <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-mono-code text-[#cbd5e1]">Hardening</span>
+      </div>
+      <div class="flex justify-center gap-3">
+        <button id="victory-close-btn" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition">Keep Exploring</button>
+        <button id="victory-replay-btn" class="px-5 py-2 rounded-lg bg-[#ff5a1f] hover:bg-[#ff6e3a] text-white text-xs font-bold transition">Replay Campaign</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl panel-glass border border-[#18c97e]/50 text-xs font-mono-code text-[#6ee7b7] shadow-2xl"></div>
+
+  <script>
+    /* =========================================================================
+       NIGHTWATCH // FIELD OPS — Audio Engine (Web Audio API, no external files)
+    ========================================================================= */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+      ensure() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+      tone(freq, dur = 0.06, type = 'sine', gainVal = 0.05) {
+        if (this.muted) return;
+        this.ensure();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + dur);
+      }
+      playCmd() { this.tone(520, 0.05, 'triangle', 0.04); }
+      playError() { this.tone(180, 0.14, 'sawtooth', 0.045); }
+      playStep() {
+        this.tone(587.33, 0.08, 'sine', 0.05);
+        setTimeout(() => this.tone(880, 0.12, 'sine', 0.05), 75);
+      }
+      playJobDone() {
+        this.tone(523.25, 0.1, 'triangle', 0.06);
+        setTimeout(() => this.tone(659.25, 0.1, 'triangle', 0.06), 90);
+        setTimeout(() => this.tone(783.99, 0.12, 'triangle', 0.06), 180);
+        setTimeout(() => this.tone(1046.5, 0.25, 'sine', 0.06), 270);
+      }
+    }
+    const sfx = new SoundEngine();
+
+    /* =========================================================================
+       10 JOBS DATA — "THE VESPERA SIGNAL"
+    ========================================================================= */
+    const JOBS = [
+      {
+        id: 0,
+        code: "JOB 01",
+        title: "Orientation & Local Recon",
+        domain: "LOCAL RECON",
+        accent: "#3b82f6",
+        hudLeft: "NODE: vespera-ws01",
+        hudRight: "SHELL: bash 5.2",
+        story: "An unauthorized radio beacon just pinged inside the offline Vespera city network. Before we hunt it down, confirm who you are, where you are standing in the filesystem, and read the safehouse briefing file.",
+        prompt: "analyst@vespera:~$",
+        steps: [
+          {
+            cmd: "whoami",
+            aliases: [],
+            label: "Verify your current user identity",
+            output: `<span class="t-green">analyst</span>`,
+            decoderTitle: "whoami",
+            decoder: `
+              <p><strong class="t-white">analyst</strong> is your active Linux username. Before running sensitive tools, analysts always check whether they have standard user access or elevated <code class="t-ember">root</code> privileges.</p>
+              <p class="text-[#8a94a6]">Tip: Most recon commands work fine as a normal user; you only need <code class="t-blue">sudo</code> for system changes.</p>`
+          },
+          {
+            cmd: "pwd",
+            aliases: [],
+            label: "Print your current working directory",
+            output: `<span class="t-blue">/home/analyst</span>`,
+            decoderTitle: "pwd",
+            decoder: `
+              <p><strong class="t-white">pwd</strong> stands for <em>Print Working Directory</em>. It shows the full path from the root (<code class="t-blue">/</code>) down to your current folder.</p>
+              <p class="text-[#8a94a6]">The tilde <code class="t-green">~</code> in the prompt is shorthand for <code class="t-blue">/home/analyst</code>.</p>`
+          },
+          {
+            cmd: "ls -la",
+            aliases: ["ls -al", "ls -a -l"],
+            label: "List all files including hidden dotfiles",
+            output: `<span class="t-dim">total 24</span>
+<span class="t-blue">drwxr-xr-x</span> 3 analyst analyst 4096 Dec 24 07:10 <span class="t-blue">.</span>
+<span class="t-blue">drwxr-xr-x</span> 4 root    root    4096 Dec 20 18:02 <span class="t-blue">..</span>
+<span class="t-dim">-rw-r--r--</span> 1 analyst analyst  220 Dec 20 18:02 <span class="t-amber">.beacon_note</span>
+<span class="t-white">-rw-r--r--</span> 1 analyst analyst  412 Dec 24 07:10 <span class="t-green">briefing.txt</span>
+<span class="t-white">-rw-r--r--</span> 1 analyst analyst 1024 Dec 24 07:12 <span class="t-white">evidence.bin</span>
+<span class="t-white">-rw-r--r--</span> 1 analyst analyst 2048 Dec 24 07:14 <span class="t-white">auth.log</span>
+<span class="t-white">-rw-r--r--</span> 1 analyst analyst 4096 Dec 24 07:15 <span class="t-purple">relay.pcap</span>`,
+            decoderTitle: "ls -la",
+            decoder: `
+              <p><code class="t-white">-l</code> shows the <strong>long listing</strong> (permissions, owner, size, timestamp). <code class="t-white">-a</code> reveals <strong>all files</strong>, including hidden files starting with a dot like <code class="t-amber">.beacon_note</code>.</p>
+              <p>Notice the first character: <code class="t-blue">d</code> = directory, <code class="t-white">-</code> = regular file.</p>`
+          },
+          {
+            cmd: "cat briefing.txt",
+            aliases: [],
+            label: "Read the safehouse mission briefing",
+            output: `<span class="t-ember">=== NIGHTWATCH CASE FILE #042: THE VESPERA SIGNAL ===</span>
+At 03:14 UTC an unregistered relay began transmitting on the
+offline municipal subnet (<span class="t-blue">10.10.4.0/24</span>).
+
+<span class="t-white">SUSPECTED TARGET:</span> 10.10.4.12 (vespera-relay)
+<span class="t-white">PRIMARY OBJECTIVE:</span> Map the network, inspect packets, audit
+logs and RF spectrum, then lock down the relay.
+
+<span class="t-green">Max-9 note:</span> Stay sharp. Every clue connects to the next op.`,
+            decoderTitle: "cat briefing.txt",
+            decoder: `
+              <p><strong class="t-white">cat</strong> (concatenate) prints a file's contents straight to the terminal. It is great for short text files like configs and briefings.</p>
+              <p>Key clue extracted: our target subnet is <code class="t-blue">10.10.4.0/24</code> and suspect host is <code class="t-ember">10.10.4.12</code>.</p>`
+          }
+        ]
+      },
+      {
+        id: 1,
+        code: "JOB 02",
+        title: "IPv4 Network Analysis",
+        domain: "IPv4 ROUTING",
+        accent: "#18c97e",
+        hudLeft: "SUBNET: 10.10.4.0/24",
+        hudRight: "GW: 10.10.4.1",
+        story: "Time to map the local IPv4 neighborhood. Inspect your network interface address, find the default gateway route, and verify reachability to the router with ICMP ping.",
+        prompt: "analyst@vespera:~$",
+        steps: [
+          {
+            cmd: "ip a",
+            aliases: ["ip addr", "ip address"],
+            label: "Inspect IPv4 interfaces and CIDR prefix",
+            output: `1: <span class="t-white">lo</span>: &lt;LOOPBACK,UP&gt; mtu 65536
+    inet <span class="t-dim">127.0.0.1/8</span> scope host lo
+2: <span class="t-green">eth0</span>: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500
+    link/ether <span class="t-purple">08:00:27:4e:11:b2</span> brd ff:ff:ff:ff:ff:ff
+    inet <span class="t-blue">10.10.4.25/24</span> brd 10.10.4.255 scope global eth0`,
+            decoderTitle: "ip a",
+            decoder: `
+              <p><code class="t-white">eth0</code> is your active network card. Its IPv4 address is <code class="t-blue">10.10.4.25/24</code>.</p>
+              <p>The <strong class="t-ember">/24</strong> (CIDR notation) means the first 24 bits (<code class="t-white">10.10.4.x</code>) are the network — giving 254 usable host addresses (<code class="t-dim">.1</code> to <code class="t-dim">.254</code>).</p>`
+          },
+          {
+            cmd: "ip route",
+            aliases: ["ip r"],
+            label: "Check the IPv4 routing table and gateway",
+            output: `<span class="t-ember">default</span> via <span class="t-green">10.10.4.1</span> dev eth0 proto static metric 100
+<span class="t-blue">10.10.4.0/24</span> dev eth0 proto kernel scope link src 10.10.4.25`,
+            decoderTitle: "ip route",
+            decoder: `
+              <p>The <strong class="t-ember">default</strong> route (<code class="t-green">via 10.10.4.1</code>) is your <strong>default gateway</strong> — the router that forwards traffic outside your local subnet.</p>
+              <p>Traffic to any <code class="t-blue">10.10.4.x</code> host stays directly on <code class="t-white">eth0</code> without needing a router hop.</p>`
+          },
+          {
+            cmd: "ping -c 3 10.10.4.1",
+            aliases: ["ping 10.10.4.1 -c 3"],
+            label: "Send 3 ICMP echo requests to the gateway",
+            output: `PING 10.10.4.1 (10.10.4.1) 56(84) bytes of data.
+64 bytes from 10.10.4.1: icmp_seq=1 ttl=64 time=<span class="t-green">0.42 ms</span>
+64 bytes from 10.10.4.1: icmp_seq=2 ttl=64 time=<span class="t-green">0.39 ms</span>
+64 bytes from 10.10.4.1: icmp_seq=3 ttl=64 time=<span class="t-green">0.41 ms</span>
+
+--- 10.10.4.1 ping statistics ---
+3 packets transmitted, 3 received, <span class="t-green">0% packet loss</span>, time 2041ms
+rtt min/avg/max/mdev = 0.390/<span class="t-blue">0.406</span>/0.420/0.012 ms`,
+            decoderTitle: "ping -c 3 10.10.4.1",
+            decoder: `
+              <p><code class="t-white">-c 3</code> limits the ping to 3 packets (otherwise Linux pings forever). <strong class="t-green">0% packet loss</strong> confirms the gateway is healthy.</p>
+              <p><strong class="t-blue">rtt avg 0.406 ms</strong> is very low latency, typical of a local wired LAN. <code class="t-white">ttl=64</code> usually indicates a Linux-based device.</p>`
+          }
+        ]
+      },
+      {
+        id: 2,
+        code: "JOB 03",
+        title: "IPv6 Neighbor Discovery",
+        domain: "IPv6 DUAL-STACK",
+        accent: "#9b5cff",
+        hudLeft: "SCOPE: fe80::/64",
+        hudRight: "NDP: ACTIVE",
+        story: "Wait — Max-9 spotted dual-stack traffic! Even if someone hides from IPv4 scans, Linux devices automatically announce themselves on IPv6 link-local addresses. Let's inspect the neighbors.",
+        prompt: "analyst@vespera:~$",
+        steps: [
+          {
+            cmd: "ip -6 a",
+            aliases: ["ip -6 addr"],
+            label: "Display your IPv6 addresses",
+            output: `2: <span class="t-green">eth0</span>: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500
+    inet6 <span class="t-purple">fe80::a00:27ff:fe4e:11b2/64</span> scope link
+       valid_lft forever preferred_lft forever`,
+            decoderTitle: "ip -6 a",
+            decoder: `
+              <p>Any IPv6 address starting with <code class="t-purple">fe80::</code> is a <strong>link-local address</strong>. It works automatically on the local cable/Wi-Fi segment and is never routed to the internet.</p>
+              <p>The <code class="t-white">/64</code> is the standard IPv6 subnet size.</p>`
+          },
+          {
+            cmd: "ip -6 neigh",
+            aliases: ["ip -6 n"],
+            label: "List discovered IPv6 neighbors (NDP cache)",
+            output: `<span class="t-purple">fe80::a00:27ff:fe4e:66a1</span> dev eth0 lladdr <span class="t-amber">08:00:27:4e:66:a1</span> router <span class="t-green">REACHABLE</span>
+<span class="t-purple">fe80::21a:11ff:fe90:cc04</span> dev eth0 lladdr <span class="t-dim">00:1a:11:90:cc:04</span> <span class="t-amber">STALE</span>`,
+            decoderTitle: "ip -6 neigh",
+            decoder: `
+              <p>IPv6 replaces IPv4 ARP with <strong>NDP (Neighbor Discovery Protocol)</strong>. It maps each IPv6 address to a hardware MAC (<code class="t-amber">lladdr</code>).</p>
+              <p><strong class="t-green">REACHABLE</strong> means verified recently. <strong class="t-amber">STALE</strong> means the entry is older and needs re-verification on next packet.</p>`
+          },
+          {
+            cmd: "ping6 -c 2 fe80::a00:27ff:fe4e:66a1",
+            aliases: ["ping -6 -c 2 fe80::a00:27ff:fe4e:66a1", "ping6 -c 2 fe80::a00:27ff:fe4e:66a1%eth0"],
+            label: "Ping the active IPv6 link-local neighbor",
+            output: `PING fe80::a00:27ff:fe4e:66a1(fe80::a00:27ff:fe4e:66a1%eth0) 56 data bytes
+64 bytes from fe80::a00:27ff:fe4e:66a1%eth0: icmp_seq=1 ttl=64 time=<span class="t-green">0.55 ms</span>
+64 bytes from fe80::a00:27ff:fe4e:66a1%eth0: icmp_seq=2 ttl=64 time=<span class="t-green">0.51 ms</span>
+
+--- fe80::a00:27ff:fe4e:66a1 ping statistics ---
+2 packets transmitted, 2 received, <span class="t-green">0% packet loss</span>`,
+            decoderTitle: "ping6 -c 2 fe80::...",
+            decoder: `
+              <p>When pinging a link-local (<code class="t-purple">fe80::</code>) address on real Linux, you often add the <strong>zone ID</strong> (<code class="t-white">%eth0</code>) so the OS knows which interface to send it out.</p>
+              <p>Confirmed! The router at <code class="t-amber">08:00:27:4e:66:a1</code> is alive on both IPv4 and IPv6.</p>`
+          }
+        ]
+      },
+      {
+        id: 3,
+        code: "JOB 04",
+        title: "Port & Service Mapping",
+        domain: "PORT SCANNING",
+        accent: "#ff5a1f",
+        hudLeft: "TARGET: 10.10.4.12",
+        hudRight: "SCAN: -sV",
+        story: "First, check what ports are listening on your own workstation. Then sweep the suspect node 10.10.4.12 to see which services it exposes.",
+        prompt: "analyst@vespera:~$",
+        steps: [
+          {
+            cmd: "ss -tulnp",
+            aliases: ["ss -tulpn"],
+            label: "Inspect local listening TCP/UDP sockets",
+            output: `Netid  State   Local Address:Port   Peer Address:Port  Process
+<span class="t-blue">udp</span>    UNCONN  0.0.0.0:5353         0.0.0.0:*
+<span class="t-green">tcp</span>    LISTEN  127.0.0.1:22         0.0.0.0:*          users:(("sshd",pid=412))
+<span class="t-green">tcp</span>    LISTEN  0.0.0.0:8080         0.0.0.0:*          users:(("python3",pid=881))`,
+            decoderTitle: "ss -tulnp",
+            decoder: `
+              <p>Each flag does one job: <code class="t-white">-t</code> TCP, <code class="t-white">-u</code> UDP, <code class="t-white">-l</code> listening only, <code class="t-white">-n</code> numeric ports, <code class="t-white">-p</code> process name.</p>
+              <p><code class="t-green">127.0.0.1:22</code> only accepts local connections, while <code class="t-amber">0.0.0.0:8080</code> listens on all interfaces.</p>`
+          },
+          {
+            cmd: "nmap -sV 10.10.4.12",
+            aliases: ["nmap -sv 10.10.4.12"],
+            label: "Scan open ports and detect service versions",
+            output: `Starting Nmap 7.94 ( https://nmap.org )
+Nmap scan report for <span class="t-white">vespera-relay (10.10.4.12)</span>
+Host is up (<span class="t-green">0.00062s latency</span>).
+PORT      STATE  SERVICE    VERSION
+<span class="t-green">22/tcp</span>    open   ssh        OpenSSH 9.2p1 Debian
+<span class="t-ember">4444/tcp</span>  <span class="t-ember">open</span>   unknown    <span class="t-amber">VesperaBeacon 0.9-dev</span>
+<span class="t-blue">8000/tcp</span>  open   http       nginx 1.24.0`,
+            decoderTitle: "nmap -sV 10.10.4.12",
+            decoder: `
+              <p><code class="t-white">-sV</code> sends safe service probes to guess software versions. Ports <code class="t-green">22</code> (SSH) and <code class="t-blue">8000</code> (HTTP) look normal.</p>
+              <p><strong class="t-ember">4444/tcp</strong> is anomalous: it is running an unauthorized <code class="t-amber">VesperaBeacon 0.9-dev</code> listener!</p>`
+          }
+        ]
+      },
+      {
+        id: 4,
+        code: "JOB 05",
+        title: "Packet Capture Basics",
+        domain: "PCAP ANALYSIS",
+        accent: "#3b82f6",
+        hudLeft: "FILE: relay.pcap",
+        hudRight: "FILTER: -c 5",
+        story: "We pulled a short packet capture (`relay.pcap`) from the switch mirror port. List the capture interfaces, then read the first 5 packets to watch the TCP handshake and beacon traffic.",
+        prompt: "analyst@vespera:~$",
+        steps: [
+          {
+            cmd: "tcpdump -D",
+            aliases: [],
+            label: "List available packet capture interfaces",
+            output: `1.<span class="t-green">eth0</span> [Up, Running, Connected]
+2.<span class="t-white">lo</span> [Up, Running, Loopback]
+3.<span class="t-dim">any (Pseudo-device that captures on all interfaces)</span>`,
+            decoderTitle: "tcpdump -D",
+            decoder: `
+              <p><code class="t-white">-D</code> displays which network interfaces <code class="t-blue">tcpdump</code> can listen on. Here <code class="t-green">eth0</code> is the live wired link.</p>
+              <p>On a real system, capturing live traffic requires <code class="t-ember">sudo</code>, while reading a saved <code class="t-purple">.pcap</code> file does not.</p>`
+          },
+          {
+            cmd: "tcpdump -r relay.pcap -c 5",
+            aliases: ["tcpdump -c 5 -r relay.pcap"],
+            label: "Read the first 5 packets from relay.pcap",
+            output: `03:14:01.102 IP <span class="t-blue">10.10.4.25.51204</span> &gt; <span class="t-ember">10.10.4.12.4444</span>: Flags <span class="t-amber">[S]</span>, seq 1001, win 64240, length 0
+03:14:01.103 IP <span class="t-ember">10.10.4.12.4444</span> &gt; <span class="t-blue">10.10.4.25.51204</span>: Flags <span class="t-amber">[S.]</span>, seq 8820, ack 1002, length 0
+03:14:01.103 IP <span class="t-blue">10.10.4.25.51204</span> &gt; <span class="t-ember">10.10.4.12.4444</span>: Flags <span class="t-green">[.]</span>, ack 1, length 0
+03:14:01.210 IP <span class="t-ember">10.10.4.12.4444</span> &gt; <span class="t-blue">10.10.4.25.51204</span>: Flags <span class="t-purple">[P.]</span>, length 48
+03:14:01.211 IP <span class="t-blue">10.10.4.25.51204</span> &gt; <span class="t-ember">10.10.4.12.4444</span>: Flags <span class="t-green">[.]</span>, ack 49, length 0`,
+            decoderTitle: "tcpdump -r relay.pcap -c 5",
+            decoder: `
+              <p>You are looking at a classic <strong>TCP 3-way handshake</strong> followed by data!</p>
+              <p><code class="t-amber">[S]</code> = SYN (request connect), <code class="t-amber">[S.]</code> = SYN-ACK (accept), <code class="t-green">[.]</code> = ACK (confirm), <code class="t-purple">[P.]</code> = PUSH+ACK (carrying <strong>48 bytes</strong> of beacon payload).</p>`
+          }
+        ]
+      },
+      {
+        id: 5,
+        code: "JOB 06",
+        title: "OSINT & DNS Trail",
+        domain: "OSINT / DNS",
+        accent: "#9b5cff",
+        hudLeft: "DOMAIN: vespera-relay.net",
+        hudRight: "RECORDS: A / AAAA / TXT",
+        story: "Inside the beacon header was a domain string: vespera-relay.net. Query its WHOIS registration, pull its DNS records, and check the hidden TXT record on the beacon subdomain.",
+        prompt: "analyst@vespera:~$",
+        steps: [
+          {
+            cmd: "whois vespera-relay.net",
+            aliases: [],
+            label: "Look up domain registrar and creation date",
+            output: `Domain Name: <span class="t-white">VESPERA-RELAY.NET</span>
+Registrar: <span class="t-blue">ShadowReg Offshore Ltd.</span>
+Creation Date: <span class="t-amber">2026-12-18T02:41:09Z</span>
+Registry Expiry Date: 2027-12-18T02:41:09Z
+Name Server: ns1.vespera-relay.net
+Name Server: ns2.vespera-relay.net`,
+            decoderTitle: "whois vespera-relay.net",
+            decoder: `
+              <p><strong class="t-white">WHOIS</strong> tells you who registered a domain and <em>when</em>. Here, the domain is only <strong class="t-amber">6 days old</strong> — a classic red flag for temporary C2 or rogue relay infrastructure.</p>`
+          },
+          {
+            cmd: "dig vespera-relay.net ANY",
+            aliases: ["dig vespera-relay.net any", "dig vespera-relay.net"],
+            label: "Query DNS records for vespera-relay.net",
+            output: `;; ANSWER SECTION:
+vespera-relay.net.   300  IN  <span class="t-green">A</span>     198.51.100.42
+vespera-relay.net.   300  IN  <span class="t-purple">AAAA</span>  2001:db8:42::12
+vespera-relay.net.   300  IN  <span class="t-blue">MX</span>    10 mail.vespera-relay.net.`,
+            decoderTitle: "dig vespera-relay.net ANY",
+            decoder: `
+              <p><code class="t-green">A</code> maps the name to an <strong>IPv4</strong> address. <code class="t-purple">AAAA</code> maps it to an <strong>IPv6</strong> address. <code class="t-blue">MX</code> identifies the mail server.</p>
+              <p>The <strong class="t-white">300</strong> is the TTL (Time To Live) in seconds — a short 5-minute TTL lets operators move servers quickly.</p>`
+          },
+          {
+            cmd: "host -t txt beacon.vespera-relay.net",
+            aliases: ["host -t TXT beacon.vespera-relay.net"],
+            label: "Inspect the TXT record on beacon.vespera-relay.net",
+            output: `beacon.vespera-relay.net descriptive text <span class="t-ember">"v=vesp1; freq=433.92MHz; tag=VSP-09"</span>`,
+            decoderTitle: "host -t txt ...",
+            decoder: `
+              <p>DNS <strong class="t-white">TXT</strong> records hold arbitrary text (often SPF/verification), but attackers sometimes stash configuration hints inside them.</p>
+              <p>Huge lead! We now know the beacon operates at <strong class="t-ember">433.92 MHz</strong> with tag <code class="t-amber">VSP-09</code>.</p>`
+          }
+        ]
+      },
+      {
+        id: 6,
+        code: "JOB 07",
+        title: "Digital Forensics: File & Hash",
+        domain: "FORENSICS",
+        accent: "#fbbf24",
+        hudLeft: "FILE: evidence.bin",
+        hudRight: "SHA-256: VERIFY",
+        story: "Don't trust file extensions — attackers disguise executables all the time. Check the true magic-byte type of evidence.bin, compute its integrity hash, and pull out readable strings containing VSP.",
+        prompt: "analyst@vespera:~$",
+        steps: [
+          {
+            cmd: "file evidence.bin",
+            aliases: [],
+            label: "Identify the true file format via magic bytes",
+            output: `evidence.bin: <span class="t-amber">ELF 64-bit LSB executable, x86-64</span>, dynamically linked, stripped`,
+            decoderTitle: "file evidence.bin",
+            decoder: `
+              <p>Linux ignores the <code class="t-dim">.bin</code> extension and inspects the first few <strong>magic bytes</strong>. This is actually an <strong class="t-amber">ELF executable</strong> — a compiled Linux program!</p>
+              <p><code class="t-white">stripped</code> means debug symbols were removed to make reverse engineering harder.</p>`
+          },
+          {
+            cmd: "sha256sum evidence.bin",
+            aliases: [],
+            label: "Generate a SHA-256 cryptographic fingerprint",
+            output: `<span class="t-green">9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08</span>  evidence.bin`,
+            decoderTitle: "sha256sum evidence.bin",
+            decoder: `
+              <p>A <strong>SHA-256 hash</strong> is a unique digital fingerprint for chain of custody. If even 1 bit of <code class="t-white">evidence.bin</code> changes, this entire 64-character hex string changes completely.</p>`
+          },
+          {
+            cmd: "strings evidence.bin | grep VSP",
+            aliases: ["strings evidence.bin|grep VSP"],
+            label: "Extract readable ASCII strings matching VSP",
+            output: `<span class="t-ember">VSP-09_BEACON_INIT</span>
+<span class="t-blue">X-VSP-KEY: 433.92-RELAY</span>
+<span class="t-dim">/tmp/.vsp_cache</span>`,
+            decoderTitle: "strings evidence.bin | grep VSP",
+            decoder: `
+              <p>The pipe <code class="t-white">|</code> sends the output of <code class="t-white">strings</code> straight into <code class="t-white">grep VSP</code> to filter only matching lines.</p>
+              <p>That confirms <code class="t-white">evidence.bin</code> is the beacon binary targeting <strong class="t-ember">433.92 MHz</strong>.</p>`
+          }
+        ]
+      },
+      {
+        id: 7,
+        code: "JOB 08",
+        title: "Log Forensics & Intrusion Hunting",
+        domain: "LOG HUNTING",
+        accent: "#ff5a1f",
+        hudLeft: "FILE: auth.log",
+        hudRight: "FILTER: Failed",
+        story: "How did the suspect get onto the relay in the first place? Inspect the last 10 lines of auth.log, filter for failed SSH logins, and isolate the attacker's IP with awk.",
+        prompt: "analyst@vespera:~$",
+        steps: [
+          {
+            cmd: "tail -n 10 auth.log",
+            aliases: ["tail auth.log"],
+            label: "View the last 10 entries in auth.log",
+            output: `Dec 24 03:11:02 vespera sshd[712]: <span class="t-ember">Failed password</span> for root from <span class="t-amber">10.10.4.99</span> port 49120 ssh2
+Dec 24 03:11:04 vespera sshd[712]: <span class="t-ember">Failed password</span> for root from <span class="t-amber">10.10.4.99</span> port 49122 ssh2
+Dec 24 03:11:06 vespera sshd[712]: <span class="t-ember">Failed password</span> for admin from <span class="t-amber">10.10.4.99</span> port 49125 ssh2
+Dec 24 03:11:09 vespera sshd[718]: <span class="t-green">Accepted password</span> for relay from <span class="t-amber">10.10.4.99</span> port 49131 ssh2`,
+            decoderTitle: "tail -n 10 auth.log",
+            decoder: `
+              <p><strong class="t-white">tail -n 10</strong> shows the most recent 10 lines of a log file — ideal for checking what just happened.</p>
+              <p>Spot the pattern: rapid <strong class="t-ember">Failed password</strong> attempts followed by an <strong class="t-green">Accepted password</strong> for user <code class="t-white">relay</code>!</p>`
+          },
+          {
+            cmd: 'grep "Failed" auth.log',
+            aliases: ["grep Failed auth.log", "grep 'Failed' auth.log"],
+            label: "Filter auth.log for all failed login lines",
+            output: `Dec 24 03:11:02 vespera sshd[712]: <span class="t-ember">Failed</span> password for root from 10.10.4.99 port 49120 ssh2
+Dec 24 03:11:04 vespera sshd[712]: <span class="t-ember">Failed</span> password for root from 10.10.4.99 port 49122 ssh2
+Dec 24 03:11:06 vespera sshd[712]: <span class="t-ember">Failed</span> password for admin from 10.10.4.99 port 49125 ssh2`,
+            decoderTitle: 'grep "Failed" auth.log',
+            decoder: `
+              <p><strong class="t-white">grep</strong> is your fast text-search tool. It filters a huge log down to only the lines containing <code class="t-ember">Failed</code>.</p>`
+          },
+          {
+            cmd: "awk '/Failed/{print $11}' auth.log",
+            aliases: ["awk '/Failed/ {print $11}' auth.log"],
+            label: "Extract just the 11th field (source IP) with awk",
+            output: `<span class="t-amber">10.10.4.99</span>
+<span class="t-amber">10.10.4.99</span>
+<span class="t-amber">10.10.4.99</span>`,
+            decoderTitle: "awk '/Failed/{print $11}'",
+            decoder: `
+              <p><strong class="t-white">awk</strong> splits each line into space-separated columns (<code class="t-blue">$1</code>, <code class="t-blue">$2</code>, ...). On a Failed SSH line, column <code class="t-amber">$11</code> is the attacker's IP: <strong>10.10.4.99</strong>.</p>`
+          }
+        ]
+      },
+      {
+        id: 8,
+        code: "JOB 09",
+        title: "RF & Wireless Spectrum Audit",
+        domain: "RF SPECTRUM",
+        accent: "#18c97e",
+        hudLeft: "SDR: 433.92 MHz",
+        hudRight: "PEAK: -38 dBm",
+        story: "Our DNS and binary clues both pointed to 433.92 MHz! Max-9 brought the SDR waterfall online. Check your wireless adapter, sweep the spectrum, and decode the rogue beacon.",
+        prompt: "analyst@vespera:~$",
+        steps: [
+          {
+            cmd: "iwconfig",
+            aliases: [],
+            label: "Inspect wireless interface mode and signal",
+            output: `<span class="t-green">wlan0</span>     IEEE 802.11  ESSID:<span class="t-blue">"VESPERA-OPS"</span>
+          Mode:Managed  Frequency:<span class="t-purple">2.437 GHz</span>  Channel:6
+          Link Quality=64/70  Signal level=<span class="t-green">-46 dBm</span>`,
+            decoderTitle: "iwconfig",
+            decoder: `
+              <p>Wireless signal strength is measured in negative <strong class="t-white">dBm</strong>. Closer to 0 is stronger! <code class="t-green">-46 dBm</code> is very strong; <code class="t-dim">-85 dBm</code> would be very weak.</p>
+              <p>Channel 6 operates at <code class="t-purple">2.437 GHz</code> in the 2.4 GHz band.</p>`
+          },
+          {
+            cmd: "scan-rf",
+            aliases: ["scan rf"],
+            label: "Sweep the SDR spectrum for active peaks",
+            output: `FREQ (MHz)    SIGNAL    BAND      LABEL
+<span class="t-dim">315.00 MHz    -82 dBm   ISM       Noise floor</span>
+<span class="t-ember">433.92 MHz    -38 dBm   ISM       ROGUE_BEACON [VSP-09]</span>
+<span class="t-blue">2437.0 MHz    -46 dBm   2.4 GHz   VESPERA-OPS (authorized)</span>`,
+            decoderTitle: "scan-rf",
+            decoder: `
+              <p>Look at the live waterfall canvas! A massive spike at <strong class="t-ember">433.92 MHz (-38 dBm)</strong> towers over the noise floor. That is an unauthorized ISM-band transmitter very close by.</p>`
+          },
+          {
+            cmd: "read-beacon 433.92",
+            aliases: ["read-beacon 433.92mhz"],
+            label: "Demodulate and read the 433.92 MHz payload",
+            output: `[SDR] Tuning receiver to <span class="t-ember">433.920 MHz</span> (ASK/OOK)...
+[FRAME] ID=<span class="t-amber">VSP-09</span> | NODE=<span class="t-white">10.10.4.12</span> | STATUS=<span class="t-green">READY_FOR_LOCKDOWN</span>
+[MAX-9] Got it! That's the final piece of the puzzle.`,
+            decoderTitle: "read-beacon 433.92",
+            decoder: `
+              <p>The demodulated frame ties everything together: the RF transmitter belongs to <code class="t-white">10.10.4.12</code> using tag <code class="t-amber">VSP-09</code>. Time to lock down the system and close the case.</p>`
+          }
+        ]
+      },
+      {
+        id: 9,
+        code: "JOB 10",
+        title: "System Hardening & Case Closure",
+        domain: "HARDENING",
+        accent: "#9b5cff",
+        hudLeft: "FW: UFW ACTIVE",
+        hudRight: "CASE: CLOSING",
+        story: "Final op! Restrict permissions on evidence.bin so only you can read/write it, verify the UFW firewall rules, inspect the relay-guard service logs, and close the case.",
+        prompt: "analyst@vespera:~$",
+        steps: [
+          {
+            cmd: "chmod 600 evidence.bin",
+            aliases: [],
+            label: "Lock evidence.bin to owner read/write only",
+            output: `<span class="t-green">[OK]</span> Permissions updated for evidence.bin -> <span class="t-white">-rw------- (600)</span>`,
+            decoderTitle: "chmod 600 evidence.bin",
+            decoder: `
+              <p>Octal permissions: <strong class="t-white">6</strong> (4 read + 2 write) for <strong>owner</strong>, <strong class="t-dim">0</strong> for group, <strong class="t-dim">0</strong> for everyone else. Only your account can touch this evidence file now.</p>`
+          },
+          {
+            cmd: "sudo ufw status",
+            aliases: ["ufw status"],
+            label: "Check the Uncomplicated Firewall rules",
+            output: `Status: <span class="t-green">active</span>
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW       10.10.4.0/24
+<span class="t-ember">4444/tcp                   DENY        Anywhere</span>
+<span class="t-ember">10.10.4.99                 DENY        Anywhere</span>`,
+            decoderTitle: "sudo ufw status",
+            decoder: `
+              <p><strong class="t-green">active</strong> confirms the firewall is enforcing rules. Port <code class="t-ember">4444/tcp</code> and attacker IP <code class="t-ember">10.10.4.99</code> are both blocked.</p>`
+          },
+          {
+            cmd: "journalctl -u relay-guard -n 5",
+            aliases: ["journalctl -u relay-guard"],
+            label: "Read the last 5 systemd logs for relay-guard",
+            output: `Dec 24 07:32:10 vespera relay-guard[904]: <span class="t-green">Quarantined VesperaBeacon on 4444/tcp</span>
+Dec 24 07:32:11 vespera relay-guard[904]: Blocked brute-force host 10.10.4.99
+Dec 24 07:32:12 vespera relay-guard[904]: RF anomaly 433.92 MHz logged for field team
+Dec 24 07:32:13 vespera relay-guard[904]: Integrity hash verified (SHA-256)
+Dec 24 07:32:14 vespera relay-guard[904]: <span class="t-blue">System posture: HARDENED</span>`,
+            decoderTitle: "journalctl -u relay-guard -n 5",
+            decoder: `
+              <p><strong class="t-white">journalctl</strong> reads systemd service logs. <code class="t-white">-u</code> selects a specific unit (<code class="t-blue">relay-guard</code>), and <code class="t-white">-n 5</code> shows the 5 most recent entries.</p>`
+          },
+          {
+            cmd: "close-case",
+            aliases: ["close case"],
+            label: "Submit your report and close Case #042",
+            output: `<span class="t-green">==================================================</span>
+<span class="t-white">  NIGHTWATCH CASE #042 // OFFICIALLY CLOSED</span>
+<span class="t-green">==================================================</span>
+All 10 field operations verified. Uploading summary...`,
+            decoderTitle: "close-case",
+            decoder: `
+              <p><strong class="t-green">Mission Accomplished!</strong> You have completed every skill module in <em>The Vespera Signal</em>. Review your summary screen or replay any job from the Missions menu.</p>`
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       STATE & PERSISTENCE (localStorage)
+    ========================================================================= */
+    const STORAGE_KEY = 'nightwatch_field_ops_v1';
+    let state = {
+      currentJob: 0,
+      completedSteps: {}, // { jobId: [stepIndex, ...] }
+      completedJobs: [],  // [jobId, ...]
+      xp: 0,
+      history: [],
+      histIndex: -1
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.currentJob = parsed.currentJob || 0;
+          state.completedSteps = parsed.completedSteps || {};
+          state.completedJobs = parsed.completedJobs || [];
+          state.xp = parsed.xp || 0;
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentJob: state.currentJob,
+          completedSteps: state.completedSteps,
+          completedJobs: state.completedJobs,
+          xp: state.xp
+        }));
+      } catch (e) {}
+    }
+
+    function getRank(doneCount) {
+      if (doneCount >= 10) return "GHOST OPS";
+      if (doneCount >= 7) return "SENIOR ANALYST";
+      if (doneCount >= 4) return "FIELD TECH";
+      if (doneCount >= 1) return "JUNIOR SCOUT";
+      return "RECRUIT";
+    }
+
+    /* =========================================================================
+       UI HELPERS
+    ========================================================================= */
+    const $ = id => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function pulseMax9(color = '#ff5a1f') {
+      const ant = $('max9-antenna');
+      const eyeL = $('max9-eye-l');
+      const eyeR = $('max9-eye-r');
+      if (ant) ant.setAttribute('fill', color);
+      if (eyeL) eyeL.setAttribute('fill', color);
+      if (eyeR) eyeR.setAttribute('fill', color);
+      setTimeout(() => {
+        if (ant) ant.setAttribute('fill', '#ff5a1f');
+        if (eyeL) eyeL.setAttribute('fill', '#18c97e');
+        if (eyeR) eyeR.setAttribute('fill', '#18c97e');
+      }, 650);
+    }
+
+    function appendTerminal(html) {
+      const out = $('terminal-output');
+      const div = document.createElement('div');
+      div.className = 'animate-slide-in whitespace-pre-wrap break-words';
+      div.innerHTML = html;
+      out.appendChild(div);
+      out.scrollTop = out.scrollHeight;
+    }
+
+    function updateHeaderAndStats() {
+      const doneCount = state.completedJobs.length;
+      $('progress-text').textContent = `${doneCount}/10`;
+      $('progress-bar').style.width = `${(doneCount / 10) * 100}%`;
+      $('xp-display').textContent = state.xp;
+      $('rank-badge').textContent = getRank(doneCount);
+      $('victory-xp').textContent = state.xp;
+    }
+
+    function renderJob() {
+      const job = JOBS[state.currentJob];
+      const doneSteps = state.completedSteps[job.id] || [];
+
+      $('header-job-title').textContent = `${job.code}: ${job.title}`;
+      $('scene-label').textContent = `SCENE // ${String(job.id + 1).padStart(2, '0')} — ${job.title.toUpperCase()}`;
+      $('scene-domain-tag').textContent = job.domain;
+      $('scene-domain-tag').style.color = job.accent;
+      $('scene-domain-tag').style.borderColor = job.accent + '66';
+      $('scene-domain-tag').style.backgroundColor = job.accent + '20';
+      $('hud-left').textContent = job.hudLeft;
+      $('hud-right').textContent = job.hudRight;
+
+      $('job-num-pill').textContent = `${job.code} / 10`;
+      $('job-title').textContent = job.title;
+      $('job-story').textContent = job.story;
+      $('terminal-prompt').textContent = job.prompt;
+      $('term-header').textContent = `${job.prompt.replace('$', '')}`;
+
+      // Checklist
+      const ul = $('mission-checklist');
+      ul.innerHTML = '';
+      job.steps.forEach((step, idx) => {
+        const isDone = doneSteps.includes(idx);
+        const li = document.createElement('li');
+        li.className = `flex items-center gap-2 text-xs px-2.5 py-1.5 rounded-lg border ${
+          isDone
+            ? 'bg-[#18c97e]/10 border-[#18c97e]/35 text-[#a7f3d0]'
+            : 'bg-white/[0.03] border-white/10 text-[#cbd5e1]'
+        }`;
+        li.innerHTML = `
+          <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+            isDone ? 'bg-[#18c97e] text-[#07080a]' : 'border border-white/25 text-transparent'
+          }">✓</span>
+          <span class="flex-1">${step.label}</span>
+          <code class="font-mono-code text-[10px] px-1.5 py-0.5 rounded bg-black/40 text-[#93c5fd] hidden sm:inline">${step.cmd}</code>
+        `;
+        ul.appendChild(li);
+      });
+      $('checklist-count').textContent = `${doneSteps.length} / ${job.steps.length}`;
+
+      // Command hint chips
+      const chips = $('command-chips');
+      chips.innerHTML = '';
+      job.steps.forEach((step, idx) => {
+        const isDone = doneSteps.includes(idx);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `chip-btn font-mono-code text-[11px] px-2.5 py-1 rounded-md border ${
+          isDone
+            ? 'done'
+            : 'bg-white/5 border-white/15 text-[#e2e8f0]'
+        }`;
+        btn.textContent = isDone ? `✓ ${step.cmd}` : step.cmd;
+        btn.addEventListener('click', () => {
+          $('terminal-input').value = step.cmd;
+          executeCommand(step.cmd);
+          $('terminal-input').value = '';
+        });
+        chips.appendChild(btn);
+      });
+
+      $('prev-job-btn').disabled = state.currentJob === 0;
+      $('next-job-btn').disabled = state.currentJob === JOBS.length - 1;
+      updateHeaderAndStats();
+    }
+
+    function loadJob(index, announce = true) {
+      state.currentJob = Math.max(0, Math.min(JOBS.length - 1, index));
+      saveState();
+      renderJob();
+      if (announce) {
+        const job = JOBS[state.currentJob];
+        appendTerminal(`<span class="t-dim">--------------------------------------------------</span>\n<span class="t-ember">▶ LOADED ${job.code}:</span> <span class="t-white">${job.title}</span>\n<span class="t-dim">Type a command or click a chip below. Type <code class="t-blue">hint</code> for help.</span>`);
+        $('decoder-cmd-badge').textContent = job.code;
+        $('decoder-body').innerHTML = `<p class="text-[#8a94a6]">Ready for <strong class="text-white">${job.title}</strong>. Run any command to inspect its live field breakdown.</p>`;
+      }
+    }
+
+    /* =========================================================================
+       TERMINAL COMMAND EXECUTION
+    ========================================================================= */
+    function normCmd(str) {
+      return str.trim().replace(/\s+/g, ' ').toLowerCase();
+    }
+
+    function executeCommand(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+      state.history.push(trimmed);
+      state.histIndex = state.history.length;
+
+      const job = JOBS[state.currentJob];
+      appendTerminal(`<span class="t-green">${job.prompt}</span> <span class="t-cmd">${trimmed.replace(/</g,'&lt;')}</span>`);
+
+      const n = normCmd(trimmed);
+
+      // Built-in commands
+      if (n === 'clear') {
+        $('terminal-output').innerHTML = '';
+        sfx.playCmd();
+        return;
+      }
+      if (n === 'help') {
+        sfx.playCmd();
+        appendTerminal(`<span class="t-blue">Built-in commands:</span>
+  <span class="t-white">help</span>   — show this command reference
+  <span class="t-white">hint</span>   — reveal the next step for this job
+  <span class="t-white">jobs</span>   — open the 10-job mission selector
+  <span class="t-white">clear</span>  — clear the terminal screen`);
+        return;
+      }
+      if (n === 'jobs') {
+        sfx.playCmd();
+        openJobsModal();
+        return;
+      }
+      if (n === 'hint') {
+        sfx.playCmd();
+        const done = state.completedSteps[job.id] || [];
+        const nextIdx = job.steps.findIndex((_, i) => !done.includes(i));
+        if (nextIdx === -1) {
+          appendTerminal(`<span class="t-green">[MAX-9]</span> All steps in ${job.code} are done! Click <span class="t-white">Next Job</span> to continue.`);
+        } else {
+          const st = job.steps[nextIdx];
+          appendTerminal(`<span class="t-purple">[MAX-9 HINT]</span> Next objective: ${st.label}.\nTry running: <span class="t-amber">${st.cmd}</span>`);
+          pulseMax9('#9b5cff');
+        }
+        return;
+      }
+
+      // Check job steps
+      let matchedIdx = -1;
+      job.steps.forEach((step, idx) => {
+        const candidates = [step.cmd, ...(step.aliases || [])].map(normCmd);
+        if (candidates.includes(n)) matchedIdx = idx;
+      });
+
+      if (matchedIdx !== -1) {
+        const step = job.steps[matchedIdx];
+        appendTerminal(step.output);
+
+        // Update Decoder Panel
+        $('decoder-cmd-badge').textContent = step.decoderTitle;
+        $('decoder-body').innerHTML = step.decoder;
+
+        // Track progress
+        if (!state.completedSteps[job.id]) state.completedSteps[job.id] = [];
+        const firstTime = !state.completedSteps[job.id].includes(matchedIdx);
+        if (firstTime) {
+          state.completedSteps[job.id].push(matchedIdx);
+          state.xp += 25;
+          sfx.playStep();
+          pulseMax9('#18c97e');
+        } else {
+          sfx.playCmd();
+        }
+
+        // Check if job complete
+        if (state.completedSteps[job.id].length === job.steps.length) {
+          if (!state.completedJobs.includes(job.id)) {
+            state.completedJobs.push(job.id);
+            state.xp += 50;
+            sfx.playJobDone();
+            showToast(`${job.code} COMPLETE! +50 XP Bonus`);
+          }
+          if (job.id === 9 && step.cmd === 'close-case') {
+            setTimeout(() => openVictoryModal(), 650);
+          }
+        }
+        saveState();
+        renderJob();
+      } else {
+        sfx.playError();
+        pulseMax9('#ff5a1f');
+        appendTerminal(`<span class="t-ember">bash: ${trimmed.split(' ')[0].replace(/</g,'&lt;')}:</span> command not recognized for this mission.\n<span class="t-dim">Try clicking a chip below or typing <code class="t-blue">hint</code>.</span>`);
+      }
+    }
+
+    /* =========================================================================
+       MODALS
+    ========================================================================= */
+    function openJobsModal() {
+      const grid = $('jobs-grid');
+      grid.innerHTML = '';
+      JOBS.forEach(job => {
+        const isDone = state.completedJobs.includes(job.id);
+        const isCur = state.currentJob === job.id;
+        const btn = document.createElement('button');
+        btn.className = `text-left p-3 rounded-xl border transition ${
+          isCur
+            ? 'bg-[#ff5a1f]/15 border-[#ff5a1f]/60'
+            : isDone
+            ? 'bg-[#18c97e]/10 border-[#18c97e]/35 hover:bg-[#18c97e]/15'
+            : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.07]'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono-code font-bold" style="color:${isDone ? '#18c97e' : job.accent}">${job.code} &bull; ${job.domain}</span>
+            ${isDone ? '<span class="text-[10px] font-mono-code text-[#18c97e] font-bold">DONE ✓</span>' : ''}
+          </div>
+          <div class="text-sm font-bold text-white mt-0.5">${job.title}</div>
+          <div class="text-[11px] text-[#8a94a6] mt-0.5 font-mono-code">${job.steps.length} commands</div>
+        `;
+        btn.addEventListener('click', () => {
+          closeJobsModal();
+          loadJob(job.id, true);
+        });
+        grid.appendChild(btn);
+      });
+      $('jobs-modal').classList.remove('hidden');
+      $('jobs-modal').classList.add('flex');
+    }
+    function closeJobsModal() {
+      $('jobs-modal').classList.add('hidden');
+      $('jobs-modal').classList.remove('flex');
+    }
+    function openVictoryModal() {
+      updateHeaderAndStats();
+      $('victory-modal').classList.remove('hidden');
+      $('victory-modal').classList.add('flex');
+    }
+    function closeVictoryModal() {
+      $('victory-modal').classList.add('hidden');
+      $('victory-modal').classList.remove('flex');
+    }
+
+    /* =========================================================================
+       DYNAMIC HTML5 CANVAS SCENE RENDERER (10 unique animated scenes!)
+    ========================================================================= */
+    const canvas = $('scene-canvas');
+    const ctx = canvas.getContext('2d');
+    let animTime = 0;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(320, Math.floor(rect.width * window.devicePixelRatio));
+      canvas.height = Math.max(180, Math.floor(rect.height * window.devicePixelRatio));
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+
+    function drawScene(t) {
+      const w = canvas.width / window.devicePixelRatio;
+      const h = canvas.height / window.devicePixelRatio;
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle background gradient
+      const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 10, w * 0.5, h * 0.5, w * 0.7);
+      bg.addColorStop(0, '#121622');
+      bg.addColorStop(1, '#06070a');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const job = state.currentJob;
+
+      if (job === 0) {
+        // Safehouse Server Rack
+        const rx = w * 0.5 - 80, ry = h * 0.14, rw = 160, rh = h * 0.72;
+        ctx.fillStyle = '#0e1118';
+        ctx.strokeStyle = 'rgba(59,130,246,0.5)';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeRect(rx, ry, rw, rh);
+        for (let i = 0; i < 6; i++) {
+          const uy = ry + 12 + i * ((rh - 24) / 6);
+          ctx.fillStyle = '#171c28';
+          ctx.fillRect(rx + 10, uy, rw - 20, 18);
+          for (let j = 0; j < 4; j++) {
+            const on = Math.sin(t * (2 + j * 0.7) + i * 1.9) > 0;
+            ctx.fillStyle = on ? (j === 0 ? '#18c97e' : j === 3 ? '#ff5a1f' : '#3b82f6') : '#242b3a';
+            ctx.beginPath();
+            ctx.arc(rx + 22 + j * 14, uy + 9, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#2d3648';
+          ctx.fillRect(rx + 88, uy + 7, 52, 4);
+        }
+        ctx.fillStyle = '#60a5fa';
+        ctx.font = 'bold 11px JetBrains Mono';
+        ctx.fillText('VESPERA-WS01 // ONLINE', rx + 8, ry - 6);
+      } else if (job === 1) {
+        // IPv4 Topology Graph
+        const nodes = [
+          { x: w * 0.2, y: h * 0.5, lbl: '10.10.4.25\n(you)', c: '#18c97e' },
+          { x: w * 0.5, y: h * 0.3, lbl: '10.10.4.1\n(gateway)', c: '#3b82f6' },
+          { x: w * 0.8, y: h * 0.52, lbl: '10.10.4.12\n(relay)', c: '#ff5a1f' }
+        ];
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(nodes[0].x, nodes[0].y); ctx.lineTo(nodes[1].x, nodes[1].y); ctx.lineTo(nodes[2].x, nodes[2].y);
+        ctx.stroke();
+        // Animated packet dot
+        const p = (t * 0.6) % 2;
+        const px = p < 1 ? nodes[0].x + (nodes[1].x - nodes[0].x) * p : nodes[1].x + (nodes[2].x - nodes[1].x) * (p - 1);
+        const py = p < 1 ? nodes[0].y + (nodes[1].y - nodes[0].y) * p : nodes[1].y + (nodes[2].y - nodes[1].y) * (p - 1);
+        ctx.fillStyle = '#18c97e';
+        ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+        nodes.forEach(n => {
+          ctx.fillStyle = '#0e1118';
+          ctx.strokeStyle = n.c;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(n.x, n.y, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = 'bold 10px JetBrains Mono';
+          ctx.textAlign = 'center';
+          n.lbl.split('\n').forEach((line, i) => ctx.fillText(line, n.x, n.y + 34 + i * 12));
+        });
+        ctx.textAlign = 'left';
+      } else if (job === 2) {
+        // IPv6 Dual-Stack Tunnel
+        ctx.strokeStyle = '#9b5cff';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 4; i++) {
+          const rx = 50 + ((t * 45 + i * 55) % 220);
+          ctx.globalAlpha = 1 - rx / 270;
+          ctx.beginPath(); ctx.ellipse(w / 2, h / 2, rx, rx * 0.42, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#c49bff';
+        ctx.font = 'bold 12px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText('fe80::a00:27ff:fe4e:66a1', w / 2, h / 2 - 4);
+        ctx.fillStyle = '#18c97e';
+        ctx.font = '10px JetBrains Mono';
+        ctx.fillText('NDP STATE: REACHABLE', w / 2, h / 2 + 14);
+        ctx.textAlign = 'left';
+      } else if (job === 3) {
+        // Port Scanner Radar Sweep
+        const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.36;
+        [0.33, 0.66, 1].forEach(f => {
+          ctx.strokeStyle = 'rgba(255,90,31,0.28)';
+          ctx.beginPath(); ctx.arc(cx, cy, r * f, 0, Math.PI * 2); ctx.stroke();
+        });
+        const ang = (t * 1.4) % (Math.PI * 2);
+        ctx.strokeStyle = '#ff5a1f';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r); ctx.stroke();
+        // Port blips
+        const blips = [
+          { a: 0.7, d: 0.45, l: '22/SSH', c: '#18c97e' },
+          { a: 2.3, d: 0.82, l: '4444/BEACON', c: '#ff5a1f' },
+          { a: 4.1, d: 0.62, l: '8000/HTTP', c: '#3b82f6' }
+        ];
+        blips.forEach(b => {
+          const bx = cx + Math.cos(b.a) * r * b.d;
+          const by = cy + Math.sin(b.a) * r * b.d;
+          ctx.fillStyle = b.c;
+          ctx.beginPath(); ctx.arc(bx, by, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.font = '10px JetBrains Mono';
+          ctx.fillText(b.l, bx + 8, by + 3);
+        });
+      } else if (job === 4) {
+        // Packet Flow Lanes
+        const lanes = [h * 0.3, h * 0.5, h * 0.7];
+        lanes.forEach((ly, i) => {
+          ctx.strokeStyle = 'rgba(59,130,246,0.22)';
+          ctx.beginPath(); ctx.moveTo(20, ly); ctx.lineTo(w - 20, ly); ctx.stroke();
+          const tags = ['[S]', '[S.]', '[P.]'];
+          const colors = ['#fbbf24', '#18c97e', '#9b5cff'];
+          for (let k = 0; k < 3; k++) {
+            const x = ((t * (70 + i * 22) + k * 150) % (w - 60)) + 20;
+            ctx.fillStyle = colors[(i + k) % 3];
+            ctx.fillRect(x, ly - 10, 42, 20);
+            ctx.fillStyle = '#07080a';
+            ctx.font = 'bold 10px JetBrains Mono';
+            ctx.fillText(tags[(i + k) % 3], x + 9, ly + 4);
+          }
+        });
+      } else if (job === 5) {
+        // OSINT Domain Node Web
+        const center = { x: w / 2, y: h / 2 };
+        const sats = [
+          { x: w * 0.22, y: h * 0.28, l: 'WHOIS' },
+          { x: w * 0.78, y: h * 0.28, l: 'A: 198.51.100.42' },
+          { x: w * 0.24, y: h * 0.74, l: 'AAAA: 2001:db8::12' },
+          { x: w * 0.78, y: h * 0.72, l: 'TXT: 433.92MHz' }
+        ];
+        sats.forEach(s => {
+          ctx.strokeStyle = 'rgba(155,92,255,0.45)';
+          ctx.beginPath(); ctx.moveTo(center.x, center.y); ctx.lineTo(s.x, s.y); ctx.stroke();
+          ctx.fillStyle = '#141720';
+          ctx.strokeStyle = '#9b5cff';
+          ctx.beginPath(); ctx.arc(s.x, s.y, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '10px JetBrains Mono';
+          ctx.textAlign = 'center';
+          ctx.fillText(s.l, s.x, s.y - 14);
+        });
+        ctx.fillStyle = '#ff5a1f';
+        ctx.beginPath(); ctx.arc(center.x, center.y, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 10px JetBrains Mono';
+        ctx.fillText('vespera-relay.net', center.x, center.y + 30);
+        ctx.textAlign = 'left';
+      } else if (job === 6) {
+        // Forensic Hex Sector Viewer
+        ctx.font = '11px JetBrains Mono';
+        const rows = 7;
+        for (let r = 0; r < rows; r++) {
+          const y = 30 + r * 22;
+          ctx.fillStyle = '#60a5fa';
+          ctx.fillText(`000${r}00:`, 20, y);
+          for (let c = 0; c < 8; c++) {
+            const val = ((r * 13 + c * 29 + Math.floor(t * 2)) % 256).toString(16).padStart(2, '0').toUpperCase();
+            const isHi = r === 2 && (c === 1 || c === 2 || c === 3);
+            ctx.fillStyle = isHi ? '#ff5a1f' : '#94a3b8';
+            ctx.fillText(isHi ? ['56','53','50'][c-1] : val, 84 + c * 28, y);
+          }
+          ctx.fillStyle = r === 2 ? '#18c97e' : '#475569';
+          ctx.fillText(r === 2 ? 'VSP-09_INIT' : '........', w - 105, y);
+        }
+      } else if (job === 7) {
+        // Log Stream Matrix
+        ctx.font = '10px JetBrains Mono';
+        const lines = [
+          '03:11:02 Failed password root 10.10.4.99',
+          '03:11:04 Failed password root 10.10.4.99',
+          '03:11:06 Failed password admin 10.10.4.99',
+          '03:11:09 Accepted password relay 10.10.4.99',
+          '03:11:12 cron started /tmp/.vsp_cache'
+        ];
+        for (let i = 0; i < lines.length; i++) {
+          const y = ((i * 34 + t * 28) % (h - 20)) + 20;
+          ctx.fillStyle = lines[i].includes('Failed') ? '#ff5a1f' : lines[i].includes('Accepted') ? '#18c97e' : '#64748b';
+          ctx.fillText(lines[i], 20, y);
+        }
+      } else if (job === 8) {
+        // LIVE RF WATERFALL SPECTROGRAM (433.92 MHz Peak!)
+        const bars = 48;
+        const bw = (w - 40) / bars;
+        for (let i = 0; i < bars; i++) {
+          const distToPeak = Math.abs(i - 18);
+          const peak = Math.max(0, 1 - distToPeak * 0.28) * (h * 0.62);
+          const wifiPeak = Math.max(0, 1 - Math.abs(i - 36) * 0.35) * (h * 0.38);
+          const noise = (Math.sin(t * 9 + i * 1.7) * 0.5 + 0.5) * 20;
+          const bh = Math.min(h - 40, peak + wifiPeak + noise + 8);
+          ctx.fillStyle = distToPeak < 2 ? '#ff5a1f' : Math.abs(i - 36) < 2 ? '#3b82f6' : '#18c97e';
+          ctx.fillRect(20 + i * bw, h - 24 - bh, Math.max(2, bw - 2), bh);
+        }
+        ctx.fillStyle = '#ff5a1f';
+        ctx.font = 'bold 11px JetBrains Mono';
+        ctx.fillText('▲ 433.92 MHz (-38 dBm)', 20 + 18 * bw - 45, 28);
+        ctx.fillStyle = '#60a5fa';
+        ctx.fillText('2.437 GHz', 20 + 36 * bw - 24, h - 78);
+      } else {
+        // Firewall Shield Gate
+        const cx = w / 2, cy = h / 2;
+        ctx.strokeStyle = '#18c97e';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 52);
+        ctx.lineTo(cx + 46, cy - 30);
+        ctx.lineTo(cx + 38, cy + 20);
+        ctx.lineTo(cx, cy + 54);
+        ctx.lineTo(cx - 38, cy + 20);
+        ctx.lineTo(cx - 46, cy - 30);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(24,201,126,0.14)';
+        ctx.fill();
+        ctx.fillStyle = '#18c97e';
+        ctx.font = 'bold 12px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText('UFW ACTIVE', cx, cy + 4);
+        ctx.fillStyle = '#9b5cff';
+        ctx.font = '10px JetBrains Mono';
+        ctx.fillText('4444/tcp & 10.10.4.99 BLOCKED', cx, cy + 72);
+        ctx.textAlign = 'left';
+      }
+    }
+
+    function animate() {
+      animTime += 0.016;
+      drawScene(animTime);
+      requestAnimationFrame(animate);
+    }
+
+    /* =========================================================================
+       EVENT LISTENERS & INIT
+    ========================================================================= */
+    $('terminal-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = $('terminal-input');
+      executeCommand(input.value);
+      input.value = '';
+    });
+
+    $('terminal-input').addEventListener('keydown', e => {
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (state.histIndex > 0) {
+          state.histIndex--;
+          $('terminal-input').value = state.history[state.histIndex] || '';
+        }
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (state.histIndex < state.history.length - 1) {
+          state.histIndex++;
+          $('terminal-input').value = state.history[state.histIndex] || '';
+        } else {
+          state.histIndex = state.history.length;
+          $('terminal-input').value = '';
+        }
+      }
+    });
+
+    $('term-clear-btn').addEventListener('click', () => { $('terminal-output').innerHTML = ''; sfx.playCmd(); });
+    $('term-hint-btn').addEventListener('click', () => executeCommand('hint'));
+    $('prev-job-btn').addEventListener('click', () => loadJob(state.currentJob - 1, true));
+    $('next-job-btn').addEventListener('click', () => loadJob(state.currentJob + 1, true));
+
+    $('mute-btn').addEventListener('click', () => {
+      sfx.muted = !sfx.muted;
+      $('sound-on-icon').classList.toggle('hidden', sfx.muted);
+      $('sound-off-icon').classList.toggle('hidden', !sfx.muted);
+    });
+
+    $('jobs-modal-btn').addEventListener('click', openJobsModal);
+    $('close-jobs-modal').addEventListener('click', closeJobsModal);
+    $('close-jobs-modal-2').addEventListener('click', closeJobsModal);
+
+    $('reset-progress-btn').addEventListener('click', () => {
+      state.currentJob = 0;
+      state.completedSteps = {};
+      state.completedJobs = [];
+      state.xp = 0;
+      saveState();
+      closeJobsModal();
+      $('terminal-output').innerHTML = '';
+      loadJob(0, true);
+      showToast('Progress reset to Job 01');
+    });
+
+    $('victory-close-btn').addEventListener('click', closeVictoryModal);
+    $('victory-replay-btn').addEventListener('click', () => {
+      closeVictoryModal();
+      loadJob(0, true);
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    window.onload = function () {
+      loadState();
+      resizeCanvas();
+      appendTerminal(`<span class="t-ember">NIGHTWATCH // FIELD OPS v1.0</span>\n<span class="t-dim">Companion AI Max-9 linked. Case #042 initialized.</span>`);
+      loadJob(state.currentJob, true);
+      animate();
+    };
+  </script>
+</body>
+</html>
+```
