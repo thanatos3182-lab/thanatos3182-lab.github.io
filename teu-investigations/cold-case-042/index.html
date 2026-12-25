@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cold Case 042 — TEU Investigations | Thanatos Entertainment Universe</title>
+<meta name="description" content="An educational forensic investigation: examine and analyze evidence, gather at least three pieces, and accuse. A TEU Investigations test beta — one sitting, no save.">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b0e1a 0%, #1a1f2f 100%);
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        /* main game container — cinematic frame */
+        .game-wrapper {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(12, 20, 30, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 50px -8px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(120, 180, 255, 0.2);
+            padding: 1.5rem;
+            border: 1px solid #2d3f5e;
+        }
+
+        /* main display grid — left = scene, right = investigation panel */
+        .scene-panel {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ----- LEFT SIDE: GRAPHICAL SCENE (canvas + atmospheric) ----- */
+        .graphic-scene {
+            position: relative;
+            border-radius: 2rem;
+            overflow: hidden;
+            background: #03050a;
+            box-shadow: inset 0 0 30px #000000, 0 10px 20px -5px black;
+            border: 1px solid #3c5a7a;
+            aspect-ratio: 16 / 10;
+            width: 100%;
+        }
+
+        canvas#sceneCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 30%, #1b2c3f, #03070c);
+            cursor: crosshair;
+        }
+
+        .scene-overlay {
+            position: absolute;
+            bottom: 12px;
+            left: 16px;
+            background: rgba(0, 5, 15, 0.75);
+            backdrop-filter: blur(6px);
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            border-left: 4px solid #f0b34b;
+            color: #ccddee;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.7);
+            pointer-events: none;
+        }
+
+        /* ----- RIGHT SIDE: INVESTIGATION / EDUCATION PANEL ----- */
+        .investigation-panel {
+            background: #0e1622;
+            border-radius: 2rem;
+            padding: 1.5rem 1.3rem;
+            border: 1px solid #2d4660;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.6), 0 8px 18px #00000040;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            color: #d9e6f2;
+        }
+
+        .case-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #2a3e55;
+            padding-bottom: 0.75rem;
+        }
+
+        .case-header h2 {
+            font-weight: 600;
+            font-size: 1.3rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #e0e9ff, #a0c0e0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 8px #2f6f9f;
+        }
+
+        .badge {
+            background: #c44536;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: white;
+            letter-spacing: 1px;
+        }
+
+        .clue-box {
+            background: #0b111b;
+            padding: 1rem;
+            border-radius: 1.2rem;
+            border-left: 5px solid #f0b34b;
+            box-shadow: 0 2px 12px #00000055;
+        }
+
+        .clue-box p {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #b8cde0;
+        }
+
+        .edu-fact {
+            background: #192f44;
+            padding: 0.8rem 1rem;
+            border-radius: 1.2rem;
+            font-size: 0.85rem;
+            border: 1px dashed #4e7a9c;
+            color: #c0d8f0;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .edu-fact span {
+            font-size: 1.4rem;
+            line-height: 1;
+        }
+
+        .progress-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .progress-bar-bg {
+            background: #1e2a38;
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #48b0f0, #a0e0ff);
+            width: 0%;
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 8px #2f9eff;
+        }
+
+        .evidence-list {
+            background: #0a121c;
+            border-radius: 1.5rem;
+            padding: 1rem;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #2a3c50;
+            font-size: 0.85rem;
+        }
+
+        .evidence-list h4 {
+            color: #f0b34b;
+            margin-bottom: 0.6rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .evidence-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.4rem 0;
+            border-bottom: 1px solid #1e2c3c;
+            color: #b0c8e0;
+        }
+
+        .evidence-item:last-child {
+            border-bottom: none;
+        }
+
+        .evidence-icon {
+            color: #58b9ff;
+            font-size: 1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* action buttons / choices */
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 0.5rem;
+        }
+
+        .btn {
+            background: #1c3148;
+            border: 1px solid #3e6180;
+            border-radius: 60px;
+            padding: 0.6rem 1.2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #e4f0ff;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1 1 auto;
+            letter-spacing: 0.3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 4px 8px #00000030;
+        }
+
+        .btn:hover {
+            background: #264a6b;
+            border-color: #6ba0d0;
+            transform: scale(1.01);
+            box-shadow: 0 8px 18px #00000070;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+            background: #1a344b;
+        }
+
+        .btn-primary {
+            background: #b2541e;
+            border-color: #f09b4b;
+            color: white;
+            font-weight: 700;
+        }
+
+        .btn-primary:hover {
+            background: #c96625;
+            border-color: #ffb86b;
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            pointer-events: none;
+            filter: grayscale(0.7);
+        }
+
+        /* general message */
+        .message-bar {
+            background: #09111c;
+            padding: 0.8rem 1.2rem;
+            border-radius: 60px;
+            color: #d7e5ff;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border: 1px solid #365a7c;
+            text-align: center;
+            margin-top: 1rem;
+            box-shadow: inset 0 2px 6px #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .glow-text {
+            color: #ffd966;
+            text-shadow: 0 0 6px #ffb347;
+        }
+
+        /* responsive */
+        @media (max-width: 750px) {
+            .scene-panel {
+                grid-template-columns: 1fr;
+            }
+            .game-wrapper {
+                padding: 1rem;
+            }
+        }
+
+        /* custom scroll */
+        .evidence-list::-webkit-scrollbar {
+            width: 5px;
+        }
+        .evidence-list::-webkit-scrollbar-track {
+            background: #0c1926;
+        }
+        .evidence-list::-webkit-scrollbar-thumb {
+            background: #3e6180;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <div class="scene-panel">
+        <!-- LEFT: COOL GRAPHICAL SCENE (canvas) -->
+        <div class="graphic-scene">
+            <canvas id="sceneCanvas" width="800" height="500"></canvas>
+            <div class="scene-overlay">🔦 crime scene · warehouse 13</div>
+        </div>
+
+        <!-- RIGHT: INVESTIGATION PANEL / EDUCATIONAL -->
+        <div class="investigation-panel">
+            <div class="case-header">
+                <h2>🕵️ COLD CASE 042</h2>
+                <span class="badge">ACTIVE</span>
+            </div>
+
+            <div class="clue-box" id="clueDisplay">
+                <p>🔎 <strong>Initial clue:</strong> Victim found near broken crate. A strange symbol etched into the floor. Examine the scene to collect evidence.</p>
+            </div>
+
+            <div class="edu-fact" id="eduFact">
+                <span>🧪</span>
+                <span><strong>Forensic fact:</strong> Locard's exchange principle — every contact leaves a trace.</span>
+            </div>
+
+            <div class="progress-section">
+                <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+                    <span>Investigation progress</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <div class="evidence-list" id="evidenceList">
+                <h4>📋 EVIDENCE COLLECTED</h4>
+                <div id="evidenceItems">
+                    <div class="evidence-item"><span class="evidence-icon">⏳</span> No evidence yet</div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn" id="examineBtn">🔍 Examine scene</button>
+                <button class="btn" id="analyzeBtn">🧬 Analyze evidence</button>
+                <button class="btn btn-primary" id="accuseBtn">⚖️ Accuse suspect</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- bottom message bar -->
+    <div class="message-bar" id="messageBar">
+        <span>🔎</span>
+        <span id="messageText">Click "Examine scene" to find your first clue.</span>
+    </div>
+</div>
+
+<script>
+    (function(){
+        // ----- CANVAS SETUP (graphical scene) -----
+        const canvas = document.getElementById('sceneCanvas');
+        const ctx = canvas.getContext('2d');
+        const w = 800, h = 500;
+
+        // ----- GAME STATE -----
+        let evidence = [];                // array of strings (evidence names)
+        let progress = 0;                // 0 - 100 %
+        let gameWon = false;
+        let accused = false;
+
+        // UI elements
+        const clueDisplay = document.getElementById('clueDisplay');
+        const eduFact = document.getElementById('eduFact');
+        const progressFill = document.getElementById('progressFill');
+        const progressPercent = document.getElementById('progressPercent');
+        const evidenceItems = document.getElementById('evidenceItems');
+        const messageText = document.getElementById('messageText');
+        const examineBtn = document.getElementById('examineBtn');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const accuseBtn = document.getElementById('accuseBtn');
+
+        // ----- EVIDENCE DEFINITIONS -----
+        const possibleEvidence = [
+            { name: '🔑 Strange key', clue: 'A small brass key with a skull emblem. Might open a hidden compartment.', edu: 'Forensic locksmithing: tool marks can identify the key\'s origin.' },
+            { name: '📄 Torn ledger page', clue: 'Numbers and initials — "J.R. 5000" underlined. Looks like a transaction.', edu: 'Questioned document examination can reveal indented writing and ink age.' },
+            { name: '🧪 Vial with residue', clue: 'Traces of a white powder. Could be a sedative.', edu: 'Toxicology screening uses GC-MS to identify unknown substances.' },
+            { name: '📱 Burner phone', clue: 'Only one contact saved: "L". Last call 2 hours before the murder.', edu: 'Digital forensics can recover deleted data and cell tower pings.' },
+            { name: '🔪 Bloody glove', clue: 'Right-hand glove with a tear. Matches a suspect\'s hand size.', edu: 'DNA profiling from epithelial cells can individualize the wearer.' }
+        ];
+
+        // ----- SCENE GRAPHICS (cool dynamic rendering) -----
+        let highlightMode = false; // when examining, scene lights up
+
+        function drawScene() {
+            ctx.clearRect(0, 0, w, h);
+            
+            // deep atmospheric background
+            const grad = ctx.createRadialGradient(200, 150, 50, 600, 300, 900);
+            grad.addColorStop(0, '#0c1a28');
+            grad.addColorStop(0.5, '#0a121c');
+            grad.addColorStop(1, '#020408');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            // ——— warehouse walls / pillars (atmosphere) ———
+            ctx.fillStyle = '#101c28';
+            ctx.shadowColor = '#2f4f6f';
+            ctx.shadowBlur = 20;
+            // left pillar
+            ctx.fillRect(40, 80, 50, 400);
+            // right pillar
+            ctx.fillRect(710, 80, 50, 400);
+            // back wall markings
+            ctx.shadowBlur = 12;
+            ctx.fillStyle = '#162836';
+            ctx.fillRect(100, 120, 600, 80);
+            
+            // ——— broken crate (main clue area) ———
+            ctx.shadowBlur = 25;
+            ctx.shadowColor = '#b0804a';
+            ctx.fillStyle = '#4a3722';
+            ctx.fillRect(280, 300, 220, 150);
+            // crate details
+            ctx.fillStyle = '#6b4f2e';
+            ctx.fillRect(300, 320, 180, 30);
+            ctx.fillStyle = '#3a2c1c';
+            ctx.fillRect(295, 370, 190, 15);
+            // scattered pieces
+            ctx.fillStyle = '#5e452b';
+            ctx.beginPath();
+            ctx.moveTo(250, 430);
+            ctx.lineTo(290, 400);
+            ctx.lineTo(320, 440);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(480, 380);
+            ctx.lineTo(540, 360);
+            ctx.lineTo(560, 410);
+            ctx.fill();
+
+            // ——— glowing symbol (hidden clue) ———
+            ctx.shadowBlur = 30;
+            ctx.shadowColor = '#ffbb33';
+            ctx.beginPath();
+            ctx.arc(400, 260, 30, 0, Math.PI * 2);
+            ctx.strokeStyle = '#ffd966';
+            ctx.lineWidth = 6;
+            ctx.stroke();
+            // inner symbol
+            ctx.beginPath();
+            ctx.moveTo(385, 250);
+            ctx.lineTo(415, 250);
+            ctx.moveTo(400, 235);
+            ctx.lineTo(400, 275);
+            ctx.strokeStyle = '#ffe28a';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            // ——— blood spatter (subtle) ———
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = '#aa2222';
+            ctx.fillStyle = '#5a1e1e';
+            ctx.beginPath();
+            ctx.arc(550, 240, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(580, 260, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // ——— floating dust particles (alive) ———
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = '#aaccff';
+            for (let i = 0; i < 40; i++) {
+                let x = (i * 27 + Math.sin(Date.now() * 0.001 + i) * 30) % w;
+                let y = (i * 13 + Math.cos(Date.now() * 0.002 + i) * 20) % h;
+                ctx.fillStyle = `rgba(200, 220, 255, ${0.2 + Math.sin(Date.now() * 0.005 + i) * 0.1})`;
+                ctx.beginPath();
+                ctx.arc(x, y, 2 + Math.sin(Date.now() * 0.01 + i) * 1, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // ——— overlay highlight when examining ———
+            if (highlightMode) {
+                ctx.shadowBlur = 40;
+                ctx.shadowColor = '#4da6ff';
+                ctx.strokeStyle = '#6bb8ff';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(400, 260, 48, 0, Math.PI * 2);
+                ctx.stroke();
+                // additional glow points
+                for (let p = 0; p < 4; p++) {
+                    let angle = Date.now() * 0.005 + p * 1.5;
+                    let px = 400 + Math.cos(angle) * 70;
+                    let py = 260 + Math.sin(angle) * 70;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 6, 0, Math.PI * 2);
+                    ctx.fillStyle = '#aad4ff';
+                    ctx.fill();
+                }
+            }
+
+            // reset shadow
+            ctx.shadowBlur = 0;
+            requestAnimationFrame(drawScene);
+        }
+
+        // start animation
+        drawScene();
+
+        // ----- UPDATE UI -----
+        function updateUI() {
+            // progress percent
+            progressPercent.innerText = progress + '%';
+            progressFill.style.width = progress + '%';
+
+            // evidence list
+            if (evidence.length === 0) {
+                evidenceItems.innerHTML = `<div class="evidence-item"><span class="evidence-icon">⏳</span> No evidence yet</div>`;
+            } else {
+                let html = '';
+                evidence.forEach((ev, idx) => {
+                    html += `<div class="evidence-item"><span class="evidence-icon">🔹</span> ${ev}</div>`;
+                });
+                evidenceItems.innerHTML = html;
+            }
+
+            // if game won, disable buttons
+            if (gameWon) {
+                examineBtn.disabled = true;
+                analyzeBtn.disabled = true;
+                accuseBtn.disabled = true;
+            } else {
+                examineBtn.disabled = false;
+                analyzeBtn.disabled = (evidence.length === 0); // cannot analyze without evidence
+                accuseBtn.disabled = (evidence.length < 3);    // need at least 3 clues to accuse
+            }
+        }
+
+        // ----- MESSAGE HELPER -----
+        function setMessage(msg) {
+            messageText.innerText = msg;
+        }
+
+        // ----- ADD EVIDENCE (with random unique clue) -----
+        function addEvidence() {
+            if (gameWon) return;
+
+            if (evidence.length >= possibleEvidence.length) {
+                setMessage('⚠️ All evidence collected. Time to analyze and accuse!');
+                return;
+            }
+
+            // pick a random evidence that hasn't been collected yet
+            const remaining = possibleEvidence.filter(pe => !evidence.includes(pe.name));
+            if (remaining.length === 0) return;
+
+            const newEvidence = remaining[Math.floor(Math.random() * remaining.length)];
+            
+            evidence.push(newEvidence.name);
+            progress = Math.min(100, Math.round((evidence.length / possibleEvidence.length) * 100));
+            
+            // update clue display & edu fact
+            clueDisplay.innerHTML = `<p>🔎 <strong>New evidence:</strong> ${newEvidence.clue}</p>`;
+            eduFact.innerHTML = `<span>🧪</span><span><strong>Forensic fact:</strong> ${newEvidence.edu}</span>`;
+            
+            setMessage(`✅ Collected: ${newEvidence.name}`);
+            
+            // highlight scene with cool pulse
+            highlightMode = true;
+            setTimeout(() => { highlightMode = false; }, 600);
+
+            updateUI();
+        }
+
+        // ----- ANALYZE EVIDENCE (gives educational info & progress hint) -----
+        function analyzeEvidence() {
+            if (gameWon) return;
+            if (evidence.length === 0) {
+                setMessage('❌ No evidence to analyze. Examine the scene first.');
+                return;
+            }
+            
+            // show a random piece of evidence analysis (from the collected ones)
+            const randomEv = evidence[Math.floor(Math.random() * evidence.length)];
+            // find its definition
+            const evDef = possibleEvidence.find(pe => pe.name === randomEv);
+            if (evDef) {
+                eduFact.innerHTML = `<span>🔬</span><span><strong>Analysis of ${randomEv}:</strong> ${evDef.edu}</span>`;
+            }
+            
+            // bonus: if we have 5 evidence, progress hits 100 and we unlock accusation
+            if (evidence.length === possibleEvidence.length) {
+                progress = 100;
+                setMessage('🎯 All evidence analyzed. You can now accuse the suspect!');
+                updateUI();
+                return;
+            }
+            
+            setMessage(`🔬 Analysis complete. Keep investigating. (${evidence.length}/5 evidence)`);
+            // small progress nudge? no, only when finding evidence.
+            updateUI();
+        }
+
+        // ----- ACCUSE SUSPECT (win condition) -----
+        function accuseSuspect() {
+            if (gameWon) return;
+            
+            if (evidence.length < 3) {
+                setMessage('❌ You need at least 3 pieces of evidence to accuse.');
+                return;
+            }
+            
+            // win condition: if progress >= 80% (4 or 5 evidence) or if we have 5 evidence
+            if (evidence.length >= 5) {
+                // full victory
+                gameWon = true;
+                progress = 100;
+                setMessage('⚖️ CASE SOLVED! The suspect confessed. You uncovered the truth!');
+                clueDisplay.innerHTML = `<p>🏆 <strong>Case closed:</strong> The evidence pointed to the warehouse manager. Great investigative work!</p>`;
+                eduFact.innerHTML = `<span>🎓</span><span><strong>You used forensic science, logic, and observation — just like real detectives.</strong></span>`;
+                updateUI();
+            } else if (evidence.length >= 3) {
+                // partial win? but we want a satisfying end; let's require 5 for perfect ending, but if 3 or 4, we still win but with a twist.
+                // For fun: if 3 or 4 evidence, we win but not full score.
+                gameWon = true;
+                progress = Math.min(100, Math.round((evidence.length / possibleEvidence.length) * 100));
+                setMessage('⚖️ Case solved (but some evidence missing). The suspect was caught!');
+                clueDisplay.innerHTML = `<p>✅ <strong>Verdict:</strong> Based on your evidence, the suspect was convicted. But a few clues were missed — try again for a perfect score!</p>`;
+                eduFact.innerHTML = `<span>📚</span><span><strong>Educational note:</strong> Thorough evidence collection is crucial in real investigations.</span></span>`;
+                updateUI();
+            }
+        }
+
+        // ----- EVENT LISTENERS -----
+        examineBtn.addEventListener('click', () => {
+            if (gameWon) return;
+            addEvidence();
+        });
+
+        analyzeBtn.addEventListener('click', () => {
+            if (gameWon) return;
+            analyzeEvidence();
+        });
+
+        accuseBtn.addEventListener('click', () => {
+            if (gameWon) return;
+            accuseSuspect();
+        });
+
+        // initial UI update
+        updateUI();
+        setMessage('🔎 Click "Examine scene" to find your first clue.');
+
+        // extra: click on canvas also triggers examine? optional, but we keep button.
+        // we can add a subtle click effect? no need.
+    })();
+</script>
+<a href="/#teu-investigations" aria-label="Back to TEU Investigations" style="position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:999999;background:#000;color:#39ff6a;border:1px solid #39ff6a;border-radius:999px;padding:6px 12px;font:600 13px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.6)">← TEU Investigations</a>
+</body>
+</html>
