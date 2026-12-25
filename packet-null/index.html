@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
 <title>Packet Null — Linux Cyber Academy</title>
-<meta name="description" content="Packet Null — Linux Cyber Academy v1.0 Test Beta. Ten jobs, a free-form simulated Linux terminal, one connected case." />
+<meta name="description" content="Packet Null — Linux Cyber Academy v1.0.1 Android Compact Test Beta. Ten jobs, a free-form simulated Linux terminal, one connected case." />
 <style>
   :root{
     --bg:#0a0e14; --panel:#10161f; --panel2:#141c28; --line:#1e2a3a;
@@ -107,6 +107,58 @@
   .btn{display:inline-block;margin-top:16px;background:var(--cyan);color:#04141a;border:none;padding:9px 22px;border-radius:8px;font-weight:600;cursor:pointer;font-size:14px}
   .btn.ghost{background:transparent;color:var(--cyan);border:1px solid var(--cyan);margin-left:8px}
   ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+
+  /* ===== Android compact / keyboard layout (v1.0.1) ===== */
+  :root{--app-height:100dvh}
+  #app{height:var(--app-height);max-height:var(--app-height)}
+  header,#scene,#inputLine{flex:0 0 auto}
+  #main,#stage,#termWrap{min-height:0}
+  #sceneText .obj{position:sticky;top:0;z-index:2;background:var(--panel2);padding-bottom:4px}
+  #inputLine{position:sticky;bottom:0;z-index:20}
+  @media (max-width:820px){
+    header{flex-wrap:nowrap;gap:6px;padding:5px 7px;min-height:38px;overflow:hidden}
+    .backlink{font-size:0}.backlink::after{content:"←";font-size:18px}
+    #menuBtn{padding:3px 7px;font-size:13px;white-space:nowrap}
+    .logo{font-size:14px;white-space:nowrap}
+    #xpbar{display:none}
+    .stat{font-size:10px;white-space:nowrap}
+    header .btn{padding:4px 8px!important;font-size:11px!important;white-space:nowrap}
+    #scene{height:auto;min-height:0;max-height:168px}
+    #sceneSvg{height:64px;min-height:64px;padding:2px}
+    #sceneSvg svg{max-height:64px}
+    #sceneText{display:flex;flex-direction:column;max-height:104px;padding:6px 9px;font-size:11.5px;line-height:1.35;overflow:hidden}
+    #sceneText>*{flex:0 0 auto;min-height:0}
+    #sceneText .obj{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain}
+    #sceneText p{overflow-y:auto;flex:0 1 auto;max-height:36px}
+    #sceneText .obj{min-height:54px}
+    header div.stat:nth-of-type(3){display:none}
+    #sceneText h3{order:0;font-size:12.5px;margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #sceneText .obj{order:1;margin-top:3px;padding-top:4px}
+    #sceneText p{order:2;margin-top:4px}
+    .objtitle{margin-bottom:2px;font-size:10px}
+    .objitem{font-size:10.5px;margin:1px 0;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+    .objitem .chk{width:auto;margin-right:4px}
+    #term{padding:7px 9px;font-size:12px;line-height:1.38;min-height:0}
+    #inputLine{gap:5px;padding:6px 8px}
+    #prompt{font-size:11px}
+    #cmd{font-size:16px;min-width:0;height:28px}
+    .card{max-height:calc(var(--app-height) - 16px)}
+  }
+  @media (max-width:820px) and (max-height:620px){
+    header{min-height:34px;padding:3px 6px}
+    .stat:first-of-type{display:none}
+    #scene{max-height:92px}
+    #sceneSvg{display:none}
+    #sceneText{max-height:92px;padding:5px 8px}
+    #sceneText p{display:none}
+    #term{padding:6px 8px}
+    #inputLine{padding:5px 7px}
+  }
+  body.kb-open header{min-height:34px;padding:3px 6px}
+  body.kb-open #sceneSvg{display:none}
+  body.kb-open #scene{max-height:92px}
+  body.kb-open #sceneText{max-height:92px}
+  body.kb-open #sceneText p{display:none}
 </style>
 </head>
 <body>
@@ -468,7 +520,7 @@ function resetGame(){ let ok=true; try{ ok=confirm("Reset Packet Null progress? 
   closeModal(); document.getElementById("term").innerHTML="";
   document.getElementById("prompt").textContent="analyst@pncs:~$";
   renderSidebar(); renderScene(); updateTop();
-  banner("PACKET NULL v1.0 — Linux Cyber Academy (Test Beta)","sys");
+  banner("PACKET NULL v1.0.1 — Linux Cyber Academy (Android Compact)","sys");
   banner("Progress reset. Select JOB 1 in the case queue to begin your first shift.","sys");
   document.getElementById("cmd").focus(); }
 
@@ -1169,7 +1221,7 @@ function openHelp(){ const m=document.getElementById("modalBody"); m.innerHTML=`
 <h3>How to play</h3><p>Click a job in the case queue, read the scene, then run real commands in the terminal below. Every command's output is a simulated, realistic result — learn to <b>read</b> it, not just run it.</p>
 <h3>Meta-commands</h3><p><code>brief</code> re-read the briefing · <code>hint</code> next objective's hint · <code>lesson</code> review after clearing · <code>help</code> command list · <code>clear</code> wipe screen.</p>
 <h3>Categories</h3><p><b>Basics</b> (ls/cd/cat) · <b>Network</b> (ip/ping/dig/traceroute/nmap/tcpdump) · <b>OSINT</b> (whois/dig/host/curl) · <b>Forensics</b> (grep/hash/strings/file/exiftool) · <b>RF</b> (iw/iwconfig) · <b>IR</b> (ps/kill/chmod/journalctl).</p>
-<h3>Save &amp; reset</h3><p>Progress (XP, cleared jobs, objective ticks) auto-saves on this device and resumes on reload. Use <b>Reset progress</b> in the case queue, or type <code>reset</code>, to wipe it. Packet Null v1.0 — Test Beta.</p>
+<h3>Save &amp; reset</h3><p>Progress (XP, cleared jobs, objective ticks) auto-saves on this device and resumes on reload. Use <b>Reset progress</b> in the case queue, or type <code>reset</code>, to wipe it. Packet Null v1.0.1 — Android Compact Test Beta.</p>
 <h3>Tip</h3><p>Legal &amp; ethics: everything here is simulated. In the real world, only scan, capture, or crack on systems you have <b>written authorization</b> to test.</p><button class="btn" onclick="closeModal()">Back</button><button class="btn ghost" onclick="resetGame()">↺ Reset progress</button>`;
  document.getElementById("modal").classList.add("show"); }
 
@@ -1185,23 +1237,28 @@ document.getElementById("cmd").addEventListener("keydown",e=>{
 /* keep layout pinned when the Android keyboard resizes the visual viewport */
 const appEl=document.getElementById("app");
 function pinViewport(){
-  if(window.visualViewport){
-    appEl.style.height=window.visualViewport.height+"px";
-    window.scrollTo(0,0); document.documentElement.scrollTop=0; document.body.scrollTop=0;
-    const t=document.getElementById("term"); t.scrollTop=t.scrollHeight;
-  }
+  const vv=window.visualViewport;
+  const h=vv?vv.height:window.innerHeight;
+  document.documentElement.style.setProperty("--app-height",h+"px");
+  appEl.style.height=h+"px";
+  const cmd=document.getElementById("cmd");
+  document.body.classList.toggle("kb-open",document.activeElement===cmd && h<window.innerHeight*0.86);
+  window.scrollTo(0,0); document.documentElement.scrollTop=0; document.body.scrollTop=0;
+  const t=document.getElementById("term"); if(t) t.scrollTop=t.scrollHeight;
 }
+document.getElementById("cmd").addEventListener("blur",()=>setTimeout(pinViewport,80));
 if(window.visualViewport){
   window.visualViewport.addEventListener("resize",pinViewport);
   window.visualViewport.addEventListener("scroll",pinViewport);
 }
 window.addEventListener("resize",pinViewport);
+pinViewport();
 
 /* ---------- BOOT ---------- */
 function boot(){
  const saved=loadGame();
  renderSidebar(); renderScene(); updateTop();
- banner("PACKET NULL v1.0 — Linux Cyber Academy (Test Beta)","sys");
+ banner("PACKET NULL v1.0.1 — Linux Cyber Academy (Android Compact)","sys");
  banner("Linux terminal emulated. All outputs are simulated for training.","warn");
  if(saved&&done.size===JOBS.length){
    openJob(JOBS[JOBS.length-1]);
